@@ -81,7 +81,6 @@ struct LedgerValidatorTests {
         ("a containing_block that is null beside others", "`containing_block` is not a string", Case(name: "", ledger: [Case.row(1), Case.row(2, ["containing_block": "null"])])),
         ("an id that is a list", "the id [] is a list or an object", Case(name: "", ledger: [Case.row(1, ["id": "[]"])])),
         ("a version that is a number", "✗ `schema_version` is 1.7, not a string", Case(name: "", ledger: [Case.row(1)], meta: #"{"schema_version": 1.7}"#)),
-        ("metadata that is a list", "✗ parse error: _meta.json is not a JSON object (top level is list)", Case(name: "", ledger: [Case.row(1)], meta: "[]")),
         ("a list in place of the older layout", "main.json is not a JSON object",
          Case(name: "", ledger: [], files: ["main.json": "[]"], arguments: ["--json", "main.json", "--tex", "main.tex"])),
         ("an ordinal of a line without an id", "missing required 'id' field", Case(name: "", ledger: [Case.row(1, ["id": nil])], arguments: ["view-ordinal", "main.jsonl"])),

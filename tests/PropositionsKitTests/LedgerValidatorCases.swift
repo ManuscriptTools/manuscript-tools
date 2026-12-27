@@ -254,6 +254,10 @@ extension LedgerValidatorCase {
         // The command
         Case(name: "no ledger", ledger: four, arguments: ["--jsonl", "none/../x.jsonl", "--tex", "main.tex"], exit: 2),
         Case(name: "no manuscript", ledger: four, arguments: ["--jsonl", "main.jsonl", "--tex", "x/none.tex"], exit: 2),
+        Case(name: "metadata that is a list", ledger: four, meta: "[]", exit: 2),
+        Case(name: "metadata that is a text", ledger: four, meta: #""x""#, exit: 2),
+        Case(name: "metadata that is a number", ledger: four, meta: "3", exit: 2),
+        Case(name: "metadata that is null", ledger: four, meta: "null", exit: 2),
         Case(name: "a line that is no object", ledger: [row(1), "[]"], exit: 2),
         Case(name: "a proposition without an id", ledger: [row(1), row(2, ["id": nil])], exit: 2),
         Case(name: "the older layout with a proposition that is no object", ledger: [], files: ["main.json": #"{"propositions": [3]}"#], arguments: ["--json", "main.json", "--tex", "main.tex"], exit: 2),
