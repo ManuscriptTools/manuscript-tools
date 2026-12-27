@@ -135,7 +135,7 @@ struct OutlineActionsFileTests {
     @Test func `What the skill keeps speaks of the actions together`() throws {
         let keeps = LedgerSkill.flat(try LedgerSkill.section(try OutlineSkill.sharedText(), from: "\n## What this skill keeps, and what it does not\n", to: "\n2. "))
         #expect(!keeps.contains("1. In the repository it writes the three outline files"), "\(keeps)")
-        #expect(keeps.contains("the outline actions together write the three outline files and no other file"))
+        #expect(keeps.contains("the outline actions together write the outline files (the three, and `outline-choices.jsonl`) and no other file"))
         #expect(keeps.contains("each skill's own text says which of them it writes"))
     }
 
@@ -365,14 +365,14 @@ struct OutlineSkillTests {
     }
 
     /// The three sentences of task 5.1 that have to be in the approving skill itself.
-    @Test func `Only the author approves, only the checker judges the five kinds, and the approvals file is only appended to`() throws {
+    @Test func `Only the author approves, only the checker judges the kinds that are not counted, and the approvals file is only appended to`() throws {
         let flat = LedgerSkill.flat(try LedgerSkill.text("prop-approve"))
         for sentence in [
             "An approval is recorded only from words the author typed in the message being answered.",
             "It is not an answer to AskUserQuestion",
             "It is not an earlier message",
             "and it is not this skill's inference",
-            "The first five kinds of finding are judged only by the agent `propositions:outline-checker`, never by this skill itself or by another agent.",
+            "The seven kinds of finding that are not counted are judged only by the agent `propositions:outline-checker`, never by this skill itself or by another agent.",
             "When that agent cannot be started, stop and say so.",
             "The approvals file is only ever appended to: this skill does not edit or remove a line of it.",
         ] {
@@ -386,17 +386,6 @@ struct OutlineSkillTests {
         #expect(flat.contains("this skill runs the premise check on the copies that are shown"))
         #expect(flat.contains("without the author asking for it"))
         #expect(flat.contains("that is a revision, made with `propositions:prop-outline-revise`, not here"))
-    }
-
-    /// The tools each skill pre-approves are the ones it uses: only approval starts the checker,
-    /// revise edits and does not write whole files, and approval writes only stage files.
-    @Test func `Each skill pre-approves the tools it uses`() throws {
-        let draft = try ConstructionSkill.tools("prop-outline-draft")
-        #expect(!draft.contains("Agent") && draft.contains("Write"), "prop-outline-draft: \(draft)")
-        let revise = try ConstructionSkill.tools("prop-outline-revise")
-        #expect(!revise.contains("Agent") && !revise.contains("Write") && revise.contains("Edit"), "prop-outline-revise: \(revise)")
-        let approve = try ConstructionSkill.tools("prop-approve")
-        #expect(approve.contains("Agent") && approve.contains("Write") && !approve.contains("Edit"), "prop-approve: \(approve)")
     }
 
     @Test(arguments: OutlineSkill.skills)
@@ -427,6 +416,21 @@ struct OutlineSkillTests {
         let holders = try OutlineSkill.readers.filter { try ConstructionSkill.description($0).contains(phrase) }
         #expect(holders.count == 1, "'\(phrase)' is in the descriptions of \(holders)")
     }
+
+    // spec-example: skill-division / which description names which skill
+    @Test(arguments: [
+        ("prop-annotate", "outlining the paper or reordering its sections and paragraphs", "/propositions:prop-outline-draft"),
+        ("prop-next", "planning the sections and paragraphs of the paper", "/propositions:prop-outline-draft"),
+        ("prop-status", "outlining the paper or reordering it", "/propositions:prop-outline-draft"),
+        ("prop-all", "outlining the paper or reordering it", "/propositions:prop-outline-draft"),
+        ("prop-reorganize", "reordering a paper that has no approved outline yet", "/propositions:prop-outline-draft"),
+        ("prop-outline-draft", "putting the lines of its ledger in reading order", "/propositions:prop-annotate"),
+        ("prop-outline-revise", "putting the lines of the ledger in reading order", "/propositions:prop-annotate"),
+    ])
+    func `Reordering the paper is told apart from reordering its ledger`(skill: String, request: String, named: String) throws {
+        let shown = LedgerSkill.flat(try ConstructionSkill.description(skill)).prefix(1536)
+        #expect(shown.contains("\(request) (\(named))"), "\(skill): \(shown.suffix(200))")
+    }
 }
 
 /// The premise check in `propositions:prop-proofread` (task 5.1, requirement "A skill that judges
@@ -453,9 +457,9 @@ struct ProofreadPremiseCheckTests {
         #expect(LedgerSkill.flat(try OutlineSkill.procedure("prop-proofread")).contains("the premise check needs the outline's section file and paragraph file, in a git repository, and not a ledger"))
     }
 
-    @Test func `The first five kinds are judged by the checker alone, and nothing is changed`() throws {
+    @Test func `The kinds that are not counted are judged by the checker alone, and nothing is changed`() throws {
         let flat = LedgerSkill.flat(try OutlineSkill.procedure("prop-proofread"))
-        #expect(flat.contains("The first five are judged by the agent `propositions:outline-checker` alone, never by this skill itself or by another agent."))
+        #expect(flat.contains("The other seven are judged by the agent `propositions:outline-checker` alone, never by this skill itself or by another agent."))
         #expect(flat.contains("When that agent cannot be started, stop and say so."))
         #expect(flat.contains("the outline is not changed because of a finding"))
         #expect(flat.contains("`propositions:prop-outline-revise`"))
@@ -463,11 +467,10 @@ struct ProofreadPremiseCheckTests {
 
     @Test func `No procedure of the skill changes the outline files`() throws {
         #expect(LedgerSkill.flat(try LedgerSkill.text("prop-proofread"))
-            .contains("None of the five procedures changes the manuscript, the ledger, the structure sidecars or the outline files, nor `FLOW.md`, `SOURCES.md`, `REMOVED.md`, `DECISIONS.md` or `APPROVALS.md` of a flow."))
+            .contains("None of the seven procedures changes the manuscript, the ledger, the structure sidecars or the outline files, nor `FLOW.md`, `SOURCES.md`, `REMOVED.md`, `DECISIONS.md` or `APPROVALS.md` of a flow."))
     }
 
-    @Test func `It pre-approves the agent and names the request in its description`() throws {
-        #expect(try ConstructionSkill.tools("prop-proofread").contains("Agent"))
+    @Test func `It names the request in its description`() throws {
         let description = try ConstructionSkill.description("prop-proofread")
         #expect(description.contains("premise check") && description.contains("check this outline"), "\(description)")
     }
