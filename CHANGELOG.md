@@ -301,6 +301,10 @@ history and the issues they name.
 
 ### Fixed
 
+- `validate-propositions.py` reports a `_meta.json` that is valid JSON but whose top level is not an
+  object (for example `[]`) as a parse error that names the file, and ends with exit code 2. It used
+  to end in a `TypeError` traceback with exit code 1, the code for a rule that reported an error
+  (#72, #150).
 - `flow`: a run of the six skills on a complete made-up article with two appendices found fourteen places without a rule
   or with two that disagree (#178). An abstract is outside the flow; an assumption, a step of a method, an environment and a
   statement about a figure have a role; a finding can be answered by a position added for it; a range of ideas follows the
@@ -598,13 +602,6 @@ code changed.
   for the draft-first order, the words `not yet tested`, the two descriptions and the opening of
   `flow:flow-approve`), "The flow README settles a draft's unsettled content before the first
   reading" and "The openings of the flow README and of flow-approve give no single order".
-
-### Fixed
-
-- `validate-propositions.py` reports a `_meta.json` that is valid JSON but whose top level is not an
-  object (for example `[]`) as a parse error that names the file, and ends with exit code 2. It used
-  to end in a `TypeError` traceback with exit code 1, the code for a rule that reported an error
-  (#72, #150).
 
 ## [0.24.4] - 2026-12-10
 
