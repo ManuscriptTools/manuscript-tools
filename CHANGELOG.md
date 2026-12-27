@@ -447,6 +447,11 @@ history and the issues they name.
 
 ### Changed
 
+- Three documents no longer give facts that had gone out of date; no check and no skill changes.
+  `plugins/propositions/rules/manuscript-jsonl-sync.md` no longer tells the reader to re-run R6 or
+  to update `sentence_index` and `clause_index`, all three removed with schema v1.3 (#58).
+  `CLAUDE.md` no longer gives a count of passing tests (#65). The file layout in `docs/SCHEMA.md`
+  lists `verification.jsonl` (#76).
 - The guard of the obligations table is Swift, `ObligationGuard.swift` and its tests, and the pytest cases
   `test_obligations_…` are gone (#95). It reads the vocabularies from the lists of the Swift validators and
   the table with the reader of `propositions obligations`, so it no longer needs PyYAML. Every refusal has a
