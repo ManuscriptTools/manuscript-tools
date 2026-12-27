@@ -12,8 +12,9 @@ description: >-
   name this skill. Not for running the next step (/propositions:prop-all), one passage
   (/propositions:prop-extract), the next sentence (/propositions:prop-next), how the sentences of
   one paragraph relate (/propositions:prop-structure), one unclear passage
-  (/propositions:prop-clarify), or validating a ledger (/propositions:prop-validate): those go
-  straight to their own skills.
+  (/propositions:prop-clarify), validating a ledger (/propositions:prop-validate), or outlining
+  the paper or reordering it (/propositions:prop-outline-draft): those go straight to their own
+  skills.
 allowed-tools:
   - Read
   - Bash
@@ -39,10 +40,13 @@ another skill. In that file "the skill" is this skill.
 ## Resolve scripts and paths
 
 ```bash
-PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(ls -d "$HOME"/.claude/plugins/cache/propositions-projects/propositions/*/ 2>/dev/null | sort -V | tail -1)}"
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 SCRIPTS="$PLUGIN_ROOT/scripts"
-STAGE=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX")
+STAGE=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STAGE=$STAGE"
 ```
+
+Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin
+every call" of the shared file says.
 
 Then follow "The ledger and the manuscript" of the shared file: establish `LEDGER` and `MAIN`, and
 fingerprint the files before anything else.
@@ -73,9 +77,20 @@ Follow these sections of that file, without restating their steps here:
 - "How commands are run";
 - "Resolve paths", with "The root is the repository of the outline directory" and "The lines
   that begin every call";
+- "The plugin's tool";
 - "The write check", which "status" runs first;
 - "status", both of its commands;
 - "Hard rules".
+
+The shared file does its work with the plugin's command-line tool where that is
+installed ("The plugin's tool"). The call of the launcher names the plugin's
+data directory, which only this text receives. Put these two lines before the shared file's lines in
+every Bash call that uses `CLI`:
+
+```bash
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+```
 
 The outline's commands make their own stage directory and set their own variables in each call;
 they are not the `STAGE` of this skill's lines above.

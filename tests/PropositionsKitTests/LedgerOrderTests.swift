@@ -147,6 +147,8 @@ struct LedgerOrderTests {
     @Test(arguments: [
         (["--jsonl", "p/main.jsonl"], [("a", "sections/a.tex:L1")], "names another file; pass --tex"),
         (["--jsonl", "p/main.jsonl", "--tex", "main.tex"], [("a", "sections/zz.tex:L1")], "not in the input tree of main.tex"),
+        (["--jsonl", "p/main.jsonl", "--tex", "main.tex"], [("a", "sections/alias.tex:L1")],
+         "not in the input tree of main.tex"),
         (["--jsonl", "p/main.jsonl", "--tex", "main.tex"], [("a", "/abs/a.tex:L1")], "not in the input tree"),
         (["--jsonl", "p/main.jsonl", "--tex", "none.tex"], [("a", "L1")], "cannot read the main file none.tex"),
         (["--jsonl", "p/none.jsonl", "--tex", "main.tex"], [("a", "L1")], "p/none.jsonl"),
@@ -157,6 +159,7 @@ struct LedgerOrderTests {
     ) throws {
         let text = rows.map { Self.line($0.0, $0.1) + "\n" }.joined() + Self.line("b", "L1") + "\n"
         let (box, ledger) = try manuscript(text)
+        try FileManager.default.createSymbolicLink(atPath: box.url.appendingPathComponent("sections/alias.tex").path, withDestinationPath: "a.tex")
         let result = swift(arguments + ["--write"], in: box)
         #expect(result.exitCode == 2)
         #expect(result.stdout.isEmpty)
@@ -218,7 +221,7 @@ struct LedgerOrderTests {
             _ = try LedgerOrder.write(plan.content, to: ledger, replacing: read)
         }
         // It says why: a link is not reported as a change, nor a change as a link.
-        #expect(failure?.message.contains(change == .link ? "named through a link" : "changed while it was being ordered") == true)
+        #expect(failure?.message.contains(change == .link ? "named through a link" : "changed while the command ran") == true)
         #expect(try Data(contentsOf: ledger) == expected)
         let names = try FileManager.default.contentsOfDirectory(atPath: box.url.path).sorted()
         #expect(names == (change == .link ? ["main.jsonl", "real"] : ["main.jsonl"]))

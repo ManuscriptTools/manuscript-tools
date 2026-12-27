@@ -290,6 +290,75 @@ def test_ambiguous_or_unidentifiable_line_writes_nothing(tmp_path):
     assert r.returncode == 1 and r.stdout == "" and "L1" in r.stderr
 
 
+# spec-example: verification-records / white space in the text and on the line
+def test_white_space_in_the_text_and_in_the_snippet_is_one_space():
+    text = "Let  the series\nconverge\r\n\tto the limit\u2028of the\x0cfirst kind, for every value of\u00a0the parameter, and stay bounded."
+    whole = " ".join(text.split())
+    assert len(whole) > 80 and whole != text
+    ledger = [{"id": ID_A, "text": text}]
+    snippets = {
+        "white space joined, then cut": whole[:80] + "…",
+        "cut, then white space joined": " ".join(text[:80].split()) + "…",
+        "cut, only line breaks replaced": text[:80].replace("\r\n", " ").replace("\n", " ") + "…",
+        "cut inside a word": whole[:21] + "…",
+        "cut at a space": whole[:16] + "…",
+        "whole": whole,
+    }
+    for name, snippet in snippets.items():
+        records, problems, _ = convert(line("x", ID_A, snippet), ledger=ledger)
+        assert problems == [] and [r["prop_id"] for r in records] == [ID_A], name
+    # Another text is still another text: only white space is evened out.
+    records, problems, _ = convert(line("x", ID_A, whole[:80].replace("the series", "theseries") + "…"), ledger=ledger)
+    assert records == [] and problems
+
+
+# spec-example: verification-records / a character that is white space and no line end
+def test_a_checklist_line_ends_only_at_a_line_end():
+    ledger = [{"id": ID_A, "text": "First\u2028claim holds."}, LEDGER[1]]
+    for char in ("\u2028", "\u2029", "\x0b", "\x0c", "\x85"):
+        text = line("x", ID_A, f"First{char}claim holds.") + line("x", ID_B, "Second, define…")
+        records, problems, _ = convert(text, ledger=ledger)
+        assert problems == [], repr(char)
+        assert [(r["prop_id"], r["evidence_ref"]) for r in records] == [(ID_A, "c.md:L1"), (ID_B, "c.md:L2")], repr(char)
+
+
+# spec-example: verification-records / two entries on one line
+def test_a_second_entry_on_a_line_is_a_problem():
+    for char, name in (("\u2028", "U+2028"), ("\u2029", "U+2029"), ("\x0b", "U+000B"), ("\x1e", "U+001E"), ("\x85", "U+0085")):
+        for first in (line("x", ID_A, "First claim holds…").rstrip("\n"), line(" ", ID_A, "First claim holds…").rstrip("\n"), "## Results"):
+            records, problems, _ = convert(first + char + line("~", ID_B, "Second, define…") + line("x", ID_C, "Third"), allow_unmatched=True)
+            assert records == [], (first, name)
+            assert problems == [f"L1: has a checklist entry after {name}, which ends no line; put each entry on a line of its own"]
+        # One that is not walked yet gives no record on a line of its own either.
+        records, problems, _ = convert(line("x", ID_A, "First claim holds…").rstrip("\n") + char + line(" ", ID_B, "Second, define…"))
+        assert problems == [] and [r["prop_id"] for r in records] == [ID_A]
+
+
+# spec-example: verification-records / the checklist of the second walk
+def test_the_checklist_of_the_second_walk_is_refused(tmp_path):
+    _, ledger = write(tmp_path, [])
+
+    def run(place, cwd=tmp_path, given=None):
+        path = tmp_path / place
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(line("x", ID_A, "First claim holds…"), encoding="utf-8")
+        return subprocess.run([sys.executable, str(CONVERT), "--checklist", given or str(path), "--ledger", str(ledger)],
+                              capture_output=True, text=True, encoding="utf-8", cwd=cwd)
+
+    for r in (run(".proofread/ledger/main.md"), run(".proofread/ledger/main.md", tmp_path / ".proofread/ledger", "main.md")):
+        assert r.returncode == 2 and r.stdout == "" and "the second walk of an empirical section" in r.stderr
+    for place in (".proofread/main.md", ".proofread/ledger.md", "ledger/main.md"):
+        r = run(place)
+        assert r.returncode == 0 and r.stdout.count("\n") == 1, place
+
+
+# spec-example: verification-records / a line broken inside its quoted text
+def test_a_walked_line_broken_inside_its_snippet_aborts():
+    ledger = [{"id": ID_A, "text": "First\nclaim holds."}]
+    records, problems, _ = convert(line("x", ID_A, "First\nclaim holds."), ledger=ledger, allow_unmatched=True)
+    assert records == [] and len(problems) == 1 and problems[0].startswith("L1: has no quoted text snippet")
+
+
 def test_unknown_id_aborts():
     records, problems, _ = convert(line("x", "deadbeef-0000-7000-8000-000000000000", "First claim..."))
     assert records == [] and problems
@@ -348,38 +417,82 @@ def test_full_id_duplicated_in_the_ledger_aborts():
     assert records == [] and problems
 
 
-# ---- Limits the specification states (verification-records) ----
-# Each test holds one sentence of the specification that says what the code as it stands does
-# not do. When the code changes, the test fails and the sentence has to change with it.
+# ---- What the validators refuse (verification-records) ----
 
-def test_limit_an_iso_week_date_of_ten_characters_passes_the_date_check():
-    import pytest
-    if sys.version_info < (3, 11):
-        pytest.skip("date.fromisoformat accepts ISO week dates from Python 3.11")
-    errs, _ = codes([rec(checked_at="2026-W01-1")])
-    assert "V4" not in errs
-    assert "V4" in codes([rec(checked_at="2026-02-30")])[0]
+# spec-example: verification-records / dates and ledger lines the validator refuses
+def test_only_a_calendar_date_passes_the_date_check():
+    for value in ("2026-W01-1", "2026-02-30", "20260101  ", "2026-1-01", "2026-01-01T"):
+        assert "V4" in codes([rec(checked_at=value)])[0], value
+    assert "V4" not in codes([rec(checked_at="2026-01-01")])[0]
 
 
-def test_limit_a_ledger_line_that_is_a_number_or_null_ends_in_a_traceback(tmp_path):
+# spec-example: verification-records / dates and ledger lines the validator refuses
+def test_a_ledger_line_that_is_no_object_exits_2(tmp_path):
     sidecar, ledger = write(tmp_path, [rec()])
     base = ledger.read_text()
-    for value in ("5", "true", "false", "null", '"identity"', '"id"', '["id"]'):
-        ledger.write_text(base + value + "\n")
-        r = run_validate(sidecar, ledger)
-        assert r.returncode == 1 and "Traceback" in r.stderr, value
-    for value in ('"a string"', "[1, 2]"):
+    for value in ("5", "true", "false", "null", '"identity"', '"id"', '["id"]', '"a string"', "[1, 2]"):
         ledger.write_text(base + value + "\n")
         r = run_validate(sidecar, ledger)
         assert r.returncode == 2 and "Traceback" not in r.stderr, value
+        assert "JSONL line 4 is not a JSON object" in r.stderr, value
 
 
-def test_limit_a_mark_of_more_than_one_character_is_passed_over_without_a_message():
-    records, problems, skipped = convert(line("ok", ID_A, "First claim holds for all n.")
-                                         + line("", ID_A, "First claim holds for all n.")
-                                         + line("x", ID_B, "Second, define the operator T."))
-    assert problems == [] and skipped == []
-    assert [r["prop_id"] for r in records] == [ID_B]
-    _, problems, _ = convert(line("?", ID_A, "First claim holds for all n."))
-    assert problems
+def run_convert(tmp_path, checklist, *more):
+    (tmp_path / "c.md").write_text(checklist)
+    _, ledger = write(tmp_path, [])
+    return subprocess.run([sys.executable, str(CONVERT), "--checklist", str(tmp_path / "c.md"), "--ledger", str(ledger), *more],
+                          capture_output=True, text=True)
 
+
+# spec-example: verification-records / marks that are no mark
+def test_a_mark_that_is_not_one_of_the_four_stops_the_run(tmp_path):
+    walked = line("x", ID_B, "Second, define the operator T.")
+    for mark, shown in (("ok", "ok"), ("", ""), ("?", "?"), ("xx", "xx"), ("  ", "  "), ("done by hand", "done by hand"),
+                        ("[x]", "[x]"), ("x]", "x]"), ("\x1b[31m", "\\x1b[31m")):
+        r = run_convert(tmp_path, line(mark, ID_A, "First claim holds for all n.") + walked)
+        assert r.returncode == 1 and r.stdout == "", mark
+        assert f"L1: unknown checklist mark [{shown}]" in r.stderr and "L2" not in r.stderr, mark
+    r = run_convert(tmp_path, line(" ", ID_A, "First claim holds for all n.") + walked)
+    assert r.returncode == 0 and len(r.stdout.splitlines()) == 1
+
+
+# spec-example: verification-records / a line not walked yet that carries a note
+def test_a_line_not_walked_yet_is_skipped_whatever_follows_its_mark(tmp_path):
+    walked = line("x", ID_B, "Second, define the operator T.")
+    noted = line(" ", ID_A, "First claim holds for all n.").replace("[ ]", "[ ] [see the appendix]")
+    r = run_convert(tmp_path, noted + walked)
+    assert r.returncode == 0 and len(r.stdout.splitlines()) == 1, r.stderr
+
+
+# spec-example: verification-records / a date the converter refuses
+def test_the_converter_takes_only_a_calendar_date(tmp_path):
+    walked = line("x", ID_B, "Second, define the operator T.")
+    for value in ("2026-W01-1", "2026-02-30", "20260925"):
+        r = run_convert(tmp_path, walked, "--checked-at", value)
+        assert r.returncode == 2 and r.stdout == "" and value in r.stderr, value
+
+
+# spec-example: verification-records / a line that is no object, read by another script
+def test_other_scripts_stop_at_a_ledger_line_that_is_no_object(tmp_path):
+    (tmp_path / "main.tex").write_text("First claim holds for all n.\n")
+    (tmp_path / "main.jsonl").write_text("// a comment\n\n" + json.dumps(LEDGER[0]) + "\n5\n")
+    (tmp_path / "structure.json").write_text("{}")
+    (tmp_path / "discourse.jsonl").write_text("")
+    scripts, ledger = VALIDATE.parent, str(tmp_path / "main.jsonl")
+    for name, arguments in (("validate-propositions.py", ["--jsonl", ledger, "--tex", str(tmp_path / "main.tex")]),
+                            ("validate-structure.py", ["--jsonl", ledger]),
+                            ("structure-state.py", ["--jsonl", ledger, "--at", LEDGER[0]["id"]])):
+        r = subprocess.run([sys.executable, str(scripts / name), *arguments], capture_output=True, text=True)
+        assert r.returncode == 2 and "Traceback" not in r.stderr, name
+        assert "line 4 is not a JSON object" in r.stderr, (name, r.stderr)
+
+
+# spec-example: verification-records / an entry of the old single-file ledger that is no object
+def test_an_entry_of_the_old_single_file_ledger_that_is_no_object_exits_2(tmp_path):
+    (tmp_path / "main.tex").write_text("First claim holds for all n.\n")
+    for value in (5, None, "id", ["id"]):
+        (tmp_path / "main.json").write_text(json.dumps({"propositions": [LEDGER[0], value]}))
+        r = subprocess.run([sys.executable, str(VALIDATE.parent / "validate-propositions.py"), "--json", str(tmp_path / "main.json"),
+                            "--tex", str(tmp_path / "main.tex")], capture_output=True, text=True)
+        assert r.returncode == 2 and "Traceback" not in r.stderr, value
+        assert "prop at index 1 is not a JSON object" in r.stderr, r.stderr
