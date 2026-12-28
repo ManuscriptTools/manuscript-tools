@@ -11,6 +11,9 @@ history and the issues they name.
 
 ### Added
 
+- `docs/VERIFICATION.md` says when each status is given for a verdict of `lean`, `exact_certificate`, `cas`,
+  `cross_model` and `human`, what `evidence_ref` then is, and how such a record is written by hand (#21). No
+  command writes these records yet (#301).
 - `propositions structure split` and `merge` are the port of `structure-batch.py` (#179): the same options and the same files.
   With `--moves-only` they refuse while the tree is not in place, that is while a head is `pending` or the sidecars have an
   error of a rule other than S9, and name each such place; the script carries a `pending` head along. A merge also refuses

@@ -343,7 +343,7 @@ table passes is not decided by this rule; see `docs/OBLIGATIONS.md`.
 
 Any method connects the same way: write records in this format and run the
 validator. `proofread` has a converter that ships with this plugin; the other
-methods share one recipe, below.
+methods have rules for the status, below, and their records are written by hand.
 
 ### proofread
 
@@ -446,73 +446,25 @@ binary with this command.
 ### Other methods
 
 `lean`, `exact_certificate`, `cas`, `cross_model` and `human` have no checklist
-to convert: what each one produces is a verdict on propositions you name. Write
-the verdicts of one run in a tab-separated file, one proposition per line:
+to convert: what each one produces is a verdict on propositions you name. No
+command writes their records yet (issue #301). Write them by hand in the
+[record format](#record-format), check a copy of the sidecar with the new lines in
+it by the [validator](#validator), and only then append them.
 
-| Column | Content |
-|---|---|
-| 1 | the **full** proposition id, copied from the ledger |
-| 2 | the status, by the rules of the method below |
-| 3 | `evidence_ref` (may be empty only for `not_attempted`) |
-| 4 | notes (optional) |
-
-Save it as UTF-8 and turn it into records. The five settings of the first line
-hold for the whole file; `CHECKED_AT` is the day the check ran. `VALIDATOR` is
-the path of `validate-verification.py` in this plugin. The command needs `jq`.
-
-```bash
-METHOD=lean TOOL=lean VERSION=4.23.0 CHECKER='your name' CHECKED_AT=2026-12-21
-VERDICTS=verdicts.tsv
-RECORDS=manuscript/propositions/verification.jsonl
-LEDGER=manuscript/propositions/main.jsonl
-VALIDATOR=plugins/propositions/scripts/validate-verification.py
-STAGE=$(mktemp -d) &&
-iconv -f UTF-8 -t UTF-8 "$VERDICTS" > "$STAGE/verdicts.tsv" &&
-jq -Rnac --arg method "$METHOD" --arg tool "$TOOL" --arg version "$VERSION" \
-  --arg checker "$CHECKER" --arg date "$CHECKED_AT" '
-  [ inputs | rtrimstr("\r") | select(. != "") | . as $line | split("\t")
-    | if (length < 3 or length > 4) then error("not 3 or 4 columns: \($line | @json)")
-      elif (.[0] | test("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$") | not) then error("not a full proposition id: \($line | @json)")
-      elif (.[2] == "" and .[1] != "not_attempted") then error("a verdict with no evidence: \($line | @json)")
-      elif (.[1] == "not_attempted" and (.[3] // "") == "") then error("not_attempted with no reason: \($line | @json)")
-      else {prop_id: .[0], method: $method, status: .[1], checked_at: $date}
-        + (if .[2] == "" then {} else {evidence_ref: .[2]} end)
-        + {tool: {name: $tool, version: $version}, checker: $checker}
-        + (if (.[3] // "") == "" then {} else {notes: .[3]} end)
-      end ] | if length == 0 then error("no verdicts") else .[] end
-' "$STAGE/verdicts.tsv" > "$STAGE/new.jsonl" &&
-[ ! -L "$RECORDS" ] &&
-if [ -e "$RECORDS" ]; then cat "$RECORDS"; fi > "$STAGE/old.jsonl" &&
-{ [ -z "$(tail -c 1 "$STAGE/old.jsonl")" ] || echo; cat "$STAGE/new.jsonl"; } > "$STAGE/add.jsonl" &&
-cat "$STAGE/old.jsonl" "$STAGE/add.jsonl" > "$STAGE/all.jsonl" &&
-python3 "$VALIDATOR" --records "$STAGE/all.jsonl" --ledger "$LEDGER" &&
-if [ -e "$RECORDS" ] || [ -s "$STAGE/old.jsonl" ]; then cmp "$STAGE/old.jsonl" "$RECORDS"; fi &&
-cat "$STAGE/add.jsonl" >> "$RECORDS" &&
-rm -r "$STAGE" || { echo "stopped; the copies are in $STAGE" >&2; false; }
-```
-
-One bad line stops the whole file and nothing is written: a verdict on the
-wrong proposition is worse than a missing one. The records are validated in a
-copy, so an unknown id or status is also refused before `verification.jsonl`
-changes. A sidecar that is a symbolic link is refused, because it may belong to
-another manuscript.
-
-Do not write the sidecar from anywhere else while the command runs. It compares
-the file with its copy just before it appends, but it takes no lock. When the
-command stops, it prints the folder with its copies; if the append itself failed
-(a full disk), `old.jsonl` there is the sidecar as it was. For `human`, `TOOL`
-can be `none` and `VERSION` empty.
-
-The command writes none of the fields from `read_at` on. Its records therefore go by
-rule 4 of [Which verdict counts](#which-verdict-counts): only the latest one of a
-method counts, and nothing shows which version of the proposition was checked. A
-record of a method that does no reading of the proofread walk, such as `lean`, has
-no `covers`; its `inputs` name the proposition whose statement was checked, and
-`supersedes` the record it replaces. Add them by hand, as the `reader` of a
-`cross_model` record that is [a second reading](#a-second-reading). [A judgement
-on a warning](#a-judgement-on-a-warning) is not written with this command.
-
-`evidence_ref` is only checked for presence.
+- `evidence_ref` is only checked for presence, so look yourself that what it names
+  is there.
+- `checked_at` is the day the check ran, `tool` is what ran it, and `checker` who
+  says so.
+- `inputs` name the proposition whose statement was checked, with
+  [its digest](#inputs). Without them nothing shows which version was checked, and a
+  later record of the same method hides an earlier one, by rule 4 of
+  [Which verdict counts](#which-verdict-counts). To replace an earlier verdict,
+  name it in `supersedes`.
+- A record of a method that does no reading of the proofread walk, such as `lean`,
+  has no `covers`.
+- Give one verdict of a method on a proposition for one run. When the parts of a
+  proposition came out differently, that is one `partial`, or one `refuted`, by the
+  rules below.
 
 Four rules hold for every method:
 
@@ -527,7 +479,7 @@ Four rules hold for every method:
   a proof, does not. A run that ended without an answer is `unresolved`.
 - **`not_attempted` is a decision, not a gap.** Use it when whoever ran the
   check says that this proposition was left out on purpose, and put the reason
-  in the notes. A proposition nobody considered gets no line.
+  in the notes. A proposition nobody considered gets no record.
 
 In the tables below, read the rows from the top: the first one that fits gives
 the status.
@@ -543,7 +495,7 @@ the project and read `#print axioms <constant>`.
 | `unresolved` | `sorryAx` is listed, the constant does not build, or it proves the negation from an axiom other than `propext`, `Classical.choice` and `Quot.sound` |
 | `refuted` | the constant proves the negation of the proposition |
 | `partial` | the statement is weaker or has an extra hypothesis, or an axiom other than those three is listed; the notes say which |
-| `supported` | the statement says what the proposition says |
+| `supported` | the statement says what the proposition says, or something stronger that implies it |
 
 The axiom that `native_decide` adds is one of the others. Its name depends on the
 Lean version (`Lean.ofReduceBool`, or `<constant>._native.native_decide.ax_…`),
@@ -552,7 +504,7 @@ so go by the three names in the first row, not by a name to look for.
 `evidence_ref` is the file and the constant with its namespace, such as
 `proofs/lean4/Proofs/FixedPoint.lean:FixedPoint.unique_fixed_point`. Lean checks
 the proof. That the statement says what the proposition says is a reading, so
-put who compared them in `CHECKER`.
+put who compared them in `checker`.
 
 #### exact_certificate
 
@@ -593,13 +545,16 @@ argument instead of deriving one.
 | `partial` | it derived some of the assertions, or needed a premise the proposition does not cite; the notes say which |
 | `unresolved` | anything else: it did not finish, its derivation has a gap, or its counterexample fails |
 
-`evidence_ref` is the saved reply. `TOOL` and `VERSION` are the model.
+`evidence_ref` is the saved reply. `reader.model` is the model, by the identifier its
+API has: `tool` is not compared with the model of [the first reading](#a-second-reading).
 
 #### human
 
-The reviewer knows the subject of the propositions; the author checking their
-own text is `proofread`. Record only the propositions the reviewer spoke about. Silence about a
-proposition gets no line; a reviewer who says "I did not check this one" gives
+The reviewer knows the subject of the propositions. An author who reads their own
+text does a `proofread`; only [a judgement on a warning](#a-judgement-on-a-warning),
+which is no verdict on the proposition's truth, is `human` whoever the person is.
+Record only the propositions the reviewer spoke about. Silence about a
+proposition gets no record; a reviewer who says "I did not check this one" gives
 `not_attempted`.
 
 | Status | When |
@@ -610,4 +565,4 @@ proposition gets no line; a reviewer who says "I did not check this one" gives
 | `unresolved` | the reviewer read it and could not decide, or calls it false without saying why |
 
 `evidence_ref` is where the reviewer wrote it: a file, a dated note, a review
-report. `CHECKER` is the reviewer.
+report. `checker` is the reviewer.
