@@ -103,7 +103,7 @@ public enum WriteParagraph {
 
     static func prepare(ledger: URL, main: URL, structure: URL, discourse: URL, stage: URL,
                         heading: Bool = false, outline: (directory: URL, paragraph: String)? = nil,
-                        rewrite: URL? = nil) throws -> (Manifest, [String]) {
+                        rewrite: URL? = nil, preview: Bool = false) throws -> (Manifest, [String]) {
         let fm = FileManager.default
         var isDirectory: ObjCBool = false
         if fm.fileExists(atPath: stage.path, isDirectory: &isDirectory) {
@@ -139,15 +139,14 @@ public enum WriteParagraph {
             }
         }
         let outlineDirectory = outline?.directory ?? rewrite
-        let outlineBytes = try outlineDirectory.map { try WriteFromOutline.read($0) }
+        let outlineBytes = try outlineDirectory.map { try WriteFromOutline.read($0, preview: preview) }
         var plan = try outline.map { try WriteFromOutline.gate(directory: $0.directory, paragraph: $0.paragraph, bytes: outlineBytes!) }
-        var rewritePlan = try rewrite.map { try WriteRewrite.gate(directory: $0, bytes: outlineBytes!) }
+        var rewritePlan = try rewrite.map { try WriteRewrite.gate(directory: $0, bytes: outlineBytes!, preview: preview) }
         // When article.json names destinations, the files given have to be the document the text goes to (issue 120).
         // What is true of the whole article: beside the outline when the run has one, else beside the ledger. Read once.
         let articleFound = try Article.read(in: outlineDirectory ?? ledger.deletingLastPathComponent())
         if let directory = outlineDirectory, let article = articleFound?.article, let destinations = article.destinations {
-            let text = outlineBytes!.map { String(decoding: $0, as: UTF8.self) }
-            let sections = OutlineLength.sections(Outline(sections: text[0], paragraphs: text[1], approvals: text[2]))
+            let sections = OutlineLength.sections(Outline(files: outlineBytes!))
             let given = article.parts(tex: main, jsonl: ledger, directory: directory)
             if let current = plan {
                 let part = sections.first { WriteFromOutline.same($0.id, current.section) }?.part ?? "main"
@@ -169,7 +168,7 @@ public enum WriteParagraph {
                 rewritePlan?.parts = given
             }
         }
-        let key = rewrite != nil ? nil : last?.file.flatMap { $0 == "main.tex" ? nil : ReadingOrder.normalise($0) }
+        let key = rewrite != nil ? nil : last.flatMap { order.name(of: $0.file) }.flatMap { $0 == "main.tex" ? nil : $0 }
         let fileName = key ?? "main.tex"
         var tree: [(name: String, relative: String, url: URL)] = []
         for (index, name) in order.files.enumerated() {
@@ -224,11 +223,10 @@ public enum WriteParagraph {
         }
         var unreadNotes: [String] = []
         if let bytes = outlineBytes {
-            let text = bytes.map { String(decoding: $0, as: UTF8.self) }
-            unreadNotes = WriteFromOutline.unreadNotes(Outline(sections: text[0], paragraphs: text[1], approvals: text[2]), only: plan?.section)
+            unreadNotes = WriteFromOutline.unreadNotes(Outline(files: bytes), only: plan?.section)
         }
         let notes = unreadNotes + retired.compactMap { item -> String? in
-            let name = item.file.flatMap { $0 == "main.tex" ? nil : ReadingOrder.normalise($0) } ?? "main.tex"
+            let name = order.name(of: item.file) ?? item.file ?? "main.tex"
             guard rewrite == nil, name == fileName, item.line > end else { return nil }
             return "[warn] a retired proposition is located at \(CiteOrder.visible(name)):L\(item.line), after the new paragraph: its location will no longer name its old lines"
         }
@@ -276,11 +274,13 @@ public enum WriteParagraph {
             articleInput = input
         }
         if let directory = outlineDirectory {
-            // The outline is read, not written: its three files have to stay as they are.
+            // The outline is read, not written: its files have to stay as they are.
             let outlineDir = stage.appendingPathComponent("outline")
             try fm.createDirectory(at: outlineDir, withIntermediateDirectories: true)
             for (name, data) in zip(WriteFromOutline.files, outlineBytes!) {
                 let original = directory.appendingPathComponent(name)
+                // A preview of an outline that was never approved: there is no such file to record.
+                if preview, name == Outline.approvalFile, try WriteFromOutline.absent(original) { continue }
                 let copy = outlineDir.appendingPathComponent(name)
                 try create(data, at: copy)
                 inputs.append(Input(original: original.path, staged: copy.path, hash: sha256(data)))
@@ -354,17 +354,27 @@ public enum WriteParagraph {
         var banned: [Article.Banned] = []
         var articleProblem: String?
         var article: Article?
+        /// The ledger and its staged copy: their paths, and the files that were read there.
+        var thisLedger = ReviseLedger.OtherLedgers.Itself()
+        /// Whether the volume of the staged manuscript ignores letter case, asked when the files are read.
+        var ignoresCase = false
     }
 
     static func load(_ manifest: Manifest) throws -> Payload {
+        var thisLedger = ReviseLedger.OtherLedgers.Itself()
+        for path in [manifest.originals["ledger"]!, manifest.staged["ledger"]!] { thisLedger.add(URL(fileURLWithPath: path)) }
+        let stagedDirectory = URL(fileURLWithPath: manifest.stagedMain).deletingLastPathComponent().resolvingSymlinksInPath()
+        let ignoresCase = (try? stagedDirectory.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]))?
+            .volumeSupportsCaseSensitiveNames == false
         var originals: [String: LedgerOrder.Snapshot] = [:]
         var staged: [String: Data] = [:]
         for role in roles {
             originals[role] = try snapshot(manifest.originals[role]!)
-            guard let data = LedgerOrder.read(URL(fileURLWithPath: manifest.staged[role]!))?.data else {
+            guard let copy = LedgerOrder.read(URL(fileURLWithPath: manifest.staged[role]!)) else {
                 throw Failure(message: "the staged \(role), \(CiteOrder.visible(manifest.staged[role]!)), cannot be read; nothing was written")
             }
-            staged[role] = data
+            staged[role] = copy.data
+            if role == "ledger" { thisLedger.add(originals[role]!); thisLedger.add(copy) }
         }
         var changed: [String] = []
         for input in manifest.inputs {
@@ -373,7 +383,7 @@ public enum WriteParagraph {
             if original != input.hash { changed.append("\(CiteOrder.visible(input.original)) changed after prepare") }
             if copy != input.hash { changed.append("its copy \(CiteOrder.visible(input.staged)) was changed; only the four files are written") }
         }
-        var payload = Payload(originals: originals, staged: staged, changedInputs: changed)
+        var payload = Payload(originals: originals, staged: staged, changedInputs: changed, thisLedger: thisLedger, ignoresCase: ignoresCase)
         for file in manifest.rewriteFiles ?? [] {
             payload.rewriteOriginals[file.original] = try snapshot(file.original)
             guard let data = LedgerOrder.read(URL(fileURLWithPath: file.staged))?.data else {
@@ -399,13 +409,15 @@ public enum WriteParagraph {
         if let plan = manifest.rewrite {
             let directory = URL(fileURLWithPath: plan.directory)
             do {
-                let bytes = try WriteFromOutline.read(directory)
+                let isPreview = plan.preview == true
+                let bytes = try WriteFromOutline.read(directory, preview: isPreview)
                 // The bytes judged are the bytes recorded at prepare.
                 for (name, data) in zip(WriteFromOutline.files, bytes) {
                     let recorded = manifest.inputs.first { $0.original == directory.appendingPathComponent(name).path }
+                    if isPreview, recorded == nil, name == Outline.approvalFile, data.isEmpty { continue }
                     guard recorded?.hash == sha256(data) else { throw Failure(message: "\(name) is not as prepare recorded it") }
                 }
-                _ = try WriteRewrite.gate(directory: directory, bytes: bytes)
+                _ = try WriteRewrite.gate(directory: directory, bytes: bytes, preview: isPreview)
                 // The parts of the document rewritten are those the destinations give for its files, as at prepare.
                 let parts = payload.article?.destinations == nil ? nil
                     : payload.article?.parts(tex: URL(fileURLWithPath: manifest.originals["manuscript"]!),
@@ -413,8 +425,7 @@ public enum WriteParagraph {
                 guard parts == plan.parts, parts?.isEmpty != true else {
                     throw Failure(message: "write.json does not name the parts \(Article.fileName) gives for the files of this rewrite; prepare again")
                 }
-                let text = bytes.map { String(decoding: $0, as: UTF8.self) }
-                payload.outline = Outline(sections: text[0], paragraphs: text[1], approvals: text[2])
+                payload.outline = Outline(files: bytes)
             } catch {
                 payload.outlineProblem = (error as? Failure)?.message ?? "the outline cannot be read"
             }
@@ -433,6 +444,13 @@ public enum WriteParagraph {
         var heading: String?
         /// The id of the first proposition added to the ledger.
         var firstNew: String?
+        var preview: Preview?
+    }
+
+    /// Of a preview: the number of live propositions, and a line for each whose text is not in it.
+    struct Preview {
+        let live: Int
+        let missing: [String]
     }
 
     /// A line that is one sectioning command and nothing else: `\part`, `\chapter`, `\section`,
@@ -558,7 +576,9 @@ public enum WriteParagraph {
                 let rows = (try? ReviseLedger.lines(payload.staged["ledger"]!)) ?? []
                 let live = rows.filter { WriteFromOutline.same($0.id, first) && !$0.isRetired }
                 let all = rows.filter { WriteFromOutline.same($0.id, first) }
-                let file = live.first?.location.map { ($0.file.flatMap { $0 == "main.tex" ? nil : ReadingOrder.normalise($0) }) ?? "main.tex" }
+                // The file by the name the tree gives it: a location may write it in another letter case (issue 154).
+                let order = try? ReadingOrder(mainFile: URL(fileURLWithPath: manifest.stagedMain))
+                let file = live.first?.location.map { order?.name(of: $0.file) ?? $0.file.map(ReadingOrder.normalise) ?? "main.tex" }
                 let start = live.first?.location?.start ?? 0
                 if live.count != 1 || all.count != 1 {
                     report.problems.append("the first proposition added, \(CiteOrder.visible(first)), is not exactly one live proposition of the staged ledger")
@@ -571,9 +591,12 @@ public enum WriteParagraph {
         }
         if let plan = manifest.outline {
             // What the paragraph opens and discharges has to be what its outline record plans (issue 116).
-            let source = URL(fileURLWithPath: plan.directory).appendingPathComponent(Outline.paragraphFile).path
-            let copy = manifest.inputs.first { $0.original == source }.flatMap { LedgerOrder.read(URL(fileURLWithPath: $0.staged))?.data }
-            let records = copy.map(OutlineCommitments.objects) ?? []
+            func copy(_ name: String) -> Data? {
+                let source = URL(fileURLWithPath: plan.directory).appendingPathComponent(name).path
+                return manifest.inputs.first { $0.original == source }.flatMap { LedgerOrder.read(URL(fileURLWithPath: $0.staged))?.data }
+            }
+            let groups = OutlineChoices(copy(Outline.choiceFile).map(Outline.lines(of:)) ?? [])
+            let records = (copy(Outline.paragraphFile).map(OutlineCommitments.objects) ?? []).filter { !groups.isOut($0["id"]?.string) }
             let record = records.first { WriteFromOutline.same($0["id"]?.string, plan.paragraph) }
             let added = ["ledger", "discourse"].map { role in
                 (addedLines(payload.originals[role]!.data, payload.staged[role]!) ?? []).compactMap { try? JSONValue.parse($0) }
@@ -599,20 +622,52 @@ public enum WriteParagraph {
         return report
     }
 
-    /// The text of a staged file of the tree, from the bytes `load` read; any other file from disk.
-    static func stagedReader(_ manifest: Manifest, _ payload: Payload) -> (URL) -> String? {
-        func key(_ path: String) -> String { URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path }
-        var bytes: [String: Data] = [key(manifest.stagedMain): payload.staged["manuscript"]!]
-        for file in manifest.rewriteFiles ?? [] { if let data = payload.rewriteStaged[file.original] { bytes[key(file.staged)] = data } }
-        return { url in
-            if let data = bytes[url.resolvingSymlinksInPath().standardizedFileURL.path] { return String(data: data, encoding: .utf8) }
-            return try? String(contentsOf: url, encoding: .utf8)
+    /// The staged tree as `load` read it: a staged file is the file at the path the manifest gives it,
+    /// whatever stands at that path now, and its text is the bytes `commit` writes. On a volume that ignores
+    /// letter case that path in another letter case names it too (issue 242), and nothing wider: `ß` is
+    /// not `ss`. Any other file is looked up on disk, only to name it.
+    static func stagedSource(_ manifest: Manifest, _ payload: Payload) -> TreeSource {
+        /// The path as it is written, without asking the disk.
+        @Sendable func written(_ url: URL) -> String { "/" + ReadingOrder.normalise(url.path) }
+        let main = URL(fileURLWithPath: manifest.stagedMain)
+        var bytes = [written(main): payload.staged["manuscript"]!]
+        for file in manifest.rewriteFiles ?? [] {
+            if let data = payload.rewriteStaged[file.original] { bytes[written(URL(fileURLWithPath: file.staged))] = data }
         }
+        let paths = Array(bytes.keys), read = bytes, ignoresCase = payload.ignoresCase
+        /// The staged file a path names, or `nil`.
+        @Sendable func staged(_ url: URL) -> String? {
+            let path = written(url)
+            return paths.first { $0 == path }
+                ?? (ignoresCase ? paths.first { $0.lowercased() == path.lowercased() } : nil)
+        }
+        let root = written(main.deletingLastPathComponent())
+        let disk = TreeSource.disk
+        return TreeSource(place: { url in
+            if let path = staged(url) { return URL(fileURLWithPath: path) }
+            // Another spelling of a file of the stage is brought back under the root as it is written.
+            let real = disk.place(url).path, realRoot = disk.place(URL(fileURLWithPath: root)).path + "/"
+            return URL(fileURLWithPath: real.hasPrefix(realRoot) ? root + "/" + real.dropFirst(realRoot.count) : real)
+        }, exists: { staged($0) != nil || disk.exists($0) }, read: { url in
+            if let path = staged(url) { return String(data: read[path]!, encoding: .utf8) }
+            return disk.read(url)
+        }, named: { path in
+            // No link is followed at the path of a staged file, whose name keeps the letters it is written in.
+            let plain = "/" + ReadingOrder.normalise(path)
+            if staged(URL(fileURLWithPath: plain)) != nil { return plain }
+            let real = disk.named(path), realRoot = disk.named(root) + "/"
+            return real.hasPrefix(realRoot) ? root + "/" + real.dropFirst(realRoot.count) : real
+        }, oneFile: { a, b in
+            if let one = staged(a), let other = staged(b) { return one == other }
+            return TreeSource.disk.oneFile(a, b)
+        })
     }
 
     /// The check of a rewrite: every file of the tree may change (and has to be UTF-8); the ledger
     /// keeps every proposition (see `WriteRewrite.ledger`); the sidecars are JSON and left to the
     /// structure validator; `outline-map.jsonl` lists every paragraph record of the outline.
+    /// Of a preview (issue 134) only what the author reads is checked, the staged tree; the ledger and
+    /// the sidecars are not brought up for it, and `outline-map.jsonl` is not asked for.
     static func rewriteCheck(_ manifest: Manifest, _ payload: Payload) -> Report {
         var report = Report()
         report.problems += payload.changedInputs
@@ -628,9 +683,9 @@ public enum WriteParagraph {
             + (manifest.rewriteFiles ?? []).map { $0.staged.hasPrefix(stagedRoot) ? String($0.staged.dropFirst(stagedRoot.count)) : $0.staged })
         // Every check below reads the staged bytes `load` read once, the bytes `commit` writes
         // (issue 131); a file prepare did not copy is read from disk only to name it.
-        let read = stagedReader(manifest, payload)
-        if let order = try? ReadingOrder(mainFile: URL(fileURLWithPath: manifest.stagedMain), read: read) {
-            for name in order.files where !prepared.contains(name) {
+        let source = stagedSource(manifest, payload)
+        if let order = try? ReadingOrder(mainFile: URL(fileURLWithPath: manifest.stagedMain), source: source) {
+            for name in order.files where !prepared.contains(where: { order.isOneFile($0, name) }) {
                 report.problems.append("the staged manuscript includes \(CiteOrder.visible(name)), which prepare did not copy: a rewrite cannot add a file to the input tree")
             }
         } else {
@@ -644,11 +699,22 @@ public enum WriteParagraph {
             guard let text = String(data: data, encoding: .utf8) else { continue }
             report.problems += Phrasing.occurrences(in: LatexLine.splitLines(text), file: name, banned: payload.banned)
         }
+        report.inserted = (payload.staged["manuscript"]! != payload.originals["manuscript"]!.data ? 1 : 0)
+            + payload.rewriteStaged.filter { payload.rewriteOriginals[$0.key]?.data != $0.value }.count
+        if manifest.rewrite?.preview == true {
+            // A copy that the staged manuscript no longer includes is not part of what the author reads.
+            let order = try? ReadingOrder(mainFile: URL(fileURLWithPath: manifest.stagedMain), source: source)
+            let read = tree.enumerated().filter { item in
+                item.offset == 0 || order?.files.contains { order!.isOneFile($0, item.element.0) } ?? true
+            }.map(\.element)
+            previewCheck(manifest, payload, tree: read, into: &report)
+            return report
+        }
         let ledger = WriteRewrite.ledger(old: payload.originals["ledger"]!.data, new: payload.staged["ledger"]!)
         report.problems += ledger.problems
-        report.problems += WriteRewrite.otherLedgers(old: payload.originals["ledger"]!.data, new: payload.staged["ledger"]!,
+        report.problems += WriteRewrite.replacements(old: payload.originals["ledger"]!.data, new: payload.staged["ledger"]!,
                                                      ledger: URL(fileURLWithPath: manifest.originals["ledger"]!),
-                                                     staged: URL(fileURLWithPath: manifest.staged["ledger"]!))
+                                                     itself: payload.thisLedger)
         report.newPropositions = ledger.added.count
         report.firstNew = ledger.added.first
         if String(data: payload.staged["discourse"]!, encoding: .utf8) == nil || (try? ReviseLedger.lines(payload.staged["discourse"]!)) == nil {
@@ -663,17 +729,39 @@ public enum WriteParagraph {
             report.problems += map.problems
             report.newRecords = map.records.count
             mapped = map.records.map(\.1)
-            report.problems += WriteRewrite.commitments(records: map.records, outline: outline, stagedMain: URL(fileURLWithPath: manifest.stagedMain), read: read,
+            report.problems += WriteRewrite.commitments(records: map.records, outline: outline, stagedMain: URL(fileURLWithPath: manifest.stagedMain), source: source,
                                                          ledger: payload.staged["ledger"]!, discourse: payload.staged["discourse"]!)
         } else {
             report.problems.append(payload.outlineProblem ?? "the outline cannot be read")
         }
-        report.problems += WriteRewrite.locations(stagedMain: URL(fileURLWithPath: manifest.stagedMain), read: read,
+        report.problems += WriteRewrite.locations(stagedMain: URL(fileURLWithPath: manifest.stagedMain), source: source,
                                                    ledger: payload.staged["ledger"]!, mapped: mapped)
-        let changed = (payload.staged["manuscript"]! != payload.originals["manuscript"]!.data ? 1 : 0)
-            + payload.rewriteStaged.filter { payload.rewriteOriginals[$0.key]?.data != $0.value }.count
-        report.inserted = changed
         return report
+    }
+
+    /// Which propositions the preview no longer says word for word, against the ledger as it is.
+    private static func previewCheck(_ manifest: Manifest, _ payload: Payload, tree: [(String, Data)], into report: inout Report) {
+        if let problem = payload.outlineProblem { report.problems.append(problem) }
+        // The preview is of the manuscript as it was at prepare: a change since then is not in it.
+        for role in ["manuscript", "ledger"] where sha256(payload.originals[role]!.data) != manifest.hashes[role] {
+            report.problems.append("\(CiteOrder.visible(manifest.originals[role]!)) changed after prepare: the preview is of the text before")
+        }
+        for file in manifest.rewriteFiles ?? [] where sha256(payload.rewriteOriginals[file.original]!.data) != file.hash {
+            report.problems.append("\(CiteOrder.visible(file.original)) changed after prepare: the preview is of the text before")
+        }
+        func files(_ parts: [(String, Data)]) -> [Revise.ManuscriptFile] {
+            parts.map { Revise.ManuscriptFile(name: $0.0, content: String(decoding: $0.1, as: UTF8.self)) }
+        }
+        let originals = [("main.tex", payload.originals["manuscript"]!.data)] + (manifest.rewriteFiles ?? []).map { ($0.original, payload.rewriteOriginals[$0.original]!.data) }
+        do {
+            let found = try WriteRewrite.missing(ledger: payload.originals["ledger"]!.data, original: files(originals), staged: files(tree))
+            report.preview = Preview(live: found.live, missing: found.rows.map { row in
+                "not in the preview\t\(CiteOrder.visible(row.id))\t\(row.location.isEmpty ? "-" : CiteOrder.visible(row.location))\t\(CiteOrder.visible(row.text))"
+                    + (row.known ? "" : "\t(the manuscript does not have it word for word either)")
+            })
+        } catch {
+            report.problems.append((error as? Revise.Failure)?.message ?? "the ledger could not be read")
+        }
     }
 
     // MARK: commit
@@ -682,6 +770,9 @@ public enum WriteParagraph {
     /// reports a problem, keeps a copy of each original in a new `backup/`, then writes the
     /// checked bytes in the order manuscript, ledger, discourse, structure.
     static func commit(_ manifest: Manifest, stage: URL) throws -> [String] {
+        guard manifest.rewrite?.preview != true else {
+            throw Failure(message: "this is a preview: nothing is written from it. Approve the outline, then prepare --rewrite without --preview")
+        }
         let payload = try load(manifest)
         for role in roles where sha256(payload.originals[role]!.data) != manifest.hashes[role] {
             throw Failure(message: "\(CiteOrder.visible(manifest.originals[role]!)) changed after prepare; nothing was written. Prepare again")
@@ -788,7 +879,8 @@ public enum WriteParagraphRun {
 
     public static func prepare(jsonl: String, tex: String, structure: String, discourse: String, stage: String,
                                heading: Bool = false, outline: String? = nil, outlineParagraph: String? = nil,
-                               rewrite: Bool = false, workingDirectory: URL) -> CommandResult {
+                               rewrite: Bool = false, preview: Bool = false, workingDirectory: URL) -> CommandResult {
+        guard !preview || rewrite else { return CommandResult(stderr: ["error: --preview goes with --rewrite"], exitCode: 2) }
         if rewrite {
             guard outline != nil, outlineParagraph == nil, !heading else {
                 return CommandResult(stderr: ["error: --rewrite takes --outline, and neither --outline-paragraph nor --heading"], exitCode: 2)
@@ -802,8 +894,9 @@ public enum WriteParagraphRun {
                 structure: resolve(structure, workingDirectory), discourse: resolve(discourse, workingDirectory),
                 stage: resolve(stage, workingDirectory), heading: heading,
                 outline: rewrite ? nil : outline.map { (resolve($0, workingDirectory), outlineParagraph!) },
-                rewrite: rewrite ? outline.map { resolve($0, workingDirectory) } : nil)
-            let first = manifest.rewrite != nil
+                rewrite: rewrite ? outline.map { resolve($0, workingDirectory) } : nil, preview: preview)
+            let first = preview ? "preview: every file of the input tree may change in the copies; nothing is written back, and the outline was not asked to be approved"
+                : manifest.rewrite != nil
                 ? "rewrite: every file of the input tree may change; list the outline records in \(CiteOrder.visible(resolve(stage, workingDirectory).appendingPathComponent(WriteRewrite.mapFile).path))"
                 : "the new paragraph goes after line \(manifest.after) of \(CiteOrder.visible(manifest.file))"
             return CommandResult(stdout: [
@@ -825,6 +918,11 @@ public enum WriteParagraphRun {
             let report = WriteParagraph.check(manifest, try WriteParagraph.load(manifest))
             var out = report.problems
             if let heading = report.heading { out.append("heading: \(heading)") }
+            if let preview = report.preview {
+                out += preview.missing
+                out.append("preview: \(report.inserted) file(s) changed, \(preview.missing.count) of \(preview.live) live proposition(s) not in it word for word")
+            }
+            if manifest.rewrite?.preview == true { return CommandResult(stdout: out, exitCode: report.problems.isEmpty ? 0 : 1) }
             if manifest.rewrite != nil {
                 out.append("rewrite: \(report.inserted) file(s) changed, \(report.newPropositions) new proposition(s), \(report.newRecords) outline record(s) listed")
                 return CommandResult(stdout: out, exitCode: report.problems.isEmpty ? 0 : 1)
