@@ -123,7 +123,7 @@ extension LedgerValidator {
                       "a location of one line passes when the text starts at most \(LedgerValidator.startTolerance) lines from it"]
         let filesByKey = Dictionary(uniqueKeysWithValues: input.files.indices.dropFirst().map { (JSONKey(input.files[$0].key!), $0) })
         let hasPrefixes = schema(isAtLeast: [1, 6])
-        let absentIDs = Set(expectedAbsent.map { rows[$0].key })
+        let absentIDs = self.absentIDs
         // The text from a line on, normalized: the same windows serve every proposition near them.
         var windows = input.files.map { [MatchText.Bytes?](repeating: nil, count: $0.lines.count) }
         var drifted: [Finding] = [], unanchored: [Finding] = [], failed = 0

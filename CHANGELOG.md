@@ -301,6 +301,11 @@ history and the issues they name.
 
 ### Fixed
 
+- R1.5 no longer counts a proposition that R1 reports as expected-absent (retired as `line_comment` or
+  `removed`, and its text gone) towards the coverage of a section, in `validate-propositions.py` and in
+  `propositions validate ledger` alike (#19). A section whose only propositions are such ones is now
+  reported as having no coverage. R1.5 still only warns, so the exit code changes only under `--strict`:
+  a ledger with such a section passed before and fails now. The set is the one R13 already skips.
 - `validate-propositions.py` reports a `_meta.json` that is valid JSON but whose top level is not an
   object (for example `[]`) as a parse error that names the file, and ends with exit code 2. It used
   to end in a `TypeError` traceback with exit code 1, the code for a rule that reported an error

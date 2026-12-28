@@ -369,7 +369,8 @@ def _r15_prop_key(loc, sub_keys, main_name):
     return key, start, end
 
 
-def check_surjective_coverage(props, corpus, main_name=None):
+def check_surjective_coverage(props, corpus, main_name=None,
+                              expected_absent_ids=frozenset()):
     """R1.5 surjective coverage at top-level section granularity.
 
     Find every top-level section command; for each section check that at least
@@ -399,6 +400,11 @@ def check_surjective_coverage(props, corpus, main_name=None):
         \\section[short]{Title}       optional short title
         \\section*[short]{Title}      both forms combined
 
+    A prop whose id is in ``expected_absent_ids`` covers nothing (#19): R1
+    confirmed that its passage is no longer in the paper (retired as
+    ``line_comment`` / ``removed``), so a section whose only props are such
+    props has nothing live extracted from it. This is the set R13 skips.
+
     Returns (errors, warnings) where errors is always empty in Phase 1.
     """
     if isinstance(corpus, str):
@@ -411,6 +417,8 @@ def check_surjective_coverage(props, corpus, main_name=None):
         parsed = _r15_prop_key(p.get("location") or "", sub_keys, main_name)
         if parsed is None:
             continue
+        if p.get("id") in expected_absent_ids:
+            continue  # disabled passage: nothing live to cover a section (#19)
         key, p_start, p_end = parsed
         spans.setdefault(key, []).append((p_start, p_end))
     for key, ranges in spans.items():
@@ -1564,7 +1572,10 @@ def main():
     all_warnings.extend([("R1", *w) for w in iso_warnings])
 
     # R1.5 surjective coverage at top-level section granularity
-    surj_errors, surj_warnings = check_surjective_coverage(props, corpus, main_name=tex_path.name)
+    surj_errors, surj_warnings = check_surjective_coverage(
+        props, corpus, main_name=tex_path.name,
+        expected_absent_ids=frozenset(pid for pid, _ in iso_retired),
+    )
     if surj_errors:
         all_errors.extend([("R1.5", *e) for e in surj_errors])
     elif surj_warnings:
