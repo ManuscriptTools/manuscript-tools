@@ -14,8 +14,6 @@ description: >-
   (/propositions:prop-proofread), or prose clarity (/propositions:prop-clarify).
 allowed-tools:
   - Read
-  - Write
-  - Edit
   - Bash
   - AskUserQuestion
 ---
@@ -43,7 +41,7 @@ every piece of source text is in some prop. That gap is why the coverage check e
 ## Resolve scripts and paths
 
 ```bash
-PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(ls -d "$HOME"/.claude/plugins/cache/propositions-projects/propositions/*/ 2>/dev/null | sort -V | tail -1)}"
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 SCRIPTS="$PLUGIN_ROOT/scripts"
 VALIDATOR="$SCRIPTS/validate-propositions.py"
 ASSIGN="$SCRIPTS/assign-prop-ids.py"
@@ -55,10 +53,22 @@ Then establish, from the user's request or by asking once (AskUserQuestion, all 
 
 - `LEDGER` — the ledger directory holding `main.jsonl` and `_meta.json` (conventionally `manuscript/propositions/`).
 - `MAIN` — the manuscript's main `.tex` file.
-- `FILE`, `A`, `B` — the file that holds the passage and its inclusive line range (set the
-  shell variables `A` and `B` to the first and last line). For a single-file manuscript
-  `FILE` is `MAIN`. If the user names a section or theorem instead of
-  lines, find the lines with `grep -n` and state the range you will use.
+- `FILE`, `A`, `B` — the file that holds the passage and its inclusive line range (the first and
+  the last line). For a single-file manuscript `FILE` is `MAIN`. If the user names a section or
+  theorem instead of lines, find the lines with `grep -n` and state the range you will use.
+
+Each Bash call is a new shell: begin every call below with the block above and these lines, with
+the values written out (a `'` inside one as `'\''`), and with the `STAGE=` line that Step 5 prints
+once it has run. Do not run Step 5's first line again to get the path back: it makes a new, empty
+directory.
+
+```bash
+LEDGER='<ledger directory>'
+MAIN='<main .tex file>'
+FILE='<file that holds the passage>'
+A='<first line>'
+B='<last line>'
+```
 
 If `LEDGER` has no `_meta.json`, the manuscript has not been onboarded: stop and point to
 `/propositions:prop-onboard`, which scaffolds the ledger.
@@ -66,8 +76,10 @@ If `LEDGER` has no `_meta.json`, the manuscript has not been onboarded: stop and
 ## Step 1 — Read the profile, load exactly one reference
 
 ```bash
-PROFILE=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('profile','default'))" "$LEDGER/_meta.json")
+python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('profile','default'))" "$LEDGER/_meta.json"
 ```
+
+It prints the profile:
 
 - `default` (or no `profile` field) → read [`references/math.md`](references/math.md).
 - `empirical` → read [`references/empirical.md`](references/empirical.md).
@@ -130,7 +142,7 @@ usually have none — skip this step when grep finds nothing.
 ## Step 5 — Extract into staging with temporary ids
 
 ```bash
-STAGE=$(mktemp -d)/extract && mkdir -p "$STAGE"
+STAGE=$(mktemp -d)/extract && mkdir -p "$STAGE" && echo "STAGE=$STAGE"
 sed -n "${A},${B}p" "$FILE" > "$STAGE/source.txt"   # copy text from here, never retype it
 ```
 
@@ -138,6 +150,7 @@ Write `$STAGE/new.jsonl`, one proposition per line, in reading order:
 
 - `text` — copied character for character from the source, LaTeX included (`\%`, `\citep{...}`,
   `$...$`). Retyping is how paraphrase creeps in; R1 will catch it, but copying avoids the loop.
+  Leave out only a line that is all comment inside the unit (`SCHEMA.md`, field `text`).
 - `location` — `L<a>` or `L<a>-L<b>` for the main file; `<relpath>.tex:L<a>[-L<b>]` for a file
   under the main file's directory (schema v1.6+). Use the line where the unit starts.
 - `id` — `tmp:<label>` (letters, digits, `_`, `-`), unique within the batch.
@@ -170,9 +183,14 @@ python3 "$COVERAGE" --tex "$FILE" --lines "$A-$B" --jsonl "$STAGE/new.ids.jsonl"
 - `WARNING <id>: … equally near …` — the same text occurs twice; give the prop the `location`
   of the occurrence it means.
 - `excluded table/figure Lx-Ly` — floats are not extracted by this skill; say so in the report.
+- `excluded step heading Lx-Lx: …` — a heading of a step of a proof. When the line states a claim and
+  not the name of the step, extract it as a proposition.
 
-Exactly five structures are excluded and never reported: comments, `\label{...}`, sectioning
-commands with their titles, `\begin`/`\end` markers, and table/figure floats. Anything else
+Exactly seven structures are excluded and never reported as uncovered: comments, `\label{...}`, sectioning
+commands with their titles, `\begin`/`\end` markers, table/figure floats,
+`\addcontentsline` with its three arguments, and the step headings of a proof: a line inside
+`proof` that begins a paragraph and holds only `\emph{...}` or `\textit{...}` ending in a period
+or a colon. Anything else
 that is uncovered is either extracted or explicitly accepted.
 
 ## Step 8 — Curation with the user

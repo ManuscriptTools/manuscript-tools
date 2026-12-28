@@ -10,6 +10,8 @@ public struct LedgerProposition: Equatable, Sendable {
     public let retired: Bool
     /// The 1-based line of the ledger file the proposition was read from.
     public let ledgerLine: Int
+    /// Whether `cites` is there and is not a list of strings, so that it could not be read.
+    var citesUnreadable = false
 }
 
 /// A ledger read line by line. Lines that could not be read are reported, never guessed at.
@@ -17,15 +19,19 @@ public struct Ledger: Sendable {
     public let propositions: [LedgerProposition]
     /// One message per ledger line that is not a JSON object with a string `id`.
     public let unreadable: [String]
+    /// The lines that hold no proposition that could be read, and why.
+    let unreadLines: [(line: Int, reason: String)]
 
     public init(propositions: [LedgerProposition], unreadable: [String]) {
         self.propositions = propositions
         self.unreadable = unreadable
+        unreadLines = []
     }
 
     public init(jsonl text: String) {
         var propositions: [LedgerProposition] = []
         var unreadable: [String] = []
+        var unreadLines: [(line: Int, reason: String)] = []
         let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         for (index, line) in lines.enumerated() {
             let number = index + 1
@@ -36,30 +42,41 @@ public struct Ledger: Sendable {
                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
             else {
                 unreadable.append("line \(number): not a JSON object")
+                unreadLines.append((number, "not a JSON object"))
                 continue
             }
             guard let id = object["id"] as? String, !id.isEmpty else {
                 unreadable.append("line \(number): no string id")
+                unreadLines.append((number, "it has no id that is a non-empty string"))
                 continue
             }
             let raw = object["location"] as? String
             // A `cites` that is there and is not a list of strings is reported. The proposition is
             // kept, with no citation of its own, so that citations of it are still checked.
             var cites: [String] = []
+            var citesUnreadable = false
             if let value = object["cites"] {
                 if let strings = value as? [String] {
                     cites = strings
                 } else {
+                    citesUnreadable = true
                     unreadable.append("line \(number): the cites of \(id) is not a list of strings")
                 }
             }
             let retired = Ledger.isRetired(object["retired"])
             propositions.append(LedgerProposition(
                 id: id, rawLocation: raw, location: raw.flatMap(Location.parse),
-                cites: cites, retired: retired, ledgerLine: number))
+                cites: cites, retired: retired, ledgerLine: number, citesUnreadable: citesUnreadable))
         }
         self.propositions = propositions
         self.unreadable = unreadable
+        self.unreadLines = unreadLines
+    }
+
+    /// The same for a value read with `JSONValue`.
+    static func retires(_ value: JSONValue?) -> Bool {
+        guard let members = value?.members else { return false }
+        return isRetired(members.reduce(into: [String: Any]()) { $0[$1.key] = $1.value.string })
     }
 
     /// Whether a `retired` value retires its proposition: only a well-formed block does, as
@@ -77,16 +94,14 @@ public struct Ledger: Sendable {
         return true
     }
 
-    private static func isCalendarDate(_ text: String) -> Bool {
+    static func isCalendarDate(_ text: String) -> Bool {
         let parts = text.split(separator: "-", omittingEmptySubsequences: false)
         guard text.count == 10, parts.count == 3, parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
               parts.allSatisfy({ $0.allSatisfy { $0.isASCII && $0.isNumber } }),
-              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]), year >= 1
+              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]), year >= 1, (1...12).contains(month)
         else { return false }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        let components = DateComponents(year: year, month: month, day: day)
-        guard let date = calendar.date(from: components) else { return false }
-        return calendar.dateComponents([.year, .month, .day], from: date) == components
+        // Counted here: Foundation's calendar leaves out ten days of 1582, which Python's dates have.
+        let isLeap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+        return (1...[31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]).contains(day)
     }
 }

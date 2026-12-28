@@ -70,9 +70,8 @@ from _lib.latex_env_parser import (  # noqa: E402  (sys.path setup must precede)
     parse_newtheorem_declarations,
     parse_location_v16,
     resolve_input_tree,
-    _strip_line_comment,
-    _VERB_BEGIN_RE,
-    _VERB_END_RE,
+    _commands,
+    _visible_text,
 )
 
 
@@ -121,6 +120,16 @@ def load_props_jsonl(jsonl_path: Path, meta_path: Path | None = None):
     if meta_path is not None and meta_path.exists():
         with meta_path.open() as fp:
             data = json.load(fp)
+        # Non-object guard (#72, #150): the rest of the validator reads `data`
+        # as a mapping. A _meta.json that is valid JSON but not an object
+        # (e.g. `[]`) is a parse error; the explicit ValueError gets caught by
+        # main()'s handler → clean exit 2 instead of TypeError → exit 1 with
+        # traceback.
+        if not isinstance(data, dict):
+            raise ValueError(
+                f"{meta_path} is not a JSON object "
+                f"(top level is {type(data).__name__})"
+            )
     else:
         data = {}
 
@@ -131,9 +140,12 @@ def load_props_jsonl(jsonl_path: Path, meta_path: Path | None = None):
             if not line or line.startswith("//"):
                 continue
             try:
-                props.append(json.loads(line))
+                prop = json.loads(line)
             except json.JSONDecodeError as e:
                 raise ValueError(f"JSONL line {line_no} parse error: {e}") from e
+            if not isinstance(prop, dict):
+                raise ValueError(f"JSONL line {line_no} is not a JSON object")
+            props.append(prop)
 
     data["propositions"] = props
     # Build by_id with last-wins semantics; duplicate detection moved to R8
@@ -165,6 +177,8 @@ def load_props(json_path: Path):
     # instead of bare KeyError → exit 1 with traceback.
     by_id = {}
     for i, p in enumerate(props):
+        if not isinstance(p, dict):
+            raise ValueError(f"prop at index {i} is not a JSON object")
         if "id" not in p:
             raise ValueError(f"prop at index {i} missing required 'id' field")
         by_id[p["id"]] = p
@@ -261,7 +275,8 @@ def check_iso(props, tex_string):
     Two props may both substring-match the same .tex sentence (violates
     injectivity). The complementary direction (every .tex claim region has
     ≥1 prop covering it — surjectivity) is checked in R1.5. Full bijection
-    contract awaits Phase 2 clause-level re-extraction (see issue #77).
+    contract awaits Phase 2 clause-level re-extraction; two records whose text
+    overlaps in the manuscript are found by `propositions overlap` (issue #138).
 
     Text that normalizes to empty (a stored ``%`` comment line) is compared by
     its uncommented words instead — "" is a substring of anything, so it is
@@ -354,7 +369,8 @@ def _r15_prop_key(loc, sub_keys, main_name):
     return key, start, end
 
 
-def check_surjective_coverage(props, corpus, main_name=None):
+def check_surjective_coverage(props, corpus, main_name=None,
+                              expected_absent_ids=frozenset()):
     """R1.5 surjective coverage at top-level section granularity.
 
     Find every top-level section command; for each section check that at least
@@ -384,6 +400,11 @@ def check_surjective_coverage(props, corpus, main_name=None):
         \\section[short]{Title}       optional short title
         \\section*[short]{Title}      both forms combined
 
+    A prop whose id is in ``expected_absent_ids`` covers nothing (#19): R1
+    confirmed that its passage is no longer in the paper (retired as
+    ``line_comment`` / ``removed``), so a section whose only props are such
+    props has nothing live extracted from it. This is the set R13 skips.
+
     Returns (errors, warnings) where errors is always empty in Phase 1.
     """
     if isinstance(corpus, str):
@@ -396,6 +417,8 @@ def check_surjective_coverage(props, corpus, main_name=None):
         parsed = _r15_prop_key(p.get("location") or "", sub_keys, main_name)
         if parsed is None:
             continue
+        if p.get("id") in expected_absent_ids:
+            continue  # disabled passage: nothing live to cover a section (#19)
         key, p_start, p_end = parsed
         spans.setdefault(key, []).append((p_start, p_end))
     for key, ranges in spans.items():
@@ -421,23 +444,13 @@ def check_surjective_coverage(props, corpus, main_name=None):
 
     def walk(key):
         expanded.add(key)
-        in_verbatim = False
+        env = None
         for lineno, raw in enumerate(lines_by_file[key], start=1):
-            line = _strip_line_comment(raw)
-            if in_verbatim:
-                order.append((key, lineno, "line"))
-                if _VERB_END_RE.search(line):
-                    in_verbatim = False
-                continue
-            begin = _VERB_BEGIN_RE.search(line)
-            if begin:
-                order.append((key, lineno, "line"))
-                in_verbatim = not _VERB_END_RE.search(line, begin.end())
-                continue
+            line, env = _visible_text(raw, env)
             order.append((key, lineno,
                           "section" if _R15_SECTION_RE.match(line) else "line"))
-            for target in _R15_INPUT_RE.findall(line):
-                child = _r15_input_key(target)
+            for m in _commands(_R15_INPUT_RE, line):
+                child = _r15_input_key(m.group(1))
                 if child in lines_by_file and child not in expanded:
                     walk(child)
 
@@ -1541,7 +1554,7 @@ def main():
         print(f"[INFO] profile: {profile}")
     all_warnings = []
 
-    # R1 prop-subset-check (Phase 1 partial-bijection; full bijection awaits #77)
+    # R1 prop-subset-check (Phase 1 partial-bijection; overlapping records: `propositions overlap`, #138)
     # v1.6: matched against the union of the input tree (main + parts) —
     # per-file location correctness is R13's job.
     iso_errors, iso_retired, iso_warnings = check_iso(props, "\n".join(corpus.values()))
@@ -1559,7 +1572,10 @@ def main():
     all_warnings.extend([("R1", *w) for w in iso_warnings])
 
     # R1.5 surjective coverage at top-level section granularity
-    surj_errors, surj_warnings = check_surjective_coverage(props, corpus, main_name=tex_path.name)
+    surj_errors, surj_warnings = check_surjective_coverage(
+        props, corpus, main_name=tex_path.name,
+        expected_absent_ids=frozenset(pid for pid, _ in iso_retired),
+    )
     if surj_errors:
         all_errors.extend([("R1.5", *e) for e in surj_errors])
     elif surj_warnings:

@@ -159,7 +159,7 @@ proposition ordering 改用 JSONL 檔案行序;**v1.4** = `retired` 欄位新增
 本 canonical 於 add-manuscript-onboarding change 回收);**v1.5** =
 `retired.superseded_mechanism` 欄位新增;**v1.6** = multi-file manuscript 支援:
 `location` 允許檔名前綴(見 §Multi-file manuscripts)+ `_meta.json` 選填
-`source.parts` 快照);**v1.7** = `_meta.json` 選填 `profile`(`default` | `empirical`),決定 R11/R12 接受的詞彙(見 §Profiles (v1.7+));**v1.8** = `retired.replaced_by` 欄位新增(改版重抽記錄取代句,#56;選填,舊版帳冊不必遷移);**v1.9** = `replaced_by` 的一項可以是 `{"ledger", "id"}`,指到另一份帳冊的命題(內容搬到另一份文件時,#133;舊版帳冊不必遷移)— schema 改動要 bump version + migration note。
+`source.parts` 快照);**v1.7** = `_meta.json` 選填 `profile`(`default` | `empirical`),決定 R11/R12 接受的詞彙(見 §Profiles (v1.7+));**v1.8** = `retired.replaced_by` 欄位新增(改版重抽記錄取代句,#56;選填,舊版帳冊不必遷移);**v1.9** = `replaced_by` 的一項可以是 `{"ledger", "id"}`,指到另一份帳冊的命題(內容搬到另一份文件時,#133;舊版帳冊不必遷移);**v1.10** = 每個命題都要有 `claim_type`,而且除了 `connective`、`reference`、`scope_qualifier`、`commentary` 四種,都要有 `evidence_class`(#70;見 §缺欄位的命題 (v1.10+))。v1.10 只有 `propositions validate ledger` 檢查,在 skill 改用它之前,新帳冊仍是 v1.9 — schema 改動要 bump version + migration note。
 
 ## File layout
 
@@ -169,6 +169,7 @@ manuscript/propositions/
 ├── main.jsonl             # 1 prop per line, in main.tex reading order
 ├── structure.json         # optional sidecar — thesis, section and paragraph plans (see §Structure sidecars)
 ├── discourse.jsonl        # optional sidecar — 1 record per prop: head, relation, commitments (see §Structure sidecars)
+├── verification.jsonl     # optional sidecar — 1 verdict per line from a method outside the ledger (plugin docs/VERIFICATION.md)
 ├── outline-sections.jsonl   # optional — the outline, article layer: 1 section per line (plugin docs/OUTLINE.md)
 ├── outline-paragraphs.jsonl # optional — the outline, paragraph layer: 1 paragraph per line
 ├── outline-approvals.jsonl  # optional — 1 approval of the outline per line
@@ -199,7 +200,7 @@ This follows the precedent of `verification.jsonl` (`plugins/propositions/docs/V
 
 ## Article outline (beside the ledger, outside its schema)
 
-The three outline files (`outline-sections.jsonl`, `outline-paragraphs.jsonl`, `outline-approvals.jsonl`) hold what an article is planned to say before it is written, and the author's approvals of that plan. All three are optional, and a manuscript can have them without having a ledger.
+The three outline files (`outline-sections.jsonl`, `outline-paragraphs.jsonl`, `outline-approvals.jsonl`) hold what an article is planned to say before it is written, and the author's approvals of that plan. All three are optional, and a manuscript can have them without having a ledger. A fourth, `outline-choices.jsonl`, is there only while an outline has paragraphs of which only some will stay.
 
 - **The ledger schema does not change.** The outline files add no field to `main.jsonl` or `_meta.json`, and adding, changing or removing them does not change either. `schema_version` does not cover them, so adding them needs no version bump or migration. They carry no version of their own yet.
 - **`validate-propositions.py` does not read them**, and no other validator does until issue #78.
@@ -284,17 +285,17 @@ the validator (allow hand-written comments in fixtures).
 | Field | Required | Purpose |
 |-------|----------|---------|
 | `id` | ✅ | **UUID v7 string (v1.2+)**. Canonical 8-4-4-4-12 hex with version field `7` (e.g. `01910b9c-d4f0-7000-8000-0123456789ab`). Stable across renumber / insertion; cite references compare by UUID equality, not by sequential ordinal. Legacy v1.1 used `P001..PNNN` / `C001..CNNN` sequential strings; migration map at `manuscript/propositions/_migration/v1.1-to-v1.2-id-map.json` records the historical correspondence |
-| `text` | ✅ | **Verbatim** sentence/clause — bijection ground truth(grep `.tex` confirm match) |
+| `text` | ✅ | **Verbatim** sentence/clause — bijection ground truth(grep `.tex` confirm match). A line that is all comment (its first character after white space is an unescaped `%`) between two lines of the text is left out, as LaTeX reads it (#196); a ledger from before this rule may hold such a line, and the tools find both forms (`propositions revise relocate` from binary 0.9.0 on) |
 | `location` | ✅ | `main.tex:L<line>` — first line of sentence。**v1.6+** 文法擴為 `[<relpath>.tex:]L<a>[-L<b>]`:`<relpath>` 相對於主檔(`_meta.json` `source.file`)所在目錄,指向 `\input`/`\include` 樹內的檔案(如 `parts/part2-theory.tex:L123`);無前綴時語意不變 = 主檔本身。`schema_version < 1.6` 的 ledger 出現檔名前綴 → R13 FAIL 提示先升版(禁止 silent accept) |
 | `containing_block` | ✅ | Label / section context — for grouping. **Canonical form: label-only** (`thm:<label>` / `lem:<label>` / `cor:<label>` / `sec:<label>`); typed-prefix form (`theorem:thm:<label>`) **deprecated** per #113 (2026-05-18 canonicalization). Validators (`scripts/audit-theorem-boundaries.py`, `scripts/validate-propositions.py`) normalize both forms for backward-compat with pre-2026-05-18 archive fixtures; new emissions MUST use label-only form |
-| `claim_type` | ✅ | See taxonomy below |
+| `claim_type` | ✅ | See taxonomy below. From v1.10 a proposition without it is an error, see [缺欄位的命題 (v1.10+)](#缺欄位的命題-v110) |
 | `asserts` | ✅ | 1+ atomic claims in machine-friendly form(plain text,no LaTeX). Connective / reference clauses may have empty asserts (clause-level mode only) |
 | `mathematical_objects` | ⚠️ | Variables / functions / sets the prop refers to — for cross-prop lookup |
 | `introduces` | ⚠️ | New objects defined here(definition / axiom) |
 | `cites` | ⚠️ | List of prior props this prop depends on, addressed by **UUID v7** (v1.2+). v1.1 listed `P<NNN>` / `C<NNN>` strings — those are now resolved via the migration audit map |
 | `cited_by_inferred` | ❌ | Auto-derived by validator(reverse `cites`)— **不**人工填 |
 | `scope_qualifiers` | ⚠️ | For all / there exists / subject to — for inference |
-| `evidence_class` | ⚠️ | Strength tracker |
+| `evidence_class` | ⚠️ | Strength tracker. From v1.10 a proposition without it gets a warning, unless its `claim_type` is one of the four that assert nothing, see [缺欄位的命題 (v1.10+)](#缺欄位的命題-v110) |
 | `retired` | ⚠️ | Present **only** when the prop's passage is no longer in the compiled paper — see [`retired` (v1.4+)](#retired-v14) |
 | `notes` | ❌ | Free-form human note |
 
@@ -324,11 +325,11 @@ audit trail, and leaving it unmarked makes the ledger silently over-claim.
 | `reason` | ✅ | One line, human-readable |
 | `ref` | ⚠️ | Issue / commit that retired it |
 | `superseded_mechanism` (v1.5+) | ⚠️ | Present when a later edit changed the disabled text's status again (e.g. `comment_env` content later deleted outright → mechanism becomes `removed`); records the prior mechanism for the audit trail |
-| `replaced_by` (v1.8+) | ⚠️ | The ids of the live propositions that replace this one after a revision, in order; `[]` when the passage was deleted with nothing in its place. From v1.9 an item may instead be `{"ledger": <path>, "id": <id>}`: a live proposition of another ledger, the path relative to this ledger's directory, for a passage moved to another document (`revise retire --retire old=<path>#<id>`); `revise check` reads that ledger, and `revise redirect` does not carry a citation into it. Absent: not recorded (a retirement made before v1.8, or by hand). Written by `propositions revise retire`, checked by `propositions revise check` (`ledger:replaced-by`); the Python validator does not read it |
+| `replaced_by` (v1.8+) | ⚠️ | The ids of the live propositions that replace this one after a revision, in order; `[]` when the passage was deleted with nothing in its place. From v1.9 an item may instead be `{"ledger": <path>, "id": <id>}`: a live proposition of another ledger, the path relative to this ledger's directory, for a passage moved to another document (`revise retire --retire old=<path>#<id>`); `revise check` reads that ledger, and `revise redirect` does not carry a citation into it. Absent: not recorded (a retirement made before v1.8, or by hand). Written by `propositions revise retire`, changed later by `propositions revise repoint` (from version 0.9.0 of the command-line tool, when a replacement is no longer live), checked by `propositions revise check` (`ledger:replaced-by`); the Python validator does not read it |
 
 `mechanism` enum: `comment_env`(inside `\begin{comment}…\end{comment}` — R1 passes,normalize 不剝 comment 環境)/ `line_comment`(`%` 行註解 — R1 fails)/ `removed`(source 已刪 — R1 fails)。R1-visibility 不對稱是 validator artifact,正是 `retired` 記 mechanism 而非 boolean 的理由。
 
-**Validator 行為(#1)**:mechanism 為 `line_comment` / `removed` 且格式完整的 `retired`,其原文缺席列為 **expected-absent**(R1 以 `[R1-retired]` 另行報告、不計錯誤;R13 只略過 R1 確認缺席的命題);若原文(去掉行首 `%` 後)又以正文出現在 `.tex`,發 warning(退役標記可能過時)。`comment_env` 照常檢查,原文消失仍擋。**格式完整**指四個必填欄位都合乎上表(選填的 `ref`、`superseded_mechanism`、`replaced_by` 不在這項檢查內):`since` 是存在的 `YYYY-MM-DD` 日期、`mechanism` 與 `match` 在列舉內、`reason` 為非空白字串(只有空白的字串不算);任一不合 → 不給任何豁免(原文缺席即 error,原文仍在則 warning)。命題 `text` 若以 `%` 註解行儲存,正規化後為空,R1 改以去掉 `%` 後的字詞比對:現役或 `comment_env` 命題的字詞不在正文 → **error**(過去空洞地通過);完全沒有字詞的 `text` 也是 error。
+**Validator 行為(#1)**:mechanism 為 `line_comment` / `removed` 且格式完整的 `retired`,其原文缺席列為 **expected-absent**(R1 以 `[R1-retired]` 另行報告、不計錯誤;R13 只略過 R1 確認缺席的命題;R1.5 也不把這些命題算進節的覆蓋,只剩這種命題的節照樣報沒有覆蓋,#19);若原文(去掉行首 `%` 後)又以正文出現在 `.tex`,發 warning(退役標記可能過時)。`comment_env` 照常檢查,原文消失仍擋。**格式完整**指四個必填欄位都合乎上表(選填的 `ref`、`superseded_mechanism`、`replaced_by` 不在這項檢查內):`since` 是存在的 `YYYY-MM-DD` 日期、`mechanism` 與 `match` 在列舉內、`reason` 為非空白字串(只有空白的字串不算);任一不合 → 不給任何豁免(原文缺席即 error,原文仍在則 warning)。命題 `text` 若以 `%` 註解行儲存,正規化後為空,R1 改以去掉 `%` 後的字詞比對:現役或 `comment_env` 命題的字詞不在正文 → **error**(過去空洞地通過);完全沒有字詞的 `text` 也是 error。
 
 ## Multi-file manuscripts (v1.6+)
 
@@ -342,7 +343,8 @@ audit trail, and leaving it unmarked makes the ledger silently over-claim.
 | 路徑 | 相對於 | 讀者 |
 |------|--------|------|
 | prop `location` 的 `<relpath>` | 主檔所在目錄 | 與 `\input{parts/part2-theory}` 的寫法直接對得上 |
-| `_meta.json` `source.file` / `source.parts` | manuscript repo root | 不開 tex 也能定位稿件 |
+| `_meta.json` `source.parts` | 主檔所在目錄 | 與 `location` 的檔名前綴同一種寫法;validator 照這種寫法比對快照(#147) |
+| `_meta.json` `source.file` | manuscript repo root | 不開 tex 也能定位稿件 |
 
 `source.parts`(選填,字串陣列)是**非權威快照** — 權威永遠是 `\input` 樹的即時解析。
 沒有工具會寫入它,由作者手動記錄與更新;validator **只讀不寫**(帶 `--meta` 跑完,
@@ -434,6 +436,18 @@ applies to `axiom`, `definition`, `commentary`.
 
 The five `empirical` values are defined together with proofread Mode B (`plugins/propositions/skills/prop-proofread/SKILL.md`, §Schema extension for Mode B); the two tables must change together.
 
+### 缺欄位的命題 (v1.10+)
+
+| 缺的欄位 | `schema_version` 1.10 以上 | 1.9 以下 |
+|---|---|---|
+| `claim_type` | 錯誤(R12) | 不報發現;`--report` 把這筆命題列為 R10 與 R12 略過的單位 |
+| `evidence_class`,`claim_type` 是 `connective`、`reference`、`scope_qualifier` 或 `commentary` | 可以不填 | 可以不填 |
+| `evidence_class`,其他 `claim_type`,或 `claim_type` 也缺 | 警告(R11) | 不報發現;`--report` 把這筆命題列為 R11 略過的單位 |
+
+那四種 `claim_type` 不主張任何內容,所以沒有證據類別可以填。欄位在、值是 `null` 不是缺欄位:v1.2 以上的帳冊,R11、R12 都報它不在詞彙裡。
+
+從 v1.10 才要求,是因為在用的帳冊有缺欄位的命題:驗證器一直沒有擋,直接要求會讓它們的檢查一次全部失敗(加了 `--strict` 時,警告也算失敗)。要採用時,先補齊欄位,再把 `_meta.json` 的 `schema_version` 改成 `"1.10"`;版本號逐段比較數字,1.10 在 1.9 之後。這兩條檢查只在 `propositions validate ledger` 裡,`validate-propositions.py` 對 v1.10 的帳冊做的檢查和 v1.9 相同(#70)。
+
 ## Profiles (v1.7+)
 
 A profile names the vocabulary a ledger uses for `claim_type` and `evidence_class`. It lives in the ledger's own `_meta.json`, so the ledger stays self-describing (same principle as the pinned `SCHEMA.md` copy).
@@ -457,6 +471,9 @@ A profile names the vocabulary a ledger uses for `claim_type` and `evidence_clas
 
 ## Validator rules (machinable)
 
+The numbers of this list are the list's own, not the validator's R numbers: item 6 is R9, and
+items 7 to 10 are R10 to R13. Item 5 is not implemented (#55).
+
 1. **iso-check**: tokenize `main.tex` into sentences (LaTeX-aware), and verify:
    - Every sentence has exactly 1 `prop` whose `text` matches verbatim
    - Every `prop`'s `text` appears as a sentence in `main.tex` at `location`
@@ -470,8 +487,8 @@ A profile names the vocabulary a ledger uses for `claim_type` and `evidence_clas
      - Coverage proof: smoke fixtures `_smoke_tests/rollback_60.{json,tex}` (synthetic, all 3 PATTERN-A trigger conditions in ASCII asserts) + `_smoke_tests/rollback_60_real.{json,tex,md}` (real pre-#60-fix wording from `manuscript@a11db6c^`). Whitespace variants (no-space `eta(1,s)=s`, extra-space `eta ( 1 , s ) = s`) verified via ad-hoc test in commit message of #80 round 1; committed fixture for boldsymbol/math-boundary variants explicitly **deferred to #77** since those require either SAT-style abstraction or clause-level granularity to detect reliably.
    - **PATTERN-B** (#68 Track A dichotomy): **RETIRED 2026-05-14 per #73 Path A**. Originally detected "Track A" without "Track B" counterpart. After #68 main.tex cleanup + #75 docs/ sync, no remaining Track A/B references in living docs → dead-code-on-arrival. Future docs/ drift (e.g. someone re-introducing Track A/B vocab) caught by docs grep at audit chain time, not validator.
    - **Regression guard**: `_smoke_tests/rollback_60.{json,tex}` (synthetic hand-crafted) + `_smoke_tests/rollback_60_real.{json,tex,md}` (real pre-#60-fix wording per #74) both trigger PATTERN-A. Adding a new mechanical pattern should ship with a synthetic smoke test fixture.
-5. **Object-resolution**: every `mathematical_objects` symbol appears either in an earlier `introduces` (definition / axiom) or in earlier `mathematical_objects` (i.e. introduced through use) — orphan symbol = warning
-6. **R9 env-consistency** (#100, 2026-05-18): for any prop whose `containing_block` (after type-prefix strip + sub-path normalization per #113) resolves to a known theorem-like env (`theorem` / `lemma` / `proposition` / `corollary` / `definition` / `remark` / `conjecture` declared via `\newtheorem` anywhere in the manuscript's `\input` tree — resolved per manuscript, **not** a hardcoded list; a manuscript declaring none falls back to the shipped 7+`proof` default. `proof` is always in scope as an amsthm builtin. See propositions-projects#10), the prop's `location` line range MUST fall within the env's real `\begin{<env>}` … `\end{<env>}` line range. Mismatches emit `[WARN] R9` (informational baseline, exit 0). Non-theorem-like `containing_block` (`sec:*` / `discussion/*` / `abstract`) is silently skipped. Skipped entirely when `main.tex` contains no theorem-like envs. Props whose `location` cannot be parsed — a non-`main.tex` prefix, or an inverted / zero-base range — are skipped and surfaced (not silently bypassed) in a `[summary] R9` line reporting `checked` / `skipped_non_main_tex` / `skipped_malformed_loc` counts (#116).
+5. **Object-resolution** (**planned, not implemented**: no check looks for the introduction of a symbol — `propositions comparison-groups` reads `mathematical_objects` only to group propositions — and the rule has no R number; whether it will be built is open in #55, and the obligations table lists it as the gap `dependence.symbols-introduced`): every `mathematical_objects` symbol appears either in an earlier `introduces` (definition / axiom) or in earlier `mathematical_objects` (i.e. introduced through use) — orphan symbol = warning
+6. **R9 env-consistency** (#100, 2026-05-18): for any prop whose `containing_block` (after type-prefix strip + sub-path normalization per #113) resolves to a known theorem-like env (`theorem` / `lemma` / `proposition` / `corollary` / `definition` / `remark` / `conjecture` declared via `\newtheorem` anywhere in the manuscript's `\input` tree — resolved per manuscript, **not** a hardcoded list; a manuscript declaring none falls back to the shipped 7+`proof` default. `proof` is always in scope as an amsthm builtin. See propositions-projects#10), the prop's `location` line range MUST fall within the env's real `\begin{<env>}` … `\end{<env>}` line range. Mismatches emit `[WARN] R9` (informational baseline, exit 0). Non-theorem-like `containing_block` (`sec:*` / `discussion/*` / `abstract`) is silently skipped. Skipped entirely when `main.tex` contains no theorem-like envs. Props whose `location` cannot be parsed — a non-`main.tex` prefix, or an inverted / zero-base range — are skipped and surfaced (not silently bypassed) in a `[summary] R9` line reporting `checked` / `skipped_non_main_tex` / `skipped_malformed_loc` counts (#116). `propositions validate ledger` also lists, below that line, each prop R9 did not examine with the reason, in the manner of R13's un-anchorable list (#63): `[summary] R9 — <n> prop(s) not examined (skipped from env check, not a mismatch):`, then one line `    <id> — <reason>` each. The reasons are: no `containing_block`; no `location`; a `location` that cannot be read; one that names a file outside the input tree, or names a file under a schema below v1.6; a `containing_block` with a type prefix, or with a label prefix of a theorem-like environment (`thm:` / `lem:` / `prop:` / `cor:` / `def:` / `rem:` / `conj:`, or the name of an environment the manuscript declares), whose label no environment has, or stands in an environment after the label that names it; one that is the label of an environment without an `\end`; and one whose label stands more than two lines after the `\begin` of an environment with no label on its first three lines. A prop whose `id` another one has too is listed by its line.
 
 ### R9 policy: WARN-as-baseline (DP4)
 
@@ -483,11 +500,19 @@ The R9 implementation inlines the LaTeX env parser from `scripts/audit-theorem-b
 
 7. **R10 claim-type-asserts** (#90, 2026-05-18): Phase 2 LLM mistag guard. For every prop whose `claim_type` is `connective` or `reference`, the `asserts` array MUST be empty (those types are pure structural glue per Stage 2 schema). `scope_qualifier` is intentionally **exempt** — those props typically carry 1 short assert documenting the scope (e.g. `"scope: for every s in S"`). Violations emit `[FAIL] R10` with exit code 1 (FAIL severity, no WARN-as-baseline policy — `main.jsonl` + `_stage2/theorem1.jsonl` baselines were clean at ship time, so any violation signals a real mistag to fix). R3's `structural_leaf_types` exemption from the orphan check is `claim_type`-keyed and runs orthogonally; R10 catches content-bearing props that would otherwise slip past R1 + R3 due to the mistag.
 
-8. **R11 evidence-class-enum** (#119, 2026-05-18): schema enum-membership guard, symmetric to R10. Every prop's `evidence_class` MUST be a member of the declared profile's set (§Profiles (v1.7+)); under `default` that is the canonical 5-element enum `verified | derived | hypothesized | conventional | open`. Props without `evidence_class` are not checked. Violations emit `[FAIL] R11` with exit code 1 (FAIL severity, no WARN-as-baseline policy). Schema-gated v1.2+ (legacy v1.1 / missing `schema_version` emit `[SKIP] R11` for backward compat, same gate as R7). Before R11 the enum was defined in this file prose-only with no machine enforcement; the Phase 2 clause-level LLM extractor hallucinated out-of-enum values (`definitional`, `claim`) that slipped past R1-R10.
+8. **R11 evidence-class-enum** (#119, 2026-05-18): schema enum-membership guard, symmetric to R10. Every prop's `evidence_class` MUST be a member of the declared profile's set (§Profiles (v1.7+)); under `default` that is the canonical 5-element enum `verified | derived | hypothesized | conventional | open`. Props without `evidence_class` are not checked below v1.10; from v1.10 see §缺欄位的命題 (v1.10+). Violations emit `[FAIL] R11` with exit code 1 (FAIL severity, no WARN-as-baseline policy). Schema-gated v1.2+ (legacy v1.1 / missing `schema_version` emit `[SKIP] R11` for backward compat, same gate as R7). Before R11 the enum was defined in this file prose-only with no machine enforcement; the Phase 2 clause-level LLM extractor hallucinated out-of-enum values (`definitional`, `claim`) that slipped past R1-R10.
 
-9. **R12 claim-type-enum** (#124, 2026-05-19): schema enum-membership guard, symmetric to R11. Every prop's `claim_type` MUST be a member of the declared profile's set (§Profiles (v1.7+)); under `default` that is the canonical 12-element enum `axiom | definition | hypothesis | claim | case_split | display_equation | restatement | commentary | example | connective | reference | scope_qualifier`. Violations emit `[FAIL] R12` with exit code 1 (FAIL severity, no WARN-as-baseline policy). Schema-gated v1.2+ (legacy v1.1 / missing `schema_version` emit `[SKIP] R12` for backward compat, same gate as R7 + R11). Before R12 the enum was defined in this file prose-only; R3's `structural_leaf_types` exemption is `claim_type`-keyed (`p.get("claim_type", "claim")`), so a hallucinated value would silently misroute orphan detection. `main.jsonl` + `_stage2/theorem1.jsonl` baselines were 100% canonical at ship time across all 12 enum members — R12 ships as pure structural prevention against future extractor drift, no data sweep needed.
+9. **R12 claim-type-enum** (#124, 2026-05-19): schema enum-membership guard, symmetric to R11. Every prop's `claim_type` MUST be a member of the declared profile's set (§Profiles (v1.7+)); under `default` that is the canonical 12-element enum `axiom | definition | hypothesis | claim | case_split | display_equation | restatement | commentary | example | connective | reference | scope_qualifier`. Violations emit `[FAIL] R12` with exit code 1 (FAIL severity, no WARN-as-baseline policy). Schema-gated v1.2+ (legacy v1.1 / missing `schema_version` emit `[SKIP] R12` for backward compat, same gate as R7 + R11). Before R12 the enum was defined in this file prose-only; R3's `structural_leaf_types` exemption is `claim_type`-keyed (`p.get("claim_type", "claim")`), so a hallucinated value would silently misroute orphan detection. Props without `claim_type` are not checked below v1.10; from v1.10 see §缺欄位的命題 (v1.10+). `main.jsonl` + `_stage2/theorem1.jsonl` baselines were 100% canonical at ship time across all 12 enum members — R12 ships as pure structural prevention against future extractor drift, no data sweep needed.
 
 10. **R13 location line-anchoring** (#128/#139, backfilled to this canonical in add-manuscript-onboarding): single-line `location` must anchor the prop's normalized text at the declared line within `R13_START_TOLERANCE = 2` lines (span bound `R13_MAX_SPAN = 30`); un-anchorable props surface as informational, never guessed (windowed locator with degeneracy guard — loud `anchor_failed` over silent mis-write). **v1.6**: R13 is file-aware — a file-prefixed location anchors within the named file of the resolved input tree; prefix naming a file outside the tree → FAIL `file not in input tree`; prefix present but `schema_version < 1.6` → FAIL with upgrade hint. (Pre-v1.6 behavior — skip-with-count for non-main-tex prefixes per #116 — is retained only for ledgers below v1.6 without prefixes.)
+
+### 每條規則檢查了哪些單位:`--report`
+
+`propositions validate ledger` 是 `validate-propositions.py` 的 Swift 版(#68),選項、印出的內容與結束碼相同,差異的封閉清單在規格 `ledger-validation`。它還沒有發布;在那之前 skill 呼叫的是 Python 版。
+
+加上 `--report <檔>` 時,它另外寫一份 JSON,印出的內容不變。報告逐條規則列出檢查過的單位、沒有東西要比的單位(例如不在定理類區塊裡的命題之於 R9、沒有引用的命題之於 R2)、略過的單位與原因(例如 R13 定位不到的命題、同一個 id 出現多次時 R2 與 R3 沒有讀的那幾筆),以及發現。格式、單位的寫法與三份清單的分別見 plugin 的 `docs/CHECK-REPORT.md`。
+
+命題以外的單位:R1.5 是 `\section`,寫法和印出的相同(`section:<檔>:L<行>`);R4 判斷的是整份帳冊,單位是 `article`;`PROFILE` 與 `source.parts` 是 `_meta.json`。`mode` 列出改變結果的選項(`strict`)。
 
 ## View-time ordinal derivation (v1.2+)
 
@@ -550,6 +575,8 @@ python3 scripts/validate-propositions.py view-ordinal \
   manuscript/propositions/main.jsonl \
   --uuid 01910b9c-d4f0-7037-8000-...
 ```
+
+`propositions validate ledger view-ordinal <path> [--uuid <id>]` prints the same.
 
 Validator diagnostic output also threads display ordinals through unresolved
 cite findings:
