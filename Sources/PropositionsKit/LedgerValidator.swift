@@ -40,6 +40,8 @@ struct LedgerValidator {
     private(set) var normalFiles: [MatchText.Bytes] = []
     /// The entries whose retirement says that their text is gone, and whose text is.
     var expectedAbsent: Set<Int> = []
+    /// The ids of those entries: R1.5 and R13 pass over every proposition that has one of them.
+    var absentIDs: Set<PythonKey> { Set(expectedAbsent.map { rows[$0].key }) }
     /// The profile that R11 and R12 read, or nil when the declared one cannot be used.
     var profile: LedgerVocabulary.Profile? = LedgerVocabulary.profiles[0]
 

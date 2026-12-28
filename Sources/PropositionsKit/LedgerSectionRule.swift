@@ -55,11 +55,14 @@ extension LedgerValidator {
         var rule = CheckReport.Rule("R1.5", unit: .section)
         let filesByKey = Dictionary(uniqueKeysWithValues: input.files.indices.dropFirst().map { (JSONKey(input.files[$0].key!), $0) })
 
-        // The lines that the propositions' locations name, by file.
+        // The lines that the propositions' locations name, by file. A proposition whose text R1 confirmed gone
+        // covers nothing (issue 19).
+        let absentIDs = self.absentIDs
         var spans = [[(start: Int, end: Int)]](repeating: [], count: input.files.count)
-        var unused: [LedgerRow] = []
+        var unused: [LedgerRow] = [], gone: [LedgerRow] = []
         for row in rows {
             guard let location = try row.text("location").flatMap(Location.parse) else { unused.append(row); continue }
+            guard !absentIDs.contains(row.key) else { gone.append(row); continue }
             // `main.tex` is the main file, unless an included file has that name; the main file's own name is too.
             var file: Int? = 0
             if let name = location.file {
@@ -127,8 +130,11 @@ extension LedgerValidator {
             let unit = "section:\(place(head.file, head.line))" + (head.number > 1 ? " (command \(head.number))" : "")
             rule.skipped.append(.init(unit, "R1.5 reads a \\section command only where it begins its line and its title opens on that line"))
         }
-        rule.scope = [filesScope, "a section is covered when the location of one proposition, retired or not, names one of its lines"]
+        rule.scope = [filesScope, "a section is covered when the location of one proposition names one of its lines, unless R1 found the text of a retired proposition with its id gone"]
         if rule.examined.isEmpty { rule.scope.append("no \\section command that R1.5 reads") }
+        if !gone.isEmpty {
+            rule.scope.append("\(gone.count) proposition(s) cover nothing, because one with their id is retired and its text gone: \(named(gone))")
+        }
         if !unused.isEmpty {
             rule.scope.append("\(unused.count) proposition(s) cover nothing, because their location is missing, cannot be read, or names no line of the manuscript: \(named(unused))")
         }

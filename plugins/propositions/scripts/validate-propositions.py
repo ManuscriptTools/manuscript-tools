@@ -414,11 +414,11 @@ def check_surjective_coverage(props, corpus, main_name=None,
 
     spans = {}          # file -> sorted, merged [start, end] line ranges
     for p in props:
-        if p.get("id") in expected_absent_ids:
-            continue  # disabled passage: nothing live to cover a section (#19)
         parsed = _r15_prop_key(p.get("location") or "", sub_keys, main_name)
         if parsed is None:
             continue
+        if p.get("id") in expected_absent_ids:
+            continue  # disabled passage: nothing live to cover a section (#19)
         key, p_start, p_end = parsed
         spans.setdefault(key, []).append((p_start, p_end))
     for key, ranges in spans.items():

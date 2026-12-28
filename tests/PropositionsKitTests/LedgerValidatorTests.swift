@@ -281,6 +281,9 @@ struct LedgerValidatorTests {
         #expect(sections.examined == ["section:L2", "section:L4", "section:L5", "section:L6", "section:L12"])
         #expect(sections.skipped.map(\.unit) == ["section:L7", "section:L8", "section:L8 (command 2)", "section:L13", "section:L14", "section:L16"])
         #expect(try rule("R1.5", of: "R1.5 locations past the end and unreadable").scope.last?.hasPrefix("4 proposition(s) cover nothing") == true)
+        let bare = try rule("R1.5", of: "R1.5 a section with a retired proposition only")
+        #expect(bare.findings.map(\.unit) == ["section:L7"])
+        #expect(bare.scope.last == "1 proposition(s) cover nothing, because one with their id is retired and its text gone: \(two)")
         #expect(try rule("R1.5", of: "R9 an empty manuscript").scope.contains("no \\section command that R1.5 reads"))
 
         let blocks = try rule("R9", of: "R9 every way past it")
