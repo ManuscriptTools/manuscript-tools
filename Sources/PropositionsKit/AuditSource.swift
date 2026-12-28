@@ -71,6 +71,8 @@ public enum Audit {
         let root: URL
         let rootShown: String
         let notes: [String]
+        /// The files as they were read.
+        let files: FilesRead
 
         /// Where a line of a source comes in the manuscript's reading order.
         func position(source: Int, offset: Int) -> [Int] {
@@ -85,21 +87,10 @@ public enum Audit {
     }
 
     /// Strict UTF-8 that keeps a byte-order mark as the character it is.
-    static func text(of url: URL) -> String? {
+    static func text(of url: URL, _ files: FilesRead = FilesRead()) -> String? {
         var info = stat()
-        guard stat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
-              let data = FileManager.default.contents(atPath: url.path)
-        else { return nil }
-        var scalars = String.UnicodeScalarView()
-        var decoder = UTF8()
-        var bytes = data.makeIterator()
-        while true {
-            switch decoder.decode(&bytes) {
-            case .scalarValue(let scalar): scalars.append(scalar)
-            case .emptyInput: return String(scalars)
-            case .error: return nil
-            }
-        }
+        guard stat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
+        return files.text(url)
     }
 
     /// How a report names a file: the root as it was given, then the path from it. A file outside
@@ -111,15 +102,15 @@ public enum Audit {
         return rootShown.hasSuffix("/") ? rootShown + relative : rootShown + "/" + relative
     }
 
-    static func read(root: URL, rootShown given: String, main: URL) throws -> Manuscript {
+    static func read(root: URL, rootShown given: String, main: URL, files: FilesRead = FilesRead()) throws -> Manuscript {
         var rootShown = given
         while rootShown.count > 1, rootShown.hasSuffix("/") { rootShown.removeLast() }
-        guard text(of: main) != nil else {
+        guard text(of: main, files) != nil else {
             throw Failure(message: "\(CiteOrder.visible(shown(main, root: root, rootShown: rootShown))) not found, or not a UTF-8 file")
         }
         let order: ReadingOrder
         do {
-            order = try ReadingOrder(mainFile: main)
+            order = try ReadingOrder(mainFile: main, source: files.source)
         } catch {
             throw Failure(message: CiteOrder.visible("\(error)"))
         }
@@ -129,7 +120,7 @@ public enum Audit {
         for (index, key) in order.files.enumerated() {
             // The main file under the name it was given; an included file from the main file's directory.
             let url = index == 0 ? main.standardizedFileURL : directory.appendingPathComponent(key).standardizedFileURL
-            guard let content = text(of: index == 0 ? resolved : url) else {
+            guard let content = text(of: index == 0 ? resolved : url, files) else {
                 throw Failure(message: "cannot read \(CiteOrder.visible(key)) as UTF-8")
             }
             let lines = LatexLine.splitLines(content)
@@ -144,7 +135,7 @@ public enum Audit {
         let notes = order.skippedImports.map {
             "[warn] non-standard import macro skipped at \(CiteOrder.visible($0)) (\\subimport/\\subfile/\\import unsupported)"
         }
-        return Manuscript(sources: sources, order: order, mainDirectory: directory, root: root, rootShown: rootShown, notes: notes)
+        return Manuscript(sources: sources, order: order, mainDirectory: directory, root: root, rootShown: rootShown, notes: notes, files: files)
     }
 
     /// The lines around a line, as the report shows them: the one before, the line, the one after.
@@ -158,13 +149,10 @@ public enum Audit {
 /// Reading LaTeX source a character at a time.
 enum LatexText {
     /// Verbatim-like environments, and whether they print their body.
-    static let literalEnvironments: [String: Bool] = [
-        "verbatim": true, "Verbatim": true, "BVerbatim": true, "lstlisting": true, "minted": true,
-        "comment": false, "filecontents": false,
-    ]
+    static let literalEnvironments = LatexLiteral.environments
 
     /// Commands whose braced argument TeX reads as it is written, `%` included.
-    static let literalArgument: Set<String> = ["url", "path", "nolinkurl", "href"]
+    static let literalArgument = Set(LatexLiteral.commands.filter { $0.value == .address }.keys)
 
     /// What stands in the source for text read as it is written (`\verb|…|`, the body of a verbatim
     /// environment, the address of `\url`): not white space, so that what is around it is not joined,
@@ -255,9 +243,11 @@ enum LatexText {
                     index = close + 1
                     continue
                 }
-            case "lstinline":
+            case "lstinline", "Verb", "mintinline":
                 var at = end
+                if name == "Verb", at < count, text[at] == "*" { at += 1 }
                 if at < count, text[at] == "[", let group = group(text, at: at) { at = group.end }
+                if name == "mintinline", at < count, text[at] == "{", let language = group(text, at: at) { at = language.end }
                 if at < count, text[at] == "{", let group = group(text, at: at) {
                     hide(at: index)
                     show(group.range)
@@ -270,6 +260,17 @@ enum LatexText {
                     index = close + 1
                     continue
                 }
+            case "string":
+                // The token is typeset: a command, a brace or a `$` there does nothing.
+                let (starts, stop) = LatexLiteral.tokens(1, in: text, from: end)
+                guard let token = starts.first, "\\{}$".contains(text[token]) else { break }
+                code.take(text, index..<token)
+                hide(at: token)
+                index = stop
+                continue
+            case "let":
+                // The tokens stay in the source, where the name that is defined is looked for.
+                end = LatexLiteral.tokens(2, in: text, from: end).end
             default:
                 guard literalArgument.contains(name) else { break }
                 code.take(text, index..<end)

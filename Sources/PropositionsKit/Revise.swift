@@ -95,13 +95,15 @@ public enum Revise {
 
     /// One file of the manuscript as Unicode scalars, compared as they are written (`é` and `e`
     /// with a combining accent are different), its lines joined with line feeds, where each line
-    /// starts, and which scalars are inside a `%` comment.
+    /// starts, which scalars are inside a `%` comment, and which are in a line that is all comment.
     struct ManuscriptFile {
         /// The name a `location` gives it: `main.tex` for the main file.
         let name: String
         let text: [Unicode.Scalar]
         let lineStarts: [Int]
         let commented: [Bool]
+        /// The lines whose first character after white space starts a comment, line end included.
+        let commentLine: [Bool]
 
         init(name: String, content: String) {
             self.name = name
@@ -119,6 +121,13 @@ public enum Revise {
                 backslashes = scalar == "\\" ? backslashes + 1 : 0
             }
             commented = mask
+            var whole = [Bool](repeating: false, count: text.count)
+            for (index, start) in starts.enumerated() {
+                let end = index + 1 < starts.count ? starts[index + 1] : text.count
+                guard Revise.isCommentLine(text[start..<end]) else { continue }
+                for offset in start..<end { whole[offset] = true }
+            }
+            commentLine = whole
         }
 
         func line(of offset: Int) -> Int {
@@ -144,11 +153,16 @@ public enum Revise {
         }
     }
 
+    /// Whether a line holds a comment and nothing before it but white space.
+    static func isCommentLine(_ line: some Sequence<Unicode.Scalar>) -> Bool {
+        line.first { !$0.properties.isWhitespace } == "%"
+    }
+
     /// The files of the main file's input tree, the main file first.
-    static func manuscript(main: URL) throws -> (files: [ManuscriptFile], order: ReadingOrder, notes: [String]) {
+    static func manuscript(main: URL, read: FilesRead = FilesRead()) throws -> (files: [ManuscriptFile], order: ReadingOrder, notes: [String]) {
         let order: ReadingOrder
         do {
-            order = try ReadingOrder(mainFile: main)
+            order = try ReadingOrder(mainFile: main, source: read.source)
         } catch {
             throw Failure(message: CiteOrder.visible("\(error)"))
         }
@@ -156,7 +170,7 @@ public enum Revise {
         var files: [ManuscriptFile] = []
         for (index, key) in order.files.enumerated() {
             let url = index == 0 ? main.resolvingSymlinksInPath() : directory.appendingPathComponent(key)
-            guard let content = Audit.text(of: url) else { throw Failure(message: "cannot read \(CiteOrder.visible(key)) as UTF-8") }
+            guard let content = Audit.text(of: url, read) else { throw Failure(message: "cannot read \(CiteOrder.visible(key)) as UTF-8") }
             files.append(ManuscriptFile(name: index == 0 ? "main.tex" : key, content: content))
         }
         let notes = order.skippedImports.map {

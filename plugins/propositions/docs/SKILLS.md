@@ -13,9 +13,9 @@ the names used before version 0.23.0.
 
 A flow, the plan of an article written as the steps a reader takes, is judged here, by
 `propositions:prop-proofread`, and so is whether a manuscript written from it still says what it
-says; it is laid out, revised, approved, reported on and brought into line with its manuscript by
+says; it is laid out, revised, approved, reported on, turned into sentences and brought into line with its manuscript by
 the skills of the `flow` plugin, `flow:flow-draft`, `flow:flow-revise`, `flow:flow-approve`,
-`flow:flow-status` and `flow:flow-sync`, which its own skill table lists.
+`flow:flow-status`, `flow:flow-write` and `flow:flow-sync`, which its own skill table lists.
 
 `propositions:prop-audit` compares the keys of the citations with the bibliography and does not read
 the cited works. Checking the citations against the works themselves is `cite-check:cite-check`, the
@@ -41,6 +41,7 @@ skill of the `cite-check` plugin, which needs no ledger.
 | the structure sidecars | annotate them for the whole manuscript, or only their moves and paragraph types | `propositions:prop-annotate` |
 | the structure sidecars | read out how the sentences of a paragraph relate | `propositions:prop-structure` |
 | the structure sidecars | check that they are well formed | `propositions:prop-validate` |
+| the structure sidecars | read whether they say what the text does | `propositions:prop-proofread` |
 | the outline | make an outline: derive it from a manuscript, or draft one for an article not yet written | `propositions:prop-outline-draft` |
 | the outline | change the outline | `propositions:prop-outline-revise` |
 | the outline | examine the outline before I read it | `propositions:prop-proofread` |
@@ -55,5 +56,6 @@ skill of the `cite-check` plugin, which needs no ledger.
 | verification records | record the verdicts of the walk over the ledger as verification records | `propositions:prop-proofread` |
 | the whole article | say how far this manuscript has got | `propositions:prop-status` |
 | the whole article | run the next steps for me, until it is `ready` or something stops the run | `propositions:prop-all` |
+| the whole article | read whether it contradicts itself, whether its ledger is marked as reporting data when it does, or whether a method section interprets results | `propositions:prop-proofread` |
 | the whole article | audit the whole manuscript before submission | `propositions:prop-audit` |
 | the whole article | fix the items of the audit report that I name | `propositions:prop-fix` |

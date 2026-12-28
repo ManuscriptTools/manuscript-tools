@@ -10,18 +10,19 @@ public enum PropositionsCLI {
     public static func run(_ arguments: [String], workingDirectory: URL) -> CommandResult {
         do {
             let command = try Root.parseAsRoot(arguments)
+            if let command = command as? any ResultCommand { return command.result(workingDirectory: workingDirectory) }
             if let citeOrder = command as? CiteOrderOptions {
                 return CiteOrderRun.run(
                     jsonl: citeOrder.jsonl, tex: citeOrder.tex, discourse: citeOrder.discourse,
-                    structure: citeOrder.structure, json: citeOrder.json, workingDirectory: workingDirectory)
+                    structure: citeOrder.structure, json: citeOrder.json, report: citeOrder.report.path, workingDirectory: workingDirectory)
             }
             if let overlap = command as? OverlapOptions {
-                return OverlapRun.run(jsonl: overlap.jsonl, tex: overlap.tex, workingDirectory: workingDirectory)
+                return OverlapRun.run(jsonl: overlap.jsonl, tex: overlap.tex, report: overlap.report.path, workingDirectory: workingDirectory)
             }
             if let ledgerOrder = command as? LedgerOrderOptions {
                 return LedgerOrderRun.run(
                     jsonl: ledgerOrder.jsonl, tex: ledgerOrder.tex, write: ledgerOrder.write,
-                    workingDirectory: workingDirectory)
+                    report: ledgerOrder.report.path, workingDirectory: workingDirectory)
             }
             if let paragraphs = command as? ParagraphsOptions {
                 return ParagraphsRun.run(
@@ -35,15 +36,15 @@ public enum PropositionsCLI {
             if let placement = command as? PlacementOptions {
                 return SectionPlacementRun.run(
                     jsonl: placement.jsonl, structure: placement.structure, discourse: placement.discourse,
-                    workingDirectory: workingDirectory)
+                    report: placement.report.path, workingDirectory: workingDirectory)
             }
             if let audit = command as? AuditSymbolsOptions {
                 return AuditRun.run(.symbols, manuscriptRoot: audit.common.manuscriptRoot, tex: audit.common.tex,
-                                    format: audit.common.reportFormat, workingDirectory: workingDirectory)
+                                    format: audit.common.reportFormat, report: audit.common.report.path, workingDirectory: workingDirectory)
             }
             if let audit = command as? AuditCitationsOptions {
                 return AuditRun.run(.citations, manuscriptRoot: audit.common.manuscriptRoot, tex: audit.common.tex,
-                                    format: audit.common.reportFormat, workingDirectory: workingDirectory)
+                                    format: audit.common.reportFormat, report: audit.common.report.path, workingDirectory: workingDirectory)
             }
             if let retire = command as? RetireOptions {
                 return ReviseRun.retire(jsonl: retire.jsonl, retirements: retire.retire, since: retire.since,
@@ -55,7 +56,7 @@ public enum PropositionsCLI {
                                          write: repoint.write, workingDirectory: workingDirectory)
             }
             if let check = command as? ReviseCheckOptions {
-                return ReviseRun.check(jsonl: check.jsonl, ledgerDir: check.ledgerDir, workingDirectory: workingDirectory)
+                return ReviseRun.check(jsonl: check.jsonl, ledgerDir: check.ledgerDir, report: check.report.path, workingDirectory: workingDirectory)
             }
             if let redirect = command as? RedirectOptions {
                 return ReviseRun.redirect(jsonl: redirect.jsonl, tex: redirect.tex, ledgerDir: redirect.ledgerDir, write: redirect.write,
@@ -65,11 +66,11 @@ public enum PropositionsCLI {
                 return WriteParagraphRun.prepare(jsonl: prepare.jsonl, tex: prepare.tex, structure: prepare.structure,
                                                  discourse: prepare.discourse, stage: prepare.stage, heading: prepare.heading,
                                                  outline: prepare.outline, outlineParagraph: prepare.outlineParagraph,
-                                                 rewrite: prepare.rewrite,
+                                                 rewrite: prepare.rewrite, preview: prepare.preview,
                                                  workingDirectory: workingDirectory)
             }
             if let placeholders = command as? PlaceholdersOptions {
-                return PlaceholdersRun.run(tex: placeholders.tex, workingDirectory: workingDirectory)
+                return PlaceholdersRun.run(tex: placeholders.tex, report: placeholders.report.path, workingDirectory: workingDirectory)
             }
             if let phrasing = command as? PhrasingOptions {
                 return PhrasingRun.run(tex: phrasing.tex, article: phrasing.article, workingDirectory: workingDirectory)
@@ -85,7 +86,7 @@ public enum PropositionsCLI {
                                        workingDirectory: workingDirectory)
             }
             if let check = command as? OutlineCheckOptions {
-                return OutlineRun.check(directory: check.directory, workingDirectory: workingDirectory)
+                return OutlineRun.check(directory: check.directory, copies: check.copies, workingDirectory: workingDirectory)
             }
             if let length = command as? OutlineLengthOptions {
                 return OutlineLengthRun.run(directory: length.directory, jsonl: length.jsonl, tex: length.tex, written: length.written, workingDirectory: workingDirectory)
@@ -94,7 +95,7 @@ public enum PropositionsCLI {
                 return OutlineTraceRun.run(directory: trace.directory, jsonl: trace.jsonl, workingDirectory: workingDirectory)
             }
             if let status = command as? OutlineStatusOptions {
-                return OutlineRun.status(directory: status.directory, workingDirectory: workingDirectory)
+                return OutlineRun.status(directory: status.directory, differences: status.differences, workingDirectory: workingDirectory)
             }
             if let check = command as? FlowCheckOptions {
                 return FlowRun.format(directory: check.directory, workingDirectory: workingDirectory)
@@ -107,9 +108,14 @@ public enum PropositionsCLI {
                 return OutlineRun.reorder(directory: reorder.directory, order: reorder.order, write: reorder.write,
                                           workingDirectory: workingDirectory)
             }
+            if let result = OutlineRun.action(command, workingDirectory: workingDirectory) { return result }
+            if let edit = command as? OutlineEditOptions {
+                return OutlineRun.edit(directory: edit.directory, changes: edit.changes, backup: edit.backup, new: edit.new, write: edit.write,
+                                       workingDirectory: workingDirectory)
+            }
             if let locators = command as? OutlineLocatorsOptions {
                 return OutlineRun.locators(
-                    directory: locators.directory, root: locators.root, workingDirectory: workingDirectory)
+                    directory: locators.directory, copies: locators.copies, root: locators.root, list: locators.list, workingDirectory: workingDirectory)
             }
             if let renumber = command as? FlowRenumberOptions {
                 return FlowRun.renumber(directory: renumber.directory, write: renumber.write, all: renumber.all, workingDirectory: workingDirectory)
@@ -122,6 +128,23 @@ public enum PropositionsCLI {
             }
             if let id = command as? FlowIDOptions {
                 return FlowRun.id(directory: id.directory, id: id.id, fromVersion: id.fromVersion, workingDirectory: workingDirectory)
+            }
+            if let split = command as? FlowCiteSplitOptions {
+                return FlowRun.citeSplit(directory: split.directory, out: split.out, workingDirectory: workingDirectory)
+            }
+            if let works = command as? FlowCiteWorksOptions {
+                return FlowRun.citeWorks(library: works.library, bib: works.bib, fulltext: works.fulltext, out: works.out, workingDirectory: workingDirectory)
+            }
+            if let quotes = command as? FlowCiteQuotesOptions {
+                return FlowRun.citeQuotes(directory: quotes.directory, works: quotes.works, fulltext: quotes.fulltext, answers: quotes.answers,
+                                          sections: quotes.section, out: quotes.out, workingDirectory: workingDirectory)
+            }
+            if let apply = command as? FlowCiteApplyOptions {
+                return FlowRun.citeApply(directory: apply.directory, results: apply.results, decisions: apply.decisions, entry: apply.entry,
+                                         write: apply.write, workingDirectory: workingDirectory)
+            }
+            if let report = command as? FlowCiteReportOptions {
+                return FlowRun.citeReport(results: report.results, workingDirectory: workingDirectory)
             }
             // No subcommand, or help was asked for (the parser hands back its help command for
             // `--help`, `-h` and `help`): print the help of the command that was named.
@@ -153,12 +176,18 @@ public enum PropositionsCLI {
     }
 }
 
+/// A command that says itself what to run, so that adding one changes only its own file and the list of
+/// subcommands of its group.
+protocol ResultCommand: ParsableCommand {
+    func result(workingDirectory: URL) -> CommandResult
+}
+
 struct Root: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "propositions",
         abstract: "Mechanical checks for a propositions ledger.",
         version: PropositionsVersion.current,
-        subcommands: [CiteOrderOptions.self, LedgerOrderOptions.self, OverlapOptions.self, ParagraphsOptions.self, SingleSentenceParagraphsOptions.self, PlacementOptions.self, AuditOptions.self, ReviseOptions.self, WriteOptions.self, OutlineOptions.self, PhrasingOptions.self, PlaceholdersOptions.self, FlowOptions.self])
+        subcommands: [CiteOrderOptions.self, LedgerOrderOptions.self, OverlapOptions.self, ComparisonGroupsOptions.self, LocationsOptions.self, ParagraphsOptions.self, SingleSentenceParagraphsOptions.self, PlacementOptions.self, AuditOptions.self, ReviseOptions.self, WriteOptions.self, OutlineOptions.self, PhrasingOptions.self, PlaceholdersOptions.self, FlowOptions.self, ValidateOptions.self, StructureOptions.self, RecordsOptions.self, ObligationsOptions.self])
 }
 
 struct CiteOrderOptions: ParsableCommand {
@@ -192,6 +221,8 @@ struct CiteOrderOptions: ParsableCommand {
 
     @Flag(help: "Print one JSON object instead of lines.")
     var json = false
+
+    @OptionGroup var report: ReportFileOption
 }
 
 struct PlacementOptions: ParsableCommand {
@@ -219,6 +250,8 @@ struct PlacementOptions: ParsableCommand {
 
     @Option(help: "The discourse file (default: discourse.jsonl in the ledger's directory).")
     var discourse: String?
+
+    @OptionGroup var report: ReportFileOption
 }
 
 struct OverlapOptions: ParsableCommand {
@@ -239,6 +272,8 @@ struct OverlapOptions: ParsableCommand {
 
     @Option(help: "The manuscript's main file.")
     var tex: String
+
+    @OptionGroup var report: ReportFileOption
 }
 
 struct LedgerOrderOptions: ParsableCommand {
@@ -265,6 +300,13 @@ struct LedgerOrderOptions: ParsableCommand {
 
     @Flag(help: "Rewrite the ledger.")
     var write = false
+
+    @OptionGroup var report: ReportFileOption
+
+    func validate() throws {
+        guard write, report.path != nil else { return }
+        throw ValidationError("--report is of a dry run; with --write the ledger it names would be another one afterwards")
+    }
 }
 
 struct ParagraphsOptions: ParsableCommand {
@@ -361,6 +403,8 @@ struct PlaceholdersOptions: ParsableCommand {
 
     @Option(help: "The manuscript's main file.")
     var tex: String
+
+    @OptionGroup var report: ReportFileOption
 }
 
 struct WriteOptions: ParsableCommand {
@@ -388,7 +432,9 @@ struct WritePrepareOptions: ParsableCommand {
             the input tree may change, the ledger keeps every proposition (only location and cites \
             may change, and retired may be added), and the staging directory has to hold \
             outline-map.jsonl, one line per paragraph record written, which commit copies into \
-            outline-trace.jsonl.
+            outline-trace.jsonl. With --preview too, the outline only has to pass outline check: \
+            the copies are for reading, check lists the propositions whose text is not in them, and \
+            commit refuses them.
             An article.json in the outline directory (else beside the ledger) is copied as an input: \
             its banned phrasings are compared with the new text, and with destinations the main \
             file and ledger given have to be the document of the section's part.
@@ -422,6 +468,9 @@ struct WritePrepareOptions: ParsableCommand {
 
     @Flag(help: "Rewrite the whole manuscript from the outline given with --outline, which has to stand as approved as a whole.")
     var rewrite = false
+
+    @Flag(help: "With --rewrite: copies for the author to read before the outline is approved. commit refuses them.")
+    var preview = false
 }
 
 struct OutlineTraceOptions: ParsableCommand {
@@ -450,7 +499,8 @@ struct WriteCheckOptions: ParsableCommand {
             The staged manuscript file has to be the file with a paragraph added where prepare \
             said, set off by blank lines, and nothing else changed; the staged ledger and discourse \
             sidecar the files with lines added at their ends. Counts the lines that hold \
-            {PENDING: …}. The validators are run on the copies by the skill, not by this command.
+            {PENDING: …}. The validators are run on the copies by the skill, not by this command. \
+            For a preview of a rewrite it lists the live propositions whose text is not in it.
             Exit codes: 0 the copies are a new paragraph; 1 they are not; 2 the staging directory \
             cannot be read.
             """)
@@ -489,8 +539,10 @@ struct RelocateOptions: ParsableCommand {
         discussion: """
             A dry run unless --write is given. Each proposition that is not retired is looked for in \
             every file of the main file's \\input tree, as written, then with runs of white space \
-            read as one. It is in place, moved (a new location), rewrapped (a new text with other \
-            line breaks, and a new location), ambiguous (in several places outside the file its \
+            read as one. A line that is all comment may stand between two lines of the text, which \
+            leaves it out; a text that holds it is found too. A proposition is in place, moved (a \
+            new location), rewrapped (a new text, with other line breaks or without its comment \
+            lines, and a new location), ambiguous (in several places outside the file its \
             location names) or missing. Only moved and rewrapped lines are written again.
             Exit codes: 0 every proposition in place, or written with nothing left; 1 something \
             would change, or a proposition is ambiguous or missing; 2 a file cannot be read, a \
@@ -595,6 +647,8 @@ struct ReviseCheckOptions: ParsableCommand {
 
     @Option(help: "The directory the ledger paths are relative to, when --jsonl is a copy with the original's file name (default: the ledger's own).")
     var ledgerDir: String?
+
+    @OptionGroup var report: ReportFileOption
 }
 
 struct RedirectOptions: ParsableCommand {
@@ -630,8 +684,8 @@ struct RedirectOptions: ParsableCommand {
 struct AuditOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "audit",
-        abstract: "Cross-artifact audits of a manuscript: paths of working files, and citations.",
-        subcommands: [AuditSymbolsOptions.self, AuditCitationsOptions.self])
+        abstract: "Cross-artifact audits of a manuscript: paths of working files, citations, and names of the code.",
+        subcommands: [AuditSymbolsOptions.self, AuditCitationsOptions.self, AuditCodeOptions.self])
 }
 
 struct AuditCommonOptions: ParsableArguments {
@@ -643,6 +697,8 @@ struct AuditCommonOptions: ParsableArguments {
 
     @Option(help: "md or json.")
     var reportFormat = "md"
+
+    @OptionGroup var report: ReportFileOption
 }
 
 struct AuditSymbolsOptions: ParsableCommand {
@@ -651,8 +707,8 @@ struct AuditSymbolsOptions: ParsableCommand {
         abstract: "Rule R1: a path to a working file written in the manuscript.",
         discussion: """
             Reads every file of the main file's \\input tree, and looks for a path with a code \
-            or note extension in \\texttt, \\url, \\path, \\href, \\verb, \\lstinline, \
-            verbatim-like environments and running text. Comments are not read.
+            or note extension in \\texttt, \\url, \\path, \\href, \\verb, \\Verb, \
+            \\lstinline, \\mintinline, verbatim-like environments and running text. Comments are not read.
             Exit codes: 0 no finding; 1 at least one finding; 2 a file cannot be read, or an \
             argument is wrong.
             """)
@@ -680,8 +736,9 @@ struct AuditCitationsOptions: ParsableCommand {
 struct OutlineOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "outline",
-        abstract: "Mechanical checks for the three files of an article outline.",
-        subcommands: [OutlineCheckOptions.self, OutlineStatusOptions.self, OutlineLocatorsOptions.self, OutlineTraceOptions.self, OutlineLengthOptions.self, OutlineShowOptions.self, OutlineReorderOptions.self])
+        abstract: "Mechanical checks for the files of an article outline.",
+        subcommands: [OutlineCheckOptions.self, OutlineStatusOptions.self, OutlineLocatorsOptions.self, OutlineTraceOptions.self, OutlineLengthOptions.self, OutlineShowOptions.self, OutlineReorderOptions.self, OutlineEditOptions.self,
+                      OutlineBeginOptions.self, OutlineManuscriptOptions.self, OutlineLedgersOptions.self, OutlineRootOptions.self, OutlineConfirmOptions.self, OutlineSourcesOptions.self, OutlineReferencesOptions.self, OutlineIDsOptions.self, OutlinePlaceOptions.self, OutlineKeepOptions.self, OutlineApproveOptions.self])
 }
 
 struct OutlineCheckOptions: ParsableCommand {
@@ -689,7 +746,7 @@ struct OutlineCheckOptions: ParsableCommand {
         commandName: "check",
         abstract: "Check the format of the outline files in a directory.",
         discussion: """
-            Reports what can be decided from the three files alone: lines that are not JSON \
+            Reports what can be decided from the files alone: lines that are not JSON \
             objects, keys written twice, required keys and their types, ids, the order of the \
             paragraph records, parent and uses, and the shape of locators. It does not resolve a \
             locator and does not judge a sentence.
@@ -699,6 +756,9 @@ struct OutlineCheckOptions: ParsableCommand {
 
     @Argument(help: "The directory that holds the outline files.")
     var directory: String
+
+    @Option(help: "The directory with shown-sections.jsonl, shown-paragraphs.jsonl and shown-choices.jsonl, the copies kept for an approval. They are read in place of the files of the outline.")
+    var copies: String?
 }
 
 struct OutlineLengthOptions: ParsableCommand {
@@ -780,6 +840,52 @@ struct OutlineReorderOptions: ParsableCommand {
     var write = false
 }
 
+struct OutlineEditOptions: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "edit",
+        abstract: "Add, change, move and remove records of an outline, from a file of plain text.",
+        discussion: """
+            The words of a record are written in the file as they are, one line each, with their \
+            backslashes and quotes; this command writes the JSON. A line that begins with @ begins a \
+            change:
+              @add paragraph p-7 after p-6
+              @add point p-7.1 in p-7
+              text = The slope $\\beta$ is "small" in every panel.
+              @change paragraph p-3
+              dropped = Said in the introduction.
+              from[2].file = paper/main.tex
+              from[2].starts = We call a test \\emph{fair}
+              carry := true
+              delete note
+              @move section s-method before s-results
+              @remove point p-2.4
+            The kinds are section, paragraph, point and choice; a place is before, after or in, and an \
+            id; a section without a place goes last, also one with a parent. `=` takes the rest of the \
+            line as text, `:=` as JSON. All changes are made together. A line of the outline that no \
+            change names keeps its bytes.
+            A dry run unless --write is given. Refused when a new id is in use or was in an approval, when \
+            a line gives a key that the format does not have and the record neither, when two lines of one \
+            change set the same key, or when the result would not pass outline check.
+            Exit codes: 0 written, or nothing to change; 1 a dry run; 2 refused, or a file cannot be \
+            read or written.
+            """)
+
+    @Argument(help: "The directory that holds the outline files.")
+    var directory: String
+
+    @Option(help: "The file of changes.")
+    var changes: String
+
+    @Option(help: "A directory outside the outline's, where the files as they are get copied first, each time into a new directory before-edit-<n>. Needed with --write, but not with --new.")
+    var backup: String?
+
+    @Flag(help: "Make the section file and the paragraph file of an outline that does not exist yet.")
+    var new = false
+
+    @Flag(help: "Write the files.")
+    var write = false
+}
+
 struct OutlineStatusOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "status",
@@ -788,13 +894,18 @@ struct OutlineStatusOptions: ParsableCommand {
             Prints one line for each section, one for the order of sections, one for the sections \
             removed since their approval, one for the paragraph records that name no section, \
             two counts, one for the sections that carry unread (included files that were not read), \
-            and `ok status`. Records are compared as JSON values.
+            one for the groups of paragraphs that wait for a choice, and `ok status`. Records are compared as JSON values.
+            With --differences, prints in their place what differs from the approved copies: records, \
+            the order of paragraphs and sections, choices, and the sections that are gone or were added.
             Exit codes: 0 the status was printed; 2 a file is missing, a line is not a record, or \
             an argument is wrong.
             """)
 
     @Argument(help: "The directory that holds the outline files.")
     var directory: String
+
+    @Flag(help: "Print what differs from the approved copies.")
+    var differences = false
 }
 
 struct OutlineLocatorsOptions: ParsableCommand {
@@ -814,13 +925,20 @@ struct OutlineLocatorsOptions: ParsableCommand {
 
     @Option(help: "The root of the repository, from which a locator's file is written.")
     var root: String
+
+    @Option(help: "The directory with shown-sections.jsonl, shown-paragraphs.jsonl and shown-choices.jsonl, the copies kept for an approval. They are read in place of the files of the outline.")
+    var copies: String?
+
+    @Option(help: "Write the files that were read there, one JSON object a line: the name the locators give (file) and the real path (path).")
+    var list: String?
 }
 
 struct FlowOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "flow",
-        abstract: "Check the format of a flow and the markers of its manuscript, renumber its position ids, and find a position under an earlier id.",
-        subcommands: [FlowCheckOptions.self, FlowRenumberOptions.self, FlowRenumberCheckOptions.self, FlowIDOptions.self, FlowMarkersOptions.self])
+        abstract: "Check the format of a flow, the markers of its manuscript and its citations, renumber its position ids, and find a position under an earlier id.",
+        subcommands: [FlowCheckOptions.self, FlowRenumberOptions.self, FlowRenumberCheckOptions.self, FlowIDOptions.self, FlowMarkersOptions.self,
+                      FlowCiteSplitOptions.self, FlowCiteWorksOptions.self, FlowCiteQuotesOptions.self, FlowCiteApplyOptions.self, FlowCiteReportOptions.self])
 }
 
 struct FlowCheckOptions: ParsableCommand {
@@ -980,4 +1098,155 @@ struct FlowMarkersOptions: ParsableCommand {
 
     @Option(help: "The ideas whose positions must each have a marker: one idea id, or the first and the last, such as K1-K9.")
     var ideas: String?
+}
+
+private let flowCiteExits = """
+    Exit codes: 0 done, with nothing to report; 1 done, and something is reported that a person has \
+    to look at; 2 a file cannot be read or is not in its form, an argument is wrong, or a step is \
+    refused, and nothing was written.
+    """
+
+struct FlowCiteSplitOptions: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "cite-split",
+        abstract: "Write one file for each section of a flow, for the readers who check its citations.",
+        discussion: """
+            Each file holds the ideas of one section with their points, every position with all its \
+            lines and its source line, and the SHA-256 of FLOW.md. The files are named section-2.md, \
+            appendix-b.md; the answer of a reader goes to section-2.json. A reader writes it to \
+            section-2.json.partial and renames it when it is finished.
+            \(flowCiteExits)
+            """)
+
+    @Argument(help: "The directory that holds the flow.")
+    var directory: String
+
+    @Option(help: "The directory to write to: one that is not there, or an empty one.")
+    var out: String
+}
+
+struct FlowCiteWorksOptions: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "cite-works",
+        abstract: "Match the full texts at hand with the entries of a library and of the bibliography of the article.",
+        discussion: """
+            A PDF belongs to the entry of the library that names its SHA-256 among its sources, and that \
+            entry to the one of the bibliography with the same DOI, or, without one, with the same title \
+            and year. Two different DOIs are two works, whatever their titles say. A key is never compared: \
+            one key can stand for another work. Prints the table, and what could not be matched.
+            \(flowCiteExits)
+            """)
+
+    @Option(help: "The entries as the command line of the library prints them (akashic get-entry --json): a list, or one object on each line.")
+    var library: String
+
+    @Option(help: "The BibTeX file of the article; may be given more than once.")
+    var bib: [String]
+
+    @Option(help: "The directory that holds the PDF files.")
+    var fulltext: String
+
+    @Option(help: "Write the table to this new file, which cite-quotes reads.")
+    var out: String?
+}
+
+struct FlowCiteQuotesOptions: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "cite-quotes",
+        abstract: "Look for each quotation the readers gave on the page they gave for it.",
+        discussion: """
+            Reads one answer for each section and refuses while one is missing or unfinished, or says that \
+            a work supports a position without a quotation of it. The text of a page is what pdftotext of \
+            Poppler gives, with its layout kept and in reading order; it is compared as cite-check compares \
+            it, so that white space and the hyphens inside words do not count and every other mark does, \
+            and without regard to letter case, and a quotation is not found where it cuts a word or a \
+            number. A quotation is on the page, on the page beside it, or not \
+            found. The place printed in the text is compared too: its pages with the printed pages of the \
+            quotations, those with the numbers that stand on the pages of the file, an equation, table or \
+            theorem with the page, and the printed page less the page of the file with the other \
+            quotations of the work. A place or a work in the text that no answer gives is named.
+            Whether a quotation supports the position is not judged.
+            When the file of --out is there, what the answers say now is compared with it, and it is \
+            replaced; with --section it is not replaced when it holds the results of other sections.
+            \(flowCiteExits)
+            """)
+
+    @Argument(help: "The directory that holds the flow.")
+    var directory: String
+
+    @Option(help: "The table cite-works wrote.")
+    var works: String
+
+    @Option(help: "The directory that holds the PDF files.")
+    var fulltext: String
+
+    @Option(help: "The directory that holds the answers of the readers, section-2.json and so on.")
+    var answers: String
+
+    @Option(help: "Take the answer for this section only; may be given more than once.")
+    var section: [String] = []
+
+    @Option(help: "Write the results to this file.")
+    var out: String
+}
+
+struct FlowCiteApplyOptions: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "cite-apply",
+        abstract: "Add the citations the author decided on to a flow; a dry run unless --write is given.",
+        discussion: """
+            Every changed content of the results has to be decided: the file of decisions holds the list \
+            apply with position ids, and the list leave with an id and a reason in why for each. A content \
+            is applied only when each of its quotations is on its page, it does nothing but add inside \
+            parentheses, and what it adds is the author, one year and the checked places of a work whose \
+            quotation was found; any other word, number or sign is refused. A place no command can look \
+            up, such as a section or a chapter, is added with flow:flow-revise. Where two works have one \
+            author and year, the answer of the reader has to name the file. The source line gets the \
+            works the content cites by their first author and year, the works that were not read in full, \
+            and the tag of the entry. The two files are put in place together.
+            \(flowCiteExits)
+            """)
+
+    @Argument(help: "The directory that holds the flow.")
+    var directory: String
+
+    @Option(help: "The results cite-quotes wrote.")
+    var results: String
+
+    @Option(help: "The decisions, as JSON.")
+    var decisions: String
+
+    @Option(help: "The heading of the entry of DECISIONS.md that records the change, such as '2026-12-02 16:20 +08:00, version 3'.")
+    var entry: String?
+
+    @Flag(help: "Write FLOW.md and SOURCES.md.")
+    var write = false
+}
+
+struct FlowCiteReportOptions: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "cite-report",
+        abstract: "Print the results of a check of the citations as Markdown for the author.",
+        discussion: """
+            Prints the positions that say more than their source, what was not checked against a full text, \
+            a table of the positions, a table of the citations, and the works. The first two, and a \
+            quotation or a place that was not found, are what a person has to look at.
+            \(flowCiteExits)
+            """)
+
+    @Option(help: "The results cite-quotes wrote.")
+    var results: String
+}
+
+/// The validators that were Python scripts (issues 62 and 68), one subcommand each, one to a line.
+struct ValidateOptions: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "validate",
+        abstract: "Check the ledger, its sidecars and its records.",
+        subcommands: [
+            ValidateStructureOptions.self,
+            CoverageOptions.self,
+            ValidateLedgerOptions.self,
+            ValidateVerificationOptions.self,
+        ])
 }
