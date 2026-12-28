@@ -343,7 +343,8 @@ audit trail, and leaving it unmarked makes the ledger silently over-claim.
 | 路徑 | 相對於 | 讀者 |
 |------|--------|------|
 | prop `location` 的 `<relpath>` | 主檔所在目錄 | 與 `\input{parts/part2-theory}` 的寫法直接對得上 |
-| `_meta.json` `source.file` / `source.parts` | manuscript repo root | 不開 tex 也能定位稿件 |
+| `_meta.json` `source.parts` | 主檔所在目錄 | 與 `location` 的檔名前綴同一種寫法;validator 照這種寫法比對快照(#147) |
+| `_meta.json` `source.file` | manuscript repo root | 不開 tex 也能定位稿件 |
 
 `source.parts`(選填,字串陣列)是**非權威快照** — 權威永遠是 `\input` 樹的即時解析。
 沒有工具會寫入它,由作者手動記錄與更新;validator **只讀不寫**(帶 `--meta` 跑完,
@@ -470,6 +471,9 @@ A profile names the vocabulary a ledger uses for `claim_type` and `evidence_clas
 
 ## Validator rules (machinable)
 
+The numbers of this list are the list's own, not the validator's R numbers: item 6 is R9, and
+items 7 to 10 are R10 to R13. Item 5 is not implemented (#55).
+
 1. **iso-check**: tokenize `main.tex` into sentences (LaTeX-aware), and verify:
    - Every sentence has exactly 1 `prop` whose `text` matches verbatim
    - Every `prop`'s `text` appears as a sentence in `main.tex` at `location`
@@ -483,7 +487,7 @@ A profile names the vocabulary a ledger uses for `claim_type` and `evidence_clas
      - Coverage proof: smoke fixtures `_smoke_tests/rollback_60.{json,tex}` (synthetic, all 3 PATTERN-A trigger conditions in ASCII asserts) + `_smoke_tests/rollback_60_real.{json,tex,md}` (real pre-#60-fix wording from `manuscript@a11db6c^`). Whitespace variants (no-space `eta(1,s)=s`, extra-space `eta ( 1 , s ) = s`) verified via ad-hoc test in commit message of #80 round 1; committed fixture for boldsymbol/math-boundary variants explicitly **deferred to #77** since those require either SAT-style abstraction or clause-level granularity to detect reliably.
    - **PATTERN-B** (#68 Track A dichotomy): **RETIRED 2026-05-14 per #73 Path A**. Originally detected "Track A" without "Track B" counterpart. After #68 main.tex cleanup + #75 docs/ sync, no remaining Track A/B references in living docs → dead-code-on-arrival. Future docs/ drift (e.g. someone re-introducing Track A/B vocab) caught by docs grep at audit chain time, not validator.
    - **Regression guard**: `_smoke_tests/rollback_60.{json,tex}` (synthetic hand-crafted) + `_smoke_tests/rollback_60_real.{json,tex,md}` (real pre-#60-fix wording per #74) both trigger PATTERN-A. Adding a new mechanical pattern should ship with a synthetic smoke test fixture.
-5. **Object-resolution**: every `mathematical_objects` symbol appears either in an earlier `introduces` (definition / axiom) or in earlier `mathematical_objects` (i.e. introduced through use) — orphan symbol = warning
+5. **Object-resolution** (**planned, not implemented**: no check looks for the introduction of a symbol — `propositions comparison-groups` reads `mathematical_objects` only to group propositions — and the rule has no R number; whether it will be built is open in #55, and the obligations table lists it as the gap `dependence.symbols-introduced`): every `mathematical_objects` symbol appears either in an earlier `introduces` (definition / axiom) or in earlier `mathematical_objects` (i.e. introduced through use) — orphan symbol = warning
 6. **R9 env-consistency** (#100, 2026-05-18): for any prop whose `containing_block` (after type-prefix strip + sub-path normalization per #113) resolves to a known theorem-like env (`theorem` / `lemma` / `proposition` / `corollary` / `definition` / `remark` / `conjecture` declared via `\newtheorem` anywhere in the manuscript's `\input` tree — resolved per manuscript, **not** a hardcoded list; a manuscript declaring none falls back to the shipped 7+`proof` default. `proof` is always in scope as an amsthm builtin. See propositions-projects#10), the prop's `location` line range MUST fall within the env's real `\begin{<env>}` … `\end{<env>}` line range. Mismatches emit `[WARN] R9` (informational baseline, exit 0). Non-theorem-like `containing_block` (`sec:*` / `discussion/*` / `abstract`) is silently skipped. Skipped entirely when `main.tex` contains no theorem-like envs. Props whose `location` cannot be parsed — a non-`main.tex` prefix, or an inverted / zero-base range — are skipped and surfaced (not silently bypassed) in a `[summary] R9` line reporting `checked` / `skipped_non_main_tex` / `skipped_malformed_loc` counts (#116). `propositions validate ledger` also lists, below that line, each prop R9 did not examine with the reason, in the manner of R13's un-anchorable list (#63): `[summary] R9 — <n> prop(s) not examined (skipped from env check, not a mismatch):`, then one line `    <id> — <reason>` each. The reasons are: no `containing_block`; no `location`; a `location` that cannot be read; one that names a file outside the input tree, or names a file under a schema below v1.6; a `containing_block` with a type prefix, or with a label prefix of a theorem-like environment (`thm:` / `lem:` / `prop:` / `cor:` / `def:` / `rem:` / `conj:`, or the name of an environment the manuscript declares), whose label no environment has, or stands in an environment after the label that names it; one that is the label of an environment without an `\end`; and one whose label stands more than two lines after the `\begin` of an environment with no label on its first three lines. A prop whose `id` another one has too is listed by its line.
 
 ### R9 policy: WARN-as-baseline (DP4)
