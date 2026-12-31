@@ -70,6 +70,7 @@ These are the differences, and the list is closed:
 - **WHEN** the Swift command runs there without options
 - **THEN** it checks these three files
 
+---
 ### Requirement: The ledger validator reports what each rule looked at
 
 With `--report <file>` the Swift command SHALL write the report of the specification `check-report`. The report SHALL have one entry for each rule, in the order in which the validator runs them: `PROFILE`, `R1`, `R1.5`, `R2`, `R3`, `R4`, `R7`, `R8`, `R9`, `R10`, `R11`, `R12`, `R13`, `source.parts`. `mode` SHALL have the option `--strict` when it was given, and `scope`, for a rule that reads the manuscript or depends on the schema version, what it read.
@@ -123,6 +124,7 @@ In the report of a check that exits with 2 because it could not be done, every r
 - **WHEN** the command runs with `--report link`
 - **THEN** it exits with 2 and the ledger is unchanged
 
+---
 ### Requirement: R9 names the propositions it did not examine
 
 When R9 runs, the Swift command SHALL print, below the line with its counts, the number of propositions it did not examine and one line for each, with its `id`, or as `line <n>` or `entry <n>` where another proposition has the same `id`, and the reason, in the manner of the list of R13; when there is none, it prints no such line. These are the reasons: no `containing_block`; no `location`; a `location` that cannot be read; a `location` that names a file outside the input tree, or names a file under a schema version below 1.6; a `containing_block` whose label is that of an environment that has no `\end`; one whose label stands more than two lines after the `\begin` of an environment with no label on its first three lines; and one that names a theorem-like environment whose label no environment has, or whose label stands in an environment after the label that names it. A label in a proof names no environment. A `containing_block` names a theorem-like environment when it has a type in front (`theorem:thm:x`), or when its label begins with `thm:`, `lem:`, `prop:`, `cor:`, `def:`, `rem:`, `conj:` or the name of an environment that the manuscript declares with `\newtheorem`. A proposition with any other `containing_block` is not in the list: R9 asks nothing of it.
@@ -144,6 +146,7 @@ When R9 runs, the Swift command SHALL print, below the line with its counts, the
 - **WHEN** the command runs
 - **THEN** the list has the one with `thm:c`, with the reason that its environment has another label before it, and not the two others
 
+---
 ### Requirement: A ledger of schema 1.10 classifies every proposition
 
 For a ledger whose `schema_version` is 1.10 or later, the Swift command SHALL report a proposition without the field `claim_type` as an error of R12, and one without the field `evidence_class` as a warning of R11, unless its `claim_type` is `connective`, `reference`, `scope_qualifier` or `commentary`, which assert nothing. For a ledger of an older version it SHALL report neither, so that a ledger in use keeps its result until its author raises the version. A field that is there and holds `null` is not missing: R11 and R12 report its value.
@@ -162,3 +165,35 @@ For a ledger whose `schema_version` is 1.10 or later, the Swift command SHALL re
 | 1.10 | missing | `derived` | error of R12 |
 | 1.10 | missing | missing | error of R12, warning of R11 |
 | 1.9 | missing | missing | none |
+
+---
+### Requirement: A pass line says no more than the rule looked at
+
+R9, R11 and R12 can pass over a proposition: R9 one whose environment it does not find, R11 and R12 one without the field. Their pass lines SHALL say what was not found and SHALL NOT say that all propositions have the property, in both ledger validators.
+
+#### Scenario: A proposition without a claim type or an evidence class
+
+- **WHEN** a ledger of a schema version from 1.2 to 1.9 has a proposition without `claim_type` and without `evidence_class`, and every other proposition has values of the profile
+- **THEN** the lines of R11 and R12 begin with `[PASS]`, and neither says "all props"
+
+##### Example: the pass lines
+
+| Rule | Profile | Words after the name of the rule |
+|---|---|---|
+| R9 | any | `no prop found outside its declared theorem-like env boundaries (<n> envs checked)` |
+| R11 | default | `no evidence_class outside the canonical set (verified/derived/hypothesized/conventional/open)` |
+| R11 | another | `no evidence_class outside profile '<name>'` |
+| R12 | default | `no claim_type outside the canonical set (12-element enum per SCHEMA.md)` |
+| R12 | another | `no claim_type outside profile '<name>'` |
+
+<!-- @trace
+source: idd-68-pass-lines
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/LedgerEnvironmentRule.swift
+  - Sources/PropositionsKit/LedgerFieldRules.swift
+  - plugins/propositions/scripts/validate-propositions.py
+  - tests/PropositionsKitTests/LedgerValidatorCases.swift
+tests:
+  - tests/test_ledger_profiles.py
+-->
