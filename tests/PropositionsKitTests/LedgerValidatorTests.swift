@@ -164,7 +164,7 @@ struct LedgerValidatorTests {
             "    \(Case.id(10)) — the label of its containing_block 'far' stands more than two lines after the \\begin of the environment around it",
             "    \(Case.id(11)) — the environment with the label of its containing_block 'open' has no \\end",
             "    \(Case.id(12)) — it has no containing_block",
-            "    \(Case.id(13)) — no environment has the label of its containing_block \"it's thm:main\", which is not known to name a section",
+            "    \(Case.id(13)) — its containing_block \"it's thm:main\" names no environment that R9 reads, and is not known to name a section",
         ])
     }
 
@@ -181,12 +181,31 @@ struct LedgerValidatorTests {
         }
     }
 
+    // spec-example: ledger-validation / a title that can name an environment
+    @Test func `A title that begins with the name of an environment is not taken for the section`() throws {
+        func nothing(_ tex: String, _ blocks: [String]) throws -> [String] {
+            let test = Case(name: "", ledger: blocks.enumerated().map { Case.row($0.offset + 1, ["containing_block": "\"\($0.element)\""]) }, tex: tex + "\nThe first claim holds.\n")
+            let found = try #require(try Self.report(test)?.rules.first { $0.id == "R9" })
+            #expect(found.nothingToCompare.count + found.skipped.count == blocks.count)
+            return blocks.enumerated().filter { found.nothingToCompare.contains(Case.id($0.offset + 1)) }.map(\.element)
+        }
+        #expect(try nothing("\\declaretheorem{hypothesis}\\paragraph{Hypothesis 1}", ["hypothesis-1"]) == [])
+        #expect(try nothing("\\newtheorem{Demand}{X}\\section{Demand 1}", ["demand-1"]) == [])
+        #expect(try nothing("\\newtheorem{main-result}{X}\\section{Main result 1}\\section{Mainly}", ["main-result-1", "mainly"]) == ["mainly"])
+        #expect(try nothing("\\newtheorem{dem}[x]{Demand}\\section{Demand 1}", ["demand-1"]) == [])
+        #expect(try nothing("\\begin{demand}\\end{demand}\\section{Demand 1}", ["demand-1"]) == [])
+        #expect(try nothing("a\\\\section{Break one}", ["break-one"]) == [])
+        #expect(try nothing("\\section {Space one}\\section* {Space two}\\section{Study 1}\\section{Fechner's law}\\section{}\\section", ["space-one", "space-two", "study-1", "fechners-law", "fechner-s-law"])
+            == ["space-one", "space-two", "study-1", "fechners-law", "fechner-s-law"])
+        #expect(try nothing("% \\label{introduction}", ["introduction"]) == ["introduction"])
+    }
+
     // spec-example: ledger-validation / a label that does not name its environment
     @Test func `R9 says of a label only what is so`() throws {
         let blocks = try rule("R9", of: "R9 labels that do not name their environment")
         #expect(blocks.nothingToCompare.isEmpty)
         #expect(blocks.skipped.map(\.unit) == [Case.id(1), Case.id(2), Case.id(3)])
-        #expect(blocks.skipped.prefix(2).map(\.reason) == ["eq:b", "pf:a"].map { "no environment has the label of its containing_block '\($0)', which is not known to name a section" })
+        #expect(blocks.skipped.prefix(2).map(\.reason) == ["eq:b", "pf:a"].map { "its containing_block '\($0)' names no environment that R9 reads, and is not known to name a section" })
         #expect(blocks.skipped.last?.reason == "the environment around the label of its containing_block 'thm:c' has another label before it")
         let far = Case(name: "", ledger: [Case.row(1, ["containing_block": #""thm:far""#]), Case.row(1, ["containing_block": #""eq:far""#])],
                        tex: Case.manuscript + "\\begin{theorem}\n\n\n\\label{thm:far}\n\\end{theorem}\n")
@@ -311,7 +330,7 @@ struct LedgerValidatorTests {
         #expect(without.skipped.prefix(3).map(\.reason) == ["it has no containing_block", "no environment has the label of its containing_block 'thm:none'",
                                                             "the environment with the label of its containing_block 'thm:open' has no \\end"])
         #expect(without.skipped.dropFirst(3).map(\.reason) == ["hyp:x", "main", "hypothesis-1", "app:h", "footnote-x", "thm"].map {
-            "no environment has the label of its containing_block '\($0)', which is not known to name a section"
+            "its containing_block '\($0)' names no environment that R9 reads, and is not known to name a section"
         })
         #expect(try rule("R9", of: "R9 no environment and a block that is no string").skipped.map(\.reason) == ["its containing_block is not a string"])
 

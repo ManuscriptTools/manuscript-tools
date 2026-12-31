@@ -48,16 +48,16 @@ extension LedgerValidator {
         // R9 asks nothing of a proposition whose block names a section. Only what names one for certain counts:
         // the article may have an environment without a label, or declare one in a way that is not read
         // (issues 305 and 306).
-        let labels = Set(files.flatMap { $0.flatMap(TheoremEnvironments.labels) })
+        let labels = Set(files.flatMap { $0.flatMap { TheoremEnvironments.labels(TheoremEnvironments.code($0)) } })
         let ofSections = files.reduce(into: Set<[UInt8]>()) { $0.formUnion(TheoremEnvironments.sectionLabels($1)) }
         let titles = files.reduce(into: Set<[UInt8]>()) { $0.formUnion(TheoremEnvironments.sectionTitles($1)) }
-        let theorems = types.union(TheoremEnvironments.fallback.map { Array($0.utf8) })
+        let theorems = TheoremEnvironments.environmentNames(files)
         /// A label of the manuscript is a section's when it follows a sectioning command, however it is written.
-        /// A title is taken for the section, unless its first word is that of an environment (`Theorem 1`).
+        /// A title is taken for the section, unless it begins with the name of an environment (`Theorem 1`).
         func isSection(_ label: [UInt8]) -> Bool {
             if labels.contains(label) { return ofSections.contains(label) }
             return Self.namesSection(String(decoding: label, as: UTF8.self))
-                || titles.contains(label) && !theorems.contains(Array(label.prefix { $0 != UInt8(ascii: "-") }))
+                || titles.contains(label) && !theorems.contains { label.starts(with: $0) && (label.count == $0.count || label[$0.count] == UInt8(ascii: "-")) }
         }
 
         // No environment to compare with: the propositions of sections are still told from the others, so that
@@ -159,7 +159,7 @@ extension LedgerValidator {
             } else if isSection(label) {
                 rule.nothingToCompare.append(row.unit)
             } else {
-                rule.skipped.append(.init(row.unit, "no environment has the label of its containing_block \(quoted), which is not known to name a section"))
+                rule.skipped.append(.init(row.unit, "its containing_block \(quoted) names no environment that R9 reads, and is not known to name a section"))
             }
         }
     }
