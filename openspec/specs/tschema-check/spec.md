@@ -273,7 +273,7 @@ code:
 ---
 ### Requirement: The skill runs the command and falls back to the Python validator
 
-The skill `tschema-check:tschema-check` SHALL run the command `tschema-check` through `hooks/run-cli.sh` of its plugin and in no other way. When that prints a line that begins `tschema-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed, and the skill SHALL run `scripts/validate-tschema.py` of the plugin with the same arguments. The report SHALL say which of the two ran, and why when it was the Python validator. When neither can run, the report SHALL say that no program checked the records, and SHALL NOT call them passed.
+The skill `tschema-check:tschema-check` SHALL run the command `tschema-check` through `hooks/run-cli.sh` of its plugin and in no other way. When that prints a line that begins `tschema-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed, and the skill SHALL run `scripts/validate-tschema.py` of the plugin with the same arguments. The report SHALL say which of the two ran, and why when it was the Python validator. Exit codes 0 and 1 are results. Exit code 2 is a wrong argument or a file that cannot be read: nothing was checked, and the skill SHALL correct it and run again, or report that nothing was checked. When neither can run, the report SHALL say that no program checked the records, and SHALL NOT call them passed.
 
 #### Scenario: A system without the command
 

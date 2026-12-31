@@ -243,7 +243,13 @@ description: >-
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" --records tschema.jsonl --document minutes.md
 ```
 
-這個指令 `tschema-check` 由 plugin 在 session 開始時於背景下載，只有 macOS 有；`run-cli.sh` 只執行鎖定的那一版。結束碼 0、1、2 是查核的結果。印出以 `tschema-check: NOT RUN` 開頭的一行，或結束碼不是這三個時，這台機器沒有裝好這個指令（Linux、Windows、還沒下載完，或還沒有發布），查核沒有執行。這時改跑 plugin 裡的 Python 版，檢查的內容相同，需要 Python 3.10 以上：
+這個指令 `tschema-check` 由 plugin 在 session 開始時於背景下載，只有 macOS 有；`run-cli.sh` 只執行鎖定的那一版。
+
+- **結束碼 0 或 1**：查核的結果。0 是沒有錯誤，1 是有錯誤。
+- **結束碼 2**：參數寫錯，或有檔案讀不到，什麼都沒有查核。照訊息改正後再跑一次；改不了就把訊息寫進報告，並寫明紀錄沒有經過機械查核。
+- **印出以 `tschema-check: NOT RUN` 開頭的一行，或結束碼是其他數字**：這台機器沒有裝好這個指令（Linux、Windows、還沒下載完，或還沒有發布），查核沒有執行。那一行的原因是 `cli.lock is unusable` 時，表示這個指令還沒有發布，不是安裝壞了。
+
+最後一種情形改跑 plugin 裡的 Python 版，檢查的內容相同，結束碼的意思也相同，需要 Python 3.10 以上：
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate-tschema.py" --records tschema.jsonl --document minutes.md

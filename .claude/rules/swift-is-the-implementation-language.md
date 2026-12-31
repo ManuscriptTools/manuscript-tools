@@ -184,6 +184,9 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
    不在 plugin 的目錄放 `bin/`。發布之後要在同一個 plugin 變更裡改 `cli.lock`，plugin 才會換用新的 binary。發布簽過章的
    release 會讓檔案離開這台電腦，依全域 `CLAUDE.md`〈不可逆的事 Claude 不自己做〉，先列 operation
    格式等使用者確認。發布後用 plugin 實際取得的那份 binary 跑一次要切換的 skill。
+   **只有一次例外**：`tschema-check` 與 `cite-check` 的 skill 在它們的命令發布之前就改成呼叫命令（#239、#220）。發布之前
+   兩份 `cli.lock` 沒有版本，hook 不下載、`run-cli.sh` 不執行，兩個 skill 沒有命令也能做完並說明。發布後照
+   `docs/RELEASE-FLOW.md` 的清單，用 plugin 取得的 binary 各跑一次。別的 skill 不得比照。
 4. **同一個變更改掉所有指向舊 `.py` 的地方**：skill（含 SKILL.md 裡的程式區塊）、`plugins/*/rules/`
    這些隨 plugin 出貨的規則、`docs/`、`openspec/specs/`、`CLAUDE.md`、README。
 5. **沒有人再載入它，才刪 Python 版。** 只要還有任何剩下的 Python 程式（腳本、`_lib`、SKILL.md 裡的
@@ -253,7 +256,7 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 
 **tschema-check plugin（1 個）**：`plugins/tschema-check/scripts/validate-tschema.py`。它凍結（只修 bug，Swift 版一起修），
 和 `tests/test_tschema_check.py` 一起留給沒有 binary 的平台，不在 #239 刪除：維護者 2026-12-25 對綱要的決定是沒有 binary 的平台
-繼續用原本的做法（〈例外〉第 4 類），這裡照同一個決定讀。維護者決定不再支援那些平台時才刪。
+繼續用原本的做法（〈例外〉第 4 類），這裡照同一個決定讀。**這是我們的解讀，待維護者確認**；#239 原本寫的是沒有人載入它之後就刪除。
 
 **根目錄轉接層（7 個）**，都在 `scripts/`：
 `audit-{code-manuscript,theorem-boundaries}.py`、`migrate-{json-to-jsonl,prop-id-to-uuid}.py`、

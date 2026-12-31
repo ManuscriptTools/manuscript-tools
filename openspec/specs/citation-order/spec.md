@@ -404,11 +404,11 @@ The script SHALL refuse, before it runs any other tool, a version that differs f
 - **GIVEN** the same stand-ins, with a notarization that reports `Accepted`
 - **WHEN** the release script runs
 - **THEN** it runs the tests, then the notarization, then tags `propositions-cli-v<version>`, then creates the release, in that order
-- **AND** each of the three binaries was signed, verified and submitted, and the release holds the six files `propositions`, `propositions.sha256`, `tschema-check`, `tschema-check.sha256`, `cite-check` and `cite-check.sha256`
+- **AND** each of the three binaries was signed, verified and submitted, and the release holds the six files `propositions`, `propositions.sha256`, `tschema-check`, `tschema-check.sha256`, `cite-check` and `cite-check.sha256`, where each binary is the one of its name and each `.sha256` holds the SHA-256 of its own binary
 
 ##### Example: one of the three binaries is not good
 
-- **GIVEN** the same stand-ins, where one of the three binaries is not built, or reports `0.0.1`, or gets the notarization result `Invalid`, and the other two are good
+- **GIVEN** the same stand-ins, where one of the three binaries is not built, or is not built while one of an earlier build with the same version lies in the build directory, or reports `0.0.1`, or gets the notarization result `Invalid`, and the other two are good
 - **WHEN** the release script runs
 - **THEN** it names that binary, exits with 1, and made no tag, pushed nothing and created no release
 

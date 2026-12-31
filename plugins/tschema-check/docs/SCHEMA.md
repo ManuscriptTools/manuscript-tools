@@ -79,7 +79,7 @@ Relation values: `causal`, `conditional`, `concessive`, `sequential`, `elaborati
 
 ## Validator
 
-The skill runs the command `tschema-check`, which the plugin fetches on macOS, and the Python version where the command is not there. Both take the same two arguments, make the same checks and print the same:
+The skill runs the command `tschema-check`, which the plugin fetches on macOS, and the Python version where the command is not there. Both take the same two arguments, make the same checks and print the same, with the differences that the specification `tschema-check` lists (`openspec/specs/tschema-check/spec.md` in the repository; the list is closed). Exit code 0 means no errors, 1 errors, and 2 that an argument is wrong or a file cannot be read, so that nothing was checked:
 
 ```bash
 python3 plugins/tschema-check/scripts/validate-tschema.py --records tschema.jsonl --document minutes.md

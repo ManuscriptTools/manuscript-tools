@@ -331,7 +331,9 @@ tests:
 ---
 ### Requirement: The skill runs the command of its own plugin
 
-The skill `cite-check:cite-check` SHALL run the command `cite-check` through `hooks/run-cli.sh` of its plugin and in no other way; a `cite-check` on the `PATH` is not used. When the first call prints a line that begins `cite-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed. The skill SHALL then tell the author so, make the same checks by reading, and say in its report that no command made the list or checked the records. It SHALL NOT install the command itself.
+The skill `cite-check:cite-check` SHALL run the command `cite-check` through `hooks/run-cli.sh` of its plugin and in no other way; a `cite-check` on the `PATH` is not used. When the first call prints a line that begins `cite-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed. The skill SHALL then tell the author so, make the same checks by reading, and say in its report that no command made the list or checked the records. It SHALL NOT install the command itself. Exit code 2 is a wrong argument or a file that cannot be read, not a result: the skill corrects it and runs again, or tells the author and stops.
+
+The launcher prints its line on standard output, so a later call whose output goes into a file can put that line there when the command is gone in the meantime. When `list --records` exits with a code other than 0 and 1, or `pages` with a code other than 0, the skill SHALL delete the file just written and go on by reading. A line `cite-check: NOT RUN` in place of the result of `check` is not a result.
 
 #### Scenario: A system without the command
 

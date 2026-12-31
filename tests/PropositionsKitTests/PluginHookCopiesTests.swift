@@ -76,11 +76,19 @@ struct PluginHookCopiesTests {
         #expect(calls == [#"bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" "# + arguments,
                           #"python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate-tschema.py" "# + arguments])
         #expect(skill.contains("`tschema-check: NOT RUN`") && skill.contains("報告裡寫明是哪一個跑的"))
+        #expect(skill.contains("**結束碼 0 或 1**：查核的結果") && skill.contains("**結束碼 2**：參數寫錯，或有檔案讀不到，什麼都沒有查核"))
     }
 
     @Test func `The skill cite-check says what it does without the command`() throws {
         let skill = try CiteCheckPluginTests.skill()
         #expect(!skill.contains("command -v"))
         #expect(skill.contains("one line that begins `cite-check: NOT RUN`") && skill.contains("the command is not installed here"))
+        // The launcher's line goes to standard output, so it can land in a file that the skill writes.
+        for call in SkillShellTests.blocks(skill).map(\.code).filter({ $0.contains("run-cli.sh") && $0.contains(" > ") }) {
+            let after = try #require(skill.components(separatedBy: call + "```").last?.components(separatedBy: "\n").first { !$0.isEmpty })
+            #expect(after.contains("When the exit code") && after.contains("Delete the file just written"), "\(call)")
+        }
+        #expect(skill.components(separatedBy: "Delete the file just written").count == 3)
+        #expect(skill.components(separatedBy: "Exit code 2 means").count == 3)
     }
 }

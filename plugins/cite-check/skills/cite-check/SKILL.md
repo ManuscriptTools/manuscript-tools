@@ -52,11 +52,17 @@ List the manuscript with the command `cite-check`. The plugin fetches it in the 
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" list --tex '<main file>'
 ```
 
-When this prints one line that begins `cite-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed here. Tell the author so, with the reason the line gives, do not install it yourself, and go by "without the command" in every step. Otherwise write a record for each entry and each citation:
+When this prints one line that begins `cite-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed here. Tell the author so, with the reason the line gives, do not install it yourself, and go by "without the command" in every step. The reason `cli.lock is unusable` means that the command is not released yet; nothing is broken.
+
+Exit code 2 means that an argument is wrong or the main file cannot be read, and nothing was listed. Correct the arguments and run it again. When that does not help, tell the author what the message says and stop.
+
+With exit code 0 or 1, write a record for each entry and each citation:
 
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" list --tex '<main file>' --records > '<directory>/cite-check.jsonl'
 ```
+
+When the exit code of this call is not 0 or 1, the file holds no records, and may hold the line `cite-check: NOT RUN` instead. Delete the file just written, and go by "without the command" from here on.
 
 Exit code 1 means that something of the manuscript was not read, and each line on standard error that begins `[warn] not read:` names one: a file, a citation whose key the command cannot find, a macro whose uses it does not list, or a second entry with the same key. Look at each place yourself. Check the citations and entries you find there as you check the others, but keep them apart: write them into a file of their own, `<directory>/unread.jsonl`, because the command knows no place for them, and report them in a table of their own. The result stays `STOP`, whatever you find there. Only a change to the manuscript, such as `\input{sections/a}` for `\input sections/a`, lets the command read the place. Suggest that change to the author and do not make it.
 
@@ -88,6 +94,8 @@ Then write a copy of each text with a line before each page that gives its numbe
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" pages '<directory>/<name>.<json or txt>' > '<directory>/<name>.pages.txt'
 ```
+
+When the exit code is not 0, the file holds no text to read, and may hold the line `cite-check: NOT RUN` instead. Delete the file just written, never give it to a reader, and go by "without the command" for this text.
 
 Without the command, write each page into a file of its own, and give the readers the list of these files, each with its page number. For page 3 of a PDF that is `pdftotext -f 3 -l 3 '<file>.pdf' '<directory>/<name>.p3.txt'`. The JSON that Akashic writes holds the pages in the list `pages`, each with its number in `page` and its text in `text`; for page 3 that is `jq -r '.pages[] | select(.page == 3) | .text' '<directory>/<name>.json' > '<directory>/<name>.p3.txt'`. Without `jq`, use the PDF. The record still names the whole text, not the file of a page.
 
@@ -142,6 +150,8 @@ For each citation of a work that readers cannot get, write into `without` a word
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" check --tex '<main file>' --records '<directory>/cite-check.jsonl'
 ```
+
+Exit codes 0 and 1 are results. Exit code 2 means that an argument is wrong or a file cannot be read, and nothing was checked: correct it and run the command again, and when that does not help, tell the author and stop. When the call prints a line that begins `cite-check: NOT RUN`, or exits with any other code, the records were not checked, and that line is not the last line that step 8 and other skills read: go by "without the command" below.
 
 Lines that begin with `[C1]` to `[C5]` are about the records, not about the manuscript. Go back to the work for each. A `[C3]` can also mean that two citations of one work on one line have one claim between them: write for each what the manuscript says there. Lines that begin with `[C6]` name what the command did not read in the manuscript (step 1). No record takes them away, so with one of them the last line is always `STOP`. When a passage is not found, copy it again from the text, or look for the right one. When there is none, the verdict changes. Never word a record so that it passes.
 

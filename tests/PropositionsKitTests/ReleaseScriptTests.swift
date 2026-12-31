@@ -17,8 +17,9 @@ struct ReleaseScriptTests {
 
     /// Runs the script with stand-in tools. `notary` is the status the stand-in notarytool reports,
     /// for the binary `refused` only when it is given. The stand-in build leaves out `unbuilt`, and
-    /// `stale` reports another version.
-    func run(version: String?, notary: String = "Accepted", refused: String = "", unbuilt: String = "", stale: String = "",
+    /// `stale` reports another version. `old` is there before the build, with the right version.
+    /// Each stand-in binary has its own content, so that one in the place of another shows.
+    func run(version: String?, notary: String = "Accepted", refused: String = "", unbuilt: String = "", stale: String = "", old: String = "",
              dirty: Bool = false, tagElsewhere: Bool = false,
              developerID: String? = "TESTID") throws -> Outcome {
         let fm = FileManager.default
@@ -28,6 +29,11 @@ struct ReleaseScriptTests {
         try fm.createDirectory(at: tools, withIntermediateDirectories: true)
         try fm.createDirectory(at: built, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: box) }
+        if !old.isEmpty {
+            let left = built.appendingPathComponent(old)
+            try "#!/bin/sh\necho \(PropositionsVersion.current)\n# \(old)\n".write(to: left, atomically: true, encoding: .utf8)
+            try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: left.path)
+        }
         let log = box.appendingPathComponent("calls.log").path
         let current = PropositionsVersion.current
         let stubs: [String: String] = [
@@ -38,7 +44,7 @@ struct ReleaseScriptTests {
                   build*) for name in \(Self.binaries.joined(separator: " ")); do
                       [ "$name" != "\(unbuilt)" ] || continue
                       reported="\(current)"; [ "$name" != "\(stale)" ] || reported=0.0.1
-                      printf '#!/bin/sh\\necho %s\\n' "$reported" > "\(built.path)/$name"; /bin/chmod +x "\(built.path)/$name"
+                      printf '#!/bin/sh\\necho %s\\n# %s\\n' "$reported" "$name" > "\(built.path)/$name"; /bin/chmod +x "\(built.path)/$name"
                     done ;;
                 esac
                 """,
@@ -62,7 +68,13 @@ struct ReleaseScriptTests {
                 """,
             "gh": """
                 echo "gh $1 $2" >> "\(log)"
-                for a in "$@"; do [ ! -f "$a" ] || echo "asset ${a##*/}" >> "\(log)"; done
+                for a in "$@"; do
+                  [ -f "$a" ] || continue
+                  echo "asset ${a##*/}" >> "\(log)"
+                  [ -f "$a.sha256" ] || continue
+                  hash=$(shasum -a 256 "$a"); hash=${hash%% *}
+                  [ "$hash" != "$(cat "$a.sha256")" ] || echo "hash $(sed -n 's/^# //p' "$a") ${a##*/} $hash" >> "\(log)"
+                done
                 """,
         ]
         for (name, body) in stubs {
@@ -132,7 +144,9 @@ struct ReleaseScriptTests {
         for name in Self.binaries {
             #expect(calls.contains("codesign --force \(name)") && calls.contains("codesign --verify \(name)"), "\(name)")
             #expect(calls.contains("xcrun notarytool submit \(name)-notarize.zip"), "\(name)")
-            #expect(outcome.output.components(separatedBy: "\n").contains { $0.hasPrefix("  \(name) sha256=") && $0.count == name.count + 74 }, "\(name)")
+            // The asset is this binary, its .sha256 is that of the asset, and the script printed the same.
+            let hash = try #require(calls.first { $0.hasPrefix("hash \(name) \(name) ") }, "\(name)").suffix(64)
+            #expect(outcome.output.components(separatedBy: "\n").contains("  \(name) sha256=\(hash)"), "\(name)")
         }
         #expect(calls.filter { $0.hasPrefix("asset ") } == Self.binaries.flatMap { ["asset \($0)", "asset \($0).sha256"] })
     }
@@ -142,6 +156,7 @@ struct ReleaseScriptTests {
     func `Nothing is published when one of the three is missing, reports another version or is not accepted`(name: String) throws {
         let current = PropositionsVersion.current
         for (outcome, message) in [(try run(version: current, unbuilt: name), "the build did not produce"),
+                                   (try run(version: current, unbuilt: name, old: name), "the build did not produce"),
                                    (try run(version: current, stale: name), "the built \(name) reports 0.0.1, not \(current)"),
                                    (try run(version: current, notary: "Invalid", refused: name), "the notarization of \(name) was not accepted (status: Invalid)")] {
             #expect(outcome.exitCode == 1 && outcome.output.contains(message), "\(outcome.output)")
