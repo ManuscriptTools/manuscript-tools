@@ -13,7 +13,8 @@ struct OnboardFilesTests {
     }
 
     /// Every relative link of a skill, and of a document it can send a reader to, leads to a file of the plugin.
-    @Test(arguments: ["skills", "docs", "templates"])
+    /// A target without a leading dot (`](other.md)`) is relative too; one with a scheme (`https:`) or a leading slash is not.
+    @Test(arguments: ["agents", "docs", "rules", "skills", "templates"])
     func `Each relative link in the plugin leads to a file inside it`(directory: String) throws {
         let root = Self.plugin.standardizedFileURL.path + "/"
         let walker = try #require(FileManager.default.enumerator(at: Self.plugin.appendingPathComponent(directory), includingPropertiesForKeys: nil))
@@ -21,7 +22,7 @@ struct OnboardFilesTests {
         for case let url as URL in walker where url.pathExtension == "md" {
             read += 1
             let text = try String(contentsOf: url, encoding: .utf8)
-            for match in text.matches(of: #/\]\((\.[^)#\s]*)(?:#[^)\s]*)?\)/#) {
+            for match in text.matches(of: #/\]\((?![A-Za-z][A-Za-z0-9+.\-]*:)([^)#\s\/][^)#\s]*)(?:#[^)\s]*)?(?:\s+"[^"]*")?\)/#) {
                 let target = url.deletingLastPathComponent().appendingPathComponent(String(match.1)).standardizedFileURL
                 #expect(target.path.hasPrefix(root), "\(url.lastPathComponent) links to \(match.1), outside the plugin")
                 #expect(FileManager.default.fileExists(atPath: target.path), "\(url.path.dropFirst(root.count)) links to \(match.1), which is not there")
