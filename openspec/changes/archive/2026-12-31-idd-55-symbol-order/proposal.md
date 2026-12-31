@@ -15,8 +15,8 @@
 
 ## Impact
 
-- Affected specs: symbol-order (new)
+- Affected specs: symbol-order (new), obligation-outcomes
 - Affected code:
   - New: Sources/PropositionsKit/SymbolOrder.swift, tests/PropositionsKitTests/SymbolOrderTests.swift
-  - Modified: Sources/PropositionsKit/CLI.swift, Sources/PropositionsKit/ObligationChecks.swift, docs/SCHEMA.md, plugins/propositions/docs/SCHEMA.md, plugins/propositions/docs/CHECK-REPORT.md, CHANGELOG.md
+  - Modified: Sources/PropositionsKit/CLI.swift, Sources/PropositionsKit/ObligationChecks.swift, Sources/PropositionsKit/ObligationReports.swift, docs/SCHEMA.md, plugins/propositions/docs/SCHEMA.md, plugins/propositions/docs/CHECK-REPORT.md, CHANGELOG.md
   - Removed: (none)

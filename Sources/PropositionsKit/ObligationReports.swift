@@ -105,10 +105,10 @@ struct ObligationReports {
         // The files are the article's own by their place. A copy with the same bytes has other files beside it:
         // another bibliography, other artifacts.
         let judged = Set(places), copies = Set(report.inputs.map(\.sha256))
-        for need in command.needs {
+        for need in command.needs + command.needsWhenThere {
             let (needed, what) = article.files(need)
             // Without the metadata the rules that go by the schema version and the profile do not run as they should.
-            if needed.isEmpty, need != .meta { return "the article has no such file now: \(what)" }
+            if needed.isEmpty, need != .meta, !command.needsWhenThere.contains(need) { return "the article has no such file now: \(what)" }
             if let file = needed.first(where: { !judged.contains($0.place) }) {
                 return copies.contains(file.sha256) ? "it judged a copy of \(CiteOrder.visible(file.shown)), \(what), and not the file itself"
                     : "it did not judge \(CiteOrder.visible(file.shown)), \(what)"
