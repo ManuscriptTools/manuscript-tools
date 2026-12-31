@@ -123,10 +123,10 @@ When the agent has returned, and not before, save its answer unchanged as `answe
 
 ### 5. Look for the quotations (most important step)
 
-Create the directory `answers/` before the first answer is saved, and run `cite-quotes` when every section has its answer; when a section has none, run it with `--section` for the others, and say in the report which one was not checked.
+Run `cite-quotes` when every section has its answer; when a section has none, run it with `--section` for the others, and say in the report which one was not checked.
 
 - Exit code 2: an answer is not in its form, or the flow changed after it was split. For an answer, dispatch a fresh reader for that section, and add the line the command printed for it to the task message. For a changed flow, stop: the check begins again.
-- Exit code 1: quotations or places are reported. For each section that has any, dispatch a fresh `flow:citation-reader` once, with the same task message and the lines the command printed for that section after the sentence `These quotations or places were not found; answer for the whole section again.` Save its answer in place of the first, run `cite-quotes` again, and keep what it says about changed verdicts for the report.
+- Exit code 1: quotations or places are reported. A new answer cannot help where the file is a scan or cannot be read, or where the work has no full text: leave those as they are. For each section that has any other, dispatch a fresh `flow:citation-reader` once, with the same task message and the lines the command printed for that section after the sentence `These quotations or places were not found; answer for the whole section again.` Save its answer in place of the first, run `cite-quotes` again, and keep what it says about changed verdicts for the report.
 
 What is reported after that stays reported. Do not correct a quotation, a page or a place by hand, and do not say that a quotation is there because you saw it.
 
