@@ -20,7 +20,7 @@ struct CiteCheckNotReadTests {
         let box = try Box()
         _ = try box.write(main, to: "main.tex")
         for (name, text) in CiteCheckTests.texts.merging(files, uniquingKeysWith: { $1 }) { _ = try box.write(text, to: name) }
-        _ = try box.write(records.joined(separator: "\n") + "\n", to: "cite-check.jsonl")
+        _ = try box.write(CiteCheckTests.bound(records, main: box.url.appendingPathComponent("main.tex")).joined(separator: "\n") + "\n", to: "cite-check.jsonl")
         return CiteCheckCLI.run(["check", "--tex", "main.tex", "--records", "cite-check.jsonl"], workingDirectory: box.url)
     }
 

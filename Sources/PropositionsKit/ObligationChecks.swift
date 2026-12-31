@@ -39,6 +39,8 @@ enum ObligationChecks {
         Command(name: "placeholders", needs: [.tree]),
         Command(name: "audit symbols", needs: [.tree]),
         Command(name: "audit citations", needs: [.tree], readsOthers: true),
+        // The records of cite-check and the bibliography are read besides the article's own files.
+        Command(name: "audit works", needs: [.ledger, .tree], readsOthers: true),
         // More places to look for labels turn an error into a warning, which still has to be judged.
         Command(name: "audit code", modes: ["latex-source-root"], needs: [.main], readsOthers: true),
         Command(name: "revise check", needs: [.ledger], readsOthers: true),
@@ -67,6 +69,9 @@ enum ObligationChecks {
     private static let auditRules: [Check] = [
         Check(id: "audit:R1", command: "audit symbols", rules: ["R1"]),
         Check(id: "audit:R2", command: "audit citations", rules: ["R2", "R2-bis"]),
+        Check(id: "works:found", command: "audit works", rules: ["works:found"]),
+        Check(id: "works:named", command: "audit works", rules: ["works:named"]),
+        Check(id: "works:agrees", command: "audit works", rules: ["works:agrees"]),
         Check(id: "audit:R3", command: "audit code", rules: ["R3"]),
     ]
     private static let single: [Check] = [

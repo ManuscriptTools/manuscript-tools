@@ -27,7 +27,7 @@ struct CiteCheckPluginTests {
         let format = try Self.text(Self.root + "docs/RECORDS.md")
         for verdict in CiteCheck.verdicts { #expect(format.contains("| `\(verdict)` | "), "\(verdict)") }
         for word in CiteCheck.works + CiteCheck.notices + CiteCheck.access { #expect(format.contains("`\(word)`"), "\(word)") }
-        for code in 1...6 { #expect(format.contains("| C\(code) | ")) }
+        for code in 1...7 { #expect(format.contains("| C\(code) | ")) }
         #expect(format.contains("at least \(CiteCheck.minimumQuote) characters"))
         for agent in ["source-reader", "verdict-challenger"] {
             let text = try Self.text(Self.root + "agents/\(agent).md")

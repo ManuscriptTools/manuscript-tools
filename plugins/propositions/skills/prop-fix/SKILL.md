@@ -142,6 +142,7 @@ entry at a time, and its units one at a time:
 | `placement:hypothesis`, `placement:interpretation` | move or reword the sentence in main.tex, then sync the ledger |
 | `placeholder:left` | the author supplies what the placeholder asks for; do not make it up |
 | `audit:R1` to `audit:R3` | the route of an item of an audit report, below |
+| `works:found`, `works:named`, `works:agrees` | the author chooses: correct the reference, name the work, or change what the text says of it, then sync the ledger. A citation that was not read, or not in its present wording, goes to `cite-check:cite-check`, a skill of the plugin `cite-check`; do not write its record |
 | `proofread:contradiction`, `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation`, `proofread:motivation` | the routes of the readings, above |
 
 For `ledger:replaced-by`, the first call shows the change and writes nothing, and ends with 1 when there is one; the second writes it after

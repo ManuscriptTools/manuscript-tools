@@ -14,8 +14,9 @@ struct CiteCheck {
     static let minimumQuote = 10
 
     /// C1 the shape of a record; C2 a record the manuscript has no place for; C3 a place without a
-    /// record; C4 a passage that is not in the full text; C5 a judgment without what it rests on. The
-    /// command adds C6, something of the manuscript that was not read (`CitationPlaces.notRead`).
+    /// record; C4 a passage that is not in the full text; C5 a judgment without what it rests on; C7 a
+    /// record of another wording than the manuscript has. The command adds C6, something of the
+    /// manuscript that was not read (`CitationPlaces.notRead`).
     struct Problem: Equatable {
         let code: String
         /// The line of the record file; `nil` for a record that is not there.
@@ -49,34 +50,49 @@ struct CiteCheck {
     init(manuscript: CitationPlaces, records text: String, fulltext directory: String) {
         self.manuscript = manuscript
         texts = FullTexts(directory: directory)
-        var entries: [JSONKey: (line: Int, record: JSONValue)] = [:]
-        var citations: [(line: Int, record: JSONValue)] = []
-        for (line, outcome) in TschemaCheck.records(text) {
-            let record: JSONValue
-            switch outcome {
-            case let .failure(error): report("C1", line, error.description); continue
-            case let .success(value):
-                let repeated = Self.keysWrittenTwice(value)
-                guard repeated.isEmpty else {
-                    repeated.forEach { report("C1", line, "the key \(JSONValue.quoted($0)) is written twice in one object") }
-                    continue
+        let records = Records(text)
+        problems = records.problems
+        checkEntries(records.entries)
+        checkCitations(records.citations, entries: records.entries.mapValues(\.record))
+    }
+
+    /// The records of a file. What a line lacks to be one is a problem (C1), and such a line does not count.
+    struct Records {
+        /// The first record of each entry.
+        private(set) var entries: [JSONKey: (line: Int, record: JSONValue)] = [:]
+        private(set) var citations: [(line: Int, record: JSONValue)] = []
+        private(set) var problems: [Problem] = []
+        /// The entries that have a second record, and the lines of those.
+        private(set) var second: [JSONKey: [Int]] = [:]
+
+        init(_ text: String) {
+            func problem(_ line: Int, _ message: String) -> Problem { Problem(code: "C1", line: line, message: message) }
+            for (line, outcome) in TschemaCheck.records(text) {
+                let record: JSONValue
+                switch outcome {
+                case let .failure(error): problems.append(problem(line, error.description)); continue
+                case let .success(value):
+                    let repeated = CiteCheck.keysWrittenTwice(value)
+                    guard repeated.isEmpty else {
+                        problems += repeated.map { problem(line, "the key \(JSONValue.quoted($0)) is written twice in one object") }
+                        continue
+                    }
+                    // A key that is `null` says as much as one that is not there.
+                    record = .object(value.members!.filter { $0.value != .null })
                 }
-                // A key that is `null` says as much as one that is not there.
-                record = .object(value.members!.filter { $0.value != .null })
-            }
-            let shape = Self.shapeProblems(record)
-            shape.forEach { report("C1", line, $0) }
-            guard shape.isEmpty else { continue }
-            guard record["kind"]!.string == "entry" else { citations.append((line, record)); continue }
-            let key = record["key"]!.string!
-            if let earlier = entries[JSONKey(key)] {
-                report("C1", line, "a second entry record for \(key); the first is on line \(earlier.line)")
-            } else {
-                entries[JSONKey(key)] = (line, record)
+                let shape = CiteCheck.shapeProblems(record)
+                problems += shape.map { problem(line, $0) }
+                guard shape.isEmpty else { continue }
+                guard record["kind"]!.string == "entry" else { citations.append((line, record)); continue }
+                let key = record["key"]!.string!
+                if let earlier = entries[JSONKey(key)] {
+                    problems.append(problem(line, "a second entry record for \(key); the first is on line \(earlier.line)"))
+                    second[JSONKey(key), default: []].append(line)
+                } else {
+                    entries[JSONKey(key)] = (line, record)
+                }
             }
         }
-        checkEntries(entries)
-        checkCitations(citations, entries: entries.mapValues(\.record))
     }
 
     private mutating func report(_ code: String, _ line: Int?, _ message: String) {
@@ -123,7 +139,7 @@ struct CiteCheck {
             if record["note"]?.string == nil { problems.append("note is not a string; it is \"\" when the citation has no optional argument") }
         }
         if let page = record["page"], number(page) == nil { problems.append("page is not a page number, counted from 1") }
-        for key in ["fulltext", "quote", "reason", "suggestion", "challenge", "version", "without", "notice_source"] {
+        for key in ["fulltext", "quote", "reason", "suggestion", "challenge", "version", "without", "notice_source", "entry_sha256", "paragraph_sha256"] {
             if let value = record[key], value.string == nil { problems.append("\(key) is not a string") }
         }
         if let decision = record["decision"], !filled(decision, "words") || !isDate(decision["on"]) {
@@ -148,8 +164,21 @@ struct CiteCheck {
         return DateComponents(calendar: calendar, year: Int(parts[0]), month: Int(parts[1]), day: Int(parts[2])).isValidDate
     }
 
-    private static func filled(_ record: JSONValue, _ key: String) -> Bool {
+    static func filled(_ record: JSONValue, _ key: String) -> Bool {
         record[key]?.string.map { !PythonText.stripped($0).isEmpty } ?? false
+    }
+
+    // MARK: - What a record was made for (C7)
+
+    /// The key of an entry record, and that of a citation record, that says for which wording it was made.
+    static let entryWording = "entry_sha256", paragraphWording = "paragraph_sha256"
+
+    private mutating func checkWording(_ record: JSONValue, _ key: String, is digest: String, of what: String, line: Int) {
+        guard Self.filled(record, key) else {
+            report("C7", line, "\(key) is missing, so it is not known for which wording of the \(what) this was recorded")
+            return
+        }
+        if record[key]!.string != digest { report("C7", line, "\(key) is that of another wording of the \(what) than the manuscript has now") }
     }
 
     // MARK: - The bibliography
@@ -167,6 +196,7 @@ struct CiteCheck {
                 if !unused.isEmpty { rows.append(Row(key: entry.key, place: place, claim: "", findings: unused, passage: "", suggestion: "", decided: false)) }
                 continue
             }
+            checkWording(record, Self.entryWording, is: CitationPlaces.digest(entry), of: "entry", line: line)
             let work = record["work"]!.string!, notice = record["notice"]!.string!, access = record["access"]!.string!
             if work != "unconfirmed" {
                 // `printed`: the lines of the work that give its authors, title and so on.
@@ -198,19 +228,21 @@ struct CiteCheck {
     }
 
     private mutating func checkCitations(_ records: [(line: Int, record: JSONValue)], entries: [JSONKey: JSONValue]) {
-        var expected: [Spot: Int] = [:]
-        for place in manuscript.places { expected[Self.spot(place.key, place.file, place.line, place.note), default: 0] += 1 }
+        var expected: [Spot: (count: Int, paragraph: String)] = [:]
+        // The citations of one line stand in one paragraph.
+        for place in manuscript.places { expected[Self.spot(place.key, place.file, place.line, place.note), default: (0, place.paragraph)].count += 1 }
         // The claims recorded for each place: a record written twice, or one claim in two records, is one.
         var given: [Spot: (records: Int, claims: Set<String>)] = [:]
         for (line, record) in records {
             let key = record["key"]!.string!, file = record["file"]!.string!, note = record["note"]!.string!
             let spot = Self.spot(key, file, Self.number(record["line"]!)!, note)
-            guard expected[spot] != nil else {
+            guard let paragraph = expected[spot]?.paragraph else {
                 report("C2", line, "\(file):L\(spot.line) does not cite \(key)" + (note.isEmpty ? " without an optional argument" : " with \(note)"))
                 continue
             }
             given[spot, default: (0, [])].records += 1
             given[spot]!.claims.insert(PythonText.normalized(record["claim"]!.string!))
+            checkWording(record, Self.paragraphWording, is: paragraph, of: "paragraph", line: line)
             checkCitation(record, line: line, place: "\(file):L\(spot.line)", entry: entries[JSONKey(key)])
         }
         // A citation may carry several claims, so there may be more claims than citations, not fewer.
@@ -218,7 +250,7 @@ struct CiteCheck {
         for place in manuscript.places {
             let spot = Self.spot(place.key, place.file, place.line, place.note)
             let (records, claims) = given[spot] ?? (0, [])
-            let missing = expected[spot]! - claims.count
+            let missing = expected[spot]!.count - claims.count
             guard missing > 0, reported.insert(spot).inserted else { continue }
             let once = records > claims.count ? "; records of one claim count once" : ""
             report("C3", nil, "no record for \(missing == 1 ? "a citation" : "\(missing) citations") of \(place.key)\(place.note.isEmpty ? "" : " " + place.note) at \(place.at)\(once)")

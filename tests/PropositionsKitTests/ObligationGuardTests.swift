@@ -97,8 +97,15 @@ import Testing
         }
     }
 
-    /// A precondition decided by a script, a gap, and an obligation decided by a reading.
-    static let index: String = "index.text-in-manuscript", gap: String = "truth.cited-work-agrees", model: String = "support.cites-imply"
+    /// A precondition decided by a script, and an obligation decided by a reading.
+    static let index: String = "index.text-in-manuscript", model: String = "support.cites-imply"
+    /// An entry to be made a gap: none is one today.
+    static let gap: String = "truth.cited-work-agrees"
+
+    /// The entry without a check, with the owner given or with none.
+    private static func asGap(_ name: String, owner: String?) -> Case {
+        Case(name, .gapWithoutOwner, [gap]) { $0.edit(gap) { $0["check"] = .string("gap"); $0["owner"] = owner.map(Guard.json) } }
+    }
 
     // The cases stand in lists of one kind, each with its type written: the compiler gives up on a long
     // expression that mixes literals and closures.
@@ -177,9 +184,9 @@ import Testing
 
     private static let ofTheCheck: [Case] = [
         .set("check outside the inventory", .checkUnknown, [index, "'ledger:R6'"], index, "check", "\"ledger:R6\""),
-        .set("gap without an owner", .gapWithoutOwner, [gap], gap, "owner", nil),
-        .set("gap whose owner is no issue number", .gapWithoutOwner, [gap], gap, "owner", "0"),
-        .set("gap whose owner is true", .gapWithoutOwner, [gap], gap, "owner", "true"),
+        asGap("gap without an owner", owner: nil),
+        asGap("gap whose owner is no issue number", owner: "0"),
+        asGap("gap whose owner is true", owner: "true"),
         .set("owner on an implemented check", .ownerWithoutGap, [index], index, "owner", "46"),
         Case("empirical layer without the profile limit", .empiricalLayerApplies, [model, "profile [empirical]"]) {
             $0.edit(model) { $0["check"] = .string("proofread:E3"); $0["applies"] = nil }
@@ -247,14 +254,12 @@ import Testing
         .listed("blank reason", .unconstrainedReason, ["why is not one line"], #"{"field": "section_role", "value": "appendix", "why": ""}"#),
     ]
 
-    /// Every pinned entry, gone and with each of its pinned keys changed. The one that is still a gap is among
-    /// them by name: `truth.cited-work-agrees` (#50).
+    /// Every pinned entry, gone and with each of its pinned keys changed.
     static let ofTheReview: [Case] = {
         var all: [Case] = Guard.reviewed.sorted { $0.key < $1.key }.flatMap { (row) -> [Case] in ofAPinnedEntry(row.key, row.value) }
         all += Guard.externalSourceEntries.map { (id: String) -> Case in
             Case.set("\(id) without its mark", .externalSourceMissing, ["'\(id)'"], id, "external_source", nil)
         }
-        all += Guard.requiredOwners.map { (number: Int) -> Case in ofAnOwner(number) }
         all += ofSinglePins
         all += ofTheReviewedChecks
         return all
@@ -268,19 +273,12 @@ import Testing
         return all
     }
 
-    private static func ofAnOwner(_ number: Int) -> Case {
-        Case("no gap owned by \(number)", .ownerNamedByNoEntry, ["owner \(number) "]) { table in
-            let owner = Guard.json("\(number)")
-            table["entries"] = .array(table["entries"]!.array!.filter { (entry: JSONValue) -> Bool in entry["owner"] != owner })
-        }
-    }
-
     private static let ofSinglePins: [Case] = [
         // The round-1 regression of #139: `claim` added to the motivation entry.
         .set("motivation asked of every claim", .reviewedEntryChanged, ["'motivation.called-for-by-prefix'", "applies"], "motivation.called-for-by-prefix", "applies",
              #"{"claim_type": ["definition", "example", "result", "claim"]}"#),
         .set("cited works asked of external propositions only", .reviewedEntryChanged, ["'truth.cited-work-agrees'", "applies"], "truth.cited-work-agrees", "applies", #"{"evidence_class": ["external"]}"#),
-        .set("cited works owned by another issue", .reviewedEntryChanged, ["'truth.cited-work-agrees'", "owner is 49", "50"], "truth.cited-work-agrees", "owner", "49"),
+        .set("cited works read by no script", .reviewedEntryChanged, ["'truth.cited-work-agrees'", "verified_by"], "truth.cited-work-agrees", "verified_by", #"["proofread", "cross_model"]"#),
         // spec-example: article-obligations / the entry for E9 pointed at E10
         .set("the entry for E9 pointed at E10", .reviewedEntryChanged, ["'truth.composite-holds-per-component'", "proofread:E9"], "truth.composite-holds-per-component", "check", "\"proofread:E10\""),
         .set("a mark that the specification does not name", .externalSourceNotNamed, ["'\(index)'"], index, "external_source", "true"),

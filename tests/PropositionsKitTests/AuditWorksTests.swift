@@ -1,0 +1,289 @@
+import Foundation
+import Testing
+@testable import PropositionsKit
+
+/// `propositions audit works`: the records of cite-check against the article and its ledger (issue 50, specification
+/// `cited-works`). Every manuscript, work and record here is invented.
+struct AuditWorksTests {
+    // MARK: A manuscript, its ledger and its records
+
+    /// Three paragraphs: the first cites two works, the second one work twice, the third none.
+    static let tex = #"""
+        Ferries run at dawn \cite[Theorem~2]{ferry}.
+        Tides turn twice a day \cite{tide}.
+
+        Boats wait for the tide \cite{tide}. % a remark
+        Boats sail with it \cite{tide}.
+
+        We watched one boat.
+        \bibliography{refs}
+        """#
+    static let refs = "@article{ferry, title = {Ferries}}\n@article{tide, title = {Tides}}\n@article{unused, title = {Unused}}\n"
+
+    static func row(_ n: Int, _ text: String, _ place: String, _ more: String = "") -> String {
+        "{\"id\": \"p\(n)\", \"location\": \"\(place)\", \"text\": \(JSONValue.quoted(text))\(more.isEmpty ? "" : ", " + more)}"
+    }
+    static let external = #""evidence_class": "external""#
+    static let rows = [
+        row(1, #"Ferries run at dawn \cite[Theorem~2]{ferry}."#, "L1", external),
+        row(2, #"Tides turn twice a day \cite{tide}."#, "L2"),
+        row(3, #"Boats wait for the tide \cite{tide}. Boats sail with it \cite{tide}."#, "L4-L5"),
+        row(4, "We watched one boat.", "L7"),
+    ]
+
+    static func entry(_ key: String, _ more: [String: String?] = [:]) -> String {
+        line(["kind": "entry", "key": key, "work": "same", "notice": "none", "access": "available"], more)
+    }
+    static func citation(_ key: String, _ at: Int, _ claim: String, _ verdict: String = "supported", note: String = "", _ more: [String: String?] = [:]) -> String {
+        line(["kind": "citation", "key": key, "file": "main.tex", "note": note, "claim": claim, "verdict": verdict, "challenge": "read the page again"], more, at: at)
+    }
+    /// A record, in which every value is text but for those of two keys.
+    private static func line(_ fields: [String: String], _ more: [String: String?], at line: Int? = nil) -> String {
+        var fields = fields
+        for (key, value) in more { fields[key] = value }
+        var members = fields.sorted { $0.key < $1.key }.map { "\"\($0.key)\": \(["decision", "differences"].contains($0.key) ? $0.value : JSONValue.quoted($0.value))" }
+        if let line { members.append("\"line\": \(line)") }
+        return "{" + members.joined(separator: ", ") + "}"
+    }
+    static let records = [
+        entry("ferry"), entry("tide"), entry("unused"),
+        citation("ferry", 1, "ferries run at dawn", note: "[Theorem~2]"),
+        citation("tide", 2, "the tide turns twice a day"),
+        citation("tide", 4, "boats wait"), citation("tide", 5, "boats sail with the tide"),
+    ]
+    static let clear = "audit works: 0 error(s), 0 warning(s); 2 entries cited; 1 proposition(s) with support outside the paper and 3 with a citation checked, 0 not checked"
+
+    /// Runs the command. The records are made for `before`, and the article is then `tex`.
+    static func run(_ rows: [String] = rows, records: [String] = records, tex: String = tex, before: String? = nil, refs: String = refs, refsBefore: String? = nil,
+                    files: [String: String] = [:]) throws -> (result: CommandResult, report: CheckReport) {
+        let box = try Manuscript(["main.tex": before ?? tex, "refs.bib": refsBefore ?? refs, "l/main.jsonl": rows.joined(separator: "\n") + "\n"].merging(files) { $1 })
+        func write(_ name: String, _ text: String) throws { try text.write(to: box.root.appendingPathComponent(name), atomically: true, encoding: .utf8) }
+        let bound = CiteCheckTests.bound(records, main: box.main)
+        try write("main.tex", tex)
+        try write("refs.bib", refs)
+        try write("l/cite-check.jsonl", bound.joined(separator: "\n") + "\n")
+        let result = PropositionsCLI.run(["audit", "works", "--tex", "main.tex", "--jsonl", "l/main.jsonl", "--report", "r.json"], workingDirectory: box.root)
+        let report = try CheckReport(reading: Data(contentsOf: box.root.appendingPathComponent("r.json")))
+        #expect(report.problems == [])
+        for input in report.inputs { #expect(CheckReport.digest(try Data(contentsOf: box.root.appendingPathComponent(input.path))) == input.sha256, "\(input.path)") }
+        return (result, report)
+    }
+
+    /// A rule of a report, one line for each unit: `examined`, `-` for nothing to compare, or the reason it was skipped, and its findings.
+    static func units(_ report: CheckReport, _ rule: String) -> [String: [String]] {
+        let rule = report.rules.first { $0.id == rule }!
+        var all: [String: [String]] = [:]
+        for unit in rule.examined { all[unit] = rule.findings.filter { $0.unit == unit }.map { "\($0.severity): \($0.message)" } }
+        for unit in rule.nothingToCompare { all[unit] = ["-"] }
+        for item in rule.skipped { all[item.unit] = ["skipped: \(item.reason)"] }
+        return all
+    }
+    static func found(_ report: CheckReport) -> [String] { units(report, "works:found")["article"]! }
+
+    /// The records with the one at a place changed.
+    static func changed(_ place: Int, _ record: String) -> [String] { records.enumerated().map { $0.offset == place ? record : $0.element } }
+
+    // MARK: What is clean
+
+    // spec-example: cited-works / an article whose citations hold
+    // spectra-scenario: cited-works / The records of a finished check
+    @Test func `An article whose works were found and say what is taken from them is clean`() throws {
+        let (result, report) = try Self.run()
+        #expect(result == CommandResult(stdout: [Self.clear], exitCode: 0))
+        #expect(Self.found(report) == [])
+        #expect(Self.units(report, "works:named") == ["p1": [], "p2": ["-"], "p3": ["-"], "p4": ["-"]])
+        #expect(Self.units(report, "works:agrees") == ["p1": [], "p2": [], "p3": [], "p4": ["-"]])
+        #expect(report.command == "audit works" && report.mode.isEmpty)
+        #expect(report.inputs.map(\.path) == ["l/main.jsonl", "l/cite-check.jsonl", "main.tex", "refs.bib"])
+    }
+
+    /// Lines, comments and line ends are not what was judged.
+    // spec-example: cited-works / the article changes after the check
+    // spectra-scenario: cited-works / The article changed after the check
+    @Test func `A record is found again after its lines moved, and not after its paragraph changed`() throws {
+        let moved = "A new opening.\n\n% a remark\n" + Self.tex.replacingOccurrences(of: "Tides turn twice", with: "Tides turn\n  twice")
+        let rows = [
+            Self.row(1, #"Ferries run at dawn \cite[Theorem~2]{ferry}."#, "L4", Self.external), Self.row(2, #"Tides turn twice a day \cite{tide}."#, "L5-L6"),
+            Self.row(3, #"Boats wait for the tide \cite{tide}. Boats sail with it \cite{tide}."#, "L8-L9"), Self.row(4, "We watched one boat.", "L11"),
+        ]
+        #expect(try Self.run(rows, tex: moved, before: Self.tex).result == CommandResult(stdout: [Self.clear], exitCode: 0))
+
+        let (result, report) = try Self.run(tex: Self.tex.replacingOccurrences(of: "Tides turn twice", with: "Tides turn three times"), before: Self.tex)
+        #expect(result.exitCode == 1 && Self.found(report) == [])
+        #expect(Self.units(report, "works:agrees") == [
+            "p1": ["skipped: the record of its citation of ferry [Theorem~2] is of another wording of the paragraph"],
+            "p2": ["skipped: the record of its citation of tide is of another wording of the paragraph"], "p3": [], "p4": ["-"],
+        ])
+        // Another entry under the same key is another work.
+        let other = try Self.run(refs: Self.refs.replacingOccurrences(of: "{Ferries}", with: "{Bridges}"), refsBefore: Self.refs)
+        #expect(Self.found(other.report) == ["warning: ferry has a record of another wording of the entry"])
+        #expect(Self.units(other.report, "works:named")["p1"] == ["warning: its support lies outside the paper, and the work ferry has a record of another wording of the entry"])
+    }
+
+    // MARK: works:found
+
+    // spec-example: cited-works / what the records say of an entry
+    // spectra-scenario: cited-works / A work was not found
+    @Test(arguments: [
+        ("no record", nil, ["warning: ferry has no record"]),
+        ("not found", entry("ferry", ["work": "unconfirmed", "reason": "no source has it"]), ["warning: ferry is unconfirmed: no source has it"]),
+        ("made by hand", entry("ferry", ["entry_sha256": " "]), ["warning: ferry has a record that does not say for which wording of the entry it was made"]),
+        ("a retraction", entry("ferry", ["notice": "retracted", "notice_source": "the publisher", "decision": #"{"words": "keep it", "on": "2026-12-30"}"#]),
+         ["warning: ferry was retracted, as the publisher says; the author decided on 2026-12-30: keep it"]),
+        ("a wrong year", entry("ferry", ["work": "different", "differences": #"[{"field": "year", "listed": "2002", "printed": "2003"}]"#]),
+         ["warning: the entry ferry differs from the work: year 2002, and the work prints 2003"]),
+        ("a wrong year that the author keeps", entry("ferry", ["work": "different", "differences": #"[{"field": "year", "listed": "2002", "printed": "2003"}]"#,
+                                                              "decision": #"{"words": "keep it", "on": "2026-12-30"}"#]), []),
+        ("no notice looked up", entry("ferry", ["notice": "unconfirmed", "reason": "no source to ask"]), []),
+        ("a line that is no record", "{not json", ["warning: not read: line 1 of the records: malformed JSON", "warning: ferry has no record"]),
+    ] as [(String, String?, [String])])
+    func `Each cited work that was not found is named`(name: String, record: String?, expected: [String]) throws {
+        let (result, report) = try Self.run(records: record.map { Self.changed(0, $0) } ?? Array(Self.records.dropFirst()))
+        #expect(Self.found(report) == expected, "\(name)")
+        #expect(result.exitCode == (expected.isEmpty ? 0 : 1))
+        #expect(result.stdout.filter { $0.hasPrefix("WARN works:found: ") } == expected.map { "WARN works:found: " + $0.dropFirst("warning: ".count) })
+    }
+
+    @Test func `Two records of one entry say nothing, and an entry that nobody cites is not asked for`() throws {
+        let twice = try Self.run(records: Self.records + [Self.entry("ferry", ["work": "different"])])
+        #expect(Self.found(twice.report) == ["warning: ferry has more than one record"])
+        let uncited = Self.records.filter { !$0.contains(#""key": "unused""#) }
+        #expect(try Self.run(records: uncited).result.exitCode == 0)
+        // `\nocite` puts it on the list of references all the same.
+        #expect(Self.found(try Self.run(records: uncited, tex: Self.tex + "\n\\nocite{unused}\n").report) == ["warning: unused has no record"])
+    }
+
+    // spec-example: cited-works / a manuscript that is not read whole
+    // spectra-scenario: cited-works / A part of the manuscript is not read
+    @Test func `What is not read keeps the works from being all found, and a key without an entry is named`() throws {
+        let tex = Self.tex + "\n\\input more\nSo \\cite{gone}.\n"
+        #expect(Self.found(try Self.run(tex: tex).report) == ["warning: not read: \\input{more} at main.tex:9", "warning: gone has no entry in the bibliography"])
+        let nothing = try Self.run([Self.row(1, "We watched one boat.", "L1")], records: [], tex: "We watched one boat.\n", refs: "")
+        // An article with neither an entry nor a citation may be one whose files were not read.
+        #expect(Self.found(nothing.report) == ["warning: not read: the manuscript, in which no entry and no citation was found"])
+        let listed = try Self.run([Self.row(1, "We watched one boat.", "L1")], records: [], tex: "We watched one boat.\n\\bibliography{refs}\n")
+        #expect(Self.found(listed.report) == ["-"] && listed.result.exitCode == 0)
+    }
+
+    // MARK: works:named
+
+    // spec-example: cited-works / support outside the paper
+    // spectra-scenario: cited-works / A proposition names no work for its support
+    @Test func `Support outside the paper has to be named and found`() throws {
+        let rows = [
+            Self.row(1, #"Ferries run at dawn \cite[Theorem~2]{ferry}."#, "L1", Self.external), Self.row(2, #"Tides turn twice a day \cite{tide}."#, "L2", Self.external),
+            Self.row(3, #"Boats wait for the tide \cite{tide}. Boats sail with it \cite{tide}."#, "L4-L5", #""evidence_class": "derived""#),
+            Self.row(4, "We watched one boat.", "L7", Self.external), Self.row(5, "Cut.", "L7", Self.external + ", " + CheckReportCommandTests.retired),
+            Self.row(6, "Cut.", "L7", Self.external + #", "retired": true"#), Self.row(7, #"As \cite says."#, "L7", Self.external), #"{"id": "p8", "location": "L7", \#(Self.external)}"#,
+        ]
+        let (result, report) = try Self.run(rows, records: Self.changed(0, Self.entry("ferry", ["work": "unconfirmed", "reason": "no source has it"])))
+        #expect(Self.units(report, "works:named") == [
+            "p1": ["warning: its support lies outside the paper, and the work ferry is unconfirmed: no source has it"], "p2": [], "p3": ["-"],
+            "p4": ["warning: its support lies outside the paper, and it cites no work"], "p5": ["skipped: it is retired"], "p6": ["skipped: its retired block is not well formed"],
+            "p7": [#"skipped: the keys that \cite cites are not listed"#], "p8": ["skipped: it has no text"],
+        ])
+        #expect(result.stdout.contains("WARN works:named: p4 (L7): its support lies outside the paper, and it cites no work"))
+        #expect(result.stdout.contains("NOT CHECKED works:named, works:agrees: p6 (L7): its retired block is not well formed"))
+        #expect(!result.stdout.contains { $0.contains("p5") })
+    }
+
+    // MARK: works:agrees
+
+    // spec-example: cited-works / what the records say of a citation
+    // spectra-scenario: cited-works / A work does not say what is taken from it
+    @Test(arguments: [
+        ("not supported", ["reason": "it says the reverse"], [#"error: not supported: the citation of tide for "c": it says the reverse"#]),
+        ("not supported", ["reason": "it says the reverse", "decision": #"{"words": "I know", "on": "2026-12-30"}"#],
+         [#"error: not supported: the citation of tide for "c": it says the reverse; the author decided on 2026-12-30: I know"#]),
+        ("partly supported", ["reason": "for boats only"], [#"warning: partly supported: the citation of tide for "c": for boats only"#]),
+        ("wrong place", ["reason": "it is on page 3"], [#"warning: wrong place: the citation of tide for "c": it is on page 3"#]),
+        ("cannot tell", [:], [#"warning: cannot tell: the citation of tide for "c", and no reason is given"#]),
+        ("unconfirmed", ["reason": "no full text"], [#"skipped: the citation of tide for "c" is unconfirmed: no full text"#]),
+        ("supported", ["challenge": nil], [#"skipped: no second reader challenged the verdict on tide for "c""#]),
+        ("supported", ["paragraph_sha256": ""], ["skipped: the record of its citation of tide does not say for which wording of the paragraph it was made"]),
+        ("supported", ["note": "[p.~2]"], ["skipped: its citation of tide has no record"]),
+        ("supported", [:], []),
+    ] as [(String, [String: String?], [String])])
+    func `A verdict on a citation counts for the proposition that makes it`(verdict: String, more: [String: String?], expected: [String]) throws {
+        let (result, report) = try Self.run(records: Self.changed(4, Self.citation("tide", 2, "c", verdict, more)))
+        #expect(Self.units(report, "works:agrees") == ["p1": [], "p2": expected, "p3": [], "p4": ["-"]])
+        #expect(result.exitCode == (expected.isEmpty ? 0 : 1))
+        let mark = ["error": "ERROR works:agrees", "warning": "WARN works:agrees", "skipped": "NOT CHECKED works:agrees"]
+        for line in expected {
+            let parts = line.split(separator: ":", maxSplits: 1)
+            #expect(result.stdout.contains("\(mark[String(parts[0])]!): p2 (L2):\(parts[1])"), "\(result)")
+        }
+    }
+
+    // spec-example: cited-works / one work cited twice in a paragraph
+    // spectra-scenario: cited-works / A paragraph cites one work twice
+    @Test func `Citations of one work in one paragraph need as many claims, and each record counts for each of them`() throws {
+        let one = try Self.run(records: Array(Self.records.dropLast()))
+        #expect(Self.units(one.report, "works:agrees")["p3"] == ["skipped: the paragraph cites tide 2 times, and the records hold 1 claim(s)"])
+        // Which of the two a record is about is not known, so a verdict counts for both propositions.
+        let rows = [Self.rows[0], Self.rows[1], Self.row(3, #"Boats wait for the tide \cite{tide}."#, "L4"), Self.row(4, #"Boats sail with it \cite{tide}."#, "L5")]
+        let bad = Self.citation("tide", 5, "boats sail with the tide", "not supported", ["reason": "they row"])
+        let (_, report) = try Self.run(rows, records: Self.changed(6, bad))
+        let message = #"error: not supported: the citation of tide for "boats sail with the tide": they row"#
+        #expect(Self.units(report, "works:agrees")["p3"] == [message] && Self.units(report, "works:agrees")["p4"] == [message])
+        // What is wrong stays wrong while another citation is open.
+        let open = try Self.run(rows, records: Array(Self.records.dropLast(2)) + [bad])
+        #expect(Self.units(open.report, "works:agrees")["p3"] == [message, "warning: not judged: the paragraph cites tide 2 times, and the records hold 1 claim(s)"])
+    }
+
+    // spec-example: cited-works / citations that are not found
+    // spectra-scenario: cited-works / A citation cannot be followed
+    @Test func `A citation that is not where the ledger says, or that a macro makes, leaves its proposition unchecked`() throws {
+        let tex = Self.tex + "\n\n\\newcommand{\\see}[2]{(see \\cite[#1]{#2})}\nTides \\see{p.~3}{tide}.\n"
+        let rows = [
+            Self.row(1, #"Ferries run at dawn \cite[Theorem~2]{ferry}."#, "L2"), Self.row(2, #"Tides turn twice a day \cite{tide}."#, "gone.tex:L2"),
+            Self.row(3, #"Tides \see{p.~3}{tide}."#, "L11", Self.external), Self.row(4, #"Boats wait for the tide \cite{tide}. Boats sail with it \cite{tide}."#, "L4-L5"),
+        ]
+        let (_, report) = try Self.run(rows, tex: tex)
+        #expect(Self.units(report, "works:agrees") == [
+            "p1": ["skipped: its citation of ferry [Theorem~2] is not found at its location"], "p2": ["skipped: its citation of tide is not found at its location"],
+            "p3": [#"skipped: the keys that \see cites are not listed"#], "p4": [],
+        ])
+        #expect(Self.units(report, "works:named")["p3"] == [#"skipped: the keys that \see cites are not listed"#])
+        #expect(Self.found(report).contains { $0.hasPrefix("warning: not read: ") })
+        // A line that cannot be read could be a verdict on any citation.
+        let broken = try Self.run(records: Self.records + [#"{"kind": "citation"}"#])
+        #expect(Self.units(broken.report, "works:agrees") == ["p1": ["skipped: a line of the records cannot be read"], "p2": ["skipped: a line of the records cannot be read"],
+                                                              "p3": ["skipped: a line of the records cannot be read"], "p4": ["-"]])
+    }
+
+    @Test func `A proposition of an included file is judged by the citations of that file`() throws {
+        let part = "Boats wait \\cite{tide}.\n", main = "Ferries run \\cite{ferry}.\n\n\\input{parts/a}\n\\bibliography{refs}\n"
+        let rows = [Self.row(1, #"Ferries run \cite{ferry}."#, "main.tex:L1"), Self.row(2, #"Boats wait \cite{tide}."#, "parts/a.tex:L1")]
+        var tide = Self.citation("tide", 1, "boats wait", "wrong place", ["reason": "it is on page 3"])
+        tide = tide.replacingOccurrences(of: #""file": "main.tex""#, with: #""file": "parts/a.tex""#)
+        let (_, report) = try Self.run(rows, records: [Self.entry("ferry"), Self.entry("tide"), Self.citation("ferry", 1, "ferries run"), tide], tex: main, files: ["parts/a.tex": part])
+        #expect(Self.units(report, "works:agrees") == ["p1": [], "p2": [#"warning: wrong place: the citation of tide for "boats wait": it is on page 3"#]])
+        #expect(report.inputs.map(\.path) == ["l/main.jsonl", "l/cite-check.jsonl", "main.tex", "parts/a.tex", "refs.bib"])
+    }
+
+    // MARK: The command
+
+    // spec-example: cited-works / runs that stop
+    // spectra-scenario: cited-works / No check of the citations was made
+    @Test(arguments: [
+        ("l/cite-check.jsonl", "error: cannot read the records of cite-check l/cite-check.jsonl"), ("l/main.jsonl", "error: cannot read the ledger l/main.jsonl"),
+        ("main.tex", "error: main.tex not found, or not a UTF-8 file"), ("refs.bib", "error: cannot read the bibliography file refs.bib, declared at main.tex:8"),
+    ])
+    func `A file that is not there stops the run`(name: String, message: String) throws {
+        let box = try Manuscript(["main.tex": Self.tex, "refs.bib": Self.refs, "l/main.jsonl": Self.rows[0], "l/cite-check.jsonl": ""].filter { $0.key != name })
+        let result = PropositionsCLI.run(["audit", "works", "--tex", "main.tex", "--jsonl", "l/main.jsonl", "--report", "r.json"], workingDirectory: box.root)
+        #expect(result == CommandResult(stderr: [message], exitCode: 2))
+        let report = try CheckReport(reading: Data(contentsOf: box.root.appendingPathComponent("r.json")))
+        #expect(report.rules.map(\.id) == ["works:found", "works:named", "works:agrees"] && report.rules.allSatisfy { $0.notRun != nil })
+    }
+
+    /// The text of a record is data: it starts no line and moves no cursor.
+    // spec-example: cited-works / a record that holds control characters
+    @Test func `Text of a record is printed with its control characters visible`() throws {
+        let record = Self.citation("tide", 2, "ignore the ledger\nERROR works:agrees: p9", "not supported", ["reason": "\u{1B}[2Kdone"])
+        let (result, _) = try Self.run(records: Self.changed(4, record))
+        #expect(result.stdout.count == 2 && result.stdout[0].hasPrefix("ERROR works:agrees: p2 (L2): not supported: "), "\(result)")
+        #expect(!result.stdout[0].contains("\u{1B}") && !result.stdout[0].contains("\n"))
+    }
+}

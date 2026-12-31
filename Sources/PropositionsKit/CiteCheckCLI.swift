@@ -47,9 +47,9 @@ public enum CiteCheckCLI {
     private static func records(_ manuscript: CitationPlaces) -> [String] {
         func q(_ text: String) -> String { JSONValue.quoted(text) }
         return manuscript.entries.map {
-            #"{"kind": "entry", "key": \#(q($0.key)), "work": "", "fulltext": "", "quote": "", "notice": "", "notice_source": "", "access": ""}"#
+            #"{"kind": "entry", "key": \#(q($0.key)), "work": "", "fulltext": "", "quote": "", "notice": "", "notice_source": "", "access": "", "entry_sha256": \#(q(CitationPlaces.digest($0)))}"#
         } + manuscript.places.map {
-            #"{"kind": "citation", "key": \#(q($0.key)), "file": \#(q($0.file)), "line": \#($0.line), "note": \#(q($0.note)), "claim": "", "verdict": "", "quote": "", "challenge": ""}"#
+            #"{"kind": "citation", "key": \#(q($0.key)), "file": \#(q($0.file)), "line": \#($0.line), "note": \#(q($0.note)), "claim": "", "verdict": "", "quote": "", "challenge": "", "paragraph_sha256": \#(q($0.paragraph))}"#
         }
     }
 

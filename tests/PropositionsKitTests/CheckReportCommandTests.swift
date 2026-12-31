@@ -95,6 +95,7 @@ struct CheckReportCommandTests {
         ("symbol-order", ["symbol-order", "--jsonl", "gone.jsonl"], ["order:symbols"]),
         ("audit symbols", ["audit", "symbols", "--manuscript-root", "."], ["R1"]),
         ("audit citations", ["audit", "citations", "--manuscript-root", "."], ["R2", "R2-bis"]),
+        ("audit works", ["audit", "works", "--tex", "main.tex", "--jsonl", "l.jsonl", "--works", "gone.jsonl"], ["works:found", "works:named", "works:agrees"]),
         ("audit code", ["audit", "code", "--manuscript-root", ".", "--code-root", "gone"], ["R3", "R3/references", "R3/definitions", "R3/files"]),
         ("validate coverage", ["validate", "coverage", "--tex", "main.tex", "--jsonl", "l.jsonl", "--lines", "1-9"], ["coverage:text", "coverage:propositions"]),
         ("validate ledger", ["validate", "ledger", "--jsonl", "l.jsonl", "--tex", "main.tex"], LedgerValidator.ruleNames.map(\.id)),

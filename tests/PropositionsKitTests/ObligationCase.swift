@@ -59,6 +59,14 @@ struct ObligationCase {
         "manuscript/docs/notes.md": "The script fits with `fit_threshold`.\n",
         "code/fit.py": "def fit_threshold(data):\n    return data\n",
     ]
+    /// The records of cite-check beside the ledger, each made for the wording that the article has when it is
+    /// written; nil when no check of the citations was made.
+    var works: [Object]? = [
+        ["kind": "entry", "key": "smith", "work": "same", "fulltext": "smith.txt", "quote": "A. Smith. Seeing", "notice": "none", "notice_source": "Crossref record of the DOI",
+         "notice_on": "2026-12-30", "access": "available"],
+        ["kind": "citation", "key": "smith", "file": "main.tex", "line": 14, "note": "", "claim": "practice lowers the threshold", "verdict": "supported",
+         "quote": "Practice lowered the threshold", "challenge": "looked for a condition left out; there is none"],
+    ]
     /// Written into the ledger as it is, after the rows.
     var rawLedger = ""
 
@@ -90,7 +98,12 @@ struct ObligationCase {
         for (name, text) in sidecars { all[place + "/" + name] = text }
         all[place + "/verification.jsonl"] = records.map { ObligationCase.json($0) + "\n" }.joined()
         all["r/.keep"] = ""
-        return ObligationRun(box: try Manuscript(all))
+        let box = try Manuscript(all)
+        if let works {
+            let lines = CiteCheckTests.bound(works.map(ObligationCase.json), main: box.root.appendingPathComponent("manuscript/main.tex"))
+            try lines.map { $0 + "\n" }.joined().write(to: box.root.appendingPathComponent(place + "/cite-check.jsonl"), atomically: true, encoding: .utf8)
+        }
+        return ObligationRun(box: box)
     }
 
     // MARK: Records
@@ -186,6 +199,7 @@ struct ObligationRun {
         "placeholders": ["placeholders", "--tex", "manuscript/main.tex"],
         "symbols": ["audit", "symbols", "--manuscript-root", "manuscript"],
         "citations": ["audit", "citations", "--manuscript-root", "manuscript"],
+        "works": ["audit", "works", "--tex", "manuscript/main.tex", "--jsonl", ledger],
         "code": ["audit", "code", "--manuscript-root", "manuscript", "--code-root", "code"],
         "replaced": ["revise", "check", "--jsonl", ledger],
     ]

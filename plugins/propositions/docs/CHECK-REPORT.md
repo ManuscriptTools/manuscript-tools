@@ -96,6 +96,7 @@ because the list of files does not: a rule can be given a file and look at one k
 | `propositions revise check` | `ledger:replaced-by` | the same |
 | `propositions audit symbols` | `R1` | `audit:R1` |
 | `propositions audit citations` | `R2`, `R2-bis` | `audit:R2`, which stands for both |
+| `propositions audit works` | `works:found`, `works:named`, `works:agrees` | the same |
 | `propositions overlap` | `overlap` | not there |
 | `propositions comparison-groups` | `comparison-groups` | not there: it lists what a reading has to compare ([`READINGS.md`](READINGS.md)) |
 | `propositions audit code` | `R3`, `R3/references`, `R3/definitions`, `R3/files` | `audit:R3` is `R3`; the other three say more of the same rule |

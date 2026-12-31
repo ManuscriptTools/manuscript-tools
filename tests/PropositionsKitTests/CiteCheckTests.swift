@@ -42,6 +42,24 @@ struct CiteCheckTests {
         return "{" + fields.sorted { $0.key < $1.key }.map { "\"\($0.key)\": \($0.value)" }.joined(separator: ", ") + "}"
     }
 
+    /// The records with the wording filled in that each was made for, as `cite-check list --records` gives it,
+    /// where a record does not have it: so a test names it only when it is about it.
+    static func bound(_ lines: [String], main: URL) -> [String] {
+        guard let manuscript = try? CitationPlaces(main: main) else { return lines }
+        return lines.map { line in
+            guard line.hasSuffix("}"), let record = try? JSONValue.parse(line), let key = record["key"]?.string else { return line }
+            var wording: (key: String, digest: String)?
+            if record["kind"]?.string == "entry" {
+                wording = manuscript.entries.first { $0.key == key }.map { (CiteCheck.entryWording, CitationPlaces.digest($0)) }
+            } else if case let .number(number)? = record["line"] {
+                wording = manuscript.places.first { $0.key == key && $0.file == record["file"]?.string && String($0.line) == number.literal }
+                    .map { (CiteCheck.paragraphWording, $0.paragraph) }
+            }
+            guard let wording, !record.has(wording.key) else { return line }
+            return line.dropLast() + ", \"\(wording.key)\": \"\(wording.digest)\"}"
+        }
+    }
+
     static let order = ["right", "wrongYear", "withdrawn", "draft", "never", "lemma3", "sharp", "first", "lemma9", "note"]
     static let records: [String: [String: String]] = {
         func entry(_ key: String, _ fields: [String: String]) -> [String: String] {
@@ -83,7 +101,7 @@ struct CiteCheckTests {
         _ = try box.write(tex, to: "main.tex")
         for (name, text) in texts { _ = try box.write(text, to: name) }
         let lines = order.filter { !left.contains($0) }.map { changed[$0] ?? record($0) } + (changed["more"].map { [$0] } ?? [])
-        _ = try box.write(lines.joined(separator: "\n") + "\n", to: "cite-check.jsonl")
+        _ = try box.write(bound(lines, main: box.url.appendingPathComponent("main.tex")).joined(separator: "\n") + "\n", to: "cite-check.jsonl")
         return CiteCheckCLI.run(["check", "--tex", "main.tex", "--records", "cite-check.jsonl"] + options, workingDirectory: box.url)
     }
 
@@ -132,7 +150,8 @@ struct CiteCheckTests {
         _ = try box.write(tex, to: "paper/main.tex")
         _ = try box.write("@article{Right2001, title = {Fixed points}}\n", to: "paper/refs.bib")
         for (name, text) in Self.texts { _ = try box.write(text, to: "scratch/" + name) }
-        _ = try box.write(Self.record("right") + "\n" + Self.record("lemma3", ["line": "1"]) + "\n", to: "records.jsonl")
+        let records = Self.bound([Self.record("right"), Self.record("lemma3", ["line": "1"])], main: box.url.appendingPathComponent("paper/main.tex"))
+        _ = try box.write(records.joined(separator: "\n") + "\n", to: "records.jsonl")
         let result = CiteCheckCLI.run(["check", "--tex", "paper/main.tex", "--records", "records.jsonl", "--fulltext", "scratch"], workingDirectory: box.url)
         #expect(result == CommandResult(stdout: ["cite-check: CLEAR: 0 for the author, 0 decided by the author, 2 ok, 0 not checked or not recorded properly"], exitCode: 0))
     }
@@ -293,6 +312,42 @@ struct CiteCheckTests {
         #expect(found.contains { $0.hasPrefix("[C3] ") })
     }
 
+    // MARK: what a record was made for
+
+    // spec-example: cite-check / a record of an earlier wording
+    // spectra-scenario: cite-check / The manuscript changed after the check
+    @Test(arguments: [
+        ("nothing that is read", "point \\cite[Lemma~3]{Right2001}.", "point\n  \\cite[Lemma~3]{Right2001}. % so far", []),
+        ("the sentence", "Every rule has", "No rule has", (6...10).map { "[C7] L\($0): paragraph_sha256 is that of another wording of the paragraph than the manuscript has now" }),
+        ("the entry", "J. Rules 4 (2001), 1--9", "J. Rules 4 (2001), 1--8", ["[C7] L1: entry_sha256 is that of another wording of the entry than the manuscript has now"]),
+    ] as [(String, String, String, [String])])
+    func `A record of another wording than the manuscript has is named`(what: String, old: String, new: String, expected: [String]) throws {
+        let box = try Box(), main = box.url.appendingPathComponent("main.tex")
+        // The list of references stands apart, so that an entry can change without the paragraph of the citations.
+        let before = Self.manuscript.replacingOccurrences(of: "\\begin{thebib", with: "\n\\begin{thebib")
+        let after = before.replacingOccurrences(of: old, with: new)
+        #expect(after != before)
+        for (name, text) in Self.texts { _ = try box.write(text, to: name) }
+        _ = try box.write(before, to: "main.tex")
+        var records = Self.bound(Self.order.map { Self.record($0) }, main: main)
+        _ = try box.write(after, to: "main.tex")
+        // A line that was added moves the citations: the places are taken from the new list, as the skill says.
+        if new.contains("\n") {
+            for (line, next) in [(7, 8), (6, 7), (5, 6), (4, 5), (3, 4)] {
+                records = records.map { $0.contains(#""kind": "citation""#) ? $0.replacingOccurrences(of: #""line": \#(line),"#, with: #""line": \#(next),"#) : $0 }
+            }
+        }
+        _ = try box.write(records.joined(separator: "\n") + "\n", to: "cite-check.jsonl")
+        let result = CiteCheckCLI.run(["check", "--tex", "main.tex", "--records", "cite-check.jsonl"], workingDirectory: box.url)
+        #expect(Self.problems(result) == expected, "\(what)")
+    }
+
+    @Test func `A record that does not say what it was made for is named, and counts`() throws {
+        let found = Self.problems(try Self.check(["right": Self.record("right", ["entry_sha256": #""""#]), "lemma3": Self.record("lemma3", ["paragraph_sha256": #"" ""#])]))
+        #expect(found == ["[C7] L1: entry_sha256 is missing, so it is not known for which wording of the entry this was recorded",
+                          "[C7] L6: paragraph_sha256 is missing, so it is not known for which wording of the paragraph this was recorded"])
+    }
+
     @Test func `A line that is no record, and a second record for an entry, are named`() throws {
         #expect(Self.problems(try Self.check(["more": "{not json"])) == ["[C1] L11: malformed JSON"])
         #expect(Self.problems(try Self.check(["more": Self.record("right")])) == ["[C1] L11: a second entry record for Right2001; the first is on line 1"])
@@ -339,7 +394,11 @@ struct CiteCheckTests {
         #expect(result.exitCode == 0)
         let records = CiteCheckCLI.run(["list", "--tex", "paper/main.tex", "--records"], workingDirectory: box.url).stdout
         #expect(records.count == 8)
-        #expect(records[4] == #"{"kind": "citation", "key": "B", "file": "main.tex", "line": 1, "note": "[see][p.~3]", "claim": "", "verdict": "", "quote": "", "challenge": ""}"#)
+        // The digests are those of the entry as it is listed and of the paragraph, each on one line.
+        func digest(_ text: String) -> String { CheckReport.digest(Data(text.utf8)) }
+        let paragraph = digest(#"One \citep[see][p.~3]{B, A} and \nocite{Quiet}. \input{sections/a} Last \cite{A}\verb|\cite{Verbatim}|. \bibliography{refs}"#)
+        #expect(records[4] == #"{"kind": "citation", "key": "B", "file": "main.tex", "line": 1, "note": "[see][p.~3]", "claim": "", "verdict": "", "quote": "", "challenge": "", "paragraph_sha256": "\#(paragraph)"}"#)
+        #expect(records[1] == #"{"kind": "entry", "key": "A", "work": "", "fulltext": "", "quote": "", "notice": "", "notice_source": "", "access": "", "entry_sha256": "\#(digest("@book{A, title = {First} }"))"}"#)
         // An empty record names its entry or citation, and does not count until it is filled in.
         _ = try box.write(records.joined(separator: "\n"), to: "records.jsonl")
         let check = CiteCheckCLI.run(["check", "--tex", "paper/main.tex", "--records", "records.jsonl"], workingDirectory: box.url)

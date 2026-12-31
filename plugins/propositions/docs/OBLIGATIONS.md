@@ -31,7 +31,7 @@ quotes two entries as examples and no more.
 | `owner` | gaps only | The number of the issue that will supply the check |
 | `verified_by` | always | `[mechanical]`, or the verification methods the entry needs, all of them |
 | `on_warning` | mechanical entries only | `judge` or `info` — see [Mechanical entries](#mechanical-entries) |
-| `external_source` | entries that need one | `true` when the check has to consult a source outside the manuscript's repository — see [Gaps](#gaps) |
+| `external_source` | entries that need one | `true` when the check has to consult a source outside the manuscript's repository — see [Entries that need an outside source](#entries-that-need-an-outside-source) |
 
 ```yaml
 - id: dependence.cites-backward
@@ -406,6 +406,7 @@ findings, or leaves records, about units under an id of its own.
 | `placement:hypothesis`, `placement:interpretation` | `propositions placement`, a command of the Swift package at the root of the repository, which reports a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`. Where the plugin's tool is not installed the check does not run, and the entry is unverified. In a ledger with the default profile no claim type says that a sentence interprets a result: the command lists the propositions of method sections as not checked, and an entry of their own names the reading `proofread:interpretation` | The spec `section-placement` |
 | `placeholder:left` | `propositions placeholders`, a command of the Swift package at the root of the repository, which lists each `{PENDING: …}` in the files of the manuscript's input tree; a command that names a file it does not read makes the check incomplete. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `placeholders` |
 | `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`, in that order; `propositions audit code` makes the check of the last. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
+| `works:found`, `works:named`, `works:agrees` | `propositions audit works`, a command of the Swift package at the root of the repository, which compares the records of the plugin `cite-check` with the article: whether each cited work was found, whether a proposition whose support lies outside the paper cites a work that was found, and whether each cited work says what the proposition takes from it. Where the records or the plugin's tool are not there the check does not run, and the entries are unverified | The spec `cited-works`, and `docs/RECORDS.md` of the plugin `cite-check` for the records |
 | `proofread:L1` to `L5`, `proofread:E1` to `E10` | The per-proposition walk of the proofread skill | The proofread skill |
 | `proofread:contradiction` | The reading of contradictions of the proofread skill, which leaves a verification record for each proposition, as the five below do. It starts from the groups that `propositions comparison-groups` lists, a command of the plugin's tool; where that is not installed the reading is not made, and the entry is unverified | [`READINGS.md`](READINGS.md) |
 | `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation`, `proofread:motivation` | The other readings of the proofread skill: the sidecars against the text, the manuscript's own data in a ledger of either profile, a method section in a ledger with the default profile, and what nothing before it asked for | The same |
@@ -455,29 +456,54 @@ For a gap, `unit`, `verified_by` and `on_warning` say how the entry is expected
 to be verified. They are provisional: the change that supplies the check sets
 them to what the check does.
 
-Four entries need a source outside the manuscript's repository: that the cited
-works exist, that the support outside the paper can be found, that it says
-what is taken from it, and that each work a proposition's text cites says what
-the proposition takes from it. Each carries `external_source: true`. The mark
-is a key of its own because it says where the check looks, not who decides:
-two of the four are decided by a script and two by a reading. All four are
-gaps today, owned by issue #50, and each keeps the mark when its check is
-supplied.
+No entry is a gap today.
 
-The last of the four has no `applies`. The two entries on support outside the
-paper apply by the evidence class `external`, which only the empirical profile
-has; a proposition of a ledger with the default profile that relies on a
-theorem of another paper has to be asked too. In an empirical ledger, an `external`
-proposition whose text cites a work falls under the last entry and under the
-one before it. Whether those two are merged is for issue #50 to decide when
-it supplies the checks.
+### Entries that need an outside source
 
-The two entries on support outside the paper are keyed on the evidence class
-alone, without `profile`. A proposition of a ledger with the default profile
-that leaves `evidence_class` out is therefore `unverified` under them and not
-`not_applicable`, although no value of that ledger's vocabulary would make
-them apply. The entries are left as the maintainer reviewed them; issue #50
-settles their keys together with the question of merging.
+Three entries need a source outside the manuscript's repository: that each work
+the manuscript cites can be found, that a proposition whose support lies outside
+the paper cites the work that supports it, and that a work says what a proposition
+takes from it. Each carries `external_source: true`. The mark is a key of its own
+because it says where the check has to look, not who decides.
+
+The looking and the reading are done by another plugin, `cite-check`. One reader
+judges each citation against the full text of the work and a second one tries to
+overturn the verdict; the records, `cite-check.jsonl`, say what they found.
+`propositions audit works` (issue #50) compares these records with the article and
+its ledger, so a script decides the three entries, from the records of a reading.
+
+- **Where the records are.** Beside the ledger, as `cite-check.jsonl`. The full
+  texts belong to their publishers and are never kept in a repository.
+- **What a record counts for.** The wording it was made for: that of the entry, and
+  that of the paragraph with the citation. When one of them changes, the citation
+  has to be read again. Moved lines, comments and line ends change nothing.
+- **Without them.** Where the plugin `cite-check` is not installed, or no check was
+  made, there is no file and the command stops. The three entries are then
+  `unverified`, and nothing else is affected.
+
+The entry on what a work says has no `applies`. It asks nothing of a proposition
+whose text cites no work, and it holds for a ledger of either profile: one with the
+default profile has no evidence class for support outside the paper, and a
+proposition there that relies on a theorem of another paper has to be asked too. The
+entry on naming the support applies by the evidence class `external`, which only the
+empirical profile has.
+
+A proposition that is `external` and cites no work is a warning, and the author
+settles it. Either the text names the work, or the author says why no citation is
+needed, such as for common knowledge. That is recorded as for every other warning
+under `judge`: a record in `verification.jsonl` with the method `human`, the status
+`supported`, and `judges` with the check `works:named` and the words of the finding
+([What a finding does](#what-a-finding-does)). `not supported` is an error: no
+judgment and no decision of the author in the records of `cite-check` makes the
+entry pass.
+
+Four things the three entries do not say. A key that is cited and has no entry is a
+warning here and an error of `audit:R2`. A notice that could not be looked up, and a
+correction, are no warnings of `works:found`: `cite-check check` puts both before
+the author. Whether the passages in the records stand in the full texts is for
+that command to say too, since the texts are not there when the article is judged.
+And a paragraph that cites one work twice does not say which record is about which
+citation, so each counts for both.
 
 ## How an entry is verified
 
@@ -626,6 +652,7 @@ propositions placement --jsonl $D/main.jsonl --report $R/placement.json
 propositions placeholders --tex $T --report $R/placeholders.json
 propositions audit symbols --manuscript-root manuscript --report $R/symbols.json
 propositions audit citations --manuscript-root manuscript --report $R/citations.json
+propositions audit works --tex $T --jsonl $D/main.jsonl --works $D/cite-check.jsonl --report $R/works.json
 propositions audit code --manuscript-root manuscript --code-root code --report $R/code.json
 propositions revise check --jsonl $D/main.jsonl --report $R/replaced.json
 
@@ -846,13 +873,15 @@ proposition has no id that is a non-empty string or shares its id with another
 proposition that is not retired. `propositions obligations` prints that, with
 the reason of each, and the reports that did not count.
 
-### No article is sound yet
+### What an article still needs
 
-Two things keep every article from being sound today.
+Every entry has its check, and two things keep an article from being sound until
+they are done. An entry whose `check` is `gap` would be a third: it is unverified
+for every unit it applies to. Its `owner` is the issue that will supply the check.
 
-1. **Gaps.** Each entry whose `check` is `gap` is unverified for every unit it
-   applies to. Its `owner` is the issue that will supply the check.
-2. **No second reading.** Every entry that needs a `cross_model` record is
+1. **The cited works.** The three entries that need an outside source are
+   unverified until the plugin `cite-check` has made its records.
+2. **The second reading.** Every entry that needs a `cross_model` record is
    unverified until another model has read.
    `propositions records verdicts` writes such records by the rules of issue #21.
    An entry takes one only for the check that it names: give it with `--covers`.
@@ -914,10 +943,10 @@ To add an entry:
    carry it, so both change in the same commit.
 
 The spec and the guard also name the four entries that say `info`, several of
-the entries that are gaps today, the four that carry `external_source`, the
-one of them that has no `applies`, and the owners that have to appear. Changing one of them, for instance when a
-gap's check is supplied, changes the spec requirement and the guard in the
-same commit; the guard's message says which entry it expected.
+the entries that have a check, the three that carry `external_source`, and the
+one of them that has no `applies`. Changing one of them changes the spec
+requirement and the guard in the same commit; the guard's message says which entry
+it expected.
 
 When a check gains a new kind of warning, give that kind an entry. When a
 vocabulary gains a value, name it in an entry's `applies` or list it in
