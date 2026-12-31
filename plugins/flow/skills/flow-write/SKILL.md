@@ -183,7 +183,7 @@ Checked by reading; no command checked any of these:
 - every position has one source line: <no problem found, or the ids> (no command checked the source lines)
 - each position has one marker, in the order of the flow: <no problem found, or the ids> (no command checked the markers)
 - the environments are as the table says: <no difference found, or the labels> (no command compared them)
-Next: <flow:flow-revise for <what the flow does not hold yet> | propositions:prop-proofread, its agreement check over <first idea> to <last idea> | propositions:prop-sync, when the manuscript has a ledger>
+Next: <flow:flow-revise for <what the flow does not hold yet> | propositions:prop-proofread, its agreement check over <first idea> to <last idea>, and its text reading when the author wants the finished text read from the top | propositions:prop-sync, when the manuscript has a ledger>
 ```
 
 When it stopped before writing, the report says why, that no text of the manuscript was written, and whether `WRITING.md` was. The report gives no verdict on the text: it says which checks were made by reading, by the one who wrote it, and what they found.
@@ -193,6 +193,7 @@ When it stopped before writing, the report says why, that no text of the manuscr
 | Request | Skill |
 |---|---|
 | does the manuscript still say what the flow says | `propositions:prop-proofread`, its agreement check |
+| have someone who has not seen it read the finished text from the top | `propositions:prop-proofread`, its text reading |
 | I edited the manuscript; bring the flow into line with it | `flow:flow-sync` |
 | change a claim, a condition, a source or the order | `flow:flow-revise`, and then this skill for the text |
 | lay out a new flow | `flow:flow-draft` |

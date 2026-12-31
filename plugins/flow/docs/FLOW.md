@@ -592,6 +592,8 @@ Differences and whether they are deliberate:
 
 Whether a manuscript says what its flow says is judged by `propositions:prop-proofread`, in its agreement check. Its report is saved under `readers/` as `v<version>-agreement-<first idea>-<last idea>-<integer>.md`, its integer one more than the largest integer of the agreement reports with that range and that version already in `readers/`, and 1 when there is none. An agreement report is not a reading: it counts for none of the four conditions of the last section.
 
+How the written text reads is judged by `propositions:prop-proofread` as well, in its text reading, when the author asks for it: a reader who has seen neither the flow nor the text reads the text from the top. Its report is saved under `readers/` as `v<version>-text-<scope>-<integer>.md`, with the scopes and the integer of the other reports. It is not a reading of the flow and counts for none of the four conditions either.
+
 A change that `flow:flow-sync` makes to bring the flow into line with its manuscript belongs to the current version: the version line does not change. It is recorded as a comment the author says to apply at once. `Author's words:` quotes the author's agreement to the changes shown and, for each position changed, the text of its marker as the author left it, each quotation after its file and line, so that a sentence check can judge the changed sentence against the author's words. `Read as:` names the agreement report. A change made after the version's sequential reading gives the entry its lines `Read again in:` like any other change.
 
 ### What follows the flow, and what follows the manuscript

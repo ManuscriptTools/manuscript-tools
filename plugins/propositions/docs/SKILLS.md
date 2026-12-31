@@ -52,7 +52,7 @@ sentences are written, it is `flow:flow-cite`.
 | the outline | rewrite the whole manuscript from it, once it is approved | `propositions:prop-reorganize` |
 | the outline | check that its files are well formed | `propositions:prop-validate` |
 | the outline | fix the findings of the premise check that I name | `propositions:prop-fix` |
-| a flow | have it read from the top by someone who has not seen it, check it sentence by sentence, or check whether the manuscript written from it still says what it says | `propositions:prop-proofread` |
+| a flow | have it read from the top by someone who has not seen it, check it sentence by sentence, check whether the manuscript written from it still says what it says, or have the finished text read from the top | `propositions:prop-proofread` |
 | verification records | check that they are well formed | `propositions:prop-validate` |
 | verification records | record the verdicts of the walk over the ledger as verification records | `propositions:prop-proofread` |
 | the whole article | say how far this manuscript has got | `propositions:prop-status` |
