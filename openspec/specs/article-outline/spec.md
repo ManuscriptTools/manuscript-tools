@@ -427,17 +427,18 @@ A locator SHALL be an object with these keys.
 | --- | --- | --- |
 | `file` | yes | The path of a file inside the repository, relative to its root, not inside a `.git` directory in any letter case, and not ignored by git |
 | `label` | one of `label` and `starts` | A LaTeX label whose text `\label{…}` occurs exactly once in that file. It names the section or the environment the label is attached to |
-| `starts` | one of `label` and `starts` | The opening words of the passage, copied from the file, enough of them to occur exactly once in it |
+| `starts` | one of `label` and `starts` | The opening words of the passage, copied from the file, enough of them to occur exactly once in it, or as often as `occurrence` says |
+| `occurrence` | when `starts` occurs more than once | A list of two whole numbers: which occurrence of `starts` is meant, counted from the top of the file, and how many there are; the first is not above the second, and the second is 2 or more |
 | `lines` | no | A list of two line numbers, the first and the last line of the passage |
 | `commit` | when `lines` is present | The commit at which those line numbers hold |
 
-A locator SHALL carry `label`, `starts` or both. `lines` SHALL NOT appear without `commit`. When `label` and `starts` are both present and name different passages, `label` decides; both are counted, and each SHALL occur exactly once. The skill does not check the values of `lines` and `commit`.
+A locator SHALL carry `label`, `starts` or both. `lines` SHALL NOT appear without `commit`. When `label` and `starts` are both present and name different passages, `label` decides; both are counted, the label SHALL occur exactly once, and `starts` SHALL occur exactly once, or, with `occurrence`, exactly as often as its second number says. `occurrence` SHALL NOT appear without `starts`. The skill does not check the values of `lines` and `commit`.
 
 Occurrences of `starts` are counted in the text of the file, not in its lines: words that occur twice on one line occur twice, and two occurrences that overlap count as two. In the comparison every run of spaces, tabs and line breaks, in the file and in `starts`, counts as one space, so the opening words can go on past the end of a line. White space at either end of `starts` is ignored.
 
 The text of a label, `\label{` followed by the value of `label` and `}`, is counted in the text of the file the way `starts` is, every run of spaces, tabs and line breaks in the file and in `label` counting as one space: an occurrence in a LaTeX comment counts too, and a label written with a space between `\label` and its brace is not found.
 
-A label inside a passage does not name the passage: a paragraph of prose that contains a labelled equation is named by `starts`. A passage that has no label of its own and whose whole text occurs a second time in the file, as another passage that reads the same or inside a longer one, cannot be named: this capability has no locator for it.
+A label inside a passage does not name the passage: a paragraph of prose that contains a labelled equation is named by `starts`. A passage that has no label of its own and whose whole text occurs a second time in the file, as another passage that reads the same, inside a longer one or in a comment, SHALL have the whole text as `starts`, together with `occurrence` (issue 84). `occurrence` is used for no other passage. When a passage with the same words is added to the file or removed, the locator no longer resolves; one added and another one removed is not noticed.
 
 The file a locator names is allowed to be outside the manuscript, such as a note in the same repository. It SHALL be a file git lists: one git tracks, or one git does not track and does not ignore. Two repositories are asked. The first is the one that holds the file, asked in the directory of the file: a file inside a submodule, or inside a git repository of its own under the root, is judged by the rules of that repository. The second is the repository, asked at its root whether it ignores the path: when it does, the file SHALL NOT be a locator's file whatever the first said, so a repository of its own inside a directory that the repository ignores does not make its files readable. When the repository gives no answer for the path, as it gives none for a file inside a submodule, the answer of the first stands; any error of that second question counts as no answer. A repository between the two is not asked. A file git ignores, or one that the repository holding it gives no answer for, SHALL NOT be a locator's file: it is not read, and an object naming it is not a locator. It SHALL NOT be outside the repository: an object whose `file` leads outside it, by a leading `/`, by `..` or through a symbolic link, is not a locator; what counts is where the path leads, so a path whose `..` lead out and back into the repository is taken. A file inside a `.git` directory, in any letter case, or the `.git` file of a submodule, SHALL NOT be a locator's file either. The value of `file` SHALL NOT hold a character from U+007F to U+009F or one that breaks a line or turns the direction of text (U+2028 to U+202E, U+2066 to U+2069); an object whose `file` holds one is not a locator, and the skill does not print that name as it is.
 
@@ -497,7 +498,13 @@ The file a locator names is allowed to be outside the manuscript, such as a note
 #### Scenario: Words that occur twice on one line
 
 - **WHEN** the words "It repeats." occur twice on one line of the file and nowhere else
-- **THEN** a locator whose `starts` is "It repeats." does not meet this requirement
+- **THEN** a locator whose `starts` is "It repeats." does not meet this requirement, and with `occurrence` `[2, 2]` it does and names the second
+
+##### Example: which of several alike passages
+
+- **GIVEN** a file in which "It repeats." occurs twice and "Let $x$ be small." once
+- **WHEN** locators with these `starts` and an `occurrence` are resolved, with `propositions outline locators` and with the skill's own commands
+- **THEN** `[1, 2]` and `[2, 2]` resolve for the first; `[2, 3]` does not, because the words occur twice and not three times; `[1, 2]` does not for the second; `[3, 2]`, `[1, 1]`, `[0, 2]`, `[1.5, 2]`, `[2]`, `2` and `["1", 2]` are not of the form; and `occurrence` beside a `label` alone is reported
 
 ##### Example: locators that name one place and locators that do not
 
@@ -505,16 +512,29 @@ The file a locator names is allowed to be outside the manuscript, such as a note
 - **WHEN** `propositions outline locators` resolves seventeen locators
 - **THEN** the label `thm:a`, the opening words of the second proof across its line break, and opening words written with extra white space resolve; `\begin{proof}`, "It repeats." and `a a` occur twice; words that are not there and a `starts` of one space occur 0 times; `twice` occurs twice and `thm:b` not at all; and a missing file, `../outside.tex`, `/etc/hosts`, `.git/HEAD`, `secret.env`, a directory, and a locator with neither `label` nor `starts` are each reported with the record that names them
 
----
 
 <!-- @trace
-source: idd-78-outline-checks
-updated: 2026-12-24
+source: idd-84-141-201-locators-and-motivation
+updated: 2026-12-31
 code:
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - Sources/PropositionsKit/OutlineCheck.swift
   - Sources/PropositionsKit/OutlineLocators.swift
+  - Sources/PropositionsKit/VerificationRecords.swift
+  - plugins/flow/README.md
+  - plugins/propositions/agents/outline-checker.md
+  - plugins/propositions/docs/OBLIGATIONS.md
   - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/VERIFICATION.md
   - plugins/propositions/docs/skill-setup/outline-actions.md
-tests:
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/FlowWritingOrderDocsTests.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
   - tests/PropositionsKitTests/OutlineTests.swift
 -->
 
@@ -844,7 +864,7 @@ Each time before the approve action shows sections for approval, the skill SHALL
 3. **Nothing to check against**: a point that states a result, a number or a citation, in a record without `from`, and that has neither `basis` nor `pending`.
 4. **Relies on something later**: a point that needs a term, a result or a claim that only a later record introduces, or a `uses` entry that names an id which is missing, is not on an earlier line, or belongs to a record that carries `dropped`.
 5. **Section not carried**: a section whose `says` is neither stated nor supported by the points of its paragraph records and of the paragraph records of the sections under it. The sections under a section are those that name it as `parent`, directly or through other sections.
-6. **Locator does not resolve**: a locator whose `file` is missing, leads outside the repository, is inside a `.git` directory in any letter case, is not a file git lists, or has a name the locator rules do not allow, whose `label` text does not occur exactly once in the file, or whose `starts` does not occur exactly once in the file. An object in `from`, `replaces` or `basis` that is not a locator, and a `from`, a `replaces` or a `basis` that is not a list of one or more locators, are reported as this kind too; what such a value holds is not read as locators.
+6. **Locator does not resolve**: a locator whose `file` is missing, leads outside the repository, is inside a `.git` directory in any letter case, is not a file git lists, or has a name the locator rules do not allow, whose `label` text does not occur exactly once in the file, or whose `starts` does not occur exactly once in the file, or as often as its `occurrence` says. An object in `from`, `replaces` or `basis` that is not a locator, and a `from`, a `replaces` or a `basis` that is not a list of one or more locators, are reported as this kind too; what such a value holds is not read as locators.
 7. **Not called for**: a point that gives an example, a definition or a result, when nothing before it raises the question it answers: no earlier point of its record or of a record on an earlier line, no `enters_with` of its record or of an earlier one, and no `hands_on` of an earlier one. The records of a section whose `role` is `abstract` are neither examined for this kind nor counted as earlier, a record that carries `dropped` does not count, a step of a derivation is not a result, and a record that carries `carry` for a figure, a table or a proof is not examined. A notation that is only named, a quotation, and whether an element says which question it answers are not in this kind; `plugins/propositions/docs/OUTLINE.md` gives the reasons.
 8. **Does not connect**: the `hands_on` of a record and the `enters_with` of the next record that does not carry `dropped`, also when it is in another section, when what the first leaves the reader with does not lead to the question the second begins with. When either key is missing there is no finding. A record of a section whose `role` is `abstract` is not compared with a record of another section, and neither are two records in different parts of the article. The finding names the second record.
 
@@ -906,24 +926,36 @@ No executable check: this requirement is about what the skill does in a conversa
 - **WHEN** `p-4` carries the `hands_on` "The benefit differs between the delays, so the reader asks why." and the next record `p-5` carries the `enters_with` "Which program was used to fit the models?"
 - **THEN** the check reports a finding of the kind "does not connect" that names `p-5`; and it reports nothing when `p-5` carries no `enters_with`
 
----
 
 <!-- @trace
-source: idd-78-outline-checks
-updated: 2026-12-24
+source: idd-84-141-201-locators-and-motivation
+updated: 2026-12-31
 code:
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - Sources/PropositionsKit/OutlineCheck.swift
+  - Sources/PropositionsKit/OutlineLocators.swift
+  - Sources/PropositionsKit/VerificationRecords.swift
+  - plugins/flow/README.md
   - plugins/propositions/agents/outline-checker.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/VERIFICATION.md
   - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/skills/prop-approve/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
   - plugins/propositions/skills/prop-proofread/SKILL.md
-tests:
-  - tests/PropositionsKitTests/OutlineSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/FlowWritingOrderDocsTests.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
+  - tests/PropositionsKitTests/OutlineTests.swift
 -->
 
 ---
 ### Requirement: Derive and draft build an outline without inventing content
 
-The derive action SHALL read a finished manuscript and produce one section record for each of its sections and one paragraph record for each of its paragraphs and blocks. It reads the manuscript's main file by its real path, after confirming again that the file meets the conditions this capability sets for it. It SHALL follow the files that the manuscript includes, whose names end in `.tex` in any letter case, only when they are regular files inside the repository that git lists (tracked, or not tracked and not ignored) and whose path holds no line break and, below the root, no other character that a locator's `file` is not allowed to hold. Any other included file is named to the author and not read: one outside the repository, a symbolic link, a file reached through a directory that is a symbolic link, a file inside a `.git` directory in any letter case, a file git ignores, a file git gives no answer for (one in or under a directory laid out like a git repository), a file whose path holds such a character, or a missing file. An include whose name does not end in `.tex` in any letter case names the file with `.tex` added (`\input{fig.tikz}` names `fig.tikz.tex`): that file is read when it exists and is a file the skill reads, and is a missing file when it does not exist, the usual case for a figure, a table or a style file kept under its own name. A figure or a table that comes from an included file that was not read is still the one record that carries `carry` for the figure or the table, named in the file that includes it. Any other included file that was not read SHALL be recorded in `unread` on the section record of the section its include command stands in (the first section record when the command stands before the first section), one entry for each include command, and get nothing else in the outline: no paragraph record, no locator, no point and no `note`; the action names it and that section to the author. An include command `\input{x}` or `\include{x}` names the file `x` when `x` ends in `.tex` in any letter case, and `x.tex` otherwise, taken from the directory of the main file, or, when not one include of the manuscript names a file that is there, one the skill does not read included, and at least one names a file the skill reads from the root of the repository, from that root for all of them, which the action tells the author; it is read only when it is a file the skill reads, and the skill SHALL NOT look for it anywhere else. The action reads from `\begin{document}` on, and before it only the title and an abstract given as the argument of `\abstract{…}`. On a file system that ignores letter case the same file in another letter case is the same file. A command inside a LaTeX comment includes nothing. When the files the action read hold no paragraph and no block at all and no included file was left unread, the action SHALL stop, show no outline and write nothing to the repository; it SHALL stop before it asks the author for any section's `says`. When they hold none because the text is in included files that were not read, the action goes on: the section records carry those files in `unread`, and the paragraph file is empty. A paragraph counts when the action read any of its text; a block (a theorem-like statement, a proof, a figure, a table or a displayed formula) counts when the action read the environment or the delimiters that hold it, even when its content is in a file that was not read. When the action stops for this reason and the manuscript has headings and nothing under them, it also says that draft builds an outline from headings. When the action does not stop for this reason and all the text of a section, one or several, is in included files that were not read, the action SHALL ask the author for the section's `says` and SHALL stop when the author gives none. It SHALL do the same for a section that is a heading with nothing under it; a heading that is followed at once by its subsections is not one, and its `says` is stated from what they say. It SHALL do the same for the point of a block whose content was not read, because it is in an included file that was not read or is an image, when the block has no caption that was read; when it has one, the point states what the caption says and no more. The action asks for all of these together, before it writes any file, offers no sentence of its own to pick from, writes each sentence as the author gives it, asks once more when the answer is not a complete sentence, and SHALL NOT write in its place a sentence made up from a heading or one that says only that the content was not read. When a section whose sentence the author gave ends with no paragraph record, of its own or of a section under it, the action tells the author that the premise check reports it for that reason. An abstract that has no heading of its own gets the `heading` "Abstract", in every language and whatever the page prints above it: it names the record and is not printed. Prose that comes before the first heading and is not the abstract gets one section record, whose `heading` is the title of the article; the skill tells the author that this section has no heading of its own in the manuscript, and asks what to put in `heading` when the manuscript gives no title. A theorem-like statement, a proof, a figure, a table, and a displayed formula or derivation that has a blank line before it and a blank line after it each become one record that carries `carry`, whose point is a complete sentence stating what the block states or shows. Any other displayed formula or derivation belongs to a paragraph's record: with no blank line on either side, the record of the paragraph it stands in; with a blank line on one side only, the record of the paragraph on the other side. Every paragraph record the action produces SHALL have `from` naming the passage it comes from, and every point SHALL state only what that passage states, or, for a block with nothing to state it from, what the author said. A theorem-like statement, a figure or a table is named by its own label; the label of a section names the whole section and SHALL NOT be used for a record. The action writes no `lines` and no `commit`, and the `file` of every locator it writes is the name of the file from the root, as the first requirement defines it. Before it shows the outline, the action SHALL confirm for every locator it wrote that the locator resolves: the text of its `label` and its `starts`, whichever it has, each occur exactly once in the file it names. When a passage that has no label of its own has a text that, to its end, occurs a second time in the same file, as another passage that reads the same or inside a longer one, no locator names it: the action SHALL stop, tell the author which passages they are, show no outline and write nothing to the repository, and SHALL NOT take opening words from the passage that follows. It stops the same way when a file it read is not accepted as a locator's file. A manuscript that has paragraphs SHALL NOT give an empty paragraph file.
+The derive action SHALL read a finished manuscript and produce one section record for each of its sections and one paragraph record for each of its paragraphs and blocks. It reads the manuscript's main file by its real path, after confirming again that the file meets the conditions this capability sets for it. It SHALL follow the files that the manuscript includes, whose names end in `.tex` in any letter case, only when they are regular files inside the repository that git lists (tracked, or not tracked and not ignored) and whose path holds no line break and, below the root, no other character that a locator's `file` is not allowed to hold. Any other included file is named to the author and not read: one outside the repository, a symbolic link, a file reached through a directory that is a symbolic link, a file inside a `.git` directory in any letter case, a file git ignores, a file git gives no answer for (one in or under a directory laid out like a git repository), a file whose path holds such a character, or a missing file. An include whose name does not end in `.tex` in any letter case names the file with `.tex` added (`\input{fig.tikz}` names `fig.tikz.tex`): that file is read when it exists and is a file the skill reads, and is a missing file when it does not exist, the usual case for a figure, a table or a style file kept under its own name. A figure or a table that comes from an included file that was not read is still the one record that carries `carry` for the figure or the table, named in the file that includes it. Any other included file that was not read SHALL be recorded in `unread` on the section record of the section its include command stands in (the first section record when the command stands before the first section), one entry for each include command, and get nothing else in the outline: no paragraph record, no locator, no point and no `note`; the action names it and that section to the author. An include command `\input{x}` or `\include{x}` names the file `x` when `x` ends in `.tex` in any letter case, and `x.tex` otherwise, taken from the directory of the main file, or, when not one include of the manuscript names a file that is there, one the skill does not read included, and at least one names a file the skill reads from the root of the repository, from that root for all of them, which the action tells the author; it is read only when it is a file the skill reads, and the skill SHALL NOT look for it anywhere else. The action reads from `\begin{document}` on, and before it only the title and an abstract given as the argument of `\abstract{…}`. On a file system that ignores letter case the same file in another letter case is the same file. A command inside a LaTeX comment includes nothing. When the files the action read hold no paragraph and no block at all and no included file was left unread, the action SHALL stop, show no outline and write nothing to the repository; it SHALL stop before it asks the author for any section's `says`. When they hold none because the text is in included files that were not read, the action goes on: the section records carry those files in `unread`, and the paragraph file is empty. A paragraph counts when the action read any of its text; a block (a theorem-like statement, a proof, a figure, a table or a displayed formula) counts when the action read the environment or the delimiters that hold it, even when its content is in a file that was not read. When the action stops for this reason and the manuscript has headings and nothing under them, it also says that draft builds an outline from headings. When the action does not stop for this reason and all the text of a section, one or several, is in included files that were not read, the action SHALL ask the author for the section's `says` and SHALL stop when the author gives none. It SHALL do the same for a section that is a heading with nothing under it; a heading that is followed at once by its subsections is not one, and its `says` is stated from what they say. It SHALL do the same for the point of a block whose content was not read, because it is in an included file that was not read or is an image, when the block has no caption that was read; when it has one, the point states what the caption says and no more. The action asks for all of these together, before it writes any file, offers no sentence of its own to pick from, writes each sentence as the author gives it, asks once more when the answer is not a complete sentence, and SHALL NOT write in its place a sentence made up from a heading or one that says only that the content was not read. When a section whose sentence the author gave ends with no paragraph record, of its own or of a section under it, the action tells the author that the premise check reports it for that reason. An abstract that has no heading of its own gets the `heading` "Abstract", in every language and whatever the page prints above it: it names the record and is not printed. Prose that comes before the first heading and is not the abstract gets one section record, whose `heading` is the title of the article; the skill tells the author that this section has no heading of its own in the manuscript, and asks what to put in `heading` when the manuscript gives no title. A theorem-like statement, a proof, a figure, a table, and a displayed formula or derivation that has a blank line before it and a blank line after it each become one record that carries `carry`, whose point is a complete sentence stating what the block states or shows. Any other displayed formula or derivation belongs to a paragraph's record: with no blank line on either side, the record of the paragraph it stands in; with a blank line on one side only, the record of the paragraph on the other side. Every paragraph record the action produces SHALL have `from` naming the passage it comes from, and every point SHALL state only what that passage states, or, for a block with nothing to state it from, what the author said. A theorem-like statement, a figure or a table is named by its own label; the label of a section names the whole section and SHALL NOT be used for a record. The action writes no `lines` and no `commit`, and the `file` of every locator it writes is the name of the file from the root, as the first requirement defines it. Before it shows the outline, the action SHALL confirm for every locator it wrote that the locator resolves: the text of its `label` and its `starts`, whichever it has, each occur in the file it names exactly once, or a `starts` as often as its `occurrence` says. A passage that has no label of its own and whose text, to its end, occurs a second time in the same file, as another passage that reads the same, inside a longer one or in a comment, SHALL get `occurrence`; the action SHALL look up each place before it writes which one is meant, SHALL name these passages to the author when it shows the outline, and SHALL NOT take opening words from the passage that follows. When a file it read is not accepted as a locator's file, the action SHALL stop, tell the author which file it is, show no outline and write nothing to the repository. A manuscript that has paragraphs SHALL NOT give an empty paragraph file.
 
 The draft action SHALL produce section and paragraph records from a title and ideas, or from an outline the author supplies. It needs no manuscript. A file the author points to, or an outline the author supplies as a file, SHALL be read only after the check the skill runs on the manuscript's main file accepts it, and by the path that check gives; that run concerns that file only and does not change which file is the manuscript's main file; when the check refuses it, the skill asks the author to paste the text. When a locator the author asked for does not resolve, the action SHALL NOT rewrite it: it says which and why, and asks the author whether to correct it or to leave it out of the record. A point that would report a result, a number or a citation the author has not supplied SHALL say what will be reported without stating it, and SHALL carry `pending`. When the outline the author supplies has sections and no paragraph yet, the action writes no paragraph record, and the paragraph file is empty.
 
@@ -1066,26 +1098,30 @@ No executable check: this requirement is about what the skill does in a conversa
 - **WHEN** the derive action reads a paragraph whose third sentence is interrupted by a displayed, labelled equation, with no blank line before or after the equation, and goes on after it
 - **THEN** the outline has one paragraph record for the paragraph, without `carry`, whose `from` names the paragraph by its opening words and not by the label of the equation
 
----
 
 <!-- @trace
-source: idd-78-outline-checks
-updated: 2026-12-24
+source: idd-84-141-201-locators-and-motivation
+updated: 2026-12-31
 code:
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - Sources/PropositionsKit/OutlineCheck.swift
+  - Sources/PropositionsKit/OutlineLocators.swift
+  - Sources/PropositionsKit/VerificationRecords.swift
+  - plugins/flow/README.md
+  - plugins/propositions/agents/outline-checker.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/VERIFICATION.md
   - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/skills/prop-outline-draft/SKILL.md
-tests:
-  - tests/PropositionsKitTests/OutlineSkillsTests.swift
--->
-
-<!-- @trace
-source: idd-117-fix1
-updated: 2026-12-24
-code:
-  - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/skills/prop-outline-draft/SKILL.md
-tests:
-  - tests/PropositionsKitTests/OutlineSkillsTests.swift
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/FlowWritingOrderDocsTests.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
+  - tests/PropositionsKitTests/OutlineTests.swift
 -->
 
 ---
@@ -1268,9 +1304,9 @@ tests:
 
 The command-line tool SHALL have subcommands that read the outline files of a directory. The three below write nothing in it; the requirement "Commands do the rest of the work of the outline actions" names the others.
 
-`propositions outline check <directory>` SHALL report what can be decided from the files alone, each finding with its file and line: a line that is not a JSON object; a key written twice in one object; a string with a control character (not in the approvals file, where a statement holds the author's line breaks); a number too large for a double; a missing or mistyped required key; an `id` used twice; a `role` or a `part` the format does not have; a `parent` that names no section record on an earlier line; a record that is not dropped under a dropped parent or section; a `section` that names no section record; paragraph records of one section that are not on consecutive lines, or groups that do not follow the section file; a `uses` entry that names no record or point on an earlier line, or one of a dropped record; a locator or a reference to another outline that is not written as one; and the rules of `carry`, `edits`, `replaces`, `dropped` and `moved_to`. In an approval record it also reports an `approved_at` that is not a real date and time with an offset, a section copy without `heading` and `says`, a paragraph copy without `id`, its section or its points, and two entries for one section; a `role` or a `part` of a section copy that the format does not have, and an `id` used twice within one approval; it does not hold a copy to the present outline. Two locators are the same when they name the same `file` and the same `label`, or with no `label` the same `starts`, each with runs of white space as one space. An approvals file counts as absent only when the system says there is no such file. It exits with 0 and `ok outline check` when it has nothing to report, with 1 when it reports something, and with 2 when the section file or the paragraph file cannot be read.
+`propositions outline check <directory>` SHALL report what can be decided from the files alone, each finding with its file and line: a line that is not a JSON object; a key written twice in one object; a string with a control character (not in the approvals file, where a statement holds the author's line breaks); a number too large for a double; a missing or mistyped required key; an `id` used twice; a `role` or a `part` the format does not have; a `parent` that names no section record on an earlier line; a record that is not dropped under a dropped parent or section; a `section` that names no section record; paragraph records of one section that are not on consecutive lines, or groups that do not follow the section file; a `uses` entry that names no record or point on an earlier line, or one of a dropped record; a locator or a reference to another outline that is not written as one; and the rules of `carry`, `edits`, `replaces`, `dropped` and `moved_to`. In an approval record it also reports an `approved_at` that is not a real date and time with an offset, a section copy without `heading` and `says`, a paragraph copy without `id`, its section or its points, and two entries for one section; a `role` or a `part` of a section copy that the format does not have, and an `id` used twice within one approval; it does not hold a copy to the present outline. Two locators are the same when they name the same `file` and the same `label`, or with no `label` the same `starts` and the same `occurrence`, each with runs of white space as one space. An approvals file counts as absent only when the system says there is no such file. It exits with 0 and `ok outline check` when it has nothing to report, with 1 when it reports something, and with 2 when the section file or the paragraph file cannot be read.
 
-`propositions outline locators <directory> --root <root>` SHALL resolve every locator of the paragraph file as the requirement on locators says, and report each that does not name exactly one place with the record that names it. It also reports a line of the paragraph file that is not a JSON object, and a `from`, a `replaces` or a `basis` that is not a list of one or more entries. The root SHALL be the top directory of a git work tree; a file SHALL be a regular file. Git is run without the environment variables that make it answer for another repository. It exits with 0 and `ok locators`, with 1 when it reports something, and with 2 when a file cannot be read or the root is not such a directory. The repository is taken to stay as it is while the command runs. It does not confirm a reference to another outline.
+`propositions outline locators <directory> --root <root>` SHALL resolve every locator of the paragraph file as the requirement on locators says, and report each that does not name exactly one place with the record that names it. It also reports a line of the paragraph file that is not a JSON object, and a `from`, a `replaces` or a `basis` that is not a list of one or more entries. The root SHALL be the top directory of a git work tree; a file SHALL be a regular file. Git is run without the environment variables that make it answer for another repository. It exits with 0 and `ok locators`, with 1 when it reports something, and with 2 when a file cannot be read or the root is not such a directory. The repository is taken to stay as it is while the command runs. It does not confirm a reference to another outline. Version 0.9.0 does not know `occurrence` and reports the `starts` beside it as occurring more than once; with that version the skills SHALL compare the count it prints with the total that `occurrence` gives.
 
 The tool reads JSON strictly and keeps what it reads: a key written twice is reported, and two numbers are equal only when they have the same value, however long they are. A line ends at a line feed, so a file with CRLF line ends reads the same; an empty line, with either line end, is passed over; a line that is not valid UTF-8 is not JSON, and neither is one with an escape that names half of a surrogate pair. An exponent is kept exactly up to fifteen digits, and a number with a longer one is refused. Each of the three files SHALL be a regular file: one that is a symbolic link is not read. Names and ids are compared code point by code point: two spellings of one accented letter are two names. Four commands of the tool write outline files: `outline reorder`, which only moves whole lines; `outline edit`, which writes the records that a file of changes names; `outline place`, which copies the staged files of derive and draft where there is no outline; and `outline approve`, which adds one line to the approvals file.
 
@@ -1312,36 +1348,30 @@ The skills of the outline actions SHALL use these three commands, through the pl
 - **WHEN** `propositions outline status` is run
 - **THEN** it exits with 2 and says that it cannot read the file; it does not say that the sections were never approved
 
-<!-- @trace
-source: idd-78-fix3
-updated: 2026-12-24
-code:
-  - Sources/PropositionsKit/Outline.swift
-  - Sources/PropositionsKit/OutlineCheck.swift
-  - Sources/PropositionsKit/OutlineLocators.swift
-  - Sources/PropositionsKit/OutlineStatus.swift
-tests:
-  - tests/PropositionsKitTests/OutlineTests.swift
--->
 
 <!-- @trace
-source: idd-46-plugin-binary
-updated: 2026-11-20
+source: idd-84-141-201-locators-and-motivation
+updated: 2026-12-31
 code:
-  - plugins/propositions/.claude-plugin/plugin.json
-  - docs/RELEASE-FLOW.md
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - Sources/PropositionsKit/OutlineCheck.swift
+  - Sources/PropositionsKit/OutlineLocators.swift
+  - Sources/PropositionsKit/VerificationRecords.swift
+  - plugins/flow/README.md
+  - plugins/propositions/agents/outline-checker.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/hooks/hooks.json
-  - .claude-plugin/marketplace.json
-  - scripts/release-signed.sh
-  - CLAUDE.md
-  - plugins/propositions/hooks/fetch-cli.sh
-  - plugins/propositions/hooks/cli.lock
-  - tests/PropositionsKitTests/FetchHookTests.swift
-  - plugins/propositions/skills/prop-ledger/SKILL.md
-  - plugins/propositions/catalog/obligations.yaml
-tests:
-  - tests/test_plugin_payload_tracked.py
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/FlowWritingOrderDocsTests.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
+  - tests/PropositionsKitTests/OutlineTests.swift
 -->
 
 ---

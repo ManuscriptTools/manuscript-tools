@@ -261,9 +261,9 @@ The fields make a record comparable with the files, the reader and the run it na
 
 ##### Example: a check that no reading does
 
-- **GIVEN** records that cover `proofread:contradiction`, `proofread:structure`, `proofread:interpretation`, `proofread:profile` and `proofread:data-class`, and one that covers `proofread:mood`
+- **GIVEN** records that cover `proofread:contradiction`, `proofread:structure`, `proofread:interpretation`, `proofread:profile`, `proofread:data-class` and `proofread:motivation`, and one that covers `proofread:mood`
 - **WHEN** `propositions validate verification` runs
-- **THEN** it reports V1 for the last only, and the checks it accepts from the source `proofread` are those that the obligations table names
+- **THEN** it reports V1 for the last only, and the checks it accepts from the source `proofread` are those that the obligations table names, and those that wait for the plugin to run the version that knows them
 
 ##### Example: the records of a reading, written by hand
 
@@ -282,6 +282,32 @@ The fields make a record comparable with the files, the reader and the run it na
 - **GIVEN** the `jq` command line that `docs/VERIFICATION.md` gives
 - **WHEN** it runs on a ledger
 - **THEN** the SHA-256 of what it prints is the digest of the proposition
+
+
+<!-- @trace
+source: idd-84-141-201-locators-and-motivation
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - Sources/PropositionsKit/OutlineCheck.swift
+  - Sources/PropositionsKit/OutlineLocators.swift
+  - Sources/PropositionsKit/VerificationRecords.swift
+  - plugins/flow/README.md
+  - plugins/propositions/agents/outline-checker.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/FlowWritingOrderDocsTests.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
+  - tests/PropositionsKitTests/OutlineTests.swift
+-->
 
 ---
 ### Requirement: Which verdict counts
