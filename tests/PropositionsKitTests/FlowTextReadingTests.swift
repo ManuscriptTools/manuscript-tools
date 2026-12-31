@@ -54,7 +54,7 @@ struct FlowTextReadingTests {
         #expect(rows.count == 6 && rows.dropLast(2).allSatisfy { $0[1].wholeMatch(of: ends) != nil }, "\(rows)")
         #expect(rows.suffix(2).map { $0[1] } == ["not read: no marker names it", "not read: not in one piece"])
         #expect(procedure.contains("The part has to be in one piece") && procedure.contains("An end is written with the first id of its marker"))
-        #expect(procedure.contains("begins at the first marker that names one of its positions, and ends before the first marker after the last such marker"))
+        #expect(procedure.contains("begins at the first marker that names one of its positions, whatever else that marker names, and ends before the first marker after the last such marker"))
         #expect(procedure.contains("When no marker names a position of the part, dispatch nothing for it: say that no marker names it"))
     }
 
