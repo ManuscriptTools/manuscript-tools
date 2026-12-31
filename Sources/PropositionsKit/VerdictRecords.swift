@@ -38,6 +38,13 @@ enum VerdictRecords {
         var session: String?
         var covers: [String] = []
         var inputs: [VerificationRecord.Input] = []
+        /// The ids that stand on several lines of the ledger that was checked, with how many.
+        var repeated: [JSONKey: Int] = [:]
+    }
+
+    /// The ids of a ledger that name no proposition for certain, with the number of lines each stands on.
+    static func repeated(in ledger: VerificationLedger) -> [JSONKey: Int] {
+        Dictionary(ledger.rows.compactMap { row in row.id.string.map { (JSONKey($0), 1) } }, uniquingKeysWith: +).filter { $0.value > 1 }
     }
 
     static let keys = ["prop_id", "status", "evidence_ref", "evidence_snapshot", "notes", "inputs", "supersedes", "concerns"]
@@ -53,7 +60,7 @@ enum VerdictRecords {
     /// The verdicts of the file, or every reason why it cannot be used.
     static func read(_ text: String, ledger: VerificationLedger) -> (verdicts: [Verdict], problems: [String]) {
         var verdicts: [Verdict] = [], problems: [String] = [], seen: [JSONKey: Int] = [:]
-        let rows = Dictionary(ledger.rows.compactMap { row in row.id.string.map { (JSONKey($0), 1) } }, uniquingKeysWith: +)
+        let repeated = repeated(in: ledger)
         for (index, raw) in PythonText.lines(text).enumerated() where !PythonText.stripped(raw).isEmpty {
             func refuse(_ why: String) { problems.append("L\(index + 1): \(why)") }
             guard let value = try? JSONValue.parse(raw), let members = value.members else { refuse("is not a JSON object"); continue }
@@ -67,7 +74,7 @@ enum VerdictRecords {
                 refuse("prop_id \(PythonText.repr(.string(id))) is not the full id of a proposition of the ledger")
                 continue
             }
-            if let count = rows[JSONKey(id)], count > 1 { refuse("prop_id \(PythonText.repr(.string(id))) is the id of \(count) lines of the ledger"); continue }
+            if let count = repeated[JSONKey(id)] { refuse("prop_id \(PythonText.repr(.string(id))) is the id of \(count) lines of the ledger"); continue }
             if let earlier = seen[JSONKey(id)] {
                 refuse("a second verdict on the proposition of line \(earlier); one run gives one, which is partial or refuted when its parts came out differently")
                 continue
@@ -105,6 +112,11 @@ enum VerdictRecords {
         if let model = run.model { members.append(JSONMember(key: "reader", value: .object(text("model", model) + text("run", run.session)))) }
         if !run.covers.isEmpty { members.append(JSONMember(key: "covers", value: .array(run.covers.map(JSONValue.string)))) }
 
+        for id in [verdict.id] + (verdict.value["concerns"]?.array?.compactMap(\.string) ?? []) {
+            if let count = run.repeated[JSONKey(id)] {
+                throw VerificationLedger.Failure(message: "\(PythonText.repr(.string(id))) is the id of \(count) lines of the ledger that was checked")
+            }
+        }
         guard let own = ledger[verdict.id] else { throw VerificationLedger.Failure(message: "its proposition is not in the ledger that was checked") }
         var inputs: [VerificationRecord.Input] = []
         func add(_ new: VerificationRecord.Input) {
@@ -263,6 +275,7 @@ struct VerdictRecordsOptions: ResultCommand {
         }
         var about = try checked(checkedAt ?? ProofreadRecordsOptions.today())
         let present = try VerificationLedger(try contents(ledger)), read = try readLedger.map { try VerificationLedger(try contents($0)) } ?? present
+        about.repeated = VerdictRecords.repeated(in: read)
         let directory = PythonText.parent(resolve(ledger)), shown = PythonText.path(verdicts)
         let beside = directory + "/verification.jsonl", sidecar = records.map(resolve) ?? beside
         var files: [String] = []

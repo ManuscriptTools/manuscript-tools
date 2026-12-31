@@ -142,6 +142,10 @@ struct VerdictRecordsTests {
         // An id on two lines of the ledger names no proposition for certain.
         let twice = try Case(records: [], ledger: Case.ledger + [Case.ledger[0]], files: ["v.jsonl": Self.verdict() + "\n"])
         #expect(convert(twice).stderr.first == "✗ v.jsonl L1: prop_id '\(Case.a)' is the id of 2 lines of the ledger")
+        let other = try Case(records: [], ledger: Case.ledger + [Case.ledger[0]], files: ["v.jsonl": Self.verdict("supported", on: Case.b, #""evidence_ref": "p", "concerns": ["\#(Case.a)"]"#) + "\n"])
+        #expect(convert(other).stderr.first == "✗ v.jsonl L1: '\(Case.a)' is the id of 2 lines of the ledger that was checked")
+        let earlier = try self.box([Self.verdict()], files: ["old.jsonl": (Case.ledger + [Case.ledger[0]]).joined(separator: "\n")])
+        #expect(convert(earlier, "lean", ["--read-ledger", "old.jsonl"]).stderr.first == "✗ v.jsonl L1: '\(Case.a)' is the id of 2 lines of the ledger that was checked")
         // A reading that is no walk of the derivation was not given the cited propositions.
         let reading = convert(try self.box([Self.verdict()]), "cross_model", ["--model", "m2", "--covers", "proofread:interpretation"])
         #expect(try inputs(try #require(reading.stdout.first)) == ["proposition \(Case.a)"])
