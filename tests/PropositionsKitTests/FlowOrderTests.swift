@@ -98,18 +98,21 @@ struct FlowOrderTests {
         #expect(FlowPlugin.missing(["Tables beside the flow: <what does not agree with the flow, or none, or no table>"], in: try SecondReading.skill("flow-status")).isEmpty)
     }
 
-    // spec-example: flow-skills / what the report says of the citations
+    // spec-example: flow-skills / what the report says of the citations of Section 2
     /// What a reader of a version would miss is listed and holds nothing up (#149).
     @Test func `The status lists the citations and the displays that are open, beside the four conditions`() throws {
-        let rows = try SecondReading.specExample("flow-skills", "what the report says of the citations")
-        #expect(rows.count == 3 && rows.allSatisfy { $0[1].contains("changed since: ") }, "\(rows)")
+        let rows = try SecondReading.specExample("flow-skills", "what the report says of the citations of Section 2")
+        #expect(rows.count == 6 && rows.allSatisfy { $0[1].hasPrefix("not checked") || $0[1].contains("changed since: ") }, "\(rows)")
         let status = try SecondReading.skill("flow-status")
         #expect(FlowPlugin.missing(["Neither is one of the four conditions, and neither changes the next skill", "`citations/v<version>-<integer>/`",
-                                    "names that directory in `Read as:`", "Citations against the full texts: <the last finished check, by its directory, or no finished check>",
+                                    "Its entry is the first entry of `DECISIONS.md` that has a line `Applied:` and names the directory in `Read as:`",
+                                    "it covers the sections whose answers stand in its `answers/`", "take the one whose entry comes last", "that an entry after the entry of that check names under `Applied:`",
+                                    "When no finished check covers the section, write `not checked`", "A position that was only moved is not listed",
+                                    "Citations against the full texts: <each section with a cited work:", "Check of the citations not finished: <the directory, or none>",
                                     "Displays to be made or redrawn: <each with its idea, or none, or no DISPLAYS.md>"], in: status).isEmpty)
         let text = try SecondReading.formatText()
         #expect(FlowPlugin.missing(["A display that is still to be made is not one of the conditions of a complete version",
-                                    "it is not one of the conditions of a complete version; `flow:flow-status` lists the last finished check"], in: text).isEmpty)
+                                    "it is not one of the conditions of a complete version; `flow:flow-status` lists, for each section with a cited work, the last finished check"], in: text).isEmpty)
     }
 
     /// The analogy with Schenker's analysis is an explanation in the README and changes no format.
