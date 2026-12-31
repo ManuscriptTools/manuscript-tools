@@ -146,12 +146,20 @@ and does not restate it.
 |---|---|---|
 | `dependence` | Every sentence depends only on what has already appeared | `academic-writing/A1_no_forward_dependence` |
 | `motivation` | Every element arrives after the text before it has raised the question it answers | `academic-writing/A2_motivated_by_prefix` |
-| `commitment` | Every commitment made to the reader is kept | not written yet |
-| `support` | Every claim is carried by the grounds given for it | not written yet |
-| `consistency` | No two statements of the article conflict | not written yet |
-| `truth` | What the article says is true, and its numbers and citations can be traced to a source | not written yet |
-| `placement` | Content sits in the section whose role fits it | not written yet |
-| `completeness` | The manuscript holds nothing left unfinished | not written yet, and possibly none |
+| `commitment` | Every commitment made to the reader is kept | `academic-writing/A16_commitment_kept` |
+| `support` | Every claim is carried by the grounds given for it | `academic-writing/A17_claim_carried_by_grounds` |
+| `consistency` | No two statements of the article conflict | `academic-writing/A18_no_two_statements_conflict` |
+| `truth` | What the article says is true, and its numbers and citations can be traced to a source | `academic-writing/A19_true_and_traceable` |
+| `placement` | Content sits in the section whose role fits it | `academic-writing/A20_content_in_its_section` |
+| `completeness` | The manuscript holds nothing left unfinished | none |
+
+`completeness` has no axiom: that nothing unfinished is left in the manuscript is a state of the
+work and not a principle of writing. An axiom is wider than the entries of its group, so a group
+whose entries all pass does not show that the axiom holds. `placement` is the clearest case: its
+entries ask two things of two kinds of section, and `A20_content_in_its_section` covers results
+sections and other forms of article too. A hypothesis that a discussion offers as still to be tested
+is allowed by that axiom and by the entry alike: the commitment kind `hypothesis` is a claim put
+forward in order to be tested, and a suggestion for later work is `future_work`.
 
 `motivation` is a property of the sequence rather than of one sentence: an example, a definition
 or a result can be true, cited and backward-dependent and still arrive before the reader holds the

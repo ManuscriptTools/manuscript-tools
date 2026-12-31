@@ -44,7 +44,13 @@ enum ObligationGuard {
     static let requiredKeys = ["id", "class", "unit", "criterion", "check", "verified_by"]
     static let groupKeys = ["id", "zh", "does", "axiom"]
     static let groups = ["dependence", "motivation", "commitment", "support", "consistency", "truth", "placement", "completeness"]
-    static let axioms = ["dependence": "academic-writing/A1_no_forward_dependence", "motivation": "academic-writing/A2_motivated_by_prefix"]
+    /// `completeness` has none.
+    static let axioms = [
+        "dependence": "academic-writing/A1_no_forward_dependence", "motivation": "academic-writing/A2_motivated_by_prefix",
+        "commitment": "academic-writing/A16_commitment_kept", "support": "academic-writing/A17_claim_carried_by_grounds",
+        "consistency": "academic-writing/A18_no_two_statements_conflict", "truth": "academic-writing/A19_true_and_traceable",
+        "placement": "academic-writing/A20_content_in_its_section",
+    ]
     static let appliesKeys = ["profile", "claim_type", "evidence_class", "cites", "opens", "section_role"]
     static let accountedFields = ["claim_type", "evidence_class", "opens", "section_role"]
     static let mechanicalSources = ["ledger", "structure", "records", "coverage", "order", "placement", "placeholder", "audit", "works"]
@@ -224,6 +230,9 @@ enum ObligationGuard {
             // `axiom: null` is a key that is present and names no axiom, not a missing key.
             if let axiom = group["axiom"], axiom.string?.wholeMatch(of: /[a-z0-9\-]+\/[A-Za-z0-9_]+/) == nil {
                 list.add(.axiomMalformed, "group \(id): axiom \(PythonText.repr(axiom)) is not <domain>/<axiom id>")
+            }
+            if group["id"]?.string == "completeness", group["axiom"]?.string != nil {
+                list.add(.axiomOfGroupChanged, "group \(id): names an axiom, and it has none")
             }
             if let axiom = axioms[group["id"]?.string ?? ""], group["axiom"]?.string != axiom {
                 list.add(.axiomOfGroupChanged, "group \(id): axiom is not \(axiom)")

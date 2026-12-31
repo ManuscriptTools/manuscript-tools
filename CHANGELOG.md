@@ -76,6 +76,8 @@ Pinned entry-point contract changed: the nine paths under the root `scripts/` st
   `plugins/propositions/hooks/cli.lock`. A `PROPOSITIONS_CLI` that names no file to run ends with exit code 2. The output and the options are those of
   the command: `migrate json-to-jsonl` and `migrate ids` write only with `--write`. A checkout of an earlier tag keeps
   the scripts as they were.
+- Five more groups of the obligations table name the axiom of `academic-writing` they answer to (#48): `commitment`,
+  `support`, `consistency`, `truth` and `placement`. `completeness` has none.
 
 ### Removed
 

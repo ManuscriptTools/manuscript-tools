@@ -122,13 +122,17 @@ import Testing
         Case("unknown group key", .groupKeyUnknown, ["'support'", "'note'"]) { $0.editGroup(3) { $0["note"] = .string("x") } },
         Case("group without its Chinese label", .groupTextMissing, ["'support'", "zh"]) { $0.editGroup(3) { $0["zh"] = nil } },
         Case("group that does not say what it does", .groupTextMissing, ["'support'", "does"]) { $0.editGroup(3) { $0["does"] = .string(" ") } },
-        Case("axiom given as null", .axiomMalformed, ["'support'", "axiom None"]) { $0.editGroup(3) { $0["axiom"] = .null } },
+        Case("axiom given as null", .axiomMalformed, ["'completeness'", "axiom None"]) { $0.editGroup(7) { $0["axiom"] = .null } },
         Case("axiom without its domain", .axiomMalformed, ["'support'", "'A4'"]) { $0.editGroup(3) { $0["axiom"] = .string("A4") } },
         Case("dependence names another axiom", .axiomOfGroupChanged, ["'dependence'", "A1_no_forward_dependence"]) {
             $0.editGroup(0) { $0["axiom"] = .string("academic-writing/A2_other") }
         },
         Case("motivation names another axiom", .axiomOfGroupChanged, ["'motivation'", "A2_motivated_by_prefix"]) {
             $0.editGroup(1) { $0["axiom"] = .string("academic-writing/A1_no_forward_dependence") }
+        },
+        Case("placement names no axiom", .axiomOfGroupChanged, ["'placement'", "A20_content_in_its_section"]) { $0.editGroup(6) { $0["axiom"] = nil } },
+        Case("completeness names an axiom", .axiomOfGroupChanged, ["'completeness'", "has none"]) {
+            $0.editGroup(7) { $0["axiom"] = .string("academic-writing/A19_true_and_traceable") }
         },
         Case("motivation names no axiom", .axiomOfGroupChanged, ["'motivation'", "A2_motivated_by_prefix"]) { $0.editGroup(1) { $0["axiom"] = nil } },
     ]
