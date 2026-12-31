@@ -38,11 +38,15 @@ enum AuditCode {
     static let frozen = ["rounds", "legacy", "audit", "archive", "archived"]
     /// The endings of files that hold no program. Any other file under the directory of the code could be one.
     /// The list is closed.
-    static let noProgram = [".aux", ".bbl", ".bib", ".cfg", ".css", ".csv", ".docx", ".ds_store", ".dta", ".eps", ".gif", ".gitattributes", ".gitignore",
-                            ".gitkeep", ".gz", ".htm", ".html", ".ini", ".jpeg", ".jpg", ".json", ".jsonl", ".keep", ".lock", ".log", ".md", ".npy", ".npz", ".parquet",
-                            ".pdf", ".pkl", ".png", ".pptx", ".pyc", ".rdata", ".rds", ".rproj", ".sav", ".svg", ".tex", ".toml", ".tsv", ".txt", ".xls",
-                            ".xlsx", ".xml", ".yaml", ".yml", ".zip"]
-    private static let noProgramNames: Set<String> = ["license", "readme"]
+    static let noProgram = [".aux", ".bbl", ".bcf", ".bib", ".blg", ".bmp", ".bst", ".cff", ".cfg", ".cls", ".css", ".csv", ".csv.gz", ".dat", ".db",
+                            ".doc", ".docx", ".ds_store", ".dta", ".dvi", ".editorconfig", ".eps", ".fdb_latexmk", ".feather", ".fls", ".gif",
+                            ".gitattributes", ".gitignore", ".gitkeep", ".h5", ".htm", ".html", ".ini", ".jpeg", ".jpg", ".json", ".json.gz",
+                            ".jsonl", ".keep", ".localized", ".lock", ".lof", ".log", ".lot", ".mat", ".md", ".nav", ".npy", ".npz", ".ods", ".odt",
+                            ".out", ".parquet", ".pdf", ".pkl", ".png", ".por", ".ppt", ".pptx", ".pyc", ".python-version", ".rdata", ".rds",
+                            ".rhistory", ".ris", ".rproj", ".rst", ".rtf", ".sas7bdat", ".sav", ".snm", ".sqlite", ".sty", ".svg", ".synctex.gz",
+                            ".tex", ".tif", ".tiff", ".toc", ".toml", ".tsv", ".tsv.gz", ".txt", ".vrb", ".webp", ".xdv", ".xls", ".xlsx", ".xml",
+                            ".yaml", ".yml"]
+    static let noProgramNames = ["changelog", "copying", "licence", "license", "notice", "readme"]
     /// The endings under which a Markdown document can stand besides `.md` as it is written here.
     private static let otherDocuments = [".md", ".markdown", ".rmd", ".qmd"]
     private static let words: Set<String> = ["and", "the", "for", "not", "but"]
@@ -98,8 +102,9 @@ enum AuditCode {
     private static func passedOver(_ request: Request) -> [(item: Found, why: String)] {
         func inside(_ root: String, _ read: String, _ why: String, _ couldBe: (String) -> Bool) -> [(Found, String)] {
             let base = PythonFiles.url(root, request.workingDirectory).path
-            guard let kind = PythonFiles.kind(base) else { return [] }
-            guard kind == .directory else { return [(Found(shown: root, path: base, parts: [root]), "not a directory")] }
+            var there = stat()
+            guard lstat(base, &there) == 0 else { return [] }
+            guard PythonFiles.kind(base) == .directory else { return [(Found(shown: root, path: base, parts: [root]), "not a directory")] }
             return files(request, under: root, "").found.compactMap { item in
                 let name = item.parts.last!
                 if name.hasSuffix(read) || item.parts.contains(".git") { return nil }
@@ -213,7 +218,8 @@ enum AuditCode {
             if let known = passed.firstIndex(where: { $0.why == why }) { passed[known].paths.append(path) } else { passed.append((why, [path])) }
         }
         for (item, why) in passedOver(request) {
-            skip(item.shown, "it is \(why)")
+            // One under both directories is listed once.
+            if !files.skipped.contains(where: { $0.unit == item.shown }) { skip(item.shown, "it is \(why)") }
             pass(item.shown, why)
         }
 

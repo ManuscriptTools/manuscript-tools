@@ -454,6 +454,21 @@ import Testing
         }
     }
 
+    @Test func `A fresh report of the code pass counts, whatever it did not read`() throws {
+        let run = try Case().write(), root = run.box.root
+        for (path, target) in [("code/s.tex", "elsewhere"), ("code/gone.R", "nowhere"), ("manuscript/docs/sub", "elsewhere")] {
+            try FileManager.default.createDirectory(at: root.appendingPathComponent("elsewhere"), withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: root.appendingPathComponent(path).deletingLastPathComponent(), withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(at: root.appendingPathComponent(path), withDestinationURL: root.appendingPathComponent(target))
+        }
+        try run.write("manuscript/docs/x.Rmd", "x\n")
+        for code in ["code", "."] {
+            run.check(["code"], changed: ["code": ["audit", "code", "--manuscript-root", "manuscript", "--code-root", code]])
+            let table = run.cli(["obligations", "--table", Case.table, "--jsonl", ObligationRun.ledger, "--tex", "manuscript/main.tex", "--manuscript-root", "manuscript", "--code-root", code, "--report", "r/code.json"])
+            #expect(table.exitCode == 1 && !table.stdout.contains { $0.contains("NOT COUNTED") }, "\(code): \(table.stderr) \(table.stdout.filter { $0.contains("NOT COUNTED") })")
+        }
+    }
+
     @Test func `Two runs on parts of the text cover it together, and every file has to be covered`() throws {
         var article = Case()
         func coverage(_ file: String, _ lines: String) -> [String] { ["validate", "coverage", "--tex", "manuscript/" + file, "--main", "manuscript/main.tex", "--lines", lines, "--jsonl", ObligationRun.ledger] }

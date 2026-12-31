@@ -37,6 +37,7 @@ The exit code SHALL be 0 when the article is sound, 1 when it is not, and 2 when
 - **WHEN** the command runs
 - **THEN** the entry on numbers is `not_applicable` for a proposition whose evidence class is `open` and `passed` for the one that is `measured`; the entry whose `check` is `ledger:R2` is `failed` for the last proposition; the entry whose `check` is `proofread:contradiction` is `passed` for the first proposition and `unverified` for the one that the last cites, whose readings are of an earlier version of the last; the entry on the works that the manuscript cites, a gap, is `unverified` with the issue 50; and the exit code is 1
 
+---
 ### Requirement: Applicability is decided before any report is read
 
 The units SHALL be those of the specification `article-obligations`: each proposition whose `retired` key holds no well-formed block, named as every report names it, and the article. The value of each key of `applies` SHALL be read from the ledger and the sidecars under the conditions that specification gives, the eleven on the section list among them. The first of these that fits decides:
@@ -56,6 +57,7 @@ The units SHALL be those of the specification `article-obligations`: each propos
 - **WHEN** the command runs
 - **THEN** each of the two is named by its line; a finding of the ledger validator on one of them counts for that one alone; and every entry that applies by `opens` or by `section_role` is `unverified` for every proposition
 
+---
 ### Requirement: A report counts only when it is about the article as it is
 
 A report SHALL count when all of the following hold. Otherwise none of its rules decides anything, and the command prints the first reason.
@@ -65,7 +67,7 @@ A report SHALL count when all of the following hold. Otherwise none of its rules
 3. Each file under `inputs`, found from the working directory, can be read and has the digest that the report gives.
 4. These files are among them, by the place that each path leads to and not by the digest alone, because a copy with the same bytes has another bibliography and other artifacts beside it: the ledger, for every command that reads one; `_meta.json`, for `validate ledger`, when the ledger has one; the structure file and the discourse file, for `validate structure`; the structure file, for `placement`; the records, for `validate verification`; and every file of the input tree, for a command that reads the manuscript. For `audit code` the main file is enough. For `validate coverage` see the requirement on lines; a run on an included file has to name the main file with `--main`, because the locations of the ledger are taken from its directory.
 5. Every other file under `inputs` is one of the article, by its place too, except for the commands that read others: `validate structure`, `validate verification`, `audit citations`, `audit code` and `revise check`. The other file of `validate structure` is the vocabulary, and SHALL be the one beside the table.
-6. For `audit code`, `--code-root` was given, and the Python files and Markdown documents of the report are those that are there now. A new script changes no file that the report lists.
+6. For `audit code`, `--code-root` was given, and the Python files, the Markdown documents and what the pass lists as not read are those that are there now. A new script changes no file that the report lists.
 
 The rules of all reports that count are taken together: a unit is looked at when one of them has it under `examined`, or under `nothing_to_compare` in a rule whose `scope` has no phrase that begins with `not read`, and a finding of any of them counts. Nothing else of `scope` decides an outcome. What a rule left out of a unit that it examined is mostly a warning on that unit; a few rules name it in `scope` alone, such as a citation command that no keys follow beside one that was read, and there it changes no outcome.
 
@@ -91,6 +93,27 @@ The rules of all reports that count are taken together: a unit is looked at when
 - **WHEN** the command is given that report
 - **THEN** the entry on leaked labels is `unverified` with that phrase as the reason; with no citation command at all it is `passed`
 
+##### Example: an article without analysis code
+
+- **GIVEN** an article whose directory of the code is empty and whose manuscript directory has no `docs`; and the same with `fit.R` in the directory of the code
+- **WHEN** `audit code` runs on each and the command is given its report
+- **THEN** the two entries on the names of the code are `passed` in the first; in the second they are `unverified`, and the reason names `fit.R` as not read
+
+
+<!-- @trace
+source: idd-307-309-coverage-code-pass
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/AuditCode.swift
+  - Sources/PropositionsKit/CoverageCheck.swift
+  - Sources/PropositionsKit/ObligationReports.swift
+  - Sources/PropositionsKit/Version.swift
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - tests/PropositionsKitTests/AuditCodeTests.swift
+  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+-->
+
+---
 ### Requirement: A check decides an entry by what it looked at and found
 
 One table in the code SHALL say, for each mechanical check of the inventory, which command makes it and which rules of its report it is, and which entry a finding counts for when several entries name the check. Tests SHALL compare it with the checks that the obligations table names, and the ids of the rules with those in reports that the commands write.
@@ -162,6 +185,7 @@ Under an entry whose unit is `article`, every finding counts for the article, an
 - **WHEN** the command runs on each with a report of `validate ledger`
 - **THEN** the first fails the entry on texts and the entry on retirements; the second passes the first and leaves the second to be judged; the third fails the entry on texts and leaves the entry on retirements `passed`
 
+---
 ### Requirement: Coverage is asked for every line of the body
 
 The entry whose check is `coverage:text` SHALL be `passed` only when, for each file of the input tree, every line of the body that is not blank lies in a paragraph that a report which counts has under `examined` or `nothing_to_compare`. The body of the main file is what stands between `\begin{document}` and `\end{document}`; every line of another file is of the body. Several runs on parts of a file count together. An uncovered run outside the body is no finding for the entry.
@@ -185,6 +209,7 @@ What a command names that brings in a file outside the input tree (`\subfile`, `
 - **WHEN** the command is given the reports
 - **THEN** the entries on uncovered text and on sections without a proposition are `unverified`, and the reason names `\subfile{two}` and its line
 
+---
 ### Requirement: A judgement settles a warning
 
 A verification record with `judges` SHALL judge a finding when `check` is the id of the check in the obligations table and `finding` is its message. When the finding is on a proposition, `prop_id` is its id; a proposition that its id does not single out cannot be judged. When it is on anything else, `prop_id` may be any proposition.
@@ -208,6 +233,7 @@ Judgements count by the rule "Which verdict counts" of the specification `verifi
 - **WHEN** the later judgement lists only the proposition; lists the file too, as it is now; or the earlier one was by `proofread`
 - **THEN** the entry is `unverified`; `passed`; and `unverified`
 
+---
 ### Requirement: Readings decide an entry that lists methods
 
 For an entry that lists methods, the verdicts that count are those of these methods, on the proposition, whose `covers` holds the entry's check, by the rule "Which verdict counts". The first of these that fits decides:
@@ -273,6 +299,7 @@ An entry verified by methods has no unit but its propositions. A verdict on a re
 - **WHEN** a proposition that lists the same object is added; or 25 that share another object with it; or its citations are taken away, so that it is in no group; or its `introduces` is a string
 - **THEN** the entry is `unverified` each time, and `passed` for a proposition that asserts nothing
 
+---
 ### Requirement: The table is read strictly
 
 The command SHALL read the table with a reader of its own that takes the form `catalog/obligations.yaml` has and refuses any other line, with its number: an entry's keys after four spaces, the keys of `applies` after six, and as values one line of text, a list of words in brackets, a whole number or `true`. The reader of the vocabulary of moves is the same one, without the last four.
