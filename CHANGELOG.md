@@ -13,6 +13,11 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Added
 
+- `/propositions:prop-fix` takes the entries of the obligations table that failed, and has one route for each check
+  of the table (#53).
+- `/propositions:prop-all` and `/propositions:prop-status` say where an article begins that has no text yet: from a
+  topic, from an outline that waits for the author, or from an approved outline that is not written to its end (#54).
+  A run of `prop-all` that reaches `ready` ends with what the obligations table says.
 - `propositions records verdicts` makes verification records from the verdicts of a run of Lean, a certificate, a
   CAS, another model or a reviewer (#301). It takes a proposition by its full id only, records what was
   checked with its digest, asks for the model of `cross_model`, and refuses the whole run when one verdict

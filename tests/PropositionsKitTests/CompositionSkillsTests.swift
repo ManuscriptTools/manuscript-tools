@@ -328,6 +328,22 @@ struct AllSkillTests {
         #expect(flat.contains("It holds the order of the other skills and what each one needs first; they hold how each step is done."))
     }
 
+    // spec-example: article-analysis / where an article begins
+    /// Issue 54: the places where an article can begin are in the shared file, and both skills go by them.
+    @Test func `An article without text begins at its outline`() throws {
+        let section = try LedgerSkill.section(try CompositionSkill.sharedText(), from: "\n## Before there is text\n", to: "\n## ")
+        let rows = SkillDivision.tableRows(section).filter { $0.count == 2 && $0[0] != "What there is" && !$0[0].hasPrefix("---") }
+        #expect(rows.count == 4, "\(rows)")
+        for (row, skill) in zip(rows, ["prop-outline-draft", "prop-approve", "prop-write", "the states below"]) { #expect(row[1].contains(skill), "\(row)") }
+        #expect(LedgerSkill.flat(section).contains("Only the author's own words approve"))
+        for skill in CompositionSkill.skills { #expect(LedgerSkill.flat(try LedgerSkill.text(skill)).contains("\"Before there is text\" of the shared file"), "\(skill)") }
+    }
+
+    @Test func `The report ends with what the obligations table says`() throws {
+        let report = LedgerSkill.flat(try #require(try LedgerSkill.text("prop-all").components(separatedBy: "\n## Report\n").last))
+        #expect(report.contains("invoke `/propositions:prop-status`") && report.contains("in its words") && report.contains("`/propositions:prop-fix`"))
+    }
+
     /// The guarantees of the retired entry point, each still stated by the skill that acts.
     @Test(arguments: [
         "It keeps no progress file.",

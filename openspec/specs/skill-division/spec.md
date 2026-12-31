@@ -122,7 +122,7 @@ tests:
 
 `propositions:prop-proofread` SHALL examine and record judgments, and SHALL NOT change the manuscript, the ledger, the structure sidecars or the outline files, nor `FLOW.md`, `SOURCES.md`, `REMOVED.md`, `DECISIONS.md` or `APPROVALS.md` of a flow. It SHALL host these seven procedures and no other: the walk over the propositions of a ledger (its derivation and empirical modes); the premise check of an outline, of whose eight kinds of finding the agent `propositions:outline-checker` judges all but the sixth; the readability sweep of a section against the nine stumble categories; the sequential reading of a flow, done by the agent `propositions:flow-reader`; the sentence check of a flow, done by the agent `propositions:flow-sentence-checker`; the agreement check of a manuscript with its flow, done by the agent `propositions:flow-agreement-checker`; the readings for the obligations table, each done by a fresh reader as the specification `obligation-readings` states. Each of the first three procedures SHALL keep the output it had before the division into eighteen skills, apart from the kinds of finding added since. The two procedures for a flow and the agreement check SHALL save their reports under `readers/` of the flow, as the specification `flow-skills` states, and SHALL write no other file of the flow.
 
-`propositions:prop-fix` SHALL change files only for findings that the author names from an examination by `propositions:prop-proofread`, from a report of `propositions:prop-audit`, or from a list of the body paragraphs that hold one sentence (the capability `single-sentence-paragraphs`, or the author's own list). For each finding it SHALL choose the edit (the ledger, the manuscript, or the manuscript's sibling files) by the routes that Step 5 of the proofread walk used, show the change, and write it only after the author confirms. A finding whose repair changes what the article claims SHALL be put to the author with the evidence and the options, and SHALL NOT be decided by the skill. It SHALL NOT produce findings of its own.
+`propositions:prop-fix` SHALL change files only for findings that the author names from an examination by `propositions:prop-proofread`, from a report of `propositions:prop-audit`, from a list of the body paragraphs that hold one sentence (the capability `single-sentence-paragraphs`, or the author's own list), or from the entries of the obligations table that failed, as `propositions:prop-status` reports them. The skill SHALL give each check of the inventory in the capability `article-obligations` exactly one route. An entry that is unverified is no finding. What changes what the paper claims is decided by the author. For each finding it SHALL choose the edit (the ledger, the manuscript, or the manuscript's sibling files) by the routes that Step 5 of the proofread walk used, show the change, and write it only after the author confirms. A finding whose repair changes what the article claims SHALL be put to the author with the evidence and the options, and SHALL NOT be decided by the skill. It SHALL NOT produce findings of its own.
 
 `propositions:prop-clarify` SHALL, for a passage the author points at, diagnose what stalls a reader and rewrite the passage in one request. It SHALL run without a ledger.
 
@@ -149,21 +149,26 @@ tests:
 | fix the stalls you found in section 3 | `propositions:prop-fix` | the manuscript, after confirmation |
 | this paragraph is hard to read | `propositions:prop-clarify` | the passage in the manuscript, rewritten as the rewriting method says (explained first, then edited and compiled) |
 
+##### Example: where a failed entry of the obligations table goes
+
+| The check of the entry | What the skill does |
+| ---------------------- | ------------------- |
+| `ledger:R13` | sends the author to `propositions:prop-sync` |
+| `structure:S4`, a commitment that is never kept | shows the author the two choices: keep it, or do not make it |
+| `placeholder:left` | asks the author for what is missing |
+| `proofread:E5` | the route of that layer of the walk |
+
+
 <!-- @trace
-source: idd-190-flow-sync
-updated: 2026-12-08
+source: idd-53-54-rewrite-and-entry
+updated: 2026-12-31
 code:
-  - plugins/propositions/agents/flow-agreement-checker.md
-  - plugins/propositions/agents/flow-reader.md
-  - plugins/propositions/agents/flow-sentence-checker.md
-  - plugins/propositions/agents/outline-checker.md
-  - plugins/propositions/skills/prop-clarify/SKILL.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/skills/prop-all/SKILL.md
   - plugins/propositions/skills/prop-fix/SKILL.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
-tests:
+  - plugins/propositions/skills/prop-status/SKILL.md
   - tests/PropositionsKitTests/CheckingSkillsTests.swift
-  - tests/PropositionsKitTests/OutlineSkillsTests.swift
-  - tests/PropositionsKitTests/FlowSyncTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
 -->
 
 ---

@@ -152,12 +152,16 @@ Read the whole of `outcomes.txt` for the report; the last lines are its summary.
 with its units, the reports that did not count with the reason, and the entries that are **unverified**
 in four groups: no check exists yet (with the issue the entry names), a reading or a record is missing,
 a warning that nobody has judged, and every other reason, as the command prints it. Do not call an article sound in other words than the command does,
-and say that no article is sound yet while the table has entries without a check. Exit 2 means that
+and say that no article is sound yet while the table has entries without a check. For the entries that
+failed, name `/propositions:prop-fix`, which takes the ones the author names. Exit 2 means that
 nothing was computed: show what was printed.
 
 ## The next skill
 
-For the current state, say in one sentence which skill does the next thing: the one the Action
+When a row of "Before there is text" of the shared file other than its last holds, the next skill is the
+one of that row. Say so, and leave out the read-out and the report.
+
+Otherwise, for the current state, say in one sentence which skill does the next thing: the one the Action
 column of the shared file's table gives for that state (in state `ready`, item 10 of the report).
 Do not invoke it. The user runs it, or asks `propositions:prop-all` to run the next steps.
 

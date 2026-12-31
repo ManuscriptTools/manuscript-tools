@@ -173,15 +173,35 @@ struct FixSkillTests {
         #expect(SkillDivision.frontmatter(try LedgerSkill.text("prop-fix"))["name"] == "prop-fix")
     }
 
-    /// The input is a closed list: these five sources and no other, in this order.
-    @Test func `It takes findings from exactly five sources`() throws {
+    /// The input is a closed list: these six sources and no other, in this order.
+    @Test func `It takes findings from exactly six sources`() throws {
         let section = try LedgerSkill.section(try LedgerSkill.text("prop-fix"), from: "## Its input", to: "\n## ")
         let items = section.split(separator: "\n").map(String.init).filter { $0.firstMatch(of: #/^\d+\. /#) != nil }
-        #expect(items.count == 5, "\(items)")
-        for (item, source) in zip(items, ["per-proposition walk", "premise check", "readability sweep", "audit report", "paragraphs of one sentence"]) {
+        #expect(items.count == 6, "\(items)")
+        for (item, source) in zip(items, ["per-proposition walk", "premise check", "readability sweep", "audit report", "paragraphs of one sentence", "obligations table that failed"]) {
             #expect(item.contains(source), "\(item) does not name \(source)")
         }
-        #expect(LedgerSkill.flat(section).contains("these five sources and no other"))
+        #expect(LedgerSkill.flat(section).contains("these six sources and no other"))
+    }
+
+    // spec-example: skill-division / where a failed entry of the obligations table goes
+    /// Issue 53: each check of the inventory has exactly one route, and no route names another check.
+    @Test func `Every check of the obligations table has one route`() throws {
+        let section = try LedgerSkill.section(try LedgerSkill.text("prop-fix"), from: "### Entries of the obligations table that failed", to: "\n### ")
+        let inventory = ObligationGuard.inventory
+        var routed: [String] = []
+        for row in SkillDivision.tableRows(section) where row.first?.contains("`") == true {
+            let cell = row[0]
+            // `a` to `b` stands for the checks of the inventory from the one to the other.
+            var rest = cell[...]
+            while let match = rest.firstMatch(of: /`([^`]+)`(?: to `([^`]+)`)?/) {
+                let first = String(match.1), last = match.2.map(String.init) ?? first
+                let from = try #require(inventory.firstIndex(of: first), "\(first) is no check"), to = try #require(inventory.firstIndex(of: last), "\(last) is no check")
+                routed += inventory[from...to]
+                rest = rest[match.range.upperBound...]
+            }
+        }
+        #expect(routed.sorted() == inventory.sorted(), "\(Set(inventory).symmetricDifference(routed))")
     }
 
     /// Issue 219: where an added sentence goes is written once, in the shared file, in the order of

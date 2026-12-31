@@ -48,7 +48,7 @@ tests:
 ---
 ### Requirement: Each state has one action
 
-`propositions:prop-all` SHALL act on the state as follows and in no other way: `no-ledger` invokes `propositions:prop-onboard`; `ledger-invalid` stops and points to `propositions:prop-validate`; `ledger-incomplete` invokes `propositions:prop-extract` on one section at a time; `no-structure` invokes `propositions:prop-annotate`, which annotates in batches when the ledger holds 100 or more propositions that are not retired or is not in reading order, and in one pass otherwise; `structure-invalid` stops and points to `propositions:prop-annotate`; `no-moves` invokes `propositions:prop-annotate`, which takes its moves-only path at any length when the tree is in place and moves and types are the only thing missing, and otherwise does everything that is missing by one full annotation; `ready` produces the read-out and the report. After an invoked skill finishes, the skill SHALL determine the state again. The skill SHALL NOT restate the procedure of an invoked skill.
+`propositions:prop-all` SHALL act on the state as follows and in no other way, once the requirement "An article without text begins at its outline" sends it to the states: `no-ledger` invokes `propositions:prop-onboard`; `ledger-invalid` stops and points to `propositions:prop-validate`; `ledger-incomplete` invokes `propositions:prop-extract` on one section at a time; `no-structure` invokes `propositions:prop-annotate`, which annotates in batches when the ledger holds 100 or more propositions that are not retired or is not in reading order, and in one pass otherwise; `structure-invalid` stops and points to `propositions:prop-annotate`; `no-moves` invokes `propositions:prop-annotate`, which takes its moves-only path at any length when the tree is in place and moves and types are the only thing missing, and otherwise does everything that is missing by one full annotation; `ready` produces the read-out and the report, and then invokes `propositions:prop-status` for what the obligations table says of the article. After an invoked skill finishes, the skill SHALL determine the state again. The skill SHALL NOT restate the procedure of an invoked skill.
 
 #### Scenario: A long manuscript without sidecars
 
@@ -96,14 +96,15 @@ tests:
 
 
 <!-- @trace
-source: add-analyze-entry-skill
-updated: 2026-12-24
+source: idd-53-54-rewrite-and-entry
+updated: 2026-12-31
 code:
+  - plugins/propositions/docs/skill-setup/article-state.md
   - plugins/propositions/skills/prop-all/SKILL.md
-tests:
-  - tests/PropositionsKitTests/FlowSecondReadingTests.swift
-  - tests/PropositionsKitTests/Round5PropFixTests.swift
-  - tests/PropositionsKitTests/Round5PropositionsTests.swift
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
 -->
 
 ---
@@ -332,7 +333,7 @@ tests:
 ---
 ### Requirement: Reading the state and running the next step are two skills
 
-`propositions:prop-status` SHALL determine the state, produce the read-out and the report, write nothing to the manuscript, the ledger, the sidecars or the outline files, and invoke no other skill. In state `ready`, or when the author asks whether the article is sound, it SHALL also run the checks of the obligations table with `--report` into its stage directory and then `propositions obligations`, and report what that command says and nothing more: whether the article is sound, the entries that failed, and those that are unverified by what is missing (no check yet, a reading or a record, the judgment of a warning). Where the tool is not installed it SHALL say that this was not computed. `propositions:prop-all` SHALL determine the state by the same procedure, act on it as the requirement "Each state has one action" says, and end with the same read-out. The two skills SHALL read the procedure that determines the state from one file of the plugin, so that on the same files they report the same state.
+`propositions:prop-status` SHALL determine the state, produce the read-out and the report, write nothing to the manuscript, the ledger, the sidecars or the outline files, and invoke no other skill. In state `ready`, or when the author asks whether the article is sound, it SHALL also run the checks of the obligations table with `--report` into its stage directory and then `propositions obligations`, and report what that command says and nothing more: whether the article is sound, the entries that failed, and those that are unverified by what is missing (no check yet, a reading or a record, the judgment of a warning). Where the tool is not installed it SHALL say that this was not computed. `propositions:prop-all` SHALL determine the state by the same procedure, act on it as the requirement "Each state has one action" says, and end with the same read-out, followed by what `propositions:prop-status` reports of the obligations table, in its words. For the entries that failed both SHALL name `propositions:prop-fix`, which takes the ones the author names. The two skills SHALL read the procedure that determines the state from one file of the plugin, so that on the same files they report the same state.
 
 In the other requirements of this specification, "the skill" is `propositions:prop-all` where the requirement is about acting on a state, stopping, or the steps that run only on request. It is both skills where the requirement is about determining the state, judging coverage, what the article owes, writing nothing, or the read-out.
 
@@ -359,43 +360,60 @@ In the other requirements of this specification, "the skill" is `propositions:pr
 - **WHEN** `propositions:prop-status` runs on a manuscript in state `ready` for which `propositions obligations` exits with 1
 - **THEN** the report says that the article is not sound, names each failed entry with its units and the unverified entries by what is missing, and the reports are in the stage directory
 
+
 <!-- @trace
-source: idd-302-cli-0-9-0
+source: idd-53-54-rewrite-and-entry
 updated: 2026-12-31
 code:
-  - docs/SCHEMA.md
-  - plugins/propositions/docs/CHECK-REPORT.md
-  - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/docs/OUTLINE.md
-  - plugins/propositions/docs/READINGS.md
-  - plugins/propositions/docs/SCHEMA.md
-  - plugins/propositions/docs/STRUCTURE.md
-  - plugins/propositions/docs/VERIFICATION.md
   - plugins/propositions/docs/skill-setup/article-state.md
-  - plugins/propositions/docs/skill-setup/command-line-tool.md
-  - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/hooks/cli.lock
-  - plugins/propositions/hooks/fetch-cli.sh
-  - plugins/propositions/hooks/hooks.json
-  - plugins/propositions/hooks/run-cli.sh
   - plugins/propositions/skills/prop-all/SKILL.md
-  - plugins/propositions/skills/prop-annotate/SKILL.md
-  - plugins/propositions/skills/prop-extract/SKILL.md
   - plugins/propositions/skills/prop-fix/SKILL.md
-  - plugins/propositions/skills/prop-onboard/SKILL.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
-  - plugins/propositions/skills/prop-reorganize/SKILL.md
   - plugins/propositions/skills/prop-status/SKILL.md
-  - plugins/propositions/skills/prop-sync/SKILL.md
-  - plugins/propositions/skills/prop-validate/SKILL.md
-  - plugins/propositions/templates/ledger/_meta.template.json
   - tests/PropositionsKitTests/CheckingSkillsTests.swift
-  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
   - tests/PropositionsKitTests/CompositionSkillsTests.swift
-  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
-  - tests/PropositionsKitTests/FetchHookTests.swift
-  - tests/PropositionsKitTests/LedgerSkillsTests.swift
-  - tests/PropositionsKitTests/PropositionWalkTests.swift
-  - tests/PropositionsKitTests/SchemaRangeTests.swift
-  - tests/PropositionsKitTests/SkillShellTests.swift
+-->
+
+---
+### Requirement: An article without text begins at its outline
+
+Before they determine a state, `propositions:prop-status` and `propositions:prop-all` SHALL look at what there is, by one table in the file they share. The body has text when a sentence stands between the beginning and the end of the document, in the main file or in a file it includes. The first of these that holds decides:
+
+1. a topic, no outline and no text: `propositions:prop-outline-draft`;
+2. an outline with a section that does not stand as approved, and no text: the author reads it and approves it with `propositions:prop-approve`. `propositions:prop-all` SHALL stop here, because only the author's own words approve;
+3. an outline whose sections stand as approved, with a paragraph that is not written: `propositions:prop-onboard` when there is no ledger, and then `propositions:prop-write`, one paragraph at a time, each confirmed inside that skill. A paragraph is written when its record has `from` or a record of `outline-trace.jsonl` names it. This does not hold while the ledger or a sidecar is invalid;
+4. otherwise the states.
+
+`propositions:prop-status` SHALL name the skill of the row, and `propositions:prop-all` SHALL invoke it. Neither SHALL restate the procedure of that skill or keep a file of the progress.
+
+#### Scenario: The author has a topic only
+
+- **WHEN** the author asks where to begin an article for which there is neither an outline nor a manuscript with text
+- **THEN** `propositions:prop-all` invokes `propositions:prop-outline-draft` and asks for no ledger
+
+#### Scenario: A paragraph is declined
+
+- **WHEN** the author declines the second paragraph that `propositions:prop-write` proposes
+- **THEN** the run stops, the first paragraph stays in the manuscript, and the next run begins at the second
+
+##### Example: where an article begins
+
+| Outline | Text in the body | Ledger | `propositions:prop-all` does first |
+| ------- | ---------------- | ------ | ---------------------------------- |
+| none | none | none | invokes `propositions:prop-outline-draft` |
+| one section not approved | none | none | stops and names `propositions:prop-approve` |
+| approved, no paragraph written | none | none | invokes `propositions:prop-onboard`, then `propositions:prop-write` |
+| approved, two of nine paragraphs written | two paragraphs | valid | invokes `propositions:prop-write` for the third |
+| none | a finished article | none | state `no-ledger` |
+| derived from the text, every record with `from` | a finished article | valid | the states |
+
+<!-- @trace
+source: idd-53-54-rewrite-and-entry
+updated: 2026-12-31
+code:
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
 -->

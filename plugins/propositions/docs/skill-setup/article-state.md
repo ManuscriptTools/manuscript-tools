@@ -43,6 +43,25 @@ LC_ALL=C shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$L
 cat "$STATE_DIR/before.err"
 ```
 
+## Before there is text
+
+An article can begin before there is text to read. Look at this first, and ask for `LEDGER` only when a
+row needs it. The body has text when a sentence stands between `\begin{document}` and `\end{document}`,
+in the main file or in a file it includes. The outline is the three `outline-*.jsonl` files. The first row
+that holds decides:
+
+| What there is | What comes next |
+|---|---|
+| a topic, no outline, and no body with text | `/propositions:prop-outline-draft` |
+| an outline with a section that does not stand as approved, and no body with text | the author reads the outline and says that it is approved: `/propositions:prop-approve`. Only the author's own words approve, so the skill stops here |
+| an outline whose sections stand as approved, and a paragraph of it that is not written | without `$LEDGER/_meta.json`, `/propositions:prop-onboard`; then `/propositions:prop-write`, one paragraph of the outline at a time |
+| a body with text, and none of the above | the states below |
+
+A paragraph of the outline is not written when its record has no `from`, does not carry `dropped`, and no
+record of `outline-trace.jsonl` names it; `/propositions:prop-write` settles which one is next. Which sections stand as approved is what the outline's "status" says,
+in `outline-actions.md` of this directory. When the ledger or a sidecar is invalid, the third row does not
+hold: the states below come first.
+
 ## Determine the state
 
 Check in this order. The first state that holds is the current one: each state assumes the ones
