@@ -144,11 +144,11 @@ REPORTS="$STATE_DIR/reports"
 CODE='<directory of the analysis code>'
 MANUSCRIPT='<directory of the manuscript>'
 "${CLI[@]}" obligations --jsonl="$LEDGER/main.jsonl" --tex="$MAIN" --code-root="$CODE" --manuscript-root="$MANUSCRIPT" \
-  --table="$PLUGIN_ROOT/catalog/obligations.yaml" --report "$REPORTS"/*.json > "$REPORTS/outcomes.txt"
+  --table="$PLUGIN_ROOT/catalog/obligations.yaml" --report "$REPORTS"/*.json > "$REPORTS/outcomes.txt"; echo "obligations exited $?"
 tail -3 "$REPORTS/outcomes.txt"
 ```
 
-Report whether the article is sound, the number of outcomes of each kind, every entry that **failed**
+Read the whole of `outcomes.txt` for the report; the last lines are its summary. Report whether the article is sound, the number of outcomes of each kind, every entry that **failed**
 with its units, the reports that did not count with the reason, and the entries that are **unverified**
 in four groups: no check exists yet (with the issue the entry names), a reading or a record is missing,
 a warning that nobody has judged, and every other reason, as the command prints it. Do not call an article sound in other words than the command does,

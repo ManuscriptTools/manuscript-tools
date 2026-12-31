@@ -111,7 +111,7 @@ confirms it (AskUserQuestion), as everywhere in this plugin.
 |------|---------|------|
 | R1. Find every text again | `"${CLI[@]}" revise relocate --jsonl="$LEDGER/main.jsonl" --tex="$MAIN"`, then with `--write` | mechanical |
 | R2. Look at what is missing | run the validator on the ledger; a missing proposition that R1 still matches after its normalisation (math, macros) stands in the paper and is not retired | judgment |
-| R3. Extract the new text | for each range that the coverage check reports as uncovered, after the reference of the ledger's profile is loaded as Step 1 of `/propositions:prop-extract` says, Steps 3–9 of that skill on that range, the coverage check run on the ledger with the new propositions | judgment |
+| R3. Extract the new text | for each range that the coverage check reports as uncovered, after the reference of the ledger's profile is loaded as Step 1 of `/propositions:prop-extract` says, Steps 3–10 of that skill on that range, with the differences under this table | judgment |
 | R4. Retire what is gone | `"${CLI[@]}" revise retire --jsonl="$LEDGER/main.jsonl" --retire <old>=<new>,<new> … --since=<date> --reason=<text>`, then with `--write`: for each missing proposition, the new propositions that say what it said, or none when it was deleted; a new proposition in another document's ledger is written `<ledger>#<id>`, the path relative to this ledger's directory; that ledger has to hold it already (the receiving document is revised first), and on a staged copy `retire`, `redirect` and `check` get `--ledger-dir=<directory of the original ledger>` | judgment, then mechanical |
 | R5. Follow the citations | `"${CLI[@]}" revise redirect --jsonl="$LEDGER/main.jsonl" --tex="$MAIN"`, then with `--write` (on a staged copy add `--ledger-dir`, as in R4); a citation of a proposition replaced only in another ledger is dropped | mechanical |
 | R6. Put the ledger in reading order | `"${CLI[@]}" ledger-order --jsonl="$LEDGER/main.jsonl" --tex="$MAIN"`, then with `--write` | mechanical |
@@ -123,6 +123,20 @@ ranges, `revise check` reports no problem, and every retirement made in R4 has a
 (empty for a deletion). Report the counts of `relocate` (in place, moved, rewrapped, ambiguous,
 missing), the retirements, the redirected and dropped citations, and the claim types that the
 second reading changed.
+
+The dry runs of `relocate`, `retire`, `redirect` and `ledger-order` exit 1 when they would change something, and
+`relocate --write` exits 1 while a proposition is ambiguous or missing: that is no failure here. Exit 2 is one, and stops the revision.
+
+**R3 in a revision.** The ranges come from `check-extraction-coverage.py` on the ledger after R1, over the lines
+that the ledger is meant to cover (in a file with `\begin{document}`, from there to `\end{document}`). Three
+steps of `/propositions:prop-extract` are read differently, because the old propositions are still live until R4:
+
+- Step 7: run the coverage check on the merged copy of Step 9 and not on the new propositions alone, which
+  leave uncovered what an earlier proposition covers.
+- Step 9: the validator does not exit 0 yet. An R1 error on a proposition that `relocate` reported as missing is
+  expected, and so is what follows from it; an error on a new proposition is not, and goes back to the step it points at.
+- Step 10: show the diff and write the ledger on the author's word, as there; without that step the new
+  propositions are in no ledger, and R4 cannot name them. Step 11 is R7 here.
 
 An ambiguous proposition (its text stands in several places outside the file its location names)
 is not moved by R1: ask the user which place it is, and set its `location` by hand before R4.

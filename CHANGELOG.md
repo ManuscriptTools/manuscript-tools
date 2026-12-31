@@ -326,6 +326,11 @@ before it moves its pin.
   `prop-all` runs print too; the comparison names a file that could not be read instead of finding two empty
   fingerprints equal; `prop-extract` says that the printed path is written back between single quotes; and
   `prop-annotate` leaves `TREE` out once the batches are merged (#303).
+- A trial of `prop-reorganize` from its first step to its last, each command block in a shell of its own, found steps
+  that could not be done as written (#303). A revision (`prop-sync`, R3) says which errors are expected before the old
+  propositions are retired, where the coverage check looks, and that the new propositions are written to the ledger;
+  `prop-reorganize` says how the later steps are pointed at the copies, copies the new sidecars there, lists the forward
+  citations a new order makes, and gives the files of each reader a name of their own.
 - The report of R9 of `propositions validate ledger` sorts the propositions of a manuscript that has no labelled
   theorem-like environment too, instead of saying that the rule did not run (#305): one that stands in a section has
   nothing to compare, and one whose block may be an environment is skipped with the reason. A label names a section

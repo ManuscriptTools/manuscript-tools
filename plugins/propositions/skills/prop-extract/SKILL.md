@@ -256,7 +256,7 @@ PY
 python3 "$VALIDATOR" --jsonl "$STAGE/merged.jsonl" --meta "$LEDGER/_meta.json" --tex "$MAIN"
 ```
 
-The validator must exit 0 on the copy. If it exits 1, show the failing rules and go back to
+The validator must exit 0 on the copy (in a revision, `/propositions:prop-sync` says which errors are expected until R4). If it exits 1, show the failing rules and go back to
 the step they point at; do not offer the merge. Warnings (R9, R13, R1.5 informational) do not
 block, but mention any that concern the new props.
 

@@ -327,12 +327,12 @@ struct SyncSkillTests {
         #expect(row.contains("propositions:prop-extract"))
     }
 
-    /// Steps 3–9 of the extraction skill draw their vocabulary from the reference its Step 1
+    /// Steps 3–10 of the extraction skill draw their vocabulary from the reference its Step 1
     /// loads; the revision mode had it because it was in the same skill, and R3 now says so.
     @Test func `The reference of the profile is loaded before the new text is extracted`() throws {
         let row = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-sync"), from: "| R3. Extract the new text |", to: "\n"))
         let reference = try #require(row.range(of: "Step 1"), "R3 does not say that Step 1 loads the reference first")
-        let steps = try #require(row.range(of: "Steps 3–9"))
+        let steps = try #require(row.range(of: "Steps 3–10"))
         #expect(reference.lowerBound < steps.lowerBound)
         #expect(row.contains("reference"))
     }

@@ -120,8 +120,8 @@ to R6 there, and R8 for the new propositions) on the staged ledger and the stage
   `transition`): these make no claim, so no citation may be moved to one. When only those are new, it has no
   replacement. A proposition in a passage no record names is retired with no replacement: its text
   was dropped. Say which propositions are retired and with what.
-- Run its commands on the staged paths (`--jsonl <staged ledger> --tex <staged main file>`), never
-  on the ledger.
+- Run its commands on the staged paths, never on the ledger: every call of this step begins with
+  `LEDGER="$WRITE_STAGE/ledger"` and `MAIN='<staged main file>'` in place of the lines that name the originals.
 - When the passage moved to another document (the second of the two runs), its replacements are
   the propositions that the first run wrote in that document's ledger: write each one
   `<ledger>#<id>`, the path relative to the directory of the original ledger (not of the staged
@@ -138,8 +138,14 @@ to R6 there, and R8 for the new propositions) on the staged ledger and the stage
   stands instead), run it again with `--write` once the author agrees, and start again from G2.
 
 **G5 — Rebuild the sidecars, in the copies.** The paragraphs changed, so `discourse.jsonl` and
-`structure.json` are annotated again for the new text, as `/propositions:prop-annotate` does (A2 to A4), in the
-staged copies.
+`structure.json` are annotated again for the new text, as `/propositions:prop-annotate` does (A2 to A4), for the staged ledger and main file (the two lines of G4). That
+skill drafts them in a staging directory of its own, `STAGE`; once A4 passes there, copy both into the copies:
+
+```bash
+STAGE='<STAGE= as prop-annotate printed it>'
+cp "$STAGE/structure.json" "$STAGE/discourse.jsonl" "$WRITE_STAGE/ledger/"
+```
+
 
 **G6 — The map.** Write `$WRITE_STAGE/outline-map.jsonl`: one line `{"outline": <record id>,
 "first_prop": <id>}` per paragraph record that is not dropped, in the order of the paragraph file,
@@ -157,7 +163,9 @@ python3 "$VSTRUCT" --jsonl "<staged ledger>" --structure "<staged structure.json
 ```
 
 Run the structure validator with `--partial` only when the manuscript was unfinished before the
-rewrite. All five have to pass (`cite-order` as in W7 of `/propositions:prop-write`). When one fails, fix the copies and run them
+rewrite. All five have to pass (`cite-order` as in W7 of `/propositions:prop-write`; besides, a rewrite
+changes the order of the text, so list every `WARN` line that the original manuscript did not give: the author
+judges each in G8, and it is no failure). When one fails, fix the copies and run them
 all again. On a rewrite `write check` also reports a banned phrasing of `article.json` anywhere in
 the staged manuscript, a paragraph that does not open and discharge what its record plans (when
 the outline plans commitments), and a file the staged manuscript includes that `prepare` did not
@@ -166,7 +174,8 @@ The two reports that W7 of `/propositions:prop-write` says are not about the dra
 
 **G8 — The readers, then show it and ask once.** For each paragraph written from a record (not a
 record that carries `carry`), dispatch `propositions:outline-point-reader` as in O4 of `/propositions:prop-write`, the record and
-that paragraph in two files of the staging directory; dispatch them together. Then show the author:
+that paragraph in two files of the staging directory, named for the record (`outline-record-<id>.json`,
+`paragraph-<id>.tex`) so that no pair replaces another; dispatch them together. Then show the author:
 
 - `diff -u` of every file that changed against its copy (the main file, any included file, the
   ledger, the two sidecars);
@@ -176,6 +185,7 @@ that paragraph in two files of the staging directory; dispatch them together. Th
   whose points stand in another order than its record's;
 - each example, definition or result whose question nothing before it raises (G3), or that there
   is none;
+- each forward citation that the new order made (G7);
 - the readers' findings, record by record.
 
 Ask once (AskUserQuestion): write it, change something, or stop. A change to the copies runs G7
@@ -192,7 +202,8 @@ It writes the files that changed and writes `outline-trace.jsonl` anew from the 
 the map, which then carry their `part`: those kept records are not stale. The originals
 are in `$WRITE_STAGE/backup/`, and `backup/restore.jsonl` says where each came from (the old trace
 included). When a write fails part way, report what was written and that list, and stop: putting
-the originals back is the author's decision. Then run `outline trace` and report its count, and
+the originals back is the author's decision. Then run
+`"${CLI[@]}" outline trace "$OUTDIR" --jsonl "$LEDGER/main.jsonl"`, on the originals, and report its count, and
 the lengths as in O5 of `/propositions:prop-write` when the outline or `article.json` has a `length`.
 
 When the author changes the `banned` list of `article.json` after text was written, a document
