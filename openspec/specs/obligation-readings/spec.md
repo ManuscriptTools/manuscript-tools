@@ -62,7 +62,7 @@ Each reader's verdict on a proposition SHALL be one record, also when its groups
 
 `supported` SHALL be recorded only when the whole of what the check asks was read for the proposition and nothing was found; a part that was not read or compared gives `unresolved`, with the reason in `notes`.
 
-While the pinned binary lacks `comparison-groups`, the skill SHALL say that the reading of contradictions was not made, and SHALL make no groups in another way. While it is older than 0.9.1 or not installed, the skill SHALL save the replies of the reading for `proofread:motivation` and the digests of what was read, tell the author what was found and write no record of it, because that version takes the check for a mistake.
+While the pinned binary lacks `comparison-groups`, the skill SHALL say that the reading of contradictions was not made, and SHALL make no groups in another way.
 
 #### Scenario: A part that was not read
 
@@ -76,28 +76,37 @@ While the pinned binary lacks `comparison-groups`, the skill SHALL say that the 
 
 
 <!-- @trace
-source: idd-84-141-201-locators-and-motivation
+source: idd-55-141-cli-0-9-1
 updated: 2026-12-31
 code:
-  - Sources/PropositionsKit/ObligationChecks.swift
-  - Sources/PropositionsKit/OutlineCheck.swift
-  - Sources/PropositionsKit/OutlineLocators.swift
-  - Sources/PropositionsKit/VerificationRecords.swift
-  - plugins/flow/README.md
-  - plugins/propositions/agents/outline-checker.md
+  - .claude-plugin/marketplace.json
+  - CHANGELOG.md
+  - CLAUDE.md
+  - docs/SCHEMA.md
+  - plugins/flow/.claude-plugin/plugin.json
+  - plugins/flow/hooks/cli.lock
+  - plugins/propositions/.claude-plugin/plugin.json
+  - plugins/propositions/README.md
+  - plugins/propositions/catalog/obligations.yaml
+  - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/docs/OUTLINE.md
   - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
   - plugins/propositions/docs/VERIFICATION.md
   - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
   - plugins/propositions/skills/prop-fix/SKILL.md
   - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
   - tests/PropositionsKitTests/ComparisonGroupsTests.swift
-  - tests/PropositionsKitTests/FlowWritingOrderDocsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationGuard.swift
   - tests/PropositionsKitTests/ObligationGuardTests.swift
   - tests/PropositionsKitTests/ObligationOutcomesTests.swift
   - tests/PropositionsKitTests/ObligationTableTests.swift
-  - tests/PropositionsKitTests/OutlineTests.swift
 -->
 
 ---

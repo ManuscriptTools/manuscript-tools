@@ -278,7 +278,7 @@ An entry verified by methods has no unit but its propositions. A verdict on a re
 
 ##### Example: what a reading has to name
 
-- **GIVEN** for each of the five readings, two `supported` records by two models that name everything the table lists, and the same with one of these inputs left out of the first
+- **GIVEN** for each of the six readings, two `supported` records by two models that name everything the table lists, and the same with one of these inputs left out of the first
 - **WHEN** the command runs with each
 - **THEN** the entry is `passed` with both complete, and otherwise `unverified` with a reason that gives the file or the proposition that is not named; and with a second file that the main file inputs, records that name the main file alone settle nothing
 
@@ -302,28 +302,37 @@ An entry verified by methods has no unit but its propositions. A verdict on a re
 
 
 <!-- @trace
-source: idd-84-141-201-locators-and-motivation
+source: idd-55-141-cli-0-9-1
 updated: 2026-12-31
 code:
-  - Sources/PropositionsKit/ObligationChecks.swift
-  - Sources/PropositionsKit/OutlineCheck.swift
-  - Sources/PropositionsKit/OutlineLocators.swift
-  - Sources/PropositionsKit/VerificationRecords.swift
-  - plugins/flow/README.md
-  - plugins/propositions/agents/outline-checker.md
+  - .claude-plugin/marketplace.json
+  - CHANGELOG.md
+  - CLAUDE.md
+  - docs/SCHEMA.md
+  - plugins/flow/.claude-plugin/plugin.json
+  - plugins/flow/hooks/cli.lock
+  - plugins/propositions/.claude-plugin/plugin.json
+  - plugins/propositions/README.md
+  - plugins/propositions/catalog/obligations.yaml
+  - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/docs/OUTLINE.md
   - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
   - plugins/propositions/docs/VERIFICATION.md
   - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
   - plugins/propositions/skills/prop-fix/SKILL.md
   - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
   - tests/PropositionsKitTests/ComparisonGroupsTests.swift
-  - tests/PropositionsKitTests/FlowWritingOrderDocsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationGuard.swift
   - tests/PropositionsKitTests/ObligationGuardTests.swift
   - tests/PropositionsKitTests/ObligationOutcomesTests.swift
   - tests/PropositionsKitTests/ObligationTableTests.swift
-  - tests/PropositionsKitTests/OutlineTests.swift
 -->
 
 ---
