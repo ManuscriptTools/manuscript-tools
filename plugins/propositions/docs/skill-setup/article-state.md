@@ -33,11 +33,13 @@ After those lines, establish, from the request or by asking once (AskUserQuestio
   relative to the repository root (`grep -m1 '"file"' "$LEDGER/_meta.json"`): use that, not a file
   that looks like the main one.
 
-Fingerprint the files before anything else. `No such file or directory` is a file that does not exist
-yet; after any other message, such as `Permission denied`, stop and say which file cannot be read.
+Fingerprint the files before anything else. `No such file or directory` about a file of
+the ledger is a file that does not exist yet; about `MAIN` it is a wrong path: establish `MAIN` again.
+After any other message, such as `Permission denied`, stop and say which file cannot be read. `LC_ALL=C`
+keeps warnings about the language of the system out of the messages.
 
 ```bash
-shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" > "$STATE_DIR/before.sha256" 2> "$STATE_DIR/before.err"
+LC_ALL=C shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" > "$STATE_DIR/before.sha256" 2> "$STATE_DIR/before.err"
 cat "$STATE_DIR/before.err"
 ```
 
@@ -137,7 +139,7 @@ first section when none was named; the whole read-out stays in `$STATE_DIR`, out
 Then compare the fingerprints:
 
 ```bash
-shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" > "$STATE_DIR/after.sha256" 2> "$STATE_DIR/after.err"
+LC_ALL=C shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" > "$STATE_DIR/after.sha256" 2> "$STATE_DIR/after.err"
 grep -v ': No such file or directory$' "$STATE_DIR/before.err" "$STATE_DIR/after.err"
 diff "$STATE_DIR/before.sha256" "$STATE_DIR/after.sha256"
 ```

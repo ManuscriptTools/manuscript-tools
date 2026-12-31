@@ -93,7 +93,8 @@ struct SkillShellTests {
             for block in Self.blocks(try Self.text(file)) { #expect(!block.code.contains("echo \"STATE_DIR="), "\(file)") }
         }
         for skill in ["prop-all", "prop-status"] {
-            #expect(try Self.text(Self.root + "skills/\(skill)/SKILL.md").contains("echo \"STATE_DIR=$STATE_DIR\""))
+            let printed = Self.blocks(try Self.text(Self.root + "skills/\(skill)/SKILL.md")).flatMap { Self.names($0.code, /echo "([A-Z][A-Z0-9_]*)=/) }
+            #expect(Set(printed) == ["STATE_DIR"], "\(skill) prints \(printed)")
         }
     }
 
@@ -108,7 +109,7 @@ struct SkillShellTests {
         let ledger = box.appendingPathComponent("main.jsonl")
         try Data("{}".utf8).write(to: ledger)
         func run() -> [String] {
-            OutlineActionCommands.run("MAIN='\(box.path)/main.tex'; LEDGER='\(box.path)'; STATE_DIR='\(box.path)'\n" + blocks.joined(separator: "\n"), in: box).out
+            OutlineActionCommands.run("export LANG=en_TW.UTF-8; MAIN='\(box.path)/main.tex'; LEDGER='\(box.path)'; STATE_DIR='\(box.path)'\n" + blocks.joined(separator: "\n"), in: box).out
         }
         let compared = { (out: [String]) in out.filter { !$0.isEmpty && !$0.hasSuffix("No such file or directory") } }
         #expect(compared(run()) == [])
