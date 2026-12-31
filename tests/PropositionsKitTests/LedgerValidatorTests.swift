@@ -197,6 +197,7 @@ struct LedgerValidatorTests {
             #expect(try nothing(declared + "\n\\section{Demand 1}", ["demand-1"]) == [], "\(declared)")
         }
         #expect(try nothing("\\newtheorem{fl}{Fechner's law}\n\\section{Fechner's law 1}", ["fechners-law-1", "fechner-s-law-1"]) == [])
+        #expect(try nothing("\\newtheorem{ki}{\\textbf{Key idea}}\n\\section{Key idea 1}", ["key-idea-1"]) == [])
         // The declaration does not take the title of a section on its line.
         #expect(try nothing("\\newtheorem{fl}{X}\\section{Demand 1}", ["demand-1"]) == ["demand-1"])
         #expect(try nothing("\\begin{demand}\\end{demand}\\section{Demand 1}", ["demand-1"]) == [])

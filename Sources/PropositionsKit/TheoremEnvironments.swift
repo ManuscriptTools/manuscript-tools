@@ -135,8 +135,8 @@ enum TheoremEnvironments {
             var names = places(of: "\\begin", in: line).compactMap { braced(line, MatchText.afterSpace(line, $0)) }
             for command: StaticString in ["\\newtheorem", "\\spnewtheorem", "\\declaretheorem", "\\newtcbtheorem"] {
                 for at in places(of: command, in: line) {
-                    // Every group up to the next command: the name, the text that is printed, and what else is there.
-                    let rest = line[at...].prefix { $0 != UInt8(ascii: "\\") }
+                    // Every group up to a section on the line: the name, the text that is printed, and what else is there.
+                    let rest = line[at..<(afterSectioning(line).filter { $0 > at }.min() ?? line.count)]
                     names += rest.split(separator: UInt8(ascii: "{"), omittingEmptySubsequences: false).dropFirst().map { Bytes($0.prefix { $0 != UInt8(ascii: "}") }) }
                     names += places(of: "name=", in: Bytes(rest)).map { Bytes(Bytes(rest)[$0...].prefix { $0 != UInt8(ascii: ",") && $0 != UInt8(ascii: "]") }) }
                 }

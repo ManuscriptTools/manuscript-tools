@@ -462,7 +462,8 @@ import Testing
             try FileManager.default.createSymbolicLink(at: root.appendingPathComponent(path), withDestinationURL: root.appendingPathComponent(target))
         }
         try run.write("manuscript/docs/x.Rmd", "x\n")
-        for code in ["code", "."] {
+        try run.write("manuscript/docs/a.md", "No name.\n")
+        for code in ["code", ".", "manuscript/docs/a.md"] {
             run.check(["code"], changed: ["code": ["audit", "code", "--manuscript-root", "manuscript", "--code-root", code]])
             let table = run.cli(["obligations", "--table", Case.table, "--jsonl", ObligationRun.ledger, "--tex", "manuscript/main.tex", "--manuscript-root", "manuscript", "--code-root", code, "--report", "r/code.json"])
             #expect(table.exitCode == 1 && !table.stdout.contains { $0.contains("NOT COUNTED") }, "\(code): \(table.stderr) \(table.stdout.filter { $0.contains("NOT COUNTED") })")

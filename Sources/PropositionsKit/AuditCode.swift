@@ -207,6 +207,8 @@ enum AuditCode {
         var files = CheckReport.Rule("R3/files", unit: .file)
         func note(_ path: String, _ names: Bool, _ data: Data) {
             outcome.inputs.append(.init(path: path, bytes: data))
+            // A document can be given as the directory of the code: it was read, and is not passed over.
+            files.skipped.removeAll { $0.unit == path }
             if names { files.examined.append(path) } else { files.nothingToCompare.append(path) }
         }
         /// A path is listed once, under the first reason: one directory given can stand inside the other.
@@ -221,7 +223,9 @@ enum AuditCode {
             guard let known = passed.firstIndex(where: { $0.why == why }) else { return passed.append((why, [path])) }
             if !passed[known].paths.contains(path) { passed[known].paths.append(path) }
         }
-        for (item, why) in passedOver(request) {
+        let documentsRoot = joined(request.manuscript, "docs")
+        // `docs` can be a link inside the directory of the code. It is read all the same.
+        for (item, why) in passedOver(request) where item.shown != documentsRoot || PythonFiles.kind(item.path) != .directory {
             skip(item.shown, "it is \(why)")
             pass(item.shown, why)
         }
