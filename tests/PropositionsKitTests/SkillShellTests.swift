@@ -73,7 +73,7 @@ struct SkillShellTests {
     // spectra-scenario: skill-division / A block uses a value of an earlier call
     @Test(arguments: files) func `Every variable of a command block has a source`(file: String) throws {
         let text = try Self.text(file)
-        let start: Set<String> = file == Self.state ? ["PLUGIN_ROOT", "SCRIPTS", "STAGE", "LEDGER", "MAIN"]
+        let start: Set<String> = file == Self.state ? ["PLUGIN_ROOT", "SCRIPTS", "STATE_DIR", "LEDGER", "MAIN"]
             : text.contains("scripts-and-paths.md") || text.contains("article-state.md") ? ["LEDGER", "MAIN"] : []
         #expect(Self.withoutSource(text, known: start, scripts: try Self.scripts()) == [])
     }
@@ -85,6 +85,36 @@ struct SkillShellTests {
                 #expect(block.code.contains("echo \"\(name)=$\(name)\""), "\(file) makes \(name) and does not print it")
             }
         }
+    }
+
+    /// `prop-all` runs steps of the skills of the state table, and what they print must not replace its own directory.
+    @Test func `The directory of the state has a name that no other skill prints`() throws {
+        for file in Self.files where !["prop-all/", "prop-status/"].contains(where: file.contains) {
+            for block in Self.blocks(try Self.text(file)) { #expect(!block.code.contains("echo \"STATE_DIR="), "\(file)") }
+        }
+        for skill in ["prop-all", "prop-status"] {
+            let printed = Self.blocks(try Self.text(Self.root + "skills/\(skill)/SKILL.md")).flatMap { Self.names($0.code, /echo "([A-Z][A-Z0-9_]*)=/) }
+            #expect(Set(printed) == ["STATE_DIR"], "\(skill) prints \(printed)")
+        }
+    }
+
+    /// A file that cannot be read either time gives two equal fingerprints; the message has to say it.
+    @Test func `A file that cannot be read is named when the fingerprints are compared`() throws {
+        let box = FileManager.default.temporaryDirectory.appendingPathComponent("skill-shell-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: box, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: box) }
+        let blocks = Self.blocks(try Self.text(Self.state)).map(\.code).filter { $0.contains("shasum") }
+        try #require(blocks.count == 2)
+        try Data("text".utf8).write(to: box.appendingPathComponent("main.tex"))
+        let ledger = box.appendingPathComponent("main.jsonl")
+        try Data("{}".utf8).write(to: ledger)
+        func run() -> [String] {
+            OutlineActionCommands.run("export LANG=en_TW.UTF-8; MAIN='\(box.path)/main.tex'; LEDGER='\(box.path)'; STATE_DIR='\(box.path)'\n" + blocks.joined(separator: "\n"), in: box).out
+        }
+        let compared = { (out: [String]) in out.filter { !$0.isEmpty && !$0.hasSuffix("No such file or directory") } }
+        #expect(compared(run()) == [])
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: ledger.path)
+        #expect(compared(run()).count == 3)
     }
 
     @Test func `A skill whose blocks take values from an earlier call says which lines begin every call`() throws {

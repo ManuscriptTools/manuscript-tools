@@ -173,14 +173,14 @@ struct ObligationReadingsTests {
         #expect(after.findings("not-refuted") == [] && after.findings("stale").count == 3 && after.findings("set-aside").count == 2)
     }
 
-    @Test func `The skill reads the document, waits for the command, and answers nothing itself`() throws {
+    @Test func `The skill reads the document, calls the command through the launcher, and answers nothing itself`() throws {
         let section = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-proofread"),
                                                                from: "\n## Readings for the obligations table\n", to: "\n## "))
         #expect(section.contains("First read `${CLAUDE_PLUGIN_ROOT}/docs/READINGS.md`. When it cannot be read, stop and name the file that is missing"))
         #expect(section.contains("say that this reading was not made, and make no groups by hand"))
         #expect(section.contains("does not tell a second reader what the first one found"))
         // The pinned binary does not have the command.
-        #expect(!(try LedgerSkill.text("prop-proofread")).contains("comparison-groups"))
+        #expect(try LedgerSkill.text("prop-proofread").contains(#"`"${CLI[@]}" comparison-groups`"#))
         let fixes = LedgerSkill.flat(try LedgerSkill.text("prop-fix"))
         #expect(fixes.contains("### Findings of the readings for the obligations table") && fixes.contains("which one gives way is the author's decision"))
     }

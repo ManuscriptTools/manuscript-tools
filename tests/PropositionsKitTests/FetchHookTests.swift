@@ -81,7 +81,7 @@ struct FetchHookTests {
     /// no lock file; `lockMode` is its permission.
     func run(script name: String = "fetch-cli.sh", arguments: [String] = [], dataName: String? = "propositions-test",
              lock: String? = goodLock, lockMode: Int = 0o644, signer: String = team, existing: Existing? = nil,
-             binIsLink: Bool = false, environment extra: [String: String] = [:]) throws -> Outcome {
+             binIsLink: Bool = false, partial: [String: TimeInterval] = [:], environment extra: [String: String] = [:]) throws -> Outcome {
         let fm = FileManager.default
         let box = fm.temporaryDirectory.appendingPathComponent("hook-test-\(UUID().uuidString)")
         let tools = box.appendingPathComponent("tools")
@@ -135,6 +135,12 @@ struct FetchHookTests {
             try fm.createDirectory(at: data, withIntermediateDirectories: true)
             if binIsLink { try fm.createSymbolicLink(at: bin, withDestinationURL: elsewhere) }
             if existing != nil { try fm.createDirectory(at: bin, withIntermediateDirectories: true) }
+            for (name, age) in partial {
+                try fm.createDirectory(at: bin, withIntermediateDirectories: true)
+                let url = bin.appendingPathComponent(name)
+                try Data("part".utf8).write(to: url)
+                try fm.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -age)], ofItemAtPath: url.path)
+            }
             switch existing {
             case .file(let content, let mode):
                 try content.write(to: pinned, atomically: true, encoding: .utf8)
@@ -172,6 +178,16 @@ struct FetchHookTests {
 
     static func lines(_ text: String) -> [String] { text.split(separator: "\n").map(String.init) }
 
+    /// What Claude is told by a hook that runs in the background: the `additionalContext` of its one line of
+    /// JSON. Any other text of such a hook reaches nobody.
+    static func told(_ output: String) throws -> String {
+        try #require(lines(output).count == 1, "\(output)")
+        let object = try #require(try JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: [String: String]])
+        let hook = try #require(object["hookSpecificOutput"])
+        #expect(hook["hookEventName"] == "SessionStart")
+        return try #require(hook["additionalContext"])
+    }
+
     // MARK: fetch-cli.sh
 
     // spec-example: citation-order / the hook installs the binary that has the pinned hash and team
@@ -180,16 +196,25 @@ struct FetchHookTests {
         let outcome = try run(lock: Self.lock(team: lockTeam), signer: lockTeam)
         #expect(outcome.exitCode == 0)
         #expect(outcome.binary == .file(content: Self.payload, executable: true))
-        #expect(Self.lines(outcome.output) == ["propositions: installed the command-line tool v9.9.9"])
+        #expect(try Self.told(outcome.output) == "propositions: installed the command-line tool v9.9.9")
         #expect(outcome.others.isEmpty)
         // One download, and every argument curl got: -q first, redirects followed, HTTPS only, the
-        // three limits, the output in the data directory's bin, the release's address. Nothing else.
+        // limits, the output in the data directory's bin, the release's address. Nothing else.
         let downloads = outcome.calls.filter { $0.hasPrefix("curl") }
         try #require(downloads.count == 1)
-        let expected = /curl \[-q\] \[-fsL\] \[--proto\] \[=https\] \[--connect-timeout\] \[5\] \[--max-time\] \[30\] \[--max-filesize\] \[52428800\] \[-o\] \[[^\[\]]*\/propositions-test\/bin\/\.fetch\.[A-Za-z0-9]+\] \[https:\/\/github\.com\/ManuscriptTools\/manuscript-tools\/releases\/download\/propositions-cli-v9\.9\.9\/propositions\]/
+        let expected = /curl \[-q\] \[-fsL\] \[--proto\] \[=https\] \[--connect-timeout\] \[5\] \[--speed-limit\] \[1000\] \[--speed-time\] \[60\] \[--max-time\] \[600\] \[--max-filesize\] \[52428800\] \[-o\] \[[^\[\]]*\/propositions-test\/bin\/\.fetch\.[A-Za-z0-9]+\] \[https:\/\/github\.com\/ManuscriptTools\/manuscript-tools\/releases\/download\/propositions-cli-v9\.9\.9\/propositions\]/
         #expect(downloads[0].wholeMatch(of: expected) != nil, "\(downloads[0])")
         #expect(!outcome.ran)
         #expect(outcome.calls.contains("codesign 4 --verify --strict"))
+    }
+
+    // spectra-scenario: citation-order / A slow download delays no session
+    @Test func `The hook runs in the background`() throws {
+        let url = repositoryRoot.appendingPathComponent("plugins/propositions/hooks/hooks.json")
+        let object = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: [String: [[String: Any]]]])
+        let hooks = try #require(object["hooks"]?["SessionStart"]?.first?["hooks"] as? [[String: Any]])
+        try #require(hooks.count == 1)
+        #expect(hooks[0]["async"] as? Bool == true && (hooks[0]["command"] as? String)?.hasSuffix("/hooks/fetch-cli.sh") == true)
     }
 
     // spec-example: citation-order / the hook is silent when the pinned binary is already there
@@ -200,6 +225,13 @@ struct FetchHookTests {
         #expect(outcome.calls.isEmpty)
         #expect(outcome.binary == .file(content: Self.payload, executable: true))
         #expect(outcome.others.isEmpty)
+    }
+
+    // spec-example: citation-order / partial files of earlier downloads
+    @Test func `The partial file of a download that was killed goes, that of a running one stays`() throws {
+        let outcome = try run(partial: [".fetch.old123": 7200, ".fetch.new123": 300, "propositions-other": 7200])
+        #expect(outcome.binary == .file(content: Self.payload, executable: true))
+        #expect(outcome.others == ["bin/.fetch.new123", "bin/propositions-other"])
     }
 
     // spec-example: citation-order / the hook replaces what is not the pinned binary
@@ -220,7 +252,7 @@ struct FetchHookTests {
                               environment: ["STUB_CURL_FAIL": "1"])
         #expect(outcome.exitCode == 0)
         #expect(outcome.binary == .file(content: Self.payload, executable: true))
-        #expect(outcome.output.contains("could not download"))
+        #expect(try Self.told(outcome.output).contains("could not download"))
         #expect(outcome.others.isEmpty)
     }
 
@@ -238,8 +270,7 @@ struct FetchHookTests {
         let outcome = try run(signer: signer, existing: .file("cut off", mode: 0o755), environment: environment)
         #expect(outcome.exitCode == 0)
         #expect(outcome.binary == .nothing)
-        #expect(Self.lines(outcome.output).count == 1)
-        #expect(outcome.output.contains(message))
+        #expect(try Self.told(outcome.output).contains(message))
         #expect(outcome.others.isEmpty)
     }
 
@@ -273,7 +304,7 @@ struct FetchHookTests {
         let outcome = try run(binIsLink: true)
         #expect(outcome.exitCode == 0)
         #expect(Self.lines(outcome.output).count == 1)
-        #expect(outcome.output.contains("is a link"))
+        #expect(try Self.told(outcome.output).contains("is a link"))
         #expect(outcome.calls.isEmpty)
         #expect(outcome.others.isEmpty)
     }
@@ -282,7 +313,7 @@ struct FetchHookTests {
         let outcome = try run(existing: .directory)
         #expect(outcome.exitCode == 0)
         #expect(Self.lines(outcome.output).count == 1)
-        #expect(outcome.output.contains("cannot remove"))
+        #expect(try Self.told(outcome.output).contains("cannot remove"))
         #expect(outcome.calls.isEmpty)
         #expect(outcome.others == ["bin/propositions-\(Self.hash)/inside"])
     }
@@ -313,7 +344,7 @@ struct FetchHookTests {
         let outcome = try run(lock: lock, lockMode: mode)
         #expect(outcome.exitCode == 0)
         #expect(Self.lines(outcome.output).count == 1)
-        #expect(outcome.output.contains("no usable \(part)"))
+        #expect(try Self.told(outcome.output).contains("no usable \(part)"))
         #expect(outcome.calls.isEmpty)
         #expect(outcome.binary == .nothing)
         #expect(outcome.others.isEmpty)
@@ -401,22 +432,31 @@ struct FetchHookTests {
         #expect(!outcome.ran)
     }
 
-    static let citeOrderCall =
-        #"bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" cite-order --jsonl="$JSONL" --tex="$TEX""#
-    static let outlineCheckCall =
-        #"bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" outline check -- "$LEDGER""#
-    /// The launcher lines the skill holds inside code fences, each exactly once.
-    static let launcherCalls = [citeOrderCall, outlineCheckCall]
+    static let citeOrderCall = #""${CLI[@]}" cite-order --jsonl="$JSONL" --tex="$TEX""#
+    static let outlineCheckCall = #""${CLI[@]}" outline check -- "$LEDGER""#
+    /// The line that names the launcher, and the calls through it: the skill holds each inside a code fence, exactly once.
+    static let launcherLine =
+        ##"CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher"##
+    static let launcherCalls = [
+        launcherLine, citeOrderCall, outlineCheckCall,
+        #""${CLI[@]}" validate ledger --jsonl="$JSONL" --meta="$META" --tex="$TEX""#,
+        ##""${CLI[@]}" validate structure --jsonl="$JSONL" --vocabulary="$VOCABULARY"   # add --partial for a draft"##,
+        #""${CLI[@]}" validate verification --records="$LEDGER/verification.jsonl" --ledger="$JSONL""#,
+        #""${CLI[@]}" overlap --jsonl="$JSONL" --tex="$TEX""#,
+        #""${CLI[@]}" placement --jsonl="$JSONL""#,
+        #""${CLI[@]}" placeholders --tex="$TEX""#,
+        #""${CLI[@]}" single-sentence-paragraphs --tex="$TEX" --jsonl="$JSONL""#,
+    ]
 
     /// What keeps a skill's text from calling the tool other than through the launcher. Inside a
     /// code fence (backticks or tildes, indented or not), the lines that name the tool, its
-    /// launcher, a subcommand or the data directory are the two launcher calls, each exactly
+    /// launcher, a subcommand or the data directory are the lines of `launcherCalls`, each exactly
     /// once; prose outside a fence may name them.
     static func launcherProblems(in skill: String) -> [String] {
         var problems: [String] = []
         var fenced = false
         var counts = Dictionary(uniqueKeysWithValues: launcherCalls.map { ($0, 0) })
-        let names = ["run-cli.sh", "cite-order", "CLAUDE_PLUGIN_DATA", "propositions outline", "bin/propositions"]
+        let names = ["run-cli.sh", "CLI[@]", "$CLI", "cite-order", "CLAUDE_PLUGIN_DATA", "propositions outline", "bin/propositions"]
         for line in skill.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
             let start = line.drop { $0 == " " || $0 == "\t" }
             if start.hasPrefix("```") || start.hasPrefix("~~~") { fenced.toggle(); continue }
@@ -434,8 +474,9 @@ struct FetchHookTests {
         return problems
     }
 
-    /// The two launcher calls, each in a fence of its own, as the skill writes them.
-    static let bothCalls = "```bash\n\(citeOrderCall)\n```\n\nMore.\n\n```bash\n\(outlineCheckCall)\n```\n"
+    /// The launcher's line and the calls, each in a fence of its own, as the skill writes them.
+    static let bothCalls = launcherCalls.map { "```bash\n\($0)\n```\n" }.joined(separator: "\nMore.\n\n")
+    static func calls(without call: String) -> String { bothCalls.replacingOccurrences(of: call, with: "true") }
 
     // spec-example: citation-order / the skill calls the binary only through the launcher
     @Test func `The skill calls the binary only through the launcher`() throws {
@@ -456,7 +497,9 @@ struct FetchHookTests {
         "```bash\n\(citeOrderCall)\n```",
         // The outline check: a second call, a call with other spacing, a call by another path.
         "```bash\n\(outlineCheckCall)\n```",
-        "```bash\nbash \"$PLUGIN_ROOT/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" outline check  -- \"$LEDGER\"\n```",
+        "```bash\n\"${CLI[@]}\" outline check  -- \"$LEDGER\"\n```",
+        "```bash\nbash \"$PLUGIN_ROOT/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" outline check -- \"$LEDGER\"\n```",
+        "```bash\n\"${CLI[@]}\" placeholders --tex=\"$TEX\" --write\n```",
         "```bash\npropositions outline check -- \"$LEDGER\"\n```",
         // A line that starts with `propositions` and goes on with a shell operator, not a space.
         "```bash\npropositions;\n```",
@@ -490,13 +533,14 @@ struct FetchHookTests {
                     == ["a command line other than the launcher calls: \(block.split(separator: "\n")[1])"])
     }
 
-    /// Each of the two calls is required inside a fence: missing, written only in prose, or
+    /// Each of the calls is required inside a fence: missing, written only in prose, or
     /// written twice, it is named.
     @Test(arguments: [
-        ("```bash\n\(citeOrderCall)\n```\n", [missing(outlineCheckCall, 0)]),
-        ("```bash\n\(citeOrderCall)\n```\n\nRun `\(outlineCheckCall)`.\n\n\(outlineCheckCall)\n", [missing(outlineCheckCall, 0)]),
+        (calls(without: outlineCheckCall), [missing(outlineCheckCall, 0)]),
+        (calls(without: outlineCheckCall) + "\nRun `\(outlineCheckCall)`.\n\n\(outlineCheckCall)\n", [missing(outlineCheckCall, 0)]),
         ("\(bothCalls)\n```bash\n\(outlineCheckCall)\n```\n", [missing(outlineCheckCall, 2)]),
-        ("```bash\n\(outlineCheckCall)\n```\n", [missing(citeOrderCall, 0)]),
+        (calls(without: citeOrderCall), [missing(citeOrderCall, 0)]),
+        (calls(without: launcherLine), [missing(launcherLine, 0)]),
     ])
     func `A launcher call that is missing or repeated is named`(skill: String, expected: [String]) {
         #expect(Self.launcherProblems(in: skill) == expected)

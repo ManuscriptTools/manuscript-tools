@@ -39,10 +39,9 @@ One JSON object per line.
 | `concerns` | — | The ids of further propositions the verdict is about, for instance the other side of a contradiction |
 
 The fields from `read_at` on say what a record counts for (issue #62). A record
-without them stays valid. The command that checks them and the converter that
-writes them are in the source of the `propositions` command-line tool at 0.9.0,
-which is not released. Until the plugin pins a binary that has them, its skills
-write and check records without these fields, and `validate-verification.py`
+without them stays valid. `propositions validate verification` checks them and
+`propositions records proofread` writes them; both are commands of the plugin's
+tool. `validate-verification.py`, which runs where the tool is not installed,
 passes over the fields without a word.
 
 ```json
@@ -291,8 +290,8 @@ Exit code: `0` no errors, `1` at least one error, `2` usage or I/O error. An
 empty `verification.jsonl` is valid.
 
 `propositions validate verification`, with the same two options, is the port of
-this script. It is in the source of the command-line tool at 0.9.0, which is not
-released, so no skill calls it yet. On records without the newer fields it prints
+this script. `/propositions:prop-validate` runs it, and the script where the tool
+is not installed. On records without the newer fields it prints
 the same lines, except that `not-refuted` takes the place of the disagreement
 warning below. It also reports:
 
@@ -342,10 +341,21 @@ table passes is not decided by this rule; see `docs/OBLIGATIONS.md`.
 ## Connecting a method
 
 Any method connects the same way: write records in this format and run the
-validator. `proofread` has a converter that ships with this plugin; the other
+validator. `proofread` has a converter in the plugin's tool; the other
 methods have rules for the status, below, and their records are written by hand.
 
 ### proofread
+
+```bash
+propositions records proofread --reading derivation --model "<the model that read>" --read-at <date> \
+  --checklist .proofread/main.md --ledger manuscript/propositions/main.jsonl \
+  --input manuscript=manuscript/main.tex --checker "your name" >> manuscript/propositions/verification.jsonl
+```
+
+`--reading` is `derivation` for a walk of Mode A, `empirical` for one of Mode B and `ledger` for the
+second walk of an empirical section. The table below says what each option writes. Where the tool is not
+installed, the script it replaces writes records without the fields from `read_at` on; such a record
+names no walk:
 
 ```bash
 python3 plugins/propositions/scripts/proofread-to-verification.py \
@@ -355,8 +365,8 @@ python3 plugins/propositions/scripts/proofread-to-verification.py \
 ```
 
 An empirical section has a second checklist, `.proofread/ledger/<file>.md`, for
-the layers L1, L2, L3 and L5 and the location: do not convert it with this
-script. Its record would carry the same `prop_id` and `method` as the one of the
+the layers L1, L2, L3 and L5 and the location. Convert it with `--reading ledger`,
+and never with the script. A record of the script would carry the same `prop_id` and `method` as the one of the
 empirical walk and would not say which walk it came from. Of such records only
 the latest counts, so an open finding of the empirical walk would drop out. What
 the second walk finds stays in the § Findings table of its checklist. The script
@@ -402,7 +412,7 @@ reviewer walked. Regenerate old checklists with full ids.
   proposition may have different asserts and cites, so re-walk it instead.
 
 `propositions records proofread`, with the same options, is the port of this
-script; it is not released either. Without further options it prints the same
+script. Without further options it prints the same
 records. With them it fills in the newer fields:
 
 | Option | Field |
@@ -439,9 +449,8 @@ and unless the note lists it the command names it on standard error, because
 nothing shows that it is as it was read. The files in the note's `inputs` are
 recorded for every proposition, so the note cannot state the version of an
 artifact that belongs to one of them only. A line marked `[-]` was not read: its
-record has no `inputs`, and its `covers` says only which walk left it out. The proofread skill does
-not write the note yet: it writes what it writes today until the plugin pins a
-binary with this command.
+record has no `inputs`, and its `covers` says only which walk left it out. The proofread skill
+writes the note when it makes the checklist.
 
 ### Other methods
 

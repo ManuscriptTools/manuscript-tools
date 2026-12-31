@@ -201,8 +201,8 @@ struct FixSkillTests {
             let text = LedgerSkill.flat(try LedgerSkill.text(skill))
             #expect(text.contains("§ Where an added sentence goes") && text.contains(CheckingSkill.named("rewriting-method.md")), "\(skill)")
         }
-        for skill in ["prop-fix", "prop-write", "prop-clarify", "prop-validate"] {
-            #expect(!(try LedgerSkill.text(skill)).contains(#"}" single-sentence-paragraphs"#), "\(skill) runs a command the pinned tool lacks")
+        for (skill, runs) in [("prop-write", false), ("prop-clarify", false), ("prop-validate", true)] {
+            #expect(try LedgerSkill.text(skill).contains(#"}" single-sentence-paragraphs"#) == runs, "\(skill)")
         }
     }
 

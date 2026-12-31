@@ -5,8 +5,9 @@ description: >-
   the files that exist, the R1-R13 mechanical validator on the propositions JSONL side-file
   (prop↔tex subset match, cite DAG, UUID v7 uniqueness, claim_type/evidence_class enums,
   file-aware location anchoring incl. multi-file \input trees), the citation-direction check, the
-  structure-sidecar validator (S1-S9), the format check of the outline files, and the
-  verification-record validator (V1-V6), and report each finding. Use when the user wants to
+  structure-sidecar validator (S1-S9), the format check of the outline files, the
+  verification-record validator (V1-V6), and the checks of overlapping propositions, of hypotheses and
+  interpretations in the wrong section, of placeholders and of one-sentence paragraphs, and report each finding. Use when the user wants to
   "validate the ledger", "check the ledger", "run the validators", "run the mechanical gate"
   before an audit or submission, or asks why the R13 location-drift WARN spiked after editing the
   tex — even if they never name this skill. Not for fixing location drift or bringing a ledger up
@@ -44,15 +45,17 @@ First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (the sc
 launcher and what its exit status says). When either cannot be read, stop and name the file
 that is missing; do not rebuild its text.
 
-Every validator below runs a bundled script or a command of the plugin's tool. Resolve the
+Every validator below runs a command of the plugin's tool or a bundled script. Resolve the
 plugin root, then run the lines of "The scripts" in `scripts-and-paths.md` in the same call,
 with this skill's own lines after them:
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 # here the lines of "The scripts" in scripts-and-paths.md, then:
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher
+VOCABULARY="$PLUGIN_ROOT/catalog/vocabulary.yaml"
 VERIFY="$SCRIPTS/validate-verification.py"
-for f in "$VALIDATOR" "$VSTRUCT" "$VERIFY"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
+for f in "$VOCABULARY" "$VALIDATOR" "$VSTRUCT" "$VERIFY"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
 ```
 
 Then establish `LEDGER` and `MAIN` as `scripts-and-paths.md` says, and name the ledger's files.
@@ -85,19 +88,40 @@ ls -1 -- "$LEDGER"
 
 | Validator | Its input files |
 |---|---|
-| 1. the ledger validator `validate-propositions.py` | `main.jsonl` and `MAIN` |
+| 1. the ledger validator, `propositions validate ledger` | `main.jsonl` and `MAIN` |
 | 2. the citation direction, `propositions cite-order` | `main.jsonl` and `MAIN` |
-| 3. the structure validator `validate-structure.py` | `main.jsonl`, `structure.json` and `discourse.jsonl` |
+| 3. the structure validator, `propositions validate structure` | `main.jsonl`, `structure.json` and `discourse.jsonl` |
 | 4. the format check of the outline, `propositions outline check` | `outline-sections.jsonl` and `outline-paragraphs.jsonl` |
-| 5. the verification validator `validate-verification.py` | `verification.jsonl` and `main.jsonl` |
+| 5. the verification validator, `propositions validate verification` | `verification.jsonl` and `main.jsonl` |
+| 6. the overlap of propositions, `propositions overlap` | `main.jsonl` and `MAIN` |
+| 7. the section of a claim, `propositions placement` | `main.jsonl`, `structure.json` and `discourse.jsonl` |
+| 8. the placeholders, `propositions placeholders` | `MAIN` |
+| 9. the one-sentence paragraphs, `propositions single-sentence-paragraphs` | `main.jsonl` and `MAIN` |
 
 A validator one of whose input files is not there is not run, and the report says
 `not run: <file> absent`, naming each missing file. The other validators still run. A
 validator that was not run, or that did not finish, is never reported as passed.
 
+**Where the tool is not installed.** The launcher then prints `propositions: NOT RUN` and exits 3.
+Validators 1, 3 and 5 have an earlier version in Python in this plugin, which each section names:
+run it instead, and say in the report that it ran and what it leaves out. The others have none and
+are reported as **not checked**, with the reason printed. Run the Python version only after exit 3:
+an exit of 2, or a result that is none of 0 to 3, is reported as the section says and not tried again.
+
 ## The ledger validator (R1-R13)
 
-Run the validator; it prints per-rule PASS / WARN / FAIL.
+Run the validator; it prints per-rule PASS / WARN / FAIL. Leave `--meta` out when there is no
+`_meta.json`.
+
+```bash
+"${CLI[@]}" validate ledger --jsonl="$JSONL" --meta="$META" --tex="$TEX"
+```
+
+Under R9 it names each proposition it did not examine, with the reason; list them in the report. In a
+ledger of schema version 1.10 it reports a proposition without `claim_type` or `evidence_class`.
+
+After exit 3 (`NOT RUN`), run the Python version. It gives the same findings, but not that list of R9
+and not the check of a missing field:
 
 ```bash
 if [ -f "$META" ]; then
@@ -114,22 +138,25 @@ Report by exit code:
 | `✓ ALL VALIDATION CHECKS PASSED` (exit 0) | report PASS; this validator is done |
 | `[WARN]` lines only (exit 0) | report PASS with N informational warnings — list them |
 | `[FAIL]` line (exit 1) | report FAIL; surface the failing rule + offending prop IDs, then triage below |
-| crash / exit 2 | tool error — show stderr |
+| crash / exit 2 | tool error — show stderr, and report the ledger as **not checked** |
 
 ### Citation direction (`order:cites`)
 
-After the validator, run the citation-direction check. It is a command of the `propositions`
-command-line tool, which the plugin's session-start hook fetches on macOS (a signed release,
-checked against the SHA-256 and the signing team pinned in `hooks/cli.lock`). `run-cli.sh` runs
-that binary only when it is the pinned one, and otherwise prints `propositions: NOT RUN` with the
-reason and exits 3. The pinned binary can be missing on another system, when the session that
-would have fetched it started without a network, or when the plugin was loaded without its hooks;
-once it is installed, none of these keeps the check from running. The two paths are written as
-`--jsonl=` and `--tex=` so that a path is never read as an option.
+After the validator, run the citation-direction check. The tool is fetched in the background by the
+plugin's session-start hook on macOS (a signed release, checked against the SHA-256 and the signing team
+pinned in `hooks/cli.lock`). `run-cli.sh` runs that binary only when it is the pinned one, and
+otherwise prints `propositions: NOT RUN` with the reason and exits 3. The pinned binary can be
+missing on another system, while the first session after an update is still fetching it, when that
+session started without a network, or
+when the plugin was loaded without its hooks; once it is installed, none of these keeps the check
+from running. The paths are written inside their options so that a path is never read as one.
 
 ```bash
-bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" cite-order --jsonl="$JSONL" --tex="$TEX"
+"${CLI[@]}" cite-order --jsonl="$JSONL" --tex="$TEX"
 ```
+
+With `discourse.jsonl` in the ledger directory, add `--discourse="$LEDGER/discourse.jsonl"`: a
+citation by a sentence that opens a plan or an announcement is then counted apart and is no warning.
 
 Only exit 0 means that the citation direction was checked.
 
@@ -176,7 +203,14 @@ real implication" — that needs the L4 walk in `/propositions:prop-proofread`.
 ## The structure validator (S1-S9)
 
 The article-structure sidecars, `structure.json` and `discourse.jsonl` beside the ledger, are
-checked by `validate-structure.py`:
+checked by `propositions validate structure`:
+
+```bash
+"${CLI[@]}" validate structure --jsonl="$JSONL" --vocabulary="$VOCABULARY"   # add --partial for a draft
+```
+
+After exit 3 (`NOT RUN`), run the Python version, `validate-structure.py`, which gives the same
+findings:
 
 ```bash
 python3 "$VSTRUCT" --jsonl "$LEDGER/main.jsonl"        # add --partial for a draft
@@ -188,7 +222,7 @@ finding about the article, for example a commitment that was never discharged: i
 the report. An S8 warning means the ledger lacks a `cites` entry; report it so that the ledger
 is fixed (`/propositions:prop-extract` or a ledger edit).
 
-| Exit | What it says (the script's own exit codes) |
+| Exit | What it says (the same in both versions) |
 |---|---|
 | 0 | no rule fails (warnings and information allowed): report PASS, and list the warnings |
 | 1 | at least one rule fails: report each failing rule with its position |
@@ -198,8 +232,7 @@ is fixed (`/propositions:prop-extract` or a ledger edit).
 
 The outline is three files in the directory that holds the ledger (`docs/OUTLINE.md`):
 `outline-sections.jsonl`, `outline-paragraphs.jsonl` and `outline-approvals.jsonl`; the check
-runs without the approvals file. It reads `outline-choices.jsonl` too when the outline has one, from
-version 0.9.0 of the tool on. `propositions outline check` reports
+runs without the approvals file. It reads `outline-choices.jsonl` too when the outline has one. `propositions outline check` reports
 what can be decided from the files alone: lines that are not JSON objects, keys written
 twice, required keys and their types, ids, the order of the paragraph records, parent and uses,
 and the shape of locators. It does not resolve a locator and does not judge a sentence.
@@ -209,7 +242,7 @@ one argument is the directory, written after `--` so that a directory whose name
 hyphen is not read as an option.
 
 ```bash
-bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" outline check -- "$LEDGER"
+"${CLI[@]}" outline check -- "$LEDGER"
 ```
 
 Only exit 0 means that the outline files were checked and hold no finding.
@@ -226,8 +259,14 @@ Only exit 0 means that the outline files were checked and hold no finding.
 
 Verdicts of external methods (proofread, Lean, exact certificates, CAS, cross-model
 re-derivation, human review) live in `verification.jsonl` next to the ledger
-(`docs/VERIFICATION.md`). They are checked by `validate-verification.py` against the ledger's
-ids:
+(`docs/VERIFICATION.md`). They are checked against the ledger's ids:
+
+```bash
+"${CLI[@]}" validate verification --records="$LEDGER/verification.jsonl" --ledger="$JSONL"
+```
+
+After exit 3 (`NOT RUN`), run the Python version, `validate-verification.py`. It checks V1 to V6 and
+none of the four last rows of the table; say so in the report:
 
 ```bash
 python3 "$VERIFY" --records "$LEDGER/verification.jsonl" --ledger "$JSONL"
@@ -240,11 +279,15 @@ python3 "$VERIFY" --records "$LEDGER/verification.jsonl" --ledger "$JSONL"
 | V3 | error | `method` or `status` outside the vocabulary |
 | V4 | error | `checked_at` is not a valid `YYYY-MM-DD` date |
 | V5 | error | A verdict other than `not_attempted` with no non-empty `evidence_ref` |
-| V6 | warning | Same `prop_id`, `method` and `evidence_ref` recorded twice |
+| V6 | warning | The same record given twice |
+| `stale` | report | A file or a proposition that a record names has changed since it was read |
+| `same-model` | report | A `cross_model` record names the model of the first reading |
+| `not-refuted` | report | A verdict that counts now is `refuted` or `partial`: the proposition stands against it |
+| `set-aside` | report | Such a verdict no longer counts because what it read has changed, and no new verdict stands instead |
 
 | Result | Action |
 |--------|--------|
-| exit 0, `✓ ALL VERIFICATION CHECKS PASSED` | report PASS; list every `[V6]` line and every `[WARN] disagreement` line as a warning |
+| exit 0, `✓ ALL VERIFICATION CHECKS PASSED` | report PASS; list as warnings every `[V6]` line, every `[WARN] disagreement` line, and every line of the four last rows |
 | exit 1, `=== N ERROR(s) ===` | report FAIL; list each error line with its rule and line number |
 | exit 2, `✗ cannot read input` | tool error — show stderr, and report the verification records as **not checked** |
 
@@ -252,11 +295,33 @@ A disagreement (one method's latest verdict `supported`, another's `refuted` or 
 warning, not an error: it shows which verdicts need a human to read them. An empty
 `verification.jsonl` is valid.
 
+## The checks of the text and the sections
+
+Four more commands of the tool. None has a Python version; after exit 3 each is **not checked**.
+
+```bash
+"${CLI[@]}" overlap --jsonl="$JSONL" --tex="$TEX"
+"${CLI[@]}" placement --jsonl="$JSONL"
+"${CLI[@]}" placeholders --tex="$TEX"
+"${CLI[@]}" single-sentence-paragraphs --tex="$TEX" --jsonl="$JSONL"
+```
+
+Run each in a call of its own, so that each keeps its exit status. With `article.json` in the ledger
+directory, add `--article="$LEDGER/article.json"` to the last: the author can have turned it off there.
+
+| Command | Exit 0 | Exit 1 | Exit 2 |
+|---|---|---|---|
+| `overlap`: two live propositions take the same words of the manuscript | none does; list its warnings, which name texts it could not compare | list each pair: one of the two is extracted again (`/propositions:prop-extract`) | **not checked** |
+| `placement`: a hypothesis opened in a discussion, an interpretation in a method section | list the warnings, or that there is none; the author judges each | incomplete: list what was not checked, and say so. In a ledger with the `default` profile the method sections have to be read (the reading "A method section that interprets" of `/propositions:prop-proofread`) | **not checked** |
+| `placeholders`: `{PENDING: …}` still in the manuscript | none is left | list each with its file and line; before a submission this is a finding, in a draft it is the list of what is still to write. A line `not read:` names a file that was not looked at: list it too, and say that the check is incomplete | **not checked** |
+| `single-sentence-paragraphs`: body paragraphs of one sentence | list them, or that there is none or that the author turned the check off; this is no failure, and `/propositions:prop-fix` joins the ones the author names | — | **not checked** |
+
 ## The report
 
-Report the five validators in the order they ran, each with its result as the validator
+Report the nine validators in the order they ran, each with its result as the validator
 reports it: PASS with its warnings, or the failing rules with the offending ids or lines,
-**not checked** with the reason, or `not run: <file> absent`.
+**not checked** with the reason, or `not run: <file> absent`. Say which ones ran in their Python
+version.
 
 ## Exit codes (all scripts)
 

@@ -119,7 +119,7 @@ struct PropositionWalkTests {
         let step1 = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-proofread"), from: "### Step 1:", to: "\n### "))
         #expect(step1.contains("each run of white space in it, line breaks included, becomes one space"))
         #expect(step1.contains("Only then count the 80 characters"))
-        #expect(step1.contains("`proofread-to-verification.py` reads the text in the same way"))
+        #expect(step1.contains("The converter to verification records reads the text in the same way"))
     }
 
     // spec-example: proposition-walk / a finding beside a layer that could not be checked
@@ -129,19 +129,21 @@ struct PropositionWalkTests {
         #expect(modeB[open.upperBound...].contains("When another layer of the same prop has a finding, mark the line `[~]` instead and write both"))
     }
 
-    // spec-example: proposition-walk / the second checklist is not converted
-    @Test func `The second checklist is named with the output, taken by prop-fix and not converted`() throws {
+    // spec-example: proposition-walk / the two checklists are converted apart
+    @Test func `The second checklist is named with the output, taken by prop-fix and converted apart`() throws {
         let second = "`.proofread/ledger/<file>.md`"
         let output = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-proofread"),
                                                               from: "1. **The per-proposition semantic walk**", to: "\n2. "))
-        #expect(output.contains(second) && output.contains("is not converted to verdicts"), "\(output)")
-        #expect(LedgerSkill.flat(try Self.step3()).contains("Do not convert its checklist to verification records"))
+        #expect(output.contains(second) && output.contains("it is converted apart from the first"), "\(output)")
+        let step3 = LedgerSkill.flat(try Self.step3())
+        #expect(step3.contains("`--reading empirical` for the Mode B walk and `--reading ledger` for this one"))
+        #expect(step3.contains("Where the plugin's tool is not installed, do not convert this checklist"))
         let source = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-fix"), from: "\n1. Findings of the per-proposition walk", to: "\n2. "))
         #expect(source.contains(second), "\(source)")
 
         let document = try String(contentsOf: repositoryRoot.appending(path: "plugins/propositions/docs/VERIFICATION.md"), encoding: .utf8)
         let conversion = LedgerSkill.flat(try LedgerSkill.section(document, from: "\n### proofread\n", to: "\n### "))
-        #expect(conversion.contains(second) && conversion.contains("do not convert it"), "\(conversion)")
+        #expect(conversion.contains(second) && conversion.contains("Convert it with `--reading ledger`, and never with the script"), "\(conversion)")
         #expect(conversion.contains("The script refuses a checklist under `.proofread/ledger/`"), "\(conversion)")
         let supported = LedgerSkill.flat(try LedgerSkill.section(document, from: "\n### What proofread's `supported` means", to: "\n## "))
         #expect(supported.contains("After the empirical walk, `supported` means that the proposition passed the layers E1 to E10"), "\(supported)")

@@ -332,7 +332,7 @@ tests:
 ---
 ### Requirement: Reading the state and running the next step are two skills
 
-`propositions:prop-status` SHALL determine the state, produce the read-out and the report, write nothing to the manuscript, the ledger, the sidecars or the outline files, and invoke no other skill. `propositions:prop-all` SHALL determine the state by the same procedure, act on it as the requirement "Each state has one action" says, and end with the same read-out. The two skills SHALL read the procedure that determines the state from one file of the plugin, so that on the same files they report the same state.
+`propositions:prop-status` SHALL determine the state, produce the read-out and the report, write nothing to the manuscript, the ledger, the sidecars or the outline files, and invoke no other skill. In state `ready`, or when the author asks whether the article is sound, it SHALL also run the checks of the obligations table with `--report` into its stage directory and then `propositions obligations`, and report what that command says and nothing more: whether the article is sound, the entries that failed, and those that are unverified by what is missing (no check yet, a reading or a record, the judgment of a warning). Where the tool is not installed it SHALL say that this was not computed. `propositions:prop-all` SHALL determine the state by the same procedure, act on it as the requirement "Each state has one action" says, and end with the same read-out. The two skills SHALL read the procedure that determines the state from one file of the plugin, so that on the same files they report the same state.
 
 In the other requirements of this specification, "the skill" is `propositions:prop-all` where the requirement is about acting on a state, stopping, or the steps that run only on request. It is both skills where the requirement is about determining the state, judging coverage, what the article owes, writing nothing, or the read-out.
 
@@ -354,12 +354,48 @@ In the other requirements of this specification, "the skill" is `propositions:pr
 | a ledger that fails `validate-propositions.py` | `ledger-invalid` | stops and points to `propositions:prop-validate` |
 | a valid, fully covered ledger and no `structure.json` | `no-structure` | invokes `propositions:prop-annotate` |
 
+#### Scenario: A ready article is not sound yet
+
+- **WHEN** `propositions:prop-status` runs on a manuscript in state `ready` for which `propositions obligations` exits with 1
+- **THEN** the report says that the article is not sound, names each failed entry with its units and the unverified entries by what is missing, and the reports are in the stage directory
+
 <!-- @trace
-source: idd-165-prop-skills-by-action
-updated: 2026-12-02
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
 code:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
   - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
   - plugins/propositions/skills/prop-status/SKILL.md
-tests:
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
   - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
 -->

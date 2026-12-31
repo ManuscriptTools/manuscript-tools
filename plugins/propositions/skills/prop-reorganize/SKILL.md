@@ -72,10 +72,7 @@ that the outline has to be approved as a whole first, and that the reorganized d
 before that ("Preview"). When the directory holds
 `outline-choices.jsonl`, read it (`docs/OUTLINE.md`, "Paragraphs of which only some will stay"):
 while a group has no `chosen`, stop and name it to the author. The records of the options that were
-not chosen are not part of the rewrite and are not in the map. The installed command may not know
-that file yet: when, after G2, `outline/` of the staging directory has no copy of it, stop, and say
-that the paragraphs that do not stay are first left out of the outline with
-`/propositions:prop-outline-revise`. The preconditions of W1 of `/propositions:prop-write` hold as well.
+not chosen are not part of the rewrite and are not in the map. The preconditions of W1 of `/propositions:prop-write` hold as well.
 
 **G2 — Prepare.**
 
@@ -123,8 +120,9 @@ to R6 there, and R8 for the new propositions) on the staged ledger and the stage
   `transition`): these make no claim, so no citation may be moved to one. When only those are new, it has no
   replacement. A proposition in a passage no record names is retired with no replacement: its text
   was dropped. Say which propositions are retired and with what.
-- Run its commands on the staged paths (`--jsonl <staged ledger> --tex <staged main file>`), never
-  on the ledger.
+- Run its commands on the staged paths, never on the ledger: every call of this step begins with
+  `LEDGER='<WRITE_STAGE as printed>/ledger'` and `MAIN='<staged main file>'`, written out, in place of the lines
+  that name the originals. The one exception is the `repoint` below, which names the original ledger.
 - When the passage moved to another document (the second of the two runs), its replacements are
   the propositions that the first run wrote in that document's ledger: write each one
   `<ledger>#<id>`, the path relative to the directory of the original ledger (not of the staged
@@ -133,14 +131,22 @@ to R6 there, and R8 for the new propositions) on the staged ledger and the stage
   is not carried into the other ledger: `redirect` drops it and says so. The propositions of a
   moved paragraph are those of the other ledger from the `first_prop` the first run traced for
   it, in reading order, up to the next traced paragraph.
-- When `revise check` reports an item of another ledger that is retired (the receiving document
-  retired it later), no command can change that retirement and the rewrite refuses to: stop and
-  tell the author that the retirement in the original ledger has to be edited by hand, outside
-  a rewrite, before this document can be rewritten.
+- When `revise check` reports a replacement that is no longer live (the receiving document retired it
+  later, or an earlier rewrite of this one did), the retirement has to name what stands instead. Find it
+  in the `replaced_by` of the replacement itself, tell the author, and stop this rewrite: the original
+  ledger is changed first, outside a rewrite. Show the dry run of `"${CLI[@]}" revise repoint
+  --jsonl="<original ledger directory>/main.jsonl" --repoint <id>=<new id>,<ledger>#<new id>` (the bare `<id>` when nothing
+  stands instead), run it again with `--write` once the author agrees, and start again from G2.
 
 **G5 — Rebuild the sidecars, in the copies.** The paragraphs changed, so `discourse.jsonl` and
-`structure.json` are annotated again for the new text, as `/propositions:prop-annotate` does (A2 to A4), in the
-staged copies.
+`structure.json` are annotated again for the new text, as `/propositions:prop-annotate` does (A2 to A4), for the staged ledger and main file (the two lines of G4). That skill drafts them in a staging directory of its own; once A4 passes there, copy the two files that A4 checked
+into the copies:
+
+```bash
+WRITE_STAGE='<WRITE_STAGE as printed>'; CHECKED='<the directory whose files A4 checked>'
+cp "$CHECKED/structure.json" "$CHECKED/discourse.jsonl" "$WRITE_STAGE/ledger/"
+```
+
 
 **G6 — The map.** Write `$WRITE_STAGE/outline-map.jsonl`: one line `{"outline": <record id>,
 "first_prop": <id>}` per paragraph record that is not dropped, in the order of the paragraph file,
@@ -158,7 +164,9 @@ python3 "$VSTRUCT" --jsonl "<staged ledger>" --structure "<staged structure.json
 ```
 
 Run the structure validator with `--partial` only when the manuscript was unfinished before the
-rewrite. All five have to pass (`cite-order` as in W7 of `/propositions:prop-write`). When one fails, fix the copies and run them
+rewrite. All five have to pass (`cite-order` as in W7 of `/propositions:prop-write`: a `WARN` line that
+names a new proposition is a failure. A `WARN` line that names earlier propositions only and that the original
+manuscript did not give comes from the new order: it is no failure, and the author judges it in G8). When one fails, fix the copies and run them
 all again. On a rewrite `write check` also reports a banned phrasing of `article.json` anywhere in
 the staged manuscript, a paragraph that does not open and discharge what its record plans (when
 the outline plans commitments), and a file the staged manuscript includes that `prepare` did not
@@ -167,7 +175,8 @@ The two reports that W7 of `/propositions:prop-write` says are not about the dra
 
 **G8 — The readers, then show it and ask once.** For each paragraph written from a record (not a
 record that carries `carry`), dispatch `propositions:outline-point-reader` as in O4 of `/propositions:prop-write`, the record and
-that paragraph in two files of the staging directory; dispatch them together. Then show the author:
+that paragraph in two files of the staging directory, named for the record (`outline-record-<id>.json`,
+`paragraph-<id>.tex`) so that no pair replaces another; dispatch them together. Then show the author:
 
 - `diff -u` of every file that changed against its copy (the main file, any included file, the
   ledger, the two sidecars);
@@ -177,6 +186,7 @@ that paragraph in two files of the staging directory; dispatch them together. Th
   whose points stand in another order than its record's;
 - each example, definition or result whose question nothing before it raises (G3), or that there
   is none;
+- each forward citation that the new order made (G7);
 - the readers' findings, record by record.
 
 Ask once (AskUserQuestion): write it, change something, or stop. A change to the copies runs G7
@@ -193,7 +203,8 @@ It writes the files that changed and writes `outline-trace.jsonl` anew from the 
 the map, which then carry their `part`: those kept records are not stale. The originals
 are in `$WRITE_STAGE/backup/`, and `backup/restore.jsonl` says where each came from (the old trace
 included). When a write fails part way, report what was written and that list, and stop: putting
-the originals back is the author's decision. Then run `outline trace` and report its count, and
+the originals back is the author's decision. Then run
+`"${CLI[@]}" outline trace "$OUTDIR" --jsonl "$LEDGER/main.jsonl"`, on the originals, and report its count, and
 the lengths as in O5 of `/propositions:prop-write` when the outline or `article.json` has a `length`.
 
 When the author changes the `banned` list of `article.json` after text was written, a document
@@ -213,9 +224,8 @@ set of copies. It changes nothing in the repository, it is never written back, a
 
 **V1 — Prepare.** The outline is derived and revised as the author says; it need not stand as
 approved. Establish `OUTDIR`, and run the command of G2 with `--preview` added after `--rewrite`, in a
-staging directory of its own. The launcher's exit 3, or a message that the option `--preview` is
-unknown (the installed tool is older than 0.9.0), means that this skill cannot make a preview here:
-say so and stop. When a group of `outline-choices.jsonl` has no `chosen`, ask which option the preview
+staging directory of its own. The launcher's exit 3 means that the tool is not installed and that this skill
+cannot make a preview here: say so and stop. When a group of `outline-choices.jsonl` has no `chosen`, ask which option the preview
 is to show; that is no choice of the author's for the outline, and nothing is written there. Before
 anything is edited, keep the text the preview starts from, for V5:
 `cp -R "$WRITE_STAGE/manuscript" "$WRITE_STAGE/before"`.

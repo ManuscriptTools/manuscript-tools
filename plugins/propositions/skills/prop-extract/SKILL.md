@@ -59,7 +59,7 @@ Then establish, from the user's request or by asking once (AskUserQuestion, all 
 
 Each Bash call is a new shell: begin every call below with the block above and these lines, with
 the values written out (a `'` inside one as `'\''`), and with the `STAGE=` line that Step 5 prints
-once it has run. Do not run Step 5's first line again to get the path back: it makes a new, empty
+once it has run, its value between single quotes too (`STAGE='<path>'`). Do not run Step 5's first line again to get the path back: it makes a new, empty
 directory.
 
 ```bash
@@ -256,7 +256,7 @@ PY
 python3 "$VALIDATOR" --jsonl "$STAGE/merged.jsonl" --meta "$LEDGER/_meta.json" --tex "$MAIN"
 ```
 
-The validator must exit 0 on the copy. If it exits 1, show the failing rules and go back to
+The validator must exit 0 on the copy (in a revision, `/propositions:prop-sync` says which errors are expected until R4). If it exits 1, show the failing rules and go back to
 the step they point at; do not offer the merge. Warnings (R9, R13, R1.5 informational) do not
 block, but mention any that concern the new props.
 

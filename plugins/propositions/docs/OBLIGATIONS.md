@@ -7,8 +7,8 @@ read the table and what it means for an article to be **sound**.
 
 `propositions obligations`, a command of the Swift package at the root of the
 repository, computes the outcomes: which entries an article keeps, and whether
-it is sound. It is in the source of the binary 0.9.0, which is not released, so
-no skill calls it yet. [Computing the outcomes](#computing-the-outcomes) says
+it is sound. The skill `propositions:prop-status` runs it, where the plugin's
+tool is installed. [Computing the outcomes](#computing-the-outcomes) says
 how to run it and what its rules are. The rules in full are in the
 specification `obligation-outcomes`, where tests hold them (issue #71). This
 document holds the definitions those rules have to keep, so that "sound" means
@@ -51,8 +51,8 @@ proposition that cites at least one other. Its check is `order:cites`, which
 warns about every citation of a proposition that comes later in reading order.
 The check is mechanical, and a warning from it has to be judged before the
 entry passes: a roadmap and a promissory note may point forward, and so may the
-abstract, which states results before the article gives them. A version of the
-command after 0.8.1, which is not released yet, lists these three apart from the
+abstract, which states results before the article gives them. The command
+lists these three apart from the
 warnings when it can tell them from the rest:
 
 - The abstract: the forward citations made by its propositions, when the section
@@ -63,7 +63,7 @@ warnings when it can tell them from the rest:
   run its validator first, and judge them again when it reports S1.
 - A roadmap and a promissory note: the forward citations of a sentence that opens
   a `plan` or an `announcement`, when the command is given the discourse sidecar
-  (`--discourse`), which no skill passes yet.
+  (`--discourse`), as `propositions:prop-validate` and `propositions:prop-status` do.
 
 Without a section list that can be read, the command does not know the abstract,
 and a forward citation made there is a warning like any other. The one exception
@@ -397,20 +397,20 @@ findings, or leaves records, about units under an id of its own.
 
 | Ids | Reported by | Defined in |
 |---|---|---|
-| `ledger:R1`, `R1.5`, `R2`, `R3`, `R4`, `R7` to `R13` | `validate-propositions.py`; `propositions validate ledger` makes the same checks, in the source of the next binary | The copy of `SCHEMA.md` pinned next to each ledger |
+| `ledger:R1`, `R1.5`, `R2`, `R3`, `R4`, `R7` to `R13` | `validate-propositions.py`; `propositions validate ledger` makes the same checks | The copy of `SCHEMA.md` pinned next to each ledger |
 | `ledger:profile` | `validate-propositions.py`, its check that a profile declared in `_meta.json` is one it accepts under the ledger's schema version. It reports nothing for a ledger that declares none | The same |
-| `structure:S1` to `S9` | `validate-structure.py`; `propositions validate structure` makes the same checks, in the source of the next binary | `docs/STRUCTURE.md` |
-| `records:V1` to `V6` | `validate-verification.py`; `propositions validate verification` makes the same checks, in the source of the next binary | `docs/VERIFICATION.md` |
-| `records:not-refuted` | `propositions validate verification`, a command of the Swift package at the root of the repository, which reports each proposition on which the verdict of some method, by some reading, is `refuted` or `partial`. It is in the source of the binary 0.9.0, which is not released; where the pinned binary does not have it the check does not run, and the entry is unverified | `docs/VERIFICATION.md`, "Which verdict counts" |
-| `coverage:text` | `check-extraction-coverage.py`; `propositions validate coverage` makes the same check, in the source of the next binary | The extract skill |
+| `structure:S1` to `S9` | `validate-structure.py`; `propositions validate structure` makes the same checks | `docs/STRUCTURE.md` |
+| `records:V1` to `V6` | `validate-verification.py`; `propositions validate verification` makes the same checks | `docs/VERIFICATION.md` |
+| `records:not-refuted` | `propositions validate verification`, a command of the Swift package at the root of the repository, which reports each proposition on which the verdict of some method, by some reading, is `refuted` or `partial`. Where the plugin's tool is not installed the check does not run, and the entry is unverified | `docs/VERIFICATION.md`, "Which verdict counts" |
+| `coverage:text` | `check-extraction-coverage.py`; `propositions validate coverage` makes the same check | The extract skill |
 | `order:ledger` | The dry run of `propositions ledger-order` | The batched path of the annotate skill (`propositions:prop-annotate`) |
 | `ledger:replaced-by` | `propositions revise check`, a command of the Swift package at the root of the repository, which reports each `retired.replaced_by` (schema v1.8) that does not name a live proposition, of the ledger or, for an item `{"ledger", "id"}` (v1.9), of the ledger it names | `docs/SCHEMA.md`, `retired` |
 | `order:cites` | `propositions cite-order`, a command of the Swift package at the root of the repository, which warns about each citation of a proposition that comes later, except those it lists apart (see [An entry](#an-entry)). A plugin session fetches the binary on macOS; where the pinned binary is not there the check does not run, and the entry is unverified | The spec `citation-order` |
-| `placement:hypothesis`, `placement:interpretation` | `propositions placement`, a command of the Swift package at the root of the repository, which reports a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`. It is in the source of the binary 0.9.0, which is not released; where the pinned binary does not have it the check does not run, and the entry is unverified. In a ledger with the default profile no claim type says that a sentence interprets a result: the command lists the propositions of method sections as not checked, and an entry of their own names the reading `proofread:interpretation` | The spec `section-placement` |
-| `placeholder:left` | `propositions placeholders`, a command of the Swift package at the root of the repository, which lists each `{PENDING: …}` in the files of the manuscript's input tree; a command that names a file it does not read makes the check incomplete. It is in the source of the binary 0.9.0, which is not released; where the pinned binary does not have it the check does not run, and the entry is unverified | The spec `placeholders` |
-| `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`, in that order; `propositions audit code` makes the check of the last, in the source of the next binary. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
+| `placement:hypothesis`, `placement:interpretation` | `propositions placement`, a command of the Swift package at the root of the repository, which reports a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`. Where the plugin's tool is not installed the check does not run, and the entry is unverified. In a ledger with the default profile no claim type says that a sentence interprets a result: the command lists the propositions of method sections as not checked, and an entry of their own names the reading `proofread:interpretation` | The spec `section-placement` |
+| `placeholder:left` | `propositions placeholders`, a command of the Swift package at the root of the repository, which lists each `{PENDING: …}` in the files of the manuscript's input tree; a command that names a file it does not read makes the check incomplete. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `placeholders` |
+| `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`, in that order; `propositions audit code` makes the check of the last. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
 | `proofread:L1` to `L5`, `proofread:E1` to `E10` | The per-proposition walk of the proofread skill | The proofread skill |
-| `proofread:contradiction` | The reading of contradictions of the proofread skill, which leaves a verification record for each proposition, as the four below do. It starts from the groups that `propositions comparison-groups` lists, a command in the source of the binary 0.9.0, which is not released; where the pinned binary does not have it the reading is not made, and the entry is unverified | [`READINGS.md`](READINGS.md) |
+| `proofread:contradiction` | The reading of contradictions of the proofread skill, which leaves a verification record for each proposition, as the four below do. It starts from the groups that `propositions comparison-groups` lists, a command of the plugin's tool; where that is not installed the reading is not made, and the entry is unverified | [`READINGS.md`](READINGS.md) |
 | `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` | The other readings of the proofread skill: the sidecars against the text, the manuscript's own data in a ledger of either profile, and a method section in a ledger with the default profile | The same |
 
 ### What is not in the inventory
@@ -581,8 +581,8 @@ Seven points are fixed here. A change of the rules has to keep them.
    from `passed`.
 6. A `supported` record counts only for the checks that its reading
    performed.
-7. With the released tools no outcome is `passed`.
-   [Why nothing passes yet](#why-nothing-passes-yet) gives the reason.
+7. A run of a Python script, and a record without the fields that say what was read, let
+   no outcome be `passed`. [What lets an entry pass](#what-lets-an-entry-pass) gives the reason.
 
 ### What the table decides by itself
 
@@ -613,8 +613,8 @@ and gives each entry one outcome for each of its units. It writes nothing.
 ### The runs that are needed
 
 Run each check with `--report`, then the command, all from one directory: a
-report names its files by the paths that the check was given. Until the binary
-is released, `propositions` is the one that `swift run` builds from the source.
+report names its files by the paths that the check was given. `propositions`
+stands for the plugin's tool, which a skill runs through `hooks/run-cli.sh`.
 
 ```bash
 D=manuscript/propositions; T=manuscript/main.tex; R=reports; mkdir -p "$R"
@@ -771,11 +771,10 @@ So is a proposition that is in no group, or that has a field the groups are form
 from and that cannot be read: nothing says what it was compared with. One that
 asserts nothing needs no comparison.
 
-### Why nothing passes yet
+### What lets an entry pass
 
 An entry is settled in a unit's favour only by a check that examined the unit
-(point 2), or by readings that say what they covered and read (point 6). No
-released tool shows either.
+(point 2), or by readings that say what they covered and read (point 6).
 
 - **Mechanical checks.** What a check prints names a unit that has a finding or
   that it sets aside, and not the units it examined. A line that says a
@@ -789,19 +788,18 @@ released tool shows either.
   each rule, the units it examined, those that gave it nothing to compare and
   those it skipped, the mode it ran in, and the digest of each file it judged.
   [`CHECK-REPORT.md`](CHECK-REPORT.md) has the format and lists the commands,
-  which make every mechanical check of [the inventory](#the-inventory). They are
-  in the source of the binary after 0.8.1, which is not released, and the Python
-  scripts that the skills run have no report.
+  which make every mechanical check of [the inventory](#the-inventory). The
+  Python scripts that a skill runs where the tool is not installed have no report.
 - **Verification records.** A record can say which checks its reading did, which
   version of each input it read, who read and when, and which warning it judges
-  (issue #62; the fields are in `docs/VERIFICATION.md`). The tools that write and
-  check these fields are not released, so the records that skills write today
-  have none of them: such a record names no walk and no layer of the proofread
+  (issue #62; the fields are in `docs/VERIFICATION.md`). A record that was
+  written before the plugin had the tools for these fields, or where the tool is
+  not installed, has none of them: such a record names no walk and no layer of the proofread
   skill, its `checked_at` is by default the day it was converted and not the day
   of the reading, and it holds no version of what was read.
 
-A session that builds the package from its source can run the checks with
-`--report`, and `propositions obligations` then gives `passed` where they show it.
+`propositions:prop-status` runs the checks with `--report`, and `propositions
+obligations` then gives `passed` where they show it.
 
 ## When an article is sound
 
@@ -851,32 +849,25 @@ the reason of each, and the reports that did not count.
 
 ### No article is sound yet
 
-Four things keep every article from being sound today, and each has an owner.
+Two things keep every article from being sound today, and each has an owner.
 
 1. **Gaps.** Each entry whose `check` is `gap` is unverified for every unit it
    applies to. Its `owner` is the issue that will supply the check.
-2. **Released checks that do not say what they examined.** The commands that
-   give the report of [`CHECK-REPORT.md`](CHECK-REPORT.md) are not released, and
-   no mechanical entry can pass until the skills run them. Issue #68.
-3. **Records that do not say what they cover.** No entry that lists methods
-   can pass until they do. The format has the fields, and a field for the
-   judgment of a warning under `judge` (issue #62), but the tools that write and
-   check them are not released.
-4. **No second reading.** No tool writes `cross_model` records, so every entry
+2. **No second reading.** No tool writes `cross_model` records, so every entry
    that needs one is unverified. Issue #21.
 
-The command that turns what the checks report into outcomes (issue #71) is not
-released either.
-
-Two checks cannot settle their entry for some articles, whatever the article
+Three checks cannot settle their entry for some articles, whatever the article
 is like, and the entry then stays unverified. The check on the profile does not
 run when the ledger has no `_meta.json`; `propositions:prop-onboard`
 writes one. The rules R7, R11 and R12 do not run under a schema version below
-1.2. A reading cannot settle one either: that of contradictions, for a proposition
+1.2. The two rules of the code pass have nothing to compare when there is no analysis code or no
+document that names a code symbol. A reading cannot settle one either: that of contradictions, for a proposition
 that shares no object, no citation and no artifact with another one.
 
 On a manuscript that has no analysis code the audit's code pass runs on an
-empty directory, so that it has a result there too. The pass knows a code
+empty directory. With documents that name no code symbol it then has nothing to
+compare, and its two entries stay unverified; a name that a document gives in
+backticks is reported as missing from the code. The pass knows a code
 symbol by its form: a name alone in backticks, with an underscore or a capital
 letter after the first character. A clean result does not say that the
 documents refer to no code. The pass reads only `.py` files: for a manuscript

@@ -279,7 +279,7 @@ The rule covers no other comment. A comment at the end of a line of text, and a 
 ---
 ### Requirement: The Swift command and the coverage script answer alike
 
-The coverage check is written twice until the skills call a published binary: in `plugins/propositions/scripts/check-extraction-coverage.py`, which they run now, and in `propositions validate coverage` of the Swift package. For the same files and the same `--tex`, `--lines`, `--jsonl`, `--main` and `--format` the two SHALL print the same bytes on standard output and on standard error, and exit with the same code. A test SHALL run both on the same cases, listed and generated, and compare them, and SHALL compare the two normalizations character by character, with the place in the source of each. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
+The coverage check is written twice: in `plugins/propositions/scripts/check-extraction-coverage.py`, which the skills run as a gate, and in `propositions validate coverage` of the Swift package, which `propositions:prop-status` runs for its report. For the same files and the same `--tex`, `--lines`, `--jsonl`, `--main` and `--format` the two SHALL print the same bytes on standard output and on standard error, and exit with the same code. A test SHALL run both on the same cases, listed and generated, and compare them, and SHALL compare the two normalizations character by character, with the place in the source of each. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
 
 These are the differences, and the list is closed:
 
@@ -313,6 +313,48 @@ These are the differences, and the list is closed:
 - **GIVEN** a ledger whose line 1 is `{oops`, one whose line 1 holds `NaN`, and a manuscript file with the byte `0xe9` alone
 - **WHEN** the Swift command runs on each
 - **THEN** it says `error: main.jsonl line 1: invalid JSON`, `error: nan.jsonl line 1: invalid JSON` and `error: cannot read latin.tex: 'utf-8' codec can't decode byte 0xe9 in position 1: invalid continuation byte`, prints nothing on standard output, and exits with 2
+
+
+<!-- @trace
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
+code:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
+-->
 
 ---
 ### Requirement: The coverage check reports what it checked

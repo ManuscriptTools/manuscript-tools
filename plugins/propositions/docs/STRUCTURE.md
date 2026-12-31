@@ -569,8 +569,9 @@ paragraph plan does that.
 `propositions validate structure` makes the same checks with the same options,
 prints the same and exits with the same codes; the differences are a closed
 list in the specification `article-structure`. It needs `--vocabulary` when a
-`move` or `type` is present. It is in the source of the next binary, which is
-not released, so the skills still run the Python script.
+`move` or `type` is present. `/propositions:prop-validate` runs it,
+and the Python script where the tool is not installed; the other skills still run
+the script as their gate.
 
 ```bash
 propositions validate structure --jsonl manuscript/propositions/main.jsonl \

@@ -42,7 +42,7 @@ another skill. In that file "the skill" is this skill.
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 SCRIPTS="$PLUGIN_ROOT/scripts"
-STAGE=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STAGE=$STAGE"
+STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STATE_DIR=$STATE_DIR"
 ```
 
 Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin
@@ -93,7 +93,7 @@ CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
 ```
 
 The outline's commands make their own stage directory and set their own variables in each call;
-they are not the `STAGE` of this skill's lines above.
+their `STAGE` is not the `STATE_DIR` of this skill's lines above.
 
 There is an outline when the listing of "Resolve paths" (the command that finds `OUTDIR`) prints an
 `outline file` line. When it prints none, the manuscript has no outline: say so, and leave this
@@ -111,6 +111,49 @@ say. This skill runs no step and writes no file to the repository: item 1 gives 
 and item 8 names no file. For item 9, name the three steps that `propositions:prop-all` runs only
 on request, `propositions:prop-proofread`, `propositions:prop-audit` and `propositions:prop-clarify`:
 none of them has run here.
+
+## Is the article sound
+
+In state `ready`, or when the author asks whether the article is sound, say what the obligations table
+(`docs/OBLIGATIONS.md`) gives. Read "Computing the outcomes" of
+`${CLAUDE_PLUGIN_ROOT}/docs/OBLIGATIONS.md` first; when it cannot be read, leave this part out and say
+so. It needs the plugin's tool: after exit 3 (`NOT RUN`) say that this was not computed, and why.
+
+Run each check with `--report` into the stage directory, then the command, all from the root of the
+repository, with `LEDGER` and `MAIN` as they are written from there:
+
+```bash
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+REPORTS="$STATE_DIR/reports"; mkdir -p "$REPORTS"
+"${CLI[@]}" validate ledger --jsonl="$LEDGER/main.jsonl" --meta="$LEDGER/_meta.json" --tex="$MAIN" --report="$REPORTS/ledger.json" > "$REPORTS/ledger.txt"
+```
+
+The others are those of "The runs that are needed" there: `validate structure` with
+`--vocabulary="$PLUGIN_ROOT/catalog/vocabulary.yaml"`, `validate verification` when
+`verification.jsonl` is there, `validate coverage` for each file, `ledger-order`, `cite-order`,
+`placement`, `placeholders`, the three `audit` commands and `revise check`. A check that exits 1 has a
+finding, and its report counts all the same. For `--code-root` and `--manuscript-root` take the
+directories that `/propositions:prop-audit` would take, and ask only when they are not clear; when the
+article has no analysis code, make an empty directory `$STATE_DIR/no-code` and give that to both commands. Then:
+
+```bash
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+REPORTS="$STATE_DIR/reports"
+CODE='<directory of the analysis code>'
+MANUSCRIPT='<directory of the manuscript>'
+"${CLI[@]}" obligations --jsonl="$LEDGER/main.jsonl" --tex="$MAIN" --code-root="$CODE" --manuscript-root="$MANUSCRIPT" \
+  --table="$PLUGIN_ROOT/catalog/obligations.yaml" --report "$REPORTS"/*.json > "$REPORTS/outcomes.txt"; echo "obligations exited $?"
+tail -3 "$REPORTS/outcomes.txt"
+```
+
+Read the whole of `outcomes.txt` for the report; the last lines are its summary. Report whether the article is sound, the number of outcomes of each kind, every entry that **failed**
+with its units, the reports that did not count with the reason, and the entries that are **unverified**
+in four groups: no check exists yet (with the issue the entry names), a reading or a record is missing,
+a warning that nobody has judged, and every other reason, as the command prints it. Do not call an article sound in other words than the command does,
+and say that no article is sound yet while the table has entries without a check. Exit 2 means that
+nothing was computed: show what was printed.
 
 ## The next skill
 

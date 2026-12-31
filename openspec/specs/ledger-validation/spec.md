@@ -8,7 +8,7 @@
 
 ### Requirement: The Swift ledger validator and the Python one answer alike
 
-The ledger validator is written twice until the skills call the published binary: in `plugins/propositions/scripts/validate-propositions.py`, which the skills run, and as `propositions validate ledger`. The command SHALL take the options `--jsonl`, `--json`, `--meta`, `--tex` and `--strict` and the subcommand `view-ordinal <path> [--uuid <id>]`. For the same files and arguments the two SHALL print the same bytes on standard output and on standard error and exit with the same code: 0 when there is no error, 1 when there is one or, with `--strict`, a warning, and 2 when the check could not be done. Neither SHALL write the ledger, its metadata or the manuscript. A test SHALL run both on the fixtures, on a table of cases that reaches every rule and on generated ledgers, and compare them. A bug fixed in one is fixed in the other in the same change; what is new goes into the Swift command only.
+The ledger validator is written twice: as `propositions validate ledger`, which `propositions:prop-validate` runs, and in `plugins/propositions/scripts/validate-propositions.py`, which it runs where the tool is not installed, which the other skills run as a gate and which other scripts load. The command SHALL take the options `--jsonl`, `--json`, `--meta`, `--tex` and `--strict` and the subcommand `view-ordinal <path> [--uuid <id>]`. For the same files and arguments the two SHALL print the same bytes on standard output and on standard error and exit with the same code: 0 when there is no error, 1 when there is one or, with `--strict`, a warning, and 2 when the check could not be done. Neither SHALL write the ledger, its metadata or the manuscript. A test SHALL run both on the fixtures, on a table of cases that reaches every rule and on generated ledgers, and compare them. A bug fixed in one is fixed in the other in the same change; what is new goes into the Swift command only.
 
 These are the differences, and the list is closed:
 
@@ -69,6 +69,48 @@ These are the differences, and the list is closed:
 - **GIVEN** a directory with `manuscript/main.tex`, `manuscript/propositions/main.jsonl` and `manuscript/propositions/_meta.json`
 - **WHEN** the Swift command runs there without options
 - **THEN** it checks these three files
+
+
+<!-- @trace
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
+code:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
+-->
 
 ---
 ### Requirement: The ledger validator reports what each rule looked at

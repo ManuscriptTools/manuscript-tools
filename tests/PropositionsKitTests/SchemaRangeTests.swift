@@ -29,9 +29,9 @@ struct SchemaRangeTests {
         return String(text[found])
     }
 
-    @Test func `The table has a row for each schema version, v1.8 and v1.9 included`() throws {
+    @Test func `The table has a row for each schema version, v1.8 to v1.10 included`() throws {
         let rows = try Self.compatibilityRows()
-        #expect(rows.map { $0.first ?? "" } == ["v1.0 / v1.1", "v1.2 / v1.3", "v1.4", "v1.5", "v1.6", "v1.7", "v1.8", "v1.9"],
+        #expect(rows.map { $0.first ?? "" } == ["v1.0 / v1.1", "v1.2 / v1.3", "v1.4", "v1.5", "v1.6", "v1.7", "v1.8", "v1.9", "v1.10"],
                 "\(rows.map { $0.first ?? "" })")
         let v18 = try #require(rows.first { $0.first == "v1.8" }?.last)
         #expect(FlowPlugin.missing([

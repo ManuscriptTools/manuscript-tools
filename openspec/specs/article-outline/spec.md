@@ -2035,6 +2035,8 @@ Every word taken from a record SHALL stand in a fenced block whose fence is long
 
 Without `--out` the page is printed. With it, the page is written and the counts are printed, with `ok outline written to <file>` last. `--out` SHALL name a `.md` file outside `<directory>`; a file that is there and was not made by this command is not replaced. The command exits with 0, or with 2 when a file cannot be read or written, a line is not a JSON object, or an argument is wrong.
 
+Where the plugin's tool is used, the derive, draft and approve actions SHALL give the author this page, written under the stage directory, in place of the records in the reply: the reply holds the counts, the path of the page and the findings of the premise check, each with its section. Without the tool, when the command does not print its last line, or when the author asks for it, the records are shown in the reply.
+
 #### Scenario: The author reads the page and not the reply
 
 - **WHEN** an outline is to be approved
@@ -2057,6 +2059,48 @@ Without `--out` the page is printed. With it, the page is written and the counts
 - **GIVEN** a section whose `says` holds four backticks, a line that begins with `#` and the character U+202E
 - **WHEN** `outline show` runs
 - **THEN** its block has a fence of five backticks, and the character is written `U+202E`
+
+
+<!-- @trace
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
+code:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
+-->
 
 ---
 ### Requirement: A command puts the sections in a given order

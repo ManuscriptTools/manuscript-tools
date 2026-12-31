@@ -463,7 +463,7 @@ tests:
 ---
 ### Requirement: The Swift command and the Python validator answer alike
 
-The checks S1 to S9 are written twice until the plugin calls a published binary that has them: in `plugins/propositions/scripts/validate-structure.py`, which the skills run and other scripts load, and in the command `propositions validate structure` of the Swift package. The command SHALL take the options `--jsonl`, `--structure`, `--discourse`, `--vocabulary`, `--partial` and `--format text|json` with the meaning they have in the Python, and for the same files the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases and compare them. The Python validator takes no new feature; a bug fixed in one is fixed in the other in the same change.
+The checks S1 to S9 are written twice: in the command `propositions validate structure` of the Swift package, which `propositions:prop-validate` runs, and in `plugins/propositions/scripts/validate-structure.py`, which it runs where the tool is not installed, which the other skills run as a gate and which other scripts load. The command SHALL take the options `--jsonl`, `--structure`, `--discourse`, `--vocabulary`, `--partial` and `--format text|json` with the meaning they have in the Python, and for the same files the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases and compare them. The Python validator takes no new feature; a bug fixed in one is fixed in the other in the same change.
 
 These are the differences, and the list is closed:
 
@@ -497,6 +497,48 @@ These are the differences, and the list is closed:
 - **GIVEN** a `structure.json` with the lines `{`, ` "a": 1`, and ` "b": 2}`
 - **WHEN** the Swift command runs on it
 - **THEN** it prints nothing on standard output, says `error: structure.json: invalid JSON at line 3` on standard error, and exits with 2
+
+
+<!-- @trace
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
+code:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
+-->
 
 ---
 ### Requirement: The report names what each structure rule examined
