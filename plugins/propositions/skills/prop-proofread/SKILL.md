@@ -285,6 +285,15 @@ with no trace.
 
 ## Procedure
 
+The converter of the walk (Step 3) and the groups of the reading of contradictions are commands of the
+plugin's tool. Every Bash call that uses one begins with these two lines; the commands that
+`docs/VERIFICATION.md` and `docs/READINGS.md` write as `propositions …` are run as `"${CLI[@]}" …`:
+
+```bash
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+```
+
 ### Step 0: Prerequisite — mechanical gate, then pick the mode
 
 ```
@@ -325,6 +334,16 @@ break, and each run of white space in it, line breaks included, becomes one spac
 the ends. Only then count the 80 characters. A line break left in the text would cut the line in
 two: the first half has no closing quote, and the second half can read as a checklist line of its
 own. The converter to verification records reads the text in the same way before it compares.
+
+Put a note on one line at the top of the checklist, so that its records can say what was read: the
+walk (`derivation` for Mode A, `empirical` for Mode B, `ledger` for the second walk of an empirical
+section), today's date, the model that reads, and the SHA-256 (`shasum -a 256`) of the ledger and of each file of the
+manuscript as they are now, each path written from the checklist's directory.
+"proofread" of `docs/VERIFICATION.md` has the form:
+
+```markdown
+<!-- proofread-record: {"reading": "derivation", "read_at": "<date>", "reader": {"model": "<model>"}, "ledger_sha256": "<digest>", "inputs": [{"kind": "manuscript", "ref": "../manuscript/main.tex", "sha256": "<digest>"}]} -->
+```
 
 Add a git-blame hyperlink per line for the audit trail.
 
@@ -543,8 +562,7 @@ it is not told, the task message, which status each answer gives, and how a seco
 Follow "How every reading runs" and the section of the reading; `docs/VERIFICATION.md` beside it has
 the format of a record. Steps 0 to 4 above are the walk's.
 
-The reading of contradictions starts from the groups that the plugin's tool lists; `READINGS.md` says
-how. Where the tool is not installed (the launcher exits 3), say that this reading was not made, and make
+The reading of contradictions starts from the groups that the plugin's tool lists, `"${CLI[@]}" comparison-groups`, after the two lines at the start of "Procedure"; `READINGS.md` says how. Where the tool is not installed (the launcher exits 3), say that this reading was not made, and make
 no groups by hand. The other three need no tool.
 
 The judgment is the reader's, a fresh agent for each reading, which opens only the files that its task

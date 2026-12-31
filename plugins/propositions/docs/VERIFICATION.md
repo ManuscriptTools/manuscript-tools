@@ -449,9 +449,8 @@ and unless the note lists it the command names it on standard error, because
 nothing shows that it is as it was read. The files in the note's `inputs` are
 recorded for every proposition, so the note cannot state the version of an
 artifact that belongs to one of them only. A line marked `[-]` was not read: its
-record has no `inputs`, and its `covers` says only which walk left it out. The proofread skill does
-not write the note yet: it writes what it writes today until the plugin pins a
-binary with this command.
+record has no `inputs`, and its `covers` says only which walk left it out. The proofread skill
+writes the note when it makes the checklist.
 
 ### Other methods
 

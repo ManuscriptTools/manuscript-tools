@@ -81,7 +81,7 @@ struct FetchHookTests {
     /// no lock file; `lockMode` is its permission.
     func run(script name: String = "fetch-cli.sh", arguments: [String] = [], dataName: String? = "propositions-test",
              lock: String? = goodLock, lockMode: Int = 0o644, signer: String = team, existing: Existing? = nil,
-             binIsLink: Bool = false, environment extra: [String: String] = [:]) throws -> Outcome {
+             binIsLink: Bool = false, partial: [String: TimeInterval] = [:], environment extra: [String: String] = [:]) throws -> Outcome {
         let fm = FileManager.default
         let box = fm.temporaryDirectory.appendingPathComponent("hook-test-\(UUID().uuidString)")
         let tools = box.appendingPathComponent("tools")
@@ -135,6 +135,12 @@ struct FetchHookTests {
             try fm.createDirectory(at: data, withIntermediateDirectories: true)
             if binIsLink { try fm.createSymbolicLink(at: bin, withDestinationURL: elsewhere) }
             if existing != nil { try fm.createDirectory(at: bin, withIntermediateDirectories: true) }
+            for (name, age) in partial {
+                try fm.createDirectory(at: bin, withIntermediateDirectories: true)
+                let url = bin.appendingPathComponent(name)
+                try Data("part".utf8).write(to: url)
+                try fm.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -age)], ofItemAtPath: url.path)
+            }
             switch existing {
             case .file(let content, let mode):
                 try content.write(to: pinned, atomically: true, encoding: .utf8)
@@ -172,6 +178,16 @@ struct FetchHookTests {
 
     static func lines(_ text: String) -> [String] { text.split(separator: "\n").map(String.init) }
 
+    /// What Claude is told by a hook that runs in the background: the `additionalContext` of its one line of
+    /// JSON. Any other text of such a hook reaches nobody.
+    static func told(_ output: String) throws -> String {
+        try #require(lines(output).count == 1, "\(output)")
+        let object = try #require(try JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: [String: String]])
+        let hook = try #require(object["hookSpecificOutput"])
+        #expect(hook["hookEventName"] == "SessionStart")
+        return try #require(hook["additionalContext"])
+    }
+
     // MARK: fetch-cli.sh
 
     // spec-example: citation-order / the hook installs the binary that has the pinned hash and team
@@ -180,7 +196,7 @@ struct FetchHookTests {
         let outcome = try run(lock: Self.lock(team: lockTeam), signer: lockTeam)
         #expect(outcome.exitCode == 0)
         #expect(outcome.binary == .file(content: Self.payload, executable: true))
-        #expect(Self.lines(outcome.output) == ["propositions: installed the command-line tool v9.9.9"])
+        #expect(try Self.told(outcome.output) == "propositions: installed the command-line tool v9.9.9")
         #expect(outcome.others.isEmpty)
         // One download, and every argument curl got: -q first, redirects followed, HTTPS only, the
         // limits, the output in the data directory's bin, the release's address. Nothing else.
@@ -192,6 +208,15 @@ struct FetchHookTests {
         #expect(outcome.calls.contains("codesign 4 --verify --strict"))
     }
 
+    // spectra-scenario: citation-order / A slow download delays no session
+    @Test func `The hook runs in the background`() throws {
+        let url = repositoryRoot.appendingPathComponent("plugins/propositions/hooks/hooks.json")
+        let object = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: [String: [[String: Any]]]])
+        let hooks = try #require(object["hooks"]?["SessionStart"]?.first?["hooks"] as? [[String: Any]])
+        try #require(hooks.count == 1)
+        #expect(hooks[0]["async"] as? Bool == true && (hooks[0]["command"] as? String)?.hasSuffix("/hooks/fetch-cli.sh") == true)
+    }
+
     // spec-example: citation-order / the hook is silent when the pinned binary is already there
     @Test func `Does nothing and prints nothing when the pinned binary is already there`() throws {
         let outcome = try run(existing: .file(Self.payload, mode: 0o755))
@@ -200,6 +225,13 @@ struct FetchHookTests {
         #expect(outcome.calls.isEmpty)
         #expect(outcome.binary == .file(content: Self.payload, executable: true))
         #expect(outcome.others.isEmpty)
+    }
+
+    // spec-example: citation-order / partial files of earlier downloads
+    @Test func `The partial file of a download that was killed goes, that of a running one stays`() throws {
+        let outcome = try run(partial: [".fetch.old123": 7200, ".fetch.new123": 300, "propositions-other": 7200])
+        #expect(outcome.binary == .file(content: Self.payload, executable: true))
+        #expect(outcome.others == ["bin/.fetch.new123", "bin/propositions-other"])
     }
 
     // spec-example: citation-order / the hook replaces what is not the pinned binary
@@ -220,7 +252,7 @@ struct FetchHookTests {
                               environment: ["STUB_CURL_FAIL": "1"])
         #expect(outcome.exitCode == 0)
         #expect(outcome.binary == .file(content: Self.payload, executable: true))
-        #expect(outcome.output.contains("could not download"))
+        #expect(try Self.told(outcome.output).contains("could not download"))
         #expect(outcome.others.isEmpty)
     }
 
@@ -238,8 +270,7 @@ struct FetchHookTests {
         let outcome = try run(signer: signer, existing: .file("cut off", mode: 0o755), environment: environment)
         #expect(outcome.exitCode == 0)
         #expect(outcome.binary == .nothing)
-        #expect(Self.lines(outcome.output).count == 1)
-        #expect(outcome.output.contains(message))
+        #expect(try Self.told(outcome.output).contains(message))
         #expect(outcome.others.isEmpty)
     }
 
@@ -273,7 +304,7 @@ struct FetchHookTests {
         let outcome = try run(binIsLink: true)
         #expect(outcome.exitCode == 0)
         #expect(Self.lines(outcome.output).count == 1)
-        #expect(outcome.output.contains("is a link"))
+        #expect(try Self.told(outcome.output).contains("is a link"))
         #expect(outcome.calls.isEmpty)
         #expect(outcome.others.isEmpty)
     }
@@ -282,7 +313,7 @@ struct FetchHookTests {
         let outcome = try run(existing: .directory)
         #expect(outcome.exitCode == 0)
         #expect(Self.lines(outcome.output).count == 1)
-        #expect(outcome.output.contains("cannot remove"))
+        #expect(try Self.told(outcome.output).contains("cannot remove"))
         #expect(outcome.calls.isEmpty)
         #expect(outcome.others == ["bin/propositions-\(Self.hash)/inside"])
     }
@@ -313,7 +344,7 @@ struct FetchHookTests {
         let outcome = try run(lock: lock, lockMode: mode)
         #expect(outcome.exitCode == 0)
         #expect(Self.lines(outcome.output).count == 1)
-        #expect(outcome.output.contains("no usable \(part)"))
+        #expect(try Self.told(outcome.output).contains("no usable \(part)"))
         #expect(outcome.calls.isEmpty)
         #expect(outcome.binary == .nothing)
         #expect(outcome.others.isEmpty)

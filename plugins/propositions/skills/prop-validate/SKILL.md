@@ -313,7 +313,7 @@ directory, add `--article="$LEDGER/article.json"` to the last: the author can ha
 |---|---|---|---|
 | `overlap`: two live propositions take the same words of the manuscript | none does; list its warnings, which name texts it could not compare | list each pair: one of the two is extracted again (`/propositions:prop-extract`) | **not checked** |
 | `placement`: a hypothesis opened in a discussion, an interpretation in a method section | list the warnings, or that there is none; the author judges each | incomplete: list what was not checked, and say so. In a ledger with the `default` profile the method sections have to be read (the reading "A method section that interprets" of `/propositions:prop-proofread`) | **not checked** |
-| `placeholders`: `{PENDING: …}` still in the manuscript | none is left | list each with its file and line; before a submission this is a finding, in a draft it is the list of what is still to write | **not checked** |
+| `placeholders`: `{PENDING: …}` still in the manuscript | none is left | list each with its file and line; before a submission this is a finding, in a draft it is the list of what is still to write. A line `not read:` names a file that was not looked at: list it too, and say that the check is incomplete | **not checked** |
 | `single-sentence-paragraphs`: body paragraphs of one sentence | list them, or that there is none or that the author turned the check off; this is no failure, and `/propositions:prop-fix` joins the ones the author names | — | **not checked** |
 
 ## The report

@@ -1451,8 +1451,7 @@ call, and the guard has to hold then too. No `ok outline directory`: do not read
   <kind>}`, and `discharges`, a list of commitment ids (`docs/OUTLINE.md`, "Planned
   commitments"). An id is lower-case letters, digits and hyphens, as the structure sidecars
   write it (`c-q-spacing`); choose one that no record opens yet. A commitment is opened by one
-  record, except that paragraphs in different options of one group can each open it (command 0.8.1
-  does not know the groups and reports the second); a discharge names a commitment that the same record or a record on an earlier line
+  record, except that paragraphs in different options of one group can each open it; a discharge names a commitment that the same record or a record on an earlier line
   opens; a record of the abstract opens none. Do not plan a commitment the author did not ask
   for: derive writes neither key, and an outline with neither key on any record is not compared
   with the text. A record that is given `dropped` loses both keys: ask the author first which

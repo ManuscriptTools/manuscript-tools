@@ -16,7 +16,7 @@
 # session: it gives up after ten minutes, or when less than 1 kB arrives in each second of a
 # minute. Until it is done, run-cli.sh says that the tool is not installed.
 #
-# The hook always exits 0 and prints at most one line: a session never fails because of it.
+# The hook always exits 0 and prints at most one line of JSON: a session never fails because of it.
 set -u
 
 HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
@@ -32,7 +32,10 @@ case "$(basename "$DATA")" in propositions|propositions-*) ;; *) exit 0 ;; esac
 [ "$(uname -s)" = "Darwin" ] || exit 0         # the release is a macOS binary
 
 # The lock is exactly three lines: version=, sha256=, team=, in that order.
-unusable() { echo "propositions: cli.lock has no usable $1; the command-line tool was not fetched"; exit 0; }
+# A hook that runs in the background reaches Claude only as JSON; its plain text goes nowhere. No
+# message here holds a character that JSON escapes.
+say() { printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$1"; }
+unusable() { say "propositions: cli.lock has no usable $1; the command-line tool was not fetched"; exit 0; }
 L1=""; L2=""; L3=""; L4=""; MORE=""
 # A file that cannot be opened, or that holds a NUL byte (which read would drop), is unusable.
 [ -f "$LOCK" ] && LC_ALL=C tr -d '\000' 2>/dev/null < "$LOCK" | cmp -s - "$LOCK" 2>/dev/null \
@@ -52,39 +55,41 @@ BIN_DIR="$DATA/bin"
 BIN="$BIN_DIR/propositions-$WANT"
 sum() { shasum -a 256 "$1" 2>/dev/null | cut -d' ' -f1; }
 
-[ ! -L "$BIN_DIR" ] || { echo "propositions: the directory for the command-line tool is a link; it was not fetched"; exit 0; }
+[ ! -L "$BIN_DIR" ] || { say "propositions: the directory for the command-line tool is a link; it was not fetched"; exit 0; }
 
 # Already the pinned binary, and it can be run: nothing to do, and nothing to print.
 if [ -f "$BIN" ] && [ ! -L "$BIN" ] && [ -x "$BIN" ] && [ "$(sum "$BIN")" = "$WANT" ]; then exit 0; fi
 
 # Anything else at that path is not the pinned binary (a cut-off or altered file): remove it first.
 if [ -e "$BIN" ] || [ -L "$BIN" ]; then
-  rm -f "$BIN" 2>/dev/null || { echo "propositions: cannot remove what is in the place of the command-line tool; the skills will not run it"; exit 0; }
+  rm -f "$BIN" 2>/dev/null || { say "propositions: cannot remove what is in the place of the command-line tool; the skills will not run it"; exit 0; }
 fi
 
-mkdir -p "$BIN_DIR" 2>/dev/null || { echo "propositions: cannot make the directory for the command-line tool; it was not fetched"; exit 0; }
-TMP="$(mktemp "$BIN_DIR/.fetch.XXXXXX" 2>/dev/null)" || { echo "propositions: cannot write the command-line tool; it was not fetched"; exit 0; }
+mkdir -p "$BIN_DIR" 2>/dev/null || { say "propositions: cannot make the directory for the command-line tool; it was not fetched"; exit 0; }
+# What a download left that was killed before it could clean up. A running one is at most ten minutes old.
+find "$BIN_DIR" -maxdepth 1 -type f -name '.fetch.*' -mmin +60 -delete 2>/dev/null
+TMP="$(mktemp "$BIN_DIR/.fetch.XXXXXX" 2>/dev/null)" || { say "propositions: cannot write the command-line tool; it was not fetched"; exit 0; }
 trap 'rm -f "$TMP" 2>/dev/null' EXIT
 
 URL="https://github.com/$REPO/releases/download/propositions-cli-v$VERSION/propositions"
 if ! curl -q -fsL --proto '=https' --connect-timeout 5 --speed-limit 1000 --speed-time 60 --max-time 600 --max-filesize 52428800 -o "$TMP" "$URL" 2>/dev/null; then
-  echo "propositions: could not download the command-line tool v$VERSION; the checks that need it are reported as not run"
+  say "propositions: could not download the command-line tool v$VERSION; the checks that need it are reported as not run"
   exit 0
 fi
 if [ "$(sum "$TMP")" != "$WANT" ]; then
-  echo "propositions: the downloaded command-line tool does not have the pinned SHA-256; it was not installed"
+  say "propositions: the downloaded command-line tool does not have the pinned SHA-256; it was not installed"
   exit 0
 fi
 # Apple's Developer ID requirement, for the pinned team.
 REQUIREMENT="anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"$TEAM\""
 if ! codesign --verify --strict -R="$REQUIREMENT" "$TMP" 2>/dev/null; then
-  echo "propositions: the downloaded command-line tool has no valid Developer ID signature of the pinned team; it was not installed"
+  say "propositions: the downloaded command-line tool has no valid Developer ID signature of the pinned team; it was not installed"
   exit 0
 fi
 if chmod 755 "$TMP" 2>/dev/null && mv -f "$TMP" "$BIN" 2>/dev/null; then
   trap - EXIT
-  echo "propositions: installed the command-line tool v$VERSION"
+  say "propositions: installed the command-line tool v$VERSION"
 else
-  echo "propositions: could not install the command-line tool"
+  say "propositions: could not install the command-line tool"
 fi
 exit 0

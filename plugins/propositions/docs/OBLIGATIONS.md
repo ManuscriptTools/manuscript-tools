@@ -63,7 +63,7 @@ warnings when it can tell them from the rest:
   run its validator first, and judge them again when it reports S1.
 - A roadmap and a promissory note: the forward citations of a sentence that opens
   a `plan` or an `announcement`, when the command is given the discourse sidecar
-  (`--discourse`), which no skill passes yet.
+  (`--discourse`), as `propositions:prop-validate` and `propositions:prop-status` do.
 
 Without a section list that can be read, the command does not know the abstract,
 and a forward citation made there is a warning like any other. The one exception
@@ -397,18 +397,18 @@ findings, or leaves records, about units under an id of its own.
 
 | Ids | Reported by | Defined in |
 |---|---|---|
-| `ledger:R1`, `R1.5`, `R2`, `R3`, `R4`, `R7` to `R13` | `validate-propositions.py`; `propositions validate ledger` makes the same checks, in the source of the next binary | The copy of `SCHEMA.md` pinned next to each ledger |
+| `ledger:R1`, `R1.5`, `R2`, `R3`, `R4`, `R7` to `R13` | `validate-propositions.py`; `propositions validate ledger` makes the same checks | The copy of `SCHEMA.md` pinned next to each ledger |
 | `ledger:profile` | `validate-propositions.py`, its check that a profile declared in `_meta.json` is one it accepts under the ledger's schema version. It reports nothing for a ledger that declares none | The same |
-| `structure:S1` to `S9` | `validate-structure.py`; `propositions validate structure` makes the same checks, in the source of the next binary | `docs/STRUCTURE.md` |
-| `records:V1` to `V6` | `validate-verification.py`; `propositions validate verification` makes the same checks, in the source of the next binary | `docs/VERIFICATION.md` |
+| `structure:S1` to `S9` | `validate-structure.py`; `propositions validate structure` makes the same checks | `docs/STRUCTURE.md` |
+| `records:V1` to `V6` | `validate-verification.py`; `propositions validate verification` makes the same checks | `docs/VERIFICATION.md` |
 | `records:not-refuted` | `propositions validate verification`, a command of the Swift package at the root of the repository, which reports each proposition on which the verdict of some method, by some reading, is `refuted` or `partial`. Where the plugin's tool is not installed the check does not run, and the entry is unverified | `docs/VERIFICATION.md`, "Which verdict counts" |
-| `coverage:text` | `check-extraction-coverage.py`; `propositions validate coverage` makes the same check, in the source of the next binary | The extract skill |
+| `coverage:text` | `check-extraction-coverage.py`; `propositions validate coverage` makes the same check | The extract skill |
 | `order:ledger` | The dry run of `propositions ledger-order` | The batched path of the annotate skill (`propositions:prop-annotate`) |
 | `ledger:replaced-by` | `propositions revise check`, a command of the Swift package at the root of the repository, which reports each `retired.replaced_by` (schema v1.8) that does not name a live proposition, of the ledger or, for an item `{"ledger", "id"}` (v1.9), of the ledger it names | `docs/SCHEMA.md`, `retired` |
 | `order:cites` | `propositions cite-order`, a command of the Swift package at the root of the repository, which warns about each citation of a proposition that comes later, except those it lists apart (see [An entry](#an-entry)). A plugin session fetches the binary on macOS; where the pinned binary is not there the check does not run, and the entry is unverified | The spec `citation-order` |
 | `placement:hypothesis`, `placement:interpretation` | `propositions placement`, a command of the Swift package at the root of the repository, which reports a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`. Where the plugin's tool is not installed the check does not run, and the entry is unverified. In a ledger with the default profile no claim type says that a sentence interprets a result: the command lists the propositions of method sections as not checked, and an entry of their own names the reading `proofread:interpretation` | The spec `section-placement` |
 | `placeholder:left` | `propositions placeholders`, a command of the Swift package at the root of the repository, which lists each `{PENDING: …}` in the files of the manuscript's input tree; a command that names a file it does not read makes the check incomplete. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `placeholders` |
-| `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`, in that order; `propositions audit code` makes the check of the last, in the source of the next binary. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
+| `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`, in that order; `propositions audit code` makes the check of the last. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
 | `proofread:L1` to `L5`, `proofread:E1` to `E10` | The per-proposition walk of the proofread skill | The proofread skill |
 | `proofread:contradiction` | The reading of contradictions of the proofread skill, which leaves a verification record for each proposition, as the four below do. It starts from the groups that `propositions comparison-groups` lists, a command of the plugin's tool; where that is not installed the reading is not made, and the entry is unverified | [`READINGS.md`](READINGS.md) |
 | `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` | The other readings of the proofread skill: the sidecars against the text, the manuscript's own data in a ledger of either profile, and a method section in a ledger with the default profile | The same |
@@ -581,8 +581,8 @@ Seven points are fixed here. A change of the rules has to keep them.
    from `passed`.
 6. A `supported` record counts only for the checks that its reading
    performed.
-7. With the released tools no outcome is `passed`.
-   [Why nothing passes yet](#why-nothing-passes-yet) gives the reason.
+7. A run of a Python script, and a record without the fields that say what was read, let
+   no outcome be `passed`. [What lets an entry pass](#what-lets-an-entry-pass) gives the reason.
 
 ### What the table decides by itself
 
@@ -771,11 +771,10 @@ So is a proposition that is in no group, or that has a field the groups are form
 from and that cannot be read: nothing says what it was compared with. One that
 asserts nothing needs no comparison.
 
-### Why nothing passes yet
+### What lets an entry pass
 
 An entry is settled in a unit's favour only by a check that examined the unit
-(point 2), or by readings that say what they covered and read (point 6). No
-released tool shows either.
+(point 2), or by readings that say what they covered and read (point 6).
 
 - **Mechanical checks.** What a check prints names a unit that has a finding or
   that it sets aside, and not the units it examined. A line that says a
@@ -857,15 +856,18 @@ Two things keep every article from being sound today, and each has an owner.
 2. **No second reading.** No tool writes `cross_model` records, so every entry
    that needs one is unverified. Issue #21.
 
-Two checks cannot settle their entry for some articles, whatever the article
+Three checks cannot settle their entry for some articles, whatever the article
 is like, and the entry then stays unverified. The check on the profile does not
 run when the ledger has no `_meta.json`; `propositions:prop-onboard`
 writes one. The rules R7, R11 and R12 do not run under a schema version below
-1.2. A reading cannot settle one either: that of contradictions, for a proposition
+1.2. The two rules of the code pass have nothing to compare when there is no analysis code or no
+document that names a code symbol. A reading cannot settle one either: that of contradictions, for a proposition
 that shares no object, no citation and no artifact with another one.
 
 On a manuscript that has no analysis code the audit's code pass runs on an
-empty directory, so that it has a result there too. The pass knows a code
+empty directory. With documents that name no code symbol it then has nothing to
+compare, and its two entries stay unverified; a name that a document gives in
+backticks is reported as missing from the code. The pass knows a code
 symbol by its form: a name alone in backticks, with an underscore or a capital
 letter after the first character. A clean result does not say that the
 documents refer to no code. The pass reads only `.py` files: for a manuscript

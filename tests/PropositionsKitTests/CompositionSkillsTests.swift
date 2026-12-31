@@ -301,6 +301,18 @@ struct StatusSkillTests {
         #expect(!row.contains("不寫任何檔案") && row.contains("不寫入 repository"), "CLAUDE.md: \(row)")
     }
 
+    // spectra-scenario: article-analysis / A ready article is not sound yet
+    @Test func `It says whether the article is sound from what the command prints`() throws {
+        let section = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-status"), from: "\n## Is the article sound\n", to: "\n## "))
+        #expect(section.contains(#""${CLI[@]}" validate ledger --jsonl="$LEDGER/main.jsonl" --meta="$LEDGER/_meta.json" --tex="$MAIN" --report="#))
+        #expect(section.contains(#""${CLI[@]}" obligations --jsonl="$LEDGER/main.jsonl" --tex="$MAIN""#))
+        #expect(section.contains("after exit 3 (`NOT RUN`) say that this was not computed"))
+        #expect(section.contains("Do not call an article sound in other words than the command does"))
+        for kind in ["validate structure", "validate verification", "validate coverage", "ledger-order", "cite-order", "placement", "placeholders", "revise check"] {
+            #expect(section.contains("`\(kind)`"), "\(kind)")
+        }
+    }
+
     /// The section of the outline file that names the skill of status names this one.
     @Test func `The outline actions send status here`() throws {
         let section = try LedgerSkill.section(try OutlineSkill.sharedText(), from: "\n## Pick the action\n", to: "\n## ")

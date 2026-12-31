@@ -283,6 +283,9 @@ struct SyncSkillTests {
         let write = try #require(section.range(of: ##""${CLI[@]}" locations --jsonl="$JSONL" --tex="$TEX" # idempotent"##))
         #expect(dryRun.lowerBound < ask.lowerBound && ask.lowerBound < write.lowerBound)
         #expect(section.contains("Only on explicit confirm"))
+        // Without the tool the script does the same, and only then.
+        #expect(section.contains(#"After exit 3 (`propositions: NOT RUN`, the tool is not installed), run the Python version"#))
+        #expect(section.contains(#"`python3 "$REFRESH" --jsonl "$JSONL" --tex "$TEX" --dry-run`"#))
     }
 
     /// The eight steps keep their labels: other skills cite them by label.

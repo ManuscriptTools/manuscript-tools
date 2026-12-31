@@ -135,7 +135,7 @@ The others are those of "The runs that are needed" there: `validate structure` w
 `placement`, `placeholders`, the three `audit` commands and `revise check`. A check that exits 1 has a
 finding, and its report counts all the same. For `--code-root` and `--manuscript-root` take the
 directories that `/propositions:prop-audit` would take, and ask only when they are not clear; when the
-article has no analysis code, `docs/OBLIGATIONS.md` says what to give. Then:
+article has no analysis code, make an empty directory `$STATE_DIR/no-code` and give that to both commands. Then:
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
@@ -150,8 +150,8 @@ tail -3 "$REPORTS/outcomes.txt"
 
 Report whether the article is sound, the number of outcomes of each kind, every entry that **failed**
 with its units, the reports that did not count with the reason, and the entries that are **unverified**
-in three groups: no check exists yet (with the issue the entry names), a reading or a record is missing,
-and a warning that nobody has judged. Do not call an article sound in other words than the command does,
+in four groups: no check exists yet (with the issue the entry names), a reading or a record is missing,
+a warning that nobody has judged, and every other reason, as the command prints it. Do not call an article sound in other words than the command does,
 and say that no article is sound yet while the table has entries without a check. Exit 2 means that
 nothing was computed: show what was printed.
 

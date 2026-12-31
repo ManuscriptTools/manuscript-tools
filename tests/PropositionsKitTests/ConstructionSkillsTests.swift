@@ -170,6 +170,7 @@ struct AnnotateSkillTests {
             #expect(text.contains(command), "the skill does not run \(command)")
         }
         let flat = LedgerSkill.flat(text)
+        #expect(flat.contains("After exit 3 (`propositions: NOT RUN`, the tool is not installed), run the Python version in this step"))
         // Decision 2-1 (#170): the threshold is exactly 100; "about 100" is checked as absent in FlowSecondReadingTests.
         for sentence in ["of 100 propositions or more", "the instruction to label only the tree.",
                          "It does not draft or change the tree.", "This is the one step here that changes the ledger"] {

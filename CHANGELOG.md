@@ -28,16 +28,20 @@ could be done are as in 0.24.5, except for the points below. Each names what a p
 before it moves its pin.
 
 - **Report format.** The pass lines of R1.5, R2, R3, R9, R11 and R12 of `validate-propositions.py` have other
-  words. A workflow that looks for a whole pass line has to look for `[PASS] R12` and the like, or read `--json`.
+  words. A workflow that looks for a whole pass line has to look for `[PASS] R12` and the like.
 - **`validate-propositions.py --strict`.** A section whose only propositions are retired ones whose text is gone
   is now reported by R1.5 as not covered (#19), so `--strict` fails where it passed. Extract a proposition of the
   section, or run without `--strict`.
 - **Files that were not read before.** The validator and `refresh-prop-locations.py` read an `\input` that stood after a
   commented-out or quoted `\begin{comment}` (#94). A missing file there stops the run with exit code 2, and a file that
   is there can have findings. Correct the `\input`, or the findings, before the pin is moved.
-- **Exit code 2 in place of 1.** Input that cannot be used no longer ends in a traceback with 1: a `_meta.json` or a
-  ledger line that is no JSON object (#72, #182), and in the code pass a file that cannot be read (#225). A workflow
-  that reads 1 as findings has to treat 2 as "not checked".
+- **Exit code 2.** Input that cannot be used no longer ends in a traceback with 1: a `_meta.json` or a
+  ledger line that is no JSON object (#72, #182), and in the code pass a script that cannot be read (#225). A document
+  that the code pass cannot read ends it with 2 as well, where it gave a warning and 0. A workflow that reads 1 as
+  findings has to treat 2 as "not checked".
+- **`run-audit.sh`** takes its R1 and R2 from the command-line tool. A workflow that gives it the tool through
+  `PROPOSITIONS_CLI`, `PROPOSITIONS_PLUGIN_DATA` or the PATH has to fetch `propositions-cli-v0.9.0` first. The citation
+  audit then reads `\bibitem` and the citation commands of apacite (#220), so it can find nothing where it found something.
 - **`refresh-prop-locations.py`** writes other locations for propositions beside a display, a text box, or the same
   text a second time (#156, #157, #158, #159, #248, #250, #252). Run it once with `--dry-run` and look at the
   changes before the ledger is written.
@@ -158,8 +162,7 @@ before it moves its pin.
 - Ledger schema version 1.10: every proposition has a `claim_type`, and an `evidence_class` unless its
   `claim_type` is `connective`, `reference`, `scope_qualifier` or `commentary` (#70). `propositions validate
   ledger` reports a missing `claim_type` as an error and a missing `evidence_class` as a warning. A ledger
-  of an older version is not asked for either. Until the skills run that command, a new ledger still
-  starts at 1.9.
+  of an older version is not asked for either. A new ledger starts at 1.10.
 - `swift test` runs on a Mac of GitHub Actions for every pull request and every push to `main`
   (`.github/workflows/swift-tests.yml`). The pytest suite is not part of it.
 - `propositions flow check <directory>` reports the lines of `FLOW.md` and `SOURCES.md` that are outside the
@@ -214,7 +217,7 @@ before it moves its pin.
   with the direct evidence that is missing, `flow:flow-status` and `flow:flow-approve` list the open marks, and
   `propositions:prop-proofread` has its two flow agents report such steps: the reader as a `GAP`, the sentence
   checker by a sixth item. No step is removed or reworded for it. A flow without the line is treated as before.
-  The flow commands
+  The flow commands accept the line.
 - `flow:flow-sync`, the fifth skill of the `flow` plugin, brings a flow into line with its manuscript after the
   text was edited (#190). From an agreement report it sorts each difference into a closed list of kinds, shows
   the change of the flow for each, numbered, and writes only the changes the author agrees to, recorded in
@@ -231,8 +234,7 @@ before it moves its pin.
 - `propositions flow markers <directory> --tex <main file>` checks the markers that link a LaTeX manuscript to
   the positions of its flow (#191): markers of neither form, ids that `FLOW.md` lacks or that two markers name,
   the fewest positions whose markers stand out of order, with `--ideas` the positions that no marker names, and
-  the text that lies in no marker's text. A file that a command names and that is not read is reported too. It
-  does not judge what the text says. It is
+  the text that lies in no marker's text. A file that a command names and that is not read is reported too. It does not judge what the text says.
 - `propositions validate structure` makes the checks S1 to S9 of `validate-structure.py` on the structure
   sidecars, with the same options, output and exit codes; the specification `article-structure` lists the
   differences (#68). With `--report <file>` it also writes, for each rule, the units it examined, those that gave
@@ -289,7 +291,7 @@ before it moves its pin.
   from a record that carries one may open with a topic sentence, hold linking sentences and, with `"order":
   "free"`, make its points in another order; neither sentence may make a claim that no point states, and
   `outline-point-reader` reports one that does, and an order the record does not leave free. The vocabulary of
-  moves has `transition` for such sentences. `propositions outline check` checks the three keys,
+  moves has `transition` for such sentences. `propositions outline check` checks the three keys.
 - The premise check of an outline reports two more kinds of finding: a point that gives an example, a
   definition or a result which nothing before it asks for (#141), and two neighbouring paragraphs of which
   the first does not lead to the second (#140). The obligation of the group `motivation` stays a gap: it is
@@ -306,8 +308,7 @@ before it moves its pin.
   checks. `consistency.no-contradiction` and `index.profile-fits-manuscript` are decided for each proposition
   instead of the article, because a record is about one proposition. `propositions obligations` counts a favourable
   record only when it names everything it read: the files of the manuscript, the sidecars, and for contradictions
-  every proposition that shares something with it. The reading of contradictions waits for the release of the next
-  command; the others run now.
+  every proposition that shares something with it. The reading of contradictions needs the plugin's tool; the others do not.
 - `propositions comparison-groups` lists the propositions worth comparing for a contradiction, in groups with
   the reason of each: those that list the same mathematical object, a proposition with those that cite it, and
   those whose artifacts name the same file (#61). The number of groups does not follow the number of pairs. A
@@ -319,7 +320,8 @@ before it moves its pin.
 
 - The hook that fetches the command-line tool runs in the background and gives a download ten minutes. It gave it 30
   seconds, which the new binary, 18 MB in place of 7, does not reach on a slow connection: the tool was then missing in
-  every session. Until the download is done the skills say that the tool is not installed (#302).
+  every session. Until the download is done the skills say that the tool is not installed. A session that ends
+  earlier, such as a short `claude -p`, stops the download, and the next one begins it again (#302).
 - `prop-all` and `prop-status` keep their fingerprints in `STATE_DIR`, no longer in `STAGE`, a name that the skills
   `prop-all` runs print too; the comparison names a file that could not be read instead of finding two empty
   fingerprints equal; `prop-extract` says that the printed path is written back between single quotes; and

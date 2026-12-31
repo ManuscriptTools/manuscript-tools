@@ -73,9 +73,8 @@ A reading changes no file but its replies and the records. Where a finding goes:
 ## The records
 
 One record for each proposition that the reader answered and each reader, appended to `verification.jsonl`. The skill writes it by
-hand: the converter from a checklist has no form for these readings. `validate-verification.py`, which
-the skills run, checks the fields it knows and passes over the rest, so records with all the fields are
-valid now.
+hand: the converter from a checklist has no form for these readings. `propositions validate verification` checks the fields; `validate-verification.py`, which the skills run where the tool is not
+installed, checks the ones it knows and passes over the rest.
 
 | Field | What it holds |
 |---|---|
