@@ -183,10 +183,10 @@ struct FetchHookTests {
         #expect(Self.lines(outcome.output) == ["propositions: installed the command-line tool v9.9.9"])
         #expect(outcome.others.isEmpty)
         // One download, and every argument curl got: -q first, redirects followed, HTTPS only, the
-        // three limits, the output in the data directory's bin, the release's address. Nothing else.
+        // limits, the output in the data directory's bin, the release's address. Nothing else.
         let downloads = outcome.calls.filter { $0.hasPrefix("curl") }
         try #require(downloads.count == 1)
-        let expected = /curl \[-q\] \[-fsL\] \[--proto\] \[=https\] \[--connect-timeout\] \[5\] \[--max-time\] \[30\] \[--max-filesize\] \[52428800\] \[-o\] \[[^\[\]]*\/propositions-test\/bin\/\.fetch\.[A-Za-z0-9]+\] \[https:\/\/github\.com\/ManuscriptTools\/manuscript-tools\/releases\/download\/propositions-cli-v9\.9\.9\/propositions\]/
+        let expected = /curl \[-q\] \[-fsL\] \[--proto\] \[=https\] \[--connect-timeout\] \[5\] \[--speed-limit\] \[1000\] \[--speed-time\] \[60\] \[--max-time\] \[600\] \[--max-filesize\] \[52428800\] \[-o\] \[[^\[\]]*\/propositions-test\/bin\/\.fetch\.[A-Za-z0-9]+\] \[https:\/\/github\.com\/ManuscriptTools\/manuscript-tools\/releases\/download\/propositions-cli-v9\.9\.9\/propositions\]/
         #expect(downloads[0].wholeMatch(of: expected) != nil, "\(downloads[0])")
         #expect(!outcome.ran)
         #expect(outcome.calls.contains("codesign 4 --verify --strict"))
@@ -401,22 +401,31 @@ struct FetchHookTests {
         #expect(!outcome.ran)
     }
 
-    static let citeOrderCall =
-        #"bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" cite-order --jsonl="$JSONL" --tex="$TEX""#
-    static let outlineCheckCall =
-        #"bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" outline check -- "$LEDGER""#
-    /// The launcher lines the skill holds inside code fences, each exactly once.
-    static let launcherCalls = [citeOrderCall, outlineCheckCall]
+    static let citeOrderCall = #""${CLI[@]}" cite-order --jsonl="$JSONL" --tex="$TEX""#
+    static let outlineCheckCall = #""${CLI[@]}" outline check -- "$LEDGER""#
+    /// The line that names the launcher, and the calls through it: the skill holds each inside a code fence, exactly once.
+    static let launcherLine =
+        ##"CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher"##
+    static let launcherCalls = [
+        launcherLine, citeOrderCall, outlineCheckCall,
+        #""${CLI[@]}" validate ledger --jsonl="$JSONL" --meta="$META" --tex="$TEX""#,
+        ##""${CLI[@]}" validate structure --jsonl="$JSONL" --vocabulary="$VOCABULARY"   # add --partial for a draft"##,
+        #""${CLI[@]}" validate verification --records="$LEDGER/verification.jsonl" --ledger="$JSONL""#,
+        #""${CLI[@]}" overlap --jsonl="$JSONL" --tex="$TEX""#,
+        #""${CLI[@]}" placement --jsonl="$JSONL""#,
+        #""${CLI[@]}" placeholders --tex="$TEX""#,
+        #""${CLI[@]}" single-sentence-paragraphs --tex="$TEX" --jsonl="$JSONL""#,
+    ]
 
     /// What keeps a skill's text from calling the tool other than through the launcher. Inside a
     /// code fence (backticks or tildes, indented or not), the lines that name the tool, its
-    /// launcher, a subcommand or the data directory are the two launcher calls, each exactly
+    /// launcher, a subcommand or the data directory are the lines of `launcherCalls`, each exactly
     /// once; prose outside a fence may name them.
     static func launcherProblems(in skill: String) -> [String] {
         var problems: [String] = []
         var fenced = false
         var counts = Dictionary(uniqueKeysWithValues: launcherCalls.map { ($0, 0) })
-        let names = ["run-cli.sh", "cite-order", "CLAUDE_PLUGIN_DATA", "propositions outline", "bin/propositions"]
+        let names = ["run-cli.sh", "CLI[@]", "$CLI", "cite-order", "CLAUDE_PLUGIN_DATA", "propositions outline", "bin/propositions"]
         for line in skill.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
             let start = line.drop { $0 == " " || $0 == "\t" }
             if start.hasPrefix("```") || start.hasPrefix("~~~") { fenced.toggle(); continue }
@@ -434,8 +443,9 @@ struct FetchHookTests {
         return problems
     }
 
-    /// The two launcher calls, each in a fence of its own, as the skill writes them.
-    static let bothCalls = "```bash\n\(citeOrderCall)\n```\n\nMore.\n\n```bash\n\(outlineCheckCall)\n```\n"
+    /// The launcher's line and the calls, each in a fence of its own, as the skill writes them.
+    static let bothCalls = launcherCalls.map { "```bash\n\($0)\n```\n" }.joined(separator: "\nMore.\n\n")
+    static func calls(without call: String) -> String { bothCalls.replacingOccurrences(of: call, with: "true") }
 
     // spec-example: citation-order / the skill calls the binary only through the launcher
     @Test func `The skill calls the binary only through the launcher`() throws {
@@ -456,7 +466,9 @@ struct FetchHookTests {
         "```bash\n\(citeOrderCall)\n```",
         // The outline check: a second call, a call with other spacing, a call by another path.
         "```bash\n\(outlineCheckCall)\n```",
-        "```bash\nbash \"$PLUGIN_ROOT/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" outline check  -- \"$LEDGER\"\n```",
+        "```bash\n\"${CLI[@]}\" outline check  -- \"$LEDGER\"\n```",
+        "```bash\nbash \"$PLUGIN_ROOT/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" outline check -- \"$LEDGER\"\n```",
+        "```bash\n\"${CLI[@]}\" placeholders --tex=\"$TEX\" --write\n```",
         "```bash\npropositions outline check -- \"$LEDGER\"\n```",
         // A line that starts with `propositions` and goes on with a shell operator, not a space.
         "```bash\npropositions;\n```",
@@ -490,13 +502,14 @@ struct FetchHookTests {
                     == ["a command line other than the launcher calls: \(block.split(separator: "\n")[1])"])
     }
 
-    /// Each of the two calls is required inside a fence: missing, written only in prose, or
+    /// Each of the calls is required inside a fence: missing, written only in prose, or
     /// written twice, it is named.
     @Test(arguments: [
-        ("```bash\n\(citeOrderCall)\n```\n", [missing(outlineCheckCall, 0)]),
-        ("```bash\n\(citeOrderCall)\n```\n\nRun `\(outlineCheckCall)`.\n\n\(outlineCheckCall)\n", [missing(outlineCheckCall, 0)]),
+        (calls(without: outlineCheckCall), [missing(outlineCheckCall, 0)]),
+        (calls(without: outlineCheckCall) + "\nRun `\(outlineCheckCall)`.\n\n\(outlineCheckCall)\n", [missing(outlineCheckCall, 0)]),
         ("\(bothCalls)\n```bash\n\(outlineCheckCall)\n```\n", [missing(outlineCheckCall, 2)]),
-        ("```bash\n\(outlineCheckCall)\n```\n", [missing(citeOrderCall, 0)]),
+        (calls(without: citeOrderCall), [missing(citeOrderCall, 0)]),
+        (calls(without: launcherLine), [missing(launcherLine, 0)]),
     ])
     func `A launcher call that is missing or repeated is named`(skill: String, expected: [String]) {
         #expect(Self.launcherProblems(in: skill) == expected)

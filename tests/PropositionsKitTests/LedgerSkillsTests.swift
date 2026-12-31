@@ -143,16 +143,35 @@ struct ValidateSkillTests {
         #expect(SkillDivision.frontmatter(try LedgerSkill.text("prop-validate"))["name"] == "prop-validate")
     }
 
-    /// The five validators, each by the command line that runs it, in the order of the requirement.
+    /// The nine validators, each by the command line that runs it, in the order of the requirement.
     static let validators = [
-        #"python3 "$VALIDATOR" --jsonl "$JSONL""#,
-        #"bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" cite-order --jsonl="$JSONL" --tex="$TEX""#,
-        #"python3 "$VSTRUCT" --jsonl "$LEDGER/main.jsonl""#,
-        #"bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" outline check -- "$LEDGER""#,
-        #"python3 "$VERIFY" --records "$LEDGER/verification.jsonl" --ledger "$JSONL""#,
+        #""${CLI[@]}" validate ledger --jsonl="$JSONL""#,
+        #""${CLI[@]}" cite-order --jsonl="$JSONL" --tex="$TEX""#,
+        #""${CLI[@]}" validate structure --jsonl="$JSONL" --vocabulary="$VOCABULARY""#,
+        #""${CLI[@]}" outline check -- "$LEDGER""#,
+        #""${CLI[@]}" validate verification --records="$LEDGER/verification.jsonl" --ledger="$JSONL""#,
+        #""${CLI[@]}" overlap --jsonl="$JSONL" --tex="$TEX""#,
+        #""${CLI[@]}" placement --jsonl="$JSONL""#,
+        #""${CLI[@]}" placeholders --tex="$TEX""#,
+        #""${CLI[@]}" single-sentence-paragraphs --tex="$TEX" --jsonl="$JSONL""#,
     ]
 
-    @Test func `It runs the five validators in order`() throws {
+    // spectra-scenario: skill-division / The tool is not installed
+    /// The three validators with an earlier version in Python name it, and it runs only after exit 3.
+    @Test func `Without the tool the Python validators run and the rest are not checked`() throws {
+        let text = try LedgerSkill.text("prop-validate")
+        for command in [#"python3 "$VALIDATOR" --jsonl "$JSONL""#, #"python3 "$VSTRUCT" --jsonl "$LEDGER/main.jsonl""#,
+                        #"python3 "$VERIFY" --records "$LEDGER/verification.jsonl" --ledger "$JSONL""#] {
+            let parts = text.components(separatedBy: command)
+            #expect(parts.count > 1, "the skill does not name \(command)")
+            #expect(LedgerSkill.flat(String(parts[0].suffix(400))).contains("After exit 3 (`NOT RUN`), run the Python version"), "\(command)")
+        }
+        let flat = LedgerSkill.flat(text)
+        #expect(flat.contains("Run the Python version only after exit 3"))
+        #expect(flat.contains("The others have none and are reported as **not checked**, with the reason printed."))
+    }
+
+    @Test func `It runs the nine validators in order`() throws {
         let text = try LedgerSkill.text("prop-validate")
         var previous = text.startIndex
         for command in Self.validators {
@@ -174,18 +193,23 @@ struct ValidateSkillTests {
     static let validatorRows = [("ledger validator", "the ledger validator"), ("cite-order", "propositions cite-order"),
                                 ("structure validator", "the structure validator"),
                                 ("outline check", "the format check of the outline"),
-                                ("verification validator", "the verification validator")]
+                                ("verification validator", "the verification validator"),
+                                ("overlap", "propositions overlap"), ("placement", "propositions placement"),
+                                ("placeholders", "propositions placeholders"),
+                                ("one-sentence paragraphs", "propositions single-sentence-paragraphs")]
+    static let always = ["overlap", "placeholders", "one-sentence paragraphs"]
 
     // spec-example: skill-division / what runs for which files
     /// The Example's rows: the files in the ledger directory, and the validators that run. A
     /// validator runs when every input file its row of the table names is there; the manuscript
     /// `MAIN` is there in every row.
     @Test(arguments: [
-        (["main.jsonl", "_meta.json"], ["ledger validator", "cite-order"]),
+        (["main.jsonl", "_meta.json"], ["ledger validator", "cite-order"] + always),
         (["main.jsonl", "_meta.json", "structure.json", "discourse.jsonl"],
-         ["ledger validator", "cite-order", "structure validator"]),
+         ["ledger validator", "cite-order", "structure validator", "overlap", "placement", "placeholders", "one-sentence paragraphs"]),
         (["main.jsonl", "_meta.json", "structure.json", "discourse.jsonl", "verification.jsonl"],
-         ["ledger validator", "cite-order", "structure validator", "verification validator"]),
+         ["ledger validator", "cite-order", "structure validator", "verification validator", "overlap", "placement", "placeholders",
+          "one-sentence paragraphs"]),
     ])
     func `The validators that run for the files of a row of the Example`(files: [String], expected: [String]) throws {
         let table = try LedgerSkill.section(try LedgerSkill.text("prop-validate"), from: "| Validator | Its input files |", to: "\n\n")
@@ -218,7 +242,7 @@ struct ValidateSkillTests {
     @Test func `It validates the verification records and reports V1 to V6`() throws {
         let section = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-validate"), from: "## The verification records",
                                                                to: "\n## "))
-        #expect(section.contains("validate-verification.py"))
+        #expect(section.contains("validate verification") && section.contains("validate-verification.py"))
         for rule in ["V1", "V5", "V6"] { #expect(section.contains(rule), "the section does not name \(rule)") }
     }
 
@@ -254,9 +278,9 @@ struct SyncSkillTests {
     @Test func `A location refresh is written only after confirmation`() throws {
         let section = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-sync"), from: "## Refresh location drift",
                                                                to: "\n## "))
-        let dryRun = try #require(section.range(of: #"python3 "$REFRESH" --jsonl "$JSONL" --tex "$TEX" --dry-run"#))
+        let dryRun = try #require(section.range(of: #""${CLI[@]}" locations --jsonl="$JSONL" --tex="$TEX" --dry-run"#))
         let ask = try #require(section.range(of: "AskUserQuestion"))
-        let write = try #require(section.range(of: #"python3 "$REFRESH" --jsonl "$JSONL" --tex "$TEX" # idempotent"#))
+        let write = try #require(section.range(of: ##""${CLI[@]}" locations --jsonl="$JSONL" --tex="$TEX" # idempotent"##))
         #expect(dryRun.lowerBound < ask.lowerBound && ask.lowerBound < write.lowerBound)
         #expect(section.contains("Only on explicit confirm"))
     }

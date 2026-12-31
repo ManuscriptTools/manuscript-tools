@@ -72,10 +72,7 @@ that the outline has to be approved as a whole first, and that the reorganized d
 before that ("Preview"). When the directory holds
 `outline-choices.jsonl`, read it (`docs/OUTLINE.md`, "Paragraphs of which only some will stay"):
 while a group has no `chosen`, stop and name it to the author. The records of the options that were
-not chosen are not part of the rewrite and are not in the map. The installed command may not know
-that file yet: when, after G2, `outline/` of the staging directory has no copy of it, stop, and say
-that the paragraphs that do not stay are first left out of the outline with
-`/propositions:prop-outline-revise`. The preconditions of W1 of `/propositions:prop-write` hold as well.
+not chosen are not part of the rewrite and are not in the map. The preconditions of W1 of `/propositions:prop-write` hold as well.
 
 **G2 — Prepare.**
 
@@ -133,10 +130,12 @@ to R6 there, and R8 for the new propositions) on the staged ledger and the stage
   is not carried into the other ledger: `redirect` drops it and says so. The propositions of a
   moved paragraph are those of the other ledger from the `first_prop` the first run traced for
   it, in reading order, up to the next traced paragraph.
-- When `revise check` reports an item of another ledger that is retired (the receiving document
-  retired it later), no command can change that retirement and the rewrite refuses to: stop and
-  tell the author that the retirement in the original ledger has to be edited by hand, outside
-  a rewrite, before this document can be rewritten.
+- When `revise check` reports a replacement that is no longer live (the receiving document retired it
+  later, or an earlier rewrite of this one did), the retirement has to name what stands instead. Find it
+  in the `replaced_by` of the replacement itself, tell the author, and stop this rewrite: the original
+  ledger is changed first, outside a rewrite. Show the dry run of `"${CLI[@]}" revise repoint
+  --jsonl="$LEDGER/main.jsonl" --repoint <id>=<new id>,<ledger>#<new id>` (the bare `<id>` when nothing
+  stands instead), run it again with `--write` once the author agrees, and start again from G2.
 
 **G5 — Rebuild the sidecars, in the copies.** The paragraphs changed, so `discourse.jsonl` and
 `structure.json` are annotated again for the new text, as `/propositions:prop-annotate` does (A2 to A4), in the
@@ -213,9 +212,8 @@ set of copies. It changes nothing in the repository, it is never written back, a
 
 **V1 — Prepare.** The outline is derived and revised as the author says; it need not stand as
 approved. Establish `OUTDIR`, and run the command of G2 with `--preview` added after `--rewrite`, in a
-staging directory of its own. The launcher's exit 3, or a message that the option `--preview` is
-unknown (the installed tool is older than 0.9.0), means that this skill cannot make a preview here:
-say so and stop. When a group of `outline-choices.jsonl` has no `chosen`, ask which option the preview
+staging directory of its own. The launcher's exit 3 means that the tool is not installed and that this skill
+cannot make a preview here: say so and stop. When a group of `outline-choices.jsonl` has no `chosen`, ask which option the preview
 is to show; that is no choice of the author's for the outline, and nothing is written there. Before
 anything is edited, keep the text the preview starts from, for V5:
 `cp -R "$WRITE_STAGE/manuscript" "$WRITE_STAGE/before"`.

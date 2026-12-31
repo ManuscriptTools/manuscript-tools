@@ -10,9 +10,8 @@ report cannot be written, the result is printed as ever, standard error says why
 A report takes the place of an earlier report only: a file that the command reads, or any other file that
 holds something, is left as it is.
 
-The option comes with the binary after 0.8.1, which is not released yet. The pinned binary
-(`hooks/cli.lock`) does not have it, and no skill passes it. The Python scripts of this plugin do not have
-it either.
+The skill `propositions:prop-status` passes it when it computes the outcomes of the obligations table.
+The Python scripts of this plugin, which some skills run where the tool is not installed, do not have it.
 
 ## The file
 

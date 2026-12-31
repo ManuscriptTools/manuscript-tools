@@ -40,7 +40,7 @@ same call, with this skill's own lines after them:
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 # here the lines of "The scripts" in scripts-and-paths.md, then:
 for f in "$VALIDATOR" "$COVERAGE" "$REFRESH"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
-CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher, for a revision
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher
 JSONL="$LEDGER/main.jsonl"
 TEX="$MAIN"
 META="$LEDGER/_meta.json"   # optional, schema v1.2+
@@ -62,8 +62,12 @@ When R1 passes but R13 warns that N props' text sits outside their declared `loc
 range (typical after adding/removing lines in main.tex). **Dry-run first — never write blind:**
 
 ```bash
-python3 "$REFRESH" --jsonl "$JSONL" --tex "$TEX" --dry-run
+"${CLI[@]}" locations --jsonl="$JSONL" --tex="$TEX" --dry-run
 ```
+
+After exit 3 (`propositions: NOT RUN`, the tool is not installed), run the Python version here and
+below, which gives the same report: `python3 "$REFRESH" --jsonl "$JSONL" --tex "$TEX" --dry-run`, and
+the same without `--dry-run` to write.
 
 The dry-run lists, per prop, `main.tex:L<old> → L<new>`, plus counts: `updated` (will change),
 `R1 match failed` (text not in main.tex at all — refresh cannot help, fix R1 first), and
@@ -77,7 +81,7 @@ Show the dry-run output, then **AskUserQuestion** before writing:
 Only on explicit confirm:
 
 ```bash
-python3 "$REFRESH" --jsonl "$JSONL" --tex "$TEX"   # idempotent — a second run reports 0 updated
+"${CLI[@]}" locations --jsonl="$JSONL" --tex="$TEX"   # idempotent — a second run reports 0 updated
 ```
 
 Then run the validation of `/propositions:prop-validate` to confirm R13 dropped toward 0. The
@@ -86,11 +90,11 @@ returns `anchor_failed` rather than guessing — any uncertainty is a loud failu
 silent mis-write. Residual un-anchorable props need to be split, or to use a range-form
 `Lx-Ly` location.
 
-Exit codes of the refresh script:
+Exit codes of the refresh, in both versions:
 
 - `0` — all props refreshed (or already accurate)
 - `1` — at least one prop is R1-unfixable
-- `2` — usage / IO error (missing file, bad args)
+- `2` — usage / IO error (missing file, bad args); nothing is written
 
 ## Revision — a manuscript revised after extraction
 

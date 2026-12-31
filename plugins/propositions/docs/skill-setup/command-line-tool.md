@@ -2,11 +2,11 @@
 
 Some steps run a command of the plugin's `propositions` command-line tool (`cite-order`,
 `ledger-order`, `paragraphs`, `revise`, `write` and the others). The plugin's session-start hook
-fetches it on macOS (a signed release, checked against the SHA-256 and the signing team pinned in
+fetches it in the background on macOS (a signed release, checked against the SHA-256 and the signing team pinned in
 `hooks/cli.lock`). A skill runs it through the launcher `hooks/run-cli.sh`, which runs that binary
 only when it is the pinned one, and otherwise prints `propositions: NOT RUN` with the reason and
-exits 3. The pinned binary can be missing on another system, when the session that would have
-fetched it started without a network, or when the plugin was loaded without its hooks; once it is
+exits 3. The pinned binary can be missing on another system, while the first session after an
+update is still fetching it, when that session started without a network, or when the plugin was loaded without its hooks; once it is
 installed, none of these keeps a command from running.
 
 The line that calls the launcher is in the skill's own text, because it names the plugin's data

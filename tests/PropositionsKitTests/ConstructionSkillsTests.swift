@@ -149,10 +149,10 @@ struct ReadOnlyConstructionSkillTests {
 /// (task 4.1, requirement "Each construction request is its own skill").
 struct AnnotateSkillTests {
     static let splitAndMerge = [
-        #"python3 "$SCRIPTS/structure-batch.py" split --jsonl"#,
-        #"python3 "$SCRIPTS/structure-batch.py" merge --jsonl"#,
-        #"python3 "$SCRIPTS/structure-batch.py" split --moves-only"#,
-        #"python3 "$SCRIPTS/structure-batch.py" merge --moves-only"#,
+        #""${CLI[@]}" structure split --jsonl"#,
+        #""${CLI[@]}" structure merge --jsonl"#,
+        #""${CLI[@]}" structure split --moves-only"#,
+        #""${CLI[@]}" structure merge --moves-only"#,
     ]
 
     /// "check the structure" meant annotate in the retired construction skill; in this description

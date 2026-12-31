@@ -302,6 +302,18 @@ R=$ROOT; O=$OUTDIR; SEC="$O/outline-sections.jsonl"; PAR="$O/outline-paragraphs.
   for a choice (the third case of step 8); a line of the approvals file (the fourth); the ids or the
   statement (the fifth: write the input again). It adds the record in one step, so a failure leaves the
   approvals file as it was.
+- **`outline show`** stands for no block: it writes the page the author reads, with every record as it
+  is in the files, so nothing of the outline is typed again in the reply (issues 128 and 129). It writes
+  under the stage directory and prints the counts, and last `ok outline written to <file>`. For the
+  staged outline of derive and draft, and for an approval:
+
+  ```bash
+  mkdir -p "$STAGE/page" && "${CLI[@]}" outline show --out="$STAGE/page/outline.md" -- "$STAGE"
+  mkdir -p "$STAGE/page" && "${CLI[@]}" outline show --copies="$STAGE" --sections="$STAGE/shown-ids.json" --out="$STAGE/page/approval.md" -- "$O"
+  ```
+
+  Run the one that the step names. The reply then gives the counts, the path of the page, and what the
+  step says the reply holds, and not the records. Without the `ok` line, show the outline in the reply.
 - For particular sections, write `$STAGE/shown-ids.json` after `outline keep`, as step 1 of approve says.
 
 Of the ten limits above, the third, the fifth, the seventh and the tenth do not arise with the tool (the
@@ -1276,7 +1288,7 @@ while a command runs.
    writing the staged files, and name each such section and block, with its files. The author can
    make a `.tex` file readable (track it, or move it into the repository), write the caption or the
    text that is missing (an image is never read), or take the bare heading out, and derive again.
-8. Show the outline to the author: each section with its `says`, and under it each paragraph's
+8. Show the outline to the author, with the tool as the page of `outline show` and otherwise in the reply: each section with its `says`, and under it each paragraph's
    points, with carried blocks marked. Derive writes no `edits` and no `replaces`: a finished manuscript has no change or replacement to record. Say how many sections, paragraph records and carried
    blocks there are, and name every included file that was not read, with the section whose
    record carries it in `unread`: what it says is not in the outline.
@@ -1829,7 +1841,10 @@ asks, through revise.
    call, step 8 appends only when the outline is still what was shown, and the findings
    about the outline shown with it then still hold. After any change to the outline the approval starts again at step 1, and the
    check runs again.
-4. Show the sections in the reply, each with the findings of the check on it. No finding stops an
+4. Show the sections, each with the findings of the check on it. With the tool, the sections are the page
+   that `outline show` writes from the copies: it holds all that this step says is shown of the records,
+   and the reply holds the counts, the path of the page, and the findings, each with the section it is
+   on. Without the tool, or when the author asks for it, show them in the reply as follows. No finding stops an
    approval: the outline is the author's. When a section has a finding of the fifth kind, say in
    words of your own beside it that its paragraphs do not carry what the section says, and that an
    approval approves it like that. When a section has no paragraph record, or the outline has none

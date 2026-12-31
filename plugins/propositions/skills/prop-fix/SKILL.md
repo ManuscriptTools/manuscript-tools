@@ -42,9 +42,8 @@ The findings come from these five sources and no other:
    and its place.
 4. Items of an audit report by `propositions:prop-audit` that are to be fixed.
 5. Body paragraphs of one sentence that the author names: the author's own list, or the lines that
-   `propositions single-sentence-paragraphs` printed (a command of version 0.9.0 of the
-   tool, which is not released yet; until it is, the author gives a list of their own. This skill does
-   not run it).
+   `propositions single-sentence-paragraphs` printed, which `/propositions:prop-validate` runs (this
+   skill does not run it).
 
 When the request names no findings, ask the author which ones to fix (AskUserQuestion). This
 skill does not examine the manuscript to find some: that is `propositions:prop-proofread` or

@@ -9,23 +9,63 @@ history and the issues they name.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-31
+
+The command-line tool 0.9.0 was published on the same day (`propositions-cli-v0.9.0`), and this release
+pins it. The skills run its checks (#302): `prop-validate` runs nine of them, `prop-sync` its refresh of the
+locations, `prop-annotate` its split and merge, `prop-proofread` its converter and its comparison groups, and
+`prop-status` says what the obligations table gives for the article. Where the tool is not installed, which is
+every system but macOS, the skills run the Python scripts that they ran before, and say what was not checked.
+No skill of `propositions` is added, removed or renamed.
+
+The `flow` plugin (`plugins/flow/`) is 0.2.0 with this release: it has two more skills, `flow:flow-write`
+and `flow:flow-sync`, beside `flow:flow-draft`, `flow:flow-revise`, `flow:flow-approve` and
+`flow:flow-status`. The `tschema-check` plugin (`plugins/tschema-check/`) is 0.1.1 with this release. `cite-check`
+is not released: its version stays 0.0.0.
+
+Pinned entry-point contract changed: the paths under the root `scripts/` and the exit codes of a run that
+could be done are as in 0.24.5, except for the points below. Each names what a pinned workflow has to change
+before it moves its pin.
+
+- **Report format.** The pass lines of R1.5, R2, R3, R9, R11 and R12 of `validate-propositions.py` have other
+  words. A workflow that looks for a whole pass line has to look for `[PASS] R12` and the like, or read `--json`.
+- **`validate-propositions.py --strict`.** A section whose only propositions are retired ones whose text is gone
+  is now reported by R1.5 as not covered (#19), so `--strict` fails where it passed. Extract a proposition of the
+  section, or run without `--strict`.
+- **Files that were not read before.** The validator and `refresh-prop-locations.py` read an `\input` that stood after a
+  commented-out or quoted `\begin{comment}` (#94). A missing file there stops the run with exit code 2, and a file that
+  is there can have findings. Correct the `\input`, or the findings, before the pin is moved.
+- **Exit code 2 in place of 1.** Input that cannot be used no longer ends in a traceback with 1: a `_meta.json` or a
+  ledger line that is no JSON object (#72, #182), and in the code pass a file that cannot be read (#225). A workflow
+  that reads 1 as findings has to treat 2 as "not checked".
+- **`refresh-prop-locations.py`** writes other locations for propositions beside a display, a text box, or the same
+  text a second time (#156, #157, #158, #159, #248, #250, #252). Run it once with `--dry-run` and look at the
+  changes before the ledger is written.
+
 ### Added
 
+- `propositions:prop-status` says, in state `ready` or when the author asks, whether the article is sound by the
+  obligations table: it runs the checks with `--report` into its stage directory and then `propositions obligations`,
+  and names the entries that failed and those that nobody can decide yet (#71, #302).
+- `prop-validate` runs four more checks: overlapping propositions (#138), hypotheses and interpretations in the wrong
+  section (#60, #223), placeholders (#81) and one-sentence paragraphs (#219).
+- `prop-reorganize` changes a replacement that is no longer live with `propositions revise repoint` (#136, #244).
+- A new ledger has schema version 1.10 (#70).
 - `docs/VERIFICATION.md` says when each status is given for a verdict of `lean`, `exact_certificate`, `cas`,
   `cross_model` and `human`, what `evidence_ref` then is, and how such a record is written by hand (#21). No
   command writes these records yet (#301).
-- `propositions structure split` and `merge` are the port of `structure-batch.py` (#179): the same options and the same files.
-  With `--moves-only` they refuse while the tree is not in place, that is while a head is `pending` or the sidecars have an
-  error of a rule other than S9, and name each such place; the script carries a `pending` head along. A merge also refuses
-  batches that do not cover the ledger once, such as one an earlier split left in the directory, and an answer about the tree
-  that has no `head`, and replaces neither sidecar when one cannot be written. In the source at 0.9.0,
-  which is not released, so `propositions:prop-annotate` still calls the script and runs its two checks before it.
-- `propositions flow cite-split`, `cite-works`, `cite-quotes`, `cite-apply` and `cite-report` make the mechanical steps of a
-  check of the citations of a flow (#145): one file for each section for the readers, the table of the full texts, the
-  library and the bibliography, each quotation looked for on its page with `pdftotext`, citations added inside parentheses
-  only, from what a quotation was found for, and with their tag, and a report. A sign, a second year or a place nobody
-  checked is refused, and the two files are put in place together. What a work says is judged by the readers. The commands are in the source at 0.9.0,
-  which is not released, so no skill runs them.
+- `propositions structure split` and `merge` are the port of `structure-batch.py` (#179): the same options and
+  the same files. With `--moves-only` they refuse while the tree is not in place, that is while a head is
+  `pending` or the sidecars have an error of a rule other than S9, and name each such place; the script carries a
+  `pending` head along. A merge also refuses batches that do not cover the ledger once, such as one an earlier
+  split left in the directory, and an answer about the tree that has no `head`, and replaces neither sidecar when
+  one cannot be written.
+- `propositions flow cite-split`, `cite-works`, `cite-quotes`, `cite-apply` and `cite-report` make the
+  mechanical steps of a check of the citations of a flow (#145): one file for each section for the readers, the
+  table of the full texts, the library and the bibliography, each quotation looked for on its page with
+  `pdftotext`, citations added inside parentheses only, from what a quotation was found for, and with their tag,
+  and a report. A sign, a second year or a place nobody checked is refused, and the two files are put in place
+  together. What a work says is judged by the readers.
 - `flow:flow-write` writes the sentences of an article from its flow, and rewrites a manuscript that exists to follow its flow
   by the same procedure (#189). It asks once for a closed list of style rules, makes the table of environments once, writes
   one section as a trial, shows each section before it is written, and leaves the check of its text to the agreement check of
@@ -34,45 +74,39 @@ history and the issues they name.
   stands once. After the flow changed, the skill takes the positions named in the entries of `DECISIONS.md` since each
   section was written, those of the same version included. The agreement check no longer takes a placeholder `{PENDING: …}`
   or a topic sentence for a difference, and `flow:flow-sync` keeps the paragraph notes in line with the positions it changes.
-- Where the plugin's tool is installed and is version 0.9.0 or later, the outline skills no longer run
-  shell and `jq` commands of their own (#282). `propositions outline` has a command for each: `begin`,
-  `manuscript`, `ledgers`, `root` and `confirm` for the paths, `sources`, `references`, `ids`, `place`,
-  `status --differences`, `keep` and `approve`. The shared file has a table of which call stands for
-  which block. On other machines the blocks are used as before. In the source at 0.9.0, which is not
-  released.
-- The outline skills write the records of an outline with the plugin's tool where it is installed and is
-  version 0.9.0 or later (#281). `propositions outline edit` takes a file of plain text that says which
-  sections, paragraphs, points and groups of choices to add, change, move or remove, with the text as it
-  is: the tool writes the escapes of JSON, so a `\"` or a `\\` can no longer lose its backslash without
-  a word. It refuses a sentence broken over two lines, a key the format does not have and a key set twice.
-  It checks the outline with the changes before it writes, keeps copies of the files as they were,
-  and leaves every other line as it is; `--new` makes the files of derive and draft. In the source at
-  0.9.0, which is not released; elsewhere the skills write the lines as before.
-- The reorganized manuscript can be read before its outline is approved (#134). `propositions write
-  prepare --rewrite --preview` makes the copies from an outline that passes `outline check`; `write
-  check` lists the live propositions whose text is not in them, and `write commit` refuses them.
-  `prop-reorganize` has a part for it ("Preview"): what the author changes is brought back to the
-  outline one change at a time, and accepting a preview is not an approval. In the source at 0.9.0,
-  which is not released, so the skill says until then that it cannot make one.
-- The outline skills use the plugin's command-line tool for three of their checks where it is installed
-  and is version 0.9.0 or later: the format after a write, the locators, and what stands as approved
-  (#102). On other machines they use their `jq` commands as before. What only the tool
-  reports is told to the author and stops no approval; `write prepare` still refuses such an outline. `propositions outline check` and
-  `outline locators` take `--copies` for the copies an approval keeps, and `outline locators --list`
-  writes the files the premise check may read. In the source at 0.9.0, which is not released, so
-  nothing changes for a user yet.
-- An outline can hold paragraphs of which only some will stay: one that could stand in either of two
-  places, or two versions of one (#99). A fourth file, `outline-choices.jsonl`, has one line for each
-  group, with its options and, once the author chose, the option taken; the paragraph records say
-  nothing about it. Which records are in the article is worked out from it by `outline check`,
-  `status`, `show` and `length` (`3 to 4 record(s)` while a choice is open) and by `write prepare`,
-  which writes no paragraph that waits for a choice or was not chosen. An approval covers every
-  option, so a choice made later needs no new one, and sections that share an open group are approved
-  together. `outline status` prints one more line, `groups that wait for a choice`. The old key
-  `alternative_to` is in no format; an author converts it once. In the source at 0.9.0, which is not
-  released: until then `prop-write` and `prop-reorganize` look at the file themselves. When the author takes
-  another option after a paragraph of the first was written, `outline trace` reports that paragraph
-  until it is taken out of the manuscript; no command takes it out.
+- Where the plugin's tool is installed and is version 0.9.0 or later, the outline skills no longer run shell and
+  `jq` commands of their own (#282). `propositions outline` has a command for each: `begin`, `manuscript`,
+  `ledgers`, `root` and `confirm` for the paths, `sources`, `references`, `ids`, `place`, `status --differences`,
+  `keep` and `approve`. The shared file has a table of which call stands for which block. On other machines the
+  blocks are used as before.
+- The outline skills write the records of an outline with the plugin's tool where it is installed and is version
+  0.9.0 or later (#281). `propositions outline edit` takes a file of plain text that says which sections,
+  paragraphs, points and groups of choices to add, change, move or remove, with the text as it is: the tool writes
+  the escapes of JSON, so a `\"` or a `\\` can no longer lose its backslash without a word. It refuses a sentence
+  broken over two lines, a key the format does not have and a key set twice. It checks the outline with the
+  changes before it writes, keeps copies of the files as they were, and leaves every other line as it is; `--new`
+  makes the files of derive and draft.
+- The reorganized manuscript can be read before its outline is approved (#134). `propositions write prepare
+  --rewrite --preview` makes the copies from an outline that passes `outline check`; `write check` lists the live
+  propositions whose text is not in them, and `write commit` refuses them. `prop-reorganize` has a part for it
+  ("Preview"): what the author changes is brought back to the outline one change at a time, and accepting a
+  preview is not an approval.
+- The outline skills use the plugin's command-line tool for three of their checks where it is installed and is
+  version 0.9.0 or later: the format after a write, the locators, and what stands as approved (#102). On other
+  machines they use their `jq` commands as before. What only the tool reports is told to the author and stops no
+  approval; `write prepare` still refuses such an outline. `propositions outline check` and `outline locators`
+  take `--copies` for the copies an approval keeps, and `outline locators --list` writes the files the premise
+  check may read.
+- An outline can hold paragraphs of which only some will stay: one that could stand in either of two places, or
+  two versions of one (#99). A fourth file, `outline-choices.jsonl`, has one line for each group, with its options
+  and, once the author chose, the option taken; the paragraph records say nothing about it. Which records are in
+  the article is worked out from it by `outline check`, `status`, `show` and `length` (`3 to 4 record(s)` while a
+  choice is open) and by `write prepare`, which writes no paragraph that waits for a choice or was not chosen. An
+  approval covers every option, so a choice made later needs no new one, and sections that share an open group are
+  approved together. `outline status` prints one more line, `groups that wait for a choice`. The old key
+  `alternative_to` is in no format; an author converts it once. When the author takes another option after a
+  paragraph of the first was written, `outline trace` reports that paragraph until it is taken out of the
+  manuscript; no command takes it out.
 - `flow`: the order of a flow has six properties, written in `docs/FLOW.md` and reported by the sequential reading with the
   kinds it has: cases are framed, a topic is treated once, the reader is not left with a question, the general case comes
   first, and a complete example that comes later can be announced. Three operations change the order without changing the
@@ -88,37 +122,34 @@ history and the issues they name.
   covers a paragraph that raises an objection and answers it; there is no separate move for a reply
   and no paragraph type for objections. Sidecars that are annotated already stay valid. The Python tools
   read the file, so they accept the values at once.
-- A fourth plugin, `cite-check` (`plugins/cite-check/`), checks the citations of a LaTeX manuscript against
-  the cited works themselves (#220). Its one skill, `cite-check:cite-check`, reads each work in full and
-  lists the entries that differ from what the work prints, works that were withdrawn, retracted or
-  corrected, citations the work does not bear out or that name the wrong place, works readers cannot
-  get, and entries and citations that do not match. A second reader tries to overturn each verdict. A
-  work whose full text was not read is `unconfirmed`, never supported. It needs no ledger and changes
-  nothing in the manuscript. The plugin is not released: its version is 0.0.0 until then.
-- The `cite-check` executable of the Swift package makes the mechanical part (#220): `cite-check list`
-  lists every entry and every citation, `cite-check pages` prints a full text with its page numbers for
-  the readers, and `cite-check check` says whether the records of a check cover
-  the manuscript, whether each passage is on the page of the full text that the record names, and what
-  waits for the author. A passage that is cut inside a word or a number is not found: `0.4` is not in `0.45`, nor
-  `0.45` in `-0.45`. It ends with `cite-check: CLEAR` or `cite-check: STOP`, by which a skill that
-  makes a manuscript public can tell whether to go on. It is never `CLEAR` while something of the
-  manuscript was not read: a file (`\input a` without braces, the packages `import` and `subfiles`, a
-  second bibliography), a citation or an entry whose key it cannot find, or a macro whose uses it does
-  not list. Each is named with its place. The executable is not released; without it the skill checks
-  by reading, and says so.
-- `propositions audit citations` (rule R2) reads the entries a manuscript writes itself with `\bibitem`,
-  in every file of the input tree (#220). Until now each citation of such a manuscript was reported as
-  one without an entry. It also reads the citations of apacite (`\cite<see>[p.~4]{K}`), `\newcite`, the
-  quotations of csquotes that cite (`\textcquote` and its kin) and those in the options of a listing, and
-  no longer takes for a citation the name in a definition, what a style writes into the label of a
-  `\bibitem`, or the hooks of biblatex (`\AtEveryCitekey`). A `comment` environment that ends on the line
-  on which it begins no longer hides the rest of the file. `refs.bib` is no longer read beside such a
-  list when the manuscript declares no bibliography file. In the source at 0.9.0, which is not released.
+- A fourth plugin, `cite-check` (`plugins/cite-check/`), checks the citations of a LaTeX manuscript against the
+  cited works themselves (#220). Its one skill, `cite-check:cite-check`, reads each work in full and lists the
+  entries that differ from what the work prints, works that were withdrawn, retracted or corrected, citations the
+  work does not bear out or that name the wrong place, works readers cannot get, and entries and citations that do
+  not match. A second reader tries to overturn each verdict. A work whose full text was not read is `unconfirmed`,
+  never supported. It needs no ledger and changes nothing in the manuscript. The plugin is not released: its
+  version is 0.0.0 until then.
+- The `cite-check` executable of the Swift package makes the mechanical part (#220): `cite-check list` lists
+  every entry and every citation, `cite-check pages` prints a full text with its page numbers for the readers, and
+  `cite-check check` says whether the records of a check cover the manuscript, whether each passage is on the page
+  of the full text that the record names, and what waits for the author. A passage that is cut inside a word or a
+  number is not found: `0.4` is not in `0.45`, nor `0.45` in `-0.45`. It ends with `cite-check: CLEAR` or
+  `cite-check: STOP`, by which a skill that makes a manuscript public can tell whether to go on. It is never
+  `CLEAR` while something of the manuscript was not read: a file (`\input a` without braces, the packages `import`
+  and `subfiles`, a second bibliography), a citation or an entry whose key it cannot find, or a macro whose uses
+  it does not list. Each is named with its place. The executable is not released; without it the skill checks by
+  reading, and says so.
+- `propositions audit citations` (rule R2) reads the entries a manuscript writes itself with `\bibitem`, in
+  every file of the input tree (#220). Until now each citation of such a manuscript was reported as one without an
+  entry. It also reads the citations of apacite (`\cite<see>[p.~4]{K}`), `\newcite`, the quotations of csquotes
+  that cite (`\textcquote` and its kin) and those in the options of a listing, and no longer takes for a citation
+  the name in a definition, what a style writes into the label of a `\bibitem`, or the hooks of biblatex
+  (`\AtEveryCitekey`). A `comment` environment that ends on the line on which it begins no longer hides the rest
+  of the file. `refs.bib` is no longer read beside such a list when the manuscript declares no bibliography file.
 - `propositions validate ledger` is the ledger validator in Swift: the rules R1 to R13, the profile, the
   `source.parts` check and `view-ordinal`, with the options, the output and the exit codes of
   `validate-propositions.py` (#68). Where the two differ is a closed list in the specification
-  `ledger-validation`; a test runs both on every fixture and on several hundred ledgers. It is not in a
-  released binary, and the skills still run the Python script.
+  `ledger-validation`; a test runs both on every fixture and on several hundred ledgers. `prop-validate` runs it.
 - `propositions validate ledger --report <file>` writes, for each rule, which propositions it examined,
   which gave it nothing to compare and which it skipped, with the reason, and the SHA-256 of every file it
   read (#68). What is printed does not change.
@@ -131,71 +162,59 @@ history and the issues they name.
   starts at 1.9.
 - `swift test` runs on a Mac of GitHub Actions for every pull request and every push to `main`
   (`.github/workflows/swift-tests.yml`). The pytest suite is not part of it.
-- `propositions flow check <directory>` reports the lines of `FLOW.md` and `SOURCES.md` that are outside
-  the format, with their line numbers (#186). `flow renumber` already refused such lines. It is not in a
-  released binary, and the `flow` skills still check by reading (#184).
+- `propositions flow check <directory>` reports the lines of `FLOW.md` and `SOURCES.md` that are outside the
+  format, with their line numbers (#186). `flow renumber` already refused such lines. The `flow` skills still check by reading (#184).
 - `propositions locations` is the port of `refresh-prop-locations.py` (#158): the same options, output, exit
-  codes and written ledger; the specification `location-refresh` lists where the two differ. It writes the
-  ledger unless `--dry-run` is given, as the script does. A ledger of 5,000 rows takes seconds. In the
-  source at 0.9.0, which is not released, so the skills still call the script.
-- `propositions cite-order --discourse <discourse.jsonl>` counts apart the forward citations made by a
-  sentence whose record opens a `plan` or an `announcement`, and lists them: a roadmap or a promissory
-  note is no warning (#93). `claim_type` is not read, and without the option no citation is announced.
-  In the source at 0.9.0, which is not released, so no skill passes the option yet.
-- `propositions cite-order` counts apart the forward citations made in the abstract, and lists them on
-  lines that start with `ABSTRACT`: an abstract states results before the article gives them (#235). It
-  finds the abstract by the section role `abstract` in `structure.json`, taken from the ledger's
-  directory or from `--structure <file>`. Without that file the output is as before. When its section
-  list cannot be used, the citations of the abstract stay warnings and standard error says why; only a
-  sentence of the abstract that opens a `plan` or an `announcement`, which check S5 forbids, is then
-  listed as `ANNOUNCED` with `--discourse` (#236). The obligation `dependence.cites-backward` names the
-  abstract as its third exception. In the source at 0.9.0, which is not released.
-- The `tschema-check` executable of the Swift package makes the checks of `validate-tschema.py` (#96).
-  A test compares what the two print, byte for byte. The executable is not released, and the plugin
-  still runs the Python script.
-- `propositions revise repoint --jsonl <ledger> --repoint <id>[=<new id>,…]` changes what replaces a
-  proposition that is retired already, when a replacement is no longer live (#136). Only `replaced_by`
-  changes. A rewrite may change it too, when it retires what replaced an earlier proposition; every
-  new replacement has to be live. `write check` on a rewrite reports a `replaced_by` that is not a list, and another ledger
-  larger than 64 MiB is not read. In the source at 0.9.0, which is not released, so no skill runs it.
-- `propositions single-sentence-paragraphs --tex <main file> [--jsonl <ledger>] [--article <file>]`
-  lists the body paragraphs of a manuscript that hold one sentence, with file, line and text (#219).
-  It only reports: the exit code is 0 whether or not there are any. The statement of a theorem-like
-  environment, an item of a list, a caption, and a sentence with a display and more text after it are
-  not listed. A paragraph whose text the ledger holds is counted from its propositions; any other is
-  counted from the TeX and marked as an estimate. A style file or a class beside the main file is read
-  for the environments and commands it declares. The command is in the source at version 0.9.0, which
-  is not released: `hooks/cli.lock` still pins 0.8.1, so no skill runs it. The step of
-  `prop-validate` that will run it comes with the plugin release that pins 0.9.0.
-- `article.json` takes the key `single_sentence_paragraphs`. `false` says that paragraphs of one
-  sentence are wanted in this article; the command then checks nothing. In the source at 0.9.0,
-  which is not released, every command that reads `article.json` (`phrasing`, `write`, `outline length`
-  and this one) refuses a value for it that is not `true` or `false`; 0.8.1 ignores the key.
-- `propositions placeholders --tex <main file>` lists every `{PENDING: …}` that a manuscript still
-  holds, with file, line and what is to be supplied, over the whole input tree (#81). Only what is
-  surely a comment does not count, and each placeholder in one is listed as not counted. It exits with 1
-  when there is a placeholder, and when a command names a file it does not read. The
-  obligations table names it, `placeholder:left`, for `completeness.no-placeholder`, which was a gap. The
-  command is in the source at version 0.9.0, which is not released: `hooks/cli.lock` still pins 0.8.1, so
-  no skill runs it.
-- Seven checks take `--report <file>` and then also write, as JSON, which units each rule examined, which
-  gave it nothing to compare and which it skipped, with the reason, the mode it ran in, and the SHA-256 of
-  every file it judged (#68): `cite-order`, `ledger-order` (its dry run), `overlap`, `placement`,
-  `placeholders`, `audit symbols` and `audit citations`. A part that was not judged, such as a file that is
-  not followed or a citation of an unknown id, is named in the report also where the command prints nothing
-  about it. What the commands print and their exit codes are as before; a report that cannot be written
-  gives 2 after the result. The format is in `docs/CHECK-REPORT.md`, to which `docs/OBLIGATIONS.md` points.
-  In the source at 0.9.0, which is not released, so no skill passes the option.
+  codes and written ledger; the specification `location-refresh` lists where the two differ. It writes the ledger
+  unless `--dry-run` is given, as the script does. A ledger of 5,000 rows takes seconds.
+- `propositions cite-order --discourse <discourse.jsonl>` counts apart the forward citations made by a sentence
+  whose record opens a `plan` or an `announcement`, and lists them: a roadmap or a promissory note is no warning
+  (#93). `claim_type` is not read, and without the option no citation is announced.
+- `propositions cite-order` counts apart the forward citations made in the abstract, and lists them on lines
+  that start with `ABSTRACT`: an abstract states results before the article gives them (#235). It finds the
+  abstract by the section role `abstract` in `structure.json`, taken from the ledger's directory or from
+  `--structure <file>`. Without that file the output is as before. When its section list cannot be used, the
+  citations of the abstract stay warnings and standard error says why; only a sentence of the abstract that opens
+  a `plan` or an `announcement`, which check S5 forbids, is then listed as `ANNOUNCED` with `--discourse` (#236).
+  The obligation `dependence.cites-backward` names the abstract as its third exception.
+- The `tschema-check` executable of the Swift package makes the checks of `validate-tschema.py` (#96). A test
+  compares what the two print, byte for byte. The executable is not released, and the plugin still runs the Python
+  script.
+- `propositions revise repoint --jsonl <ledger> --repoint <id>[=<new id>,…]` changes what replaces a proposition
+  that is retired already, when a replacement is no longer live (#136). Only `replaced_by` changes. A rewrite may
+  change it too, when it retires what replaced an earlier proposition; every new replacement has to be live.
+  `write check` on a rewrite reports a `replaced_by` that is not a list, and another ledger larger than 64 MiB is
+  not read.
+- `propositions single-sentence-paragraphs --tex <main file> [--jsonl <ledger>] [--article <file>]` lists the
+  body paragraphs of a manuscript that hold one sentence, with file, line and text (#219). It only reports: the
+  exit code is 0 whether or not there are any. The statement of a theorem-like environment, an item of a list, a
+  caption, and a sentence with a display and more text after it are not listed. A paragraph whose text the ledger
+  holds is counted from its propositions; any other is counted from the TeX and marked as an estimate. A style
+  file or a class beside the main file is read for the environments and commands it declares. `prop-validate` runs it.
+- `article.json` takes the key `single_sentence_paragraphs`. `false` says that paragraphs of one sentence are
+  wanted in this article; the command then checks nothing.
+- `propositions placeholders --tex <main file>` lists every `{PENDING: …}` that a manuscript still holds, with
+  file, line and what is to be supplied, over the whole input tree (#81). Only what is surely a comment does not
+  count, and each placeholder in one is listed as not counted. It exits with 1 when there is a placeholder, and
+  when a command names a file it does not read. The obligations table names it, `placeholder:left`, for
+  `completeness.no-placeholder`, which was a gap.
+- Seven checks take `--report <file>` and then also write, as JSON, which units each rule examined, which gave
+  it nothing to compare and which it skipped, with the reason, the mode it ran in, and the SHA-256 of every file
+  it judged (#68): `cite-order`, `ledger-order` (its dry run), `overlap`, `placement`, `placeholders`, `audit
+  symbols` and `audit citations`. A part that was not judged, such as a file that is not followed or a citation of
+  an unknown id, is named in the report also where the command prints nothing about it. What the commands print
+  and their exit codes are as before; a report that cannot be written gives 2 after the result. The format is in
+  `docs/CHECK-REPORT.md`, to which `docs/OBLIGATIONS.md` points.
 - `propositions outline show` makes the page an author reads before approving an outline, from the copies the
   approval is recorded from, and writes it to a `.md` file; `propositions outline reorder` moves sections and
-  their paragraph records as whole lines. No skill calls them yet; they come with binary 0.9.0 (#128, #129).
-- A flow can record its field: `SOURCES.md` takes one optional line `> field: <text>` after the version line, written
-  only on the author's word (#259). When it names psychology, or says that analogy is not accepted as support,
-  `flow:flow-draft` and `flow:flow-revise` mark each step supported only by analogy in its source line, with the
-  direct evidence that is missing, `flow:flow-status` and `flow:flow-approve` list the open marks, and
+  their paragraph records as whole lines. The outline skills give the author the page (#128, #129).
+- A flow can record its field: `SOURCES.md` takes one optional line `> field: <text>` after the version line,
+  written only on the author's word (#259). When it names psychology, or says that analogy is not accepted as
+  support, `flow:flow-draft` and `flow:flow-revise` mark each step supported only by analogy in its source line,
+  with the direct evidence that is missing, `flow:flow-status` and `flow:flow-approve` list the open marks, and
   `propositions:prop-proofread` has its two flow agents report such steps: the reader as a `GAP`, the sentence
   checker by a sixth item. No step is removed or reworded for it. A flow without the line is treated as before.
-  The flow commands in the source at 0.9.0, which is not released, accept the line.
+  The flow commands
 - `flow:flow-sync`, the fifth skill of the `flow` plugin, brings a flow into line with its manuscript after the
   text was edited (#190). From an agreement report it sorts each difference into a closed list of kinds, shows
   the change of the flow for each, numbered, and writes only the changes the author agrees to, recorded in
@@ -209,25 +228,22 @@ history and the issues they name.
 - `plugins/flow/docs/FLOW.md` defines how the text of a LaTeX manuscript is linked to the positions of its flow: the
   marker `% flow: <position id>`, alone on its line before the text, and `% flow: end` (#190). It also names the two
   deliberate differences between text and flow, a locator kept for checking and a typesetting choice.
-- `propositions flow markers <directory> --tex <main file>` checks the markers that link a LaTeX manuscript to the
-  positions of its flow (#191): markers of neither form, ids that `FLOW.md` lacks or that two markers name, the
-  fewest positions whose markers stand out of order, with `--ideas` the positions that no marker names, and the
-  text that lies in no marker's text. A file that a command names and that is not read is reported too. It does not
-  judge what the text says. It is in the source at 0.9.0, which is
-  not released, so the agreement check still has its agent read the markers.
+- `propositions flow markers <directory> --tex <main file>` checks the markers that link a LaTeX manuscript to
+  the positions of its flow (#191): markers of neither form, ids that `FLOW.md` lacks or that two markers name,
+  the fewest positions whose markers stand out of order, with `--ideas` the positions that no marker names, and
+  the text that lies in no marker's text. A file that a command names and that is not read is reported too. It
+  does not judge what the text says. It is
 - `propositions validate structure` makes the checks S1 to S9 of `validate-structure.py` on the structure
   sidecars, with the same options, output and exit codes; the specification `article-structure` lists the
-  differences (#68). With `--report <file>` it also writes, for each rule, the units it examined, those that
-  gave it nothing to compare and those it passed over with the reason, whether the run was one with
-  `--partial`, and the SHA-256 of every file it read. In the source at 0.9.0, which is not released, so the
-  skills still run the Python script.
-- `propositions validate coverage` and `propositions audit code` are ports of
-  `check-extraction-coverage.py` and `audit-code-manuscript.py` (#68). They print what the scripts print; the
-  differences are listed in the specifications `proposition-extraction` and `manuscript-audit`. With
-  `--report <file>` each also writes, as JSON, which units its rules examined (paragraphs and propositions for the
-  coverage check; names, files and the article for the code pass), which held nothing to compare, which were
-  passed over and why, and the SHA-256 of each file read. In the source at 0.9.0, which is not released, so the
-  skills and `run-audit.sh` still call the scripts.
+  differences (#68). With `--report <file>` it also writes, for each rule, the units it examined, those that gave
+  it nothing to compare and those it passed over with the reason, whether the run was one with `--partial`, and
+  the SHA-256 of every file it read.
+- `propositions validate coverage` and `propositions audit code` are ports of `check-extraction-coverage.py` and
+  `audit-code-manuscript.py` (#68). They print what the scripts print; the differences are listed in the
+  specifications `proposition-extraction` and `manuscript-audit`. With `--report <file>` each also writes, as
+  JSON, which units its rules examined (paragraphs and propositions for the coverage check; names, files and the
+  article for the code pass), which held nothing to compare, which were passed over and why, and the SHA-256 of
+  each file read.
 - A verification record can say what it counts for (#62): `covers` names the checks the reading did, so that
   the derivation walk and the empirical walk are told apart; `inputs` holds the SHA-256 of each thing that was read
   (the proposition, those it cites, files); `reader` the model and the run; `read_at` the day of the reading;
@@ -238,27 +254,25 @@ history and the issues they name.
   the later one names it. A verdict against a proposition on earlier inputs is settled only by one that names it
   or lists everything it had read; until then the validator says that it was set aside (`set-aside`).
 - `propositions validate verification` and `propositions records proofread` are the Swift versions of
-  `validate-verification.py` and `proofread-to-verification.py` (#62). On records of the earlier format they
-  print the same, except that the validator names each proposition a verdict stands against (`not-refuted`)
-  where the Python version warned only of two methods that disagree. The validator also reports records whose
-  inputs have changed (`stale`) and a second reading by the model of the first (`same-model`), and `--report`
-  writes which units each rule examined and which it skipped. The converter fills in the new fields from its
-  options or from a note in the checklist; as an empirical walk it takes only lines with the note `[E6: …]`,
-  which a checklist of the layers E1 to E7 does not have. The obligations table names the check `records:not-refuted` for
-  `truth.not-refuted`, which was a gap. Both commands are in the source at 0.9.0, which is not released, so no
-  skill runs them and the Python versions stay.
+  `validate-verification.py` and `proofread-to-verification.py` (#62). On records of the earlier format they print
+  the same, except that the validator names each proposition a verdict stands against (`not-refuted`) where the
+  Python version warned only of two methods that disagree. The validator also reports records whose inputs have
+  changed (`stale`) and a second reading by the model of the first (`same-model`), and `--report` writes which
+  units each rule examined and which it skipped. The converter fills in the new fields from its options or from a
+  note in the checklist; as an empirical walk it takes only lines with the note `[E6: …]`, which a checklist of
+  the layers E1 to E7 does not have. The obligations table names the check `records:not-refuted` for
+  `truth.not-refuted`, which was a gap.
 - `propositions obligations` says for each entry of the obligations table whether an article keeps it, and
   whether the article is sound (#71). It reads the table, the reports that the checks write with `--report`, and
-  the verification records, and gives each entry one of `passed`, `failed`, `unverified` and `not_applicable`
-  for each proposition or for the article; what is failed or unverified is printed with the reason. A report
-  counts only when this version of the tool wrote it, when every file it judged is as it was, when it judged the
-  files of this article and not a copy of them, and when the run asked for no less than the rules do, so not after
-  `--partial`. A warning has to be judged by a record; a
-  favourable reading counts for the checks it covers, on the version it read, with a second one by another
-  model. A verdict against a proposition that is about an earlier version fails nothing and keeps the entry
-  `unverified` until a record answers it. It runs no check itself. The rules are in the specification `obligation-outcomes`, and
-  `docs/OBLIGATIONS.md` says which runs are needed. In the source at 0.9.0, which is not released; no skill calls
-  it yet.
+  the verification records, and gives each entry one of `passed`, `failed`, `unverified` and `not_applicable` for
+  each proposition or for the article; what is failed or unverified is printed with the reason. A report counts
+  only when this version of the tool wrote it, when every file it judged is as it was, when it judged the files of
+  this article and not a copy of them, and when the run asked for no less than the rules do, so not after
+  `--partial`. A warning has to be judged by a record; a favourable reading counts for the checks it covers, on
+  the version it read, with a second one by another model. A verdict against a proposition that is about an
+  earlier version fails nothing and keeps the entry `unverified` until a record answers it. It runs no check
+  itself. The rules are in the specification `obligation-outcomes`, and `docs/OBLIGATIONS.md` says which runs are
+  needed.
 - `propositions revise check` takes `--report <file>` like the other checks (#71): the obligation on replacements
   could not be shown to hold without it. The report of `propositions validate coverage` says in `mode` which file
   `--main` named.
@@ -267,16 +281,15 @@ history and the issues they name.
   `unresolved`, because a silent source shows nothing false (#22). There is no exporter: a claim does not say
   which proposition of a ledger it is about.
 - `propositions overlap` reports two live records whose text takes the same words of the manuscript, which R1
-  of the validator lets pass. No skill calls it yet; it comes with binary 0.9.0 (#138).
-- A paragraph record of an outline can say what its paragraph is for: `enters_with`, the question a reader
-  has when it begins, and `hands_on`, what it leaves the reader with (#140). Both are optional, and an
-  outline without them is read and written as before, except that `outline-point-reader` now also reports
-  a paragraph whose points stand in another order than its record gives them, which the writing rule never allowed. A paragraph written from a record that carries one
-  may open with a topic sentence, hold linking sentences and, with `"order": "free"`, make its points in
-  another order; neither sentence may make a claim that no point states, and `outline-point-reader` reports
-  one that does, and an order the record does not leave free. The vocabulary of moves has `transition` for
-  such sentences. `propositions outline check` checks the three keys, in the source at 0.9.0, which is
-  not released; the write check of the skills checks them now.
+  of the validator lets pass. `prop-validate` runs it (#138).
+- A paragraph record of an outline can say what its paragraph is for: `enters_with`, the question a reader has
+  when it begins, and `hands_on`, what it leaves the reader with (#140). Both are optional, and an outline without
+  them is read and written as before, except that `outline-point-reader` now also reports a paragraph whose points
+  stand in another order than its record gives them, which the writing rule never allowed. A paragraph written
+  from a record that carries one may open with a topic sentence, hold linking sentences and, with `"order":
+  "free"`, make its points in another order; neither sentence may make a claim that no point states, and
+  `outline-point-reader` reports one that does, and an order the record does not leave free. The vocabulary of
+  moves has `transition` for such sentences. `propositions outline check` checks the three keys,
 - The premise check of an outline reports two more kinds of finding: a point that gives an example, a
   definition or a result which nothing before it asks for (#141), and two neighbouring paragraphs of which
   the first does not lead to the second (#140). The obligation of the group `motivation` stays a gap: it is
@@ -295,15 +308,18 @@ history and the issues they name.
   record only when it names everything it read: the files of the manuscript, the sidecars, and for contradictions
   every proposition that shares something with it. The reading of contradictions waits for the release of the next
   command; the others run now.
-- `propositions comparison-groups` lists the propositions worth comparing for a contradiction, in groups with the
-  reason of each: those that list the same mathematical object, a proposition with those that cite it, and those
-  whose artifacts name the same file (#61). The number of groups does not follow the number of pairs. A group of
-  more than 20 propositions (`--largest`) is left out and named, and so is every proposition that is in no listed
-  group. A connective or a reference without `asserts` is listed apart, for the reader to say whether it states
-  anything. It judges nothing. In the source at 0.9.0, which is not released, so no skill calls it.
+- `propositions comparison-groups` lists the propositions worth comparing for a contradiction, in groups with
+  the reason of each: those that list the same mathematical object, a proposition with those that cite it, and
+  those whose artifacts name the same file (#61). The number of groups does not follow the number of pairs. A
+  group of more than 20 propositions (`--largest`) is left out and named, and so is every proposition that is in
+  no listed group. A connective or a reference without `asserts` is listed apart, for the reader to say whether it
+  states anything. It judges nothing.
 
 ### Fixed
 
+- The hook that fetches the command-line tool runs in the background and gives a download ten minutes. It gave it 30
+  seconds, which the new binary, 18 MB in place of 7, does not reach on a slow connection: the tool was then missing in
+  every session. Until the download is done the skills say that the tool is not installed (#302).
 - `prop-all` and `prop-status` keep their fingerprints in `STATE_DIR`, no longer in `STAGE`, a name that the skills
   `prop-all` runs print too; the comparison names a file that could not be read instead of finding two empty
   fingerprints equal; `prop-extract` says that the printed path is written back between single quotes; and
@@ -344,9 +360,8 @@ history and the issues they name.
   a changed position said, asks about each environment by name and records its change in `WRITING.md`. `flow:flow-write`
   keeps a locator in text that is kept, and the sentence check does not ask the body of an environment for one proposition.
 - The Swift commands end a `verbatim`, `lstlisting` or `comment` environment at `\\end{verbatim}`, a backslash
-  before the command, as LaTeX and the Python tools do (#68). They took it for a line break and passed over
-  the rest of the file, its `\input` and `\section` commands included. In the source at 0.9.0, which is
-  not released.
+  before the command, as LaTeX and the Python tools do (#68). They took it for a line break and passed over the
+  rest of the file, its `\input` and `\section` commands included.
 - An outline derived from a manuscript (`prop-outline-draft`) no longer holds a made-up sentence where the
   manuscript gives nothing to state one from (#89). For a section that is a heading with nothing under it, and for a figure, a table or another block
   whose content was not read and that has no caption, it asks the author, together with what it asks for a
@@ -354,22 +369,19 @@ history and the issues they name.
 - The list of ledgers that an outline skill shows writes a character that turns the direction of text or
   breaks a line, in the file name a ledger gives, as its code (#89). With the shell and `jq` commands it was
   printed as it stood, so one name could read as another. The plugin's tool did this already.
-- `propositions phrasing --help` and `propositions outline length --help` print the help of those two
-  commands; they printed that of the whole tool and of `outline` (#230). The help is now looked up in the
-  list of commands the parser reads, and a test asks every command of that list for its help. In the
-  source at 0.9.0, which is not released.
+- `propositions phrasing --help` and `propositions outline length --help` print the help of those two commands;
+  they printed that of the whole tool and of `outline` (#230). The help is now looked up in the list of commands
+  the parser reads, and a test asks every command of that list for its help.
 - The command blocks of ten skills, and of the file `prop-status` and `prop-all` share, no longer rely
   on shell variables of an earlier Bash call, which is a new shell each time: `scripts-and-paths.md`
   says which lines begin every call, and a stage directory is printed when it is made. The checks at
   the end of `prop-next`, `prop-structure` and `prop-annotate` that no file changed compare with a
   fingerprint kept in a file; before, two empty variables could compare as equal. `prop-audit` no longer reads its manuscript directory from `$1`, which is always empty (#79).
-- `propositions placement --jsonl <ledger>` warns about a hypothesis opened in a discussion section
-  and an interpretation in a method section (#60). It reads the section roles, the commitments a
-  proposition opens and its `claim_type`. A warning does not fail the command. What cannot be read is
-  listed as not checked, by id, and the command then exits with 1: a ledger with the default profile
-  has no claim type for an interpretation, so its method sections have to be read. The command is in the
-  source at version 0.9.0, which is not released: `hooks/cli.lock` still pins 0.8.1, so no skill runs
-  it.
+- `propositions placement --jsonl <ledger>` warns about a hypothesis opened in a discussion section and an
+  interpretation in a method section (#60). It reads the section roles, the commitments a proposition opens and
+  its `claim_type`. A warning does not fail the command. What cannot be read is listed as not checked, by id, and
+  the command then exits with 1: a ledger with the default profile has no claim type for an interpretation, so its
+  method sections have to be read.
 - `refresh-prop-locations.py` finds the delimiter lines of a proposition whose text differs from the
   manuscript only in a comment or a label it leaves out, in white space or in its line breaks. Such a
   location was written without them, also when the stored one had been right (#156).
@@ -391,25 +403,20 @@ history and the issues they name.
   reports the source as one that cannot be read (T4) (#96).
 - `validate-tschema.py` reports a source path that is a loop of symbolic links as a source that cannot
   be read (T4). Before Python 3.13 it stopped with a traceback (#240).
-- A replacement in another ledger that cannot be used is reported with its cause: the ledger is not
-  there or cannot be opened, or a line of it cannot be parsed, with the line number (#135). In the
-  source at 0.9.0, which is not released.
-- The checks of a rewrite judge a staged file by the bytes they read, which `write commit` writes,
-  also when the file was replaced by a symbolic link in between (#135). In the source at 0.9.0,
-  which is not released.
+- A replacement in another ledger that cannot be used is reported with its cause: the ledger is not there or
+  cannot be opened, or a line of it cannot be parsed, with the line number (#135).
+- The checks of a rewrite judge a staged file by the bytes they read, which `write commit` writes, also when the
+  file was replaced by a symbolic link in between (#135).
 - An included file is known by the name the `\input` writes, as in the ledger validator (#154). With
-  `\input{Chapter}` and a file `chapter.tex` the validator took `Chapter.tex` in a location and the
-  commands took `chapter.tex`, so no location suited both. The commands now take either on a volume
-  that ignores letter case, and `revise relocate` writes the one the validator takes. In the source
-  at 0.9.0, which is not released.
-- Two more checks of a rewrite no longer ask the disk about a staged file after it was read (#242). A
-  staged file that the text includes in another letter case is found when the file is gone since, and
-  a staged ledger replaced by a symbolic link does not make the ledger it leads to count as this one.
-  In the source at 0.9.0, which is not released.
-- `propositions outline length` counts a paragraph once when two traced propositions of it write its
-  file in two ways, as `Part.tex` and `part.tex` or through a symbolic link (#246). A location in
-  `MAIN.tex` is no longer placed in an included `main.tex` that the `\input` writes as `Main`. In the
-  source at 0.9.0, which is not released.
+  `\input{Chapter}` and a file `chapter.tex` the validator took `Chapter.tex` in a location and the commands took
+  `chapter.tex`, so no location suited both. The commands now take either on a volume that ignores letter case,
+  and `revise relocate` writes the one the validator takes.
+- Two more checks of a rewrite no longer ask the disk about a staged file after it was read (#242). A staged
+  file that the text includes in another letter case is found when the file is gone since, and a staged ledger
+  replaced by a symbolic link does not make the ledger it leads to count as this one.
+- `propositions outline length` counts a paragraph once when two traced propositions of it write its file in two
+  ways, as `Part.tex` and `part.tex` or through a symbolic link (#246). A location in `MAIN.tex` is no longer
+  placed in an included `main.tex` that the `\input` writes as `Main`.
 - `validate-verification.py` and `proofread-to-verification.py` take only a calendar date (#182): an ISO
   week date such as `2026-W01-1` passed, and could then count as the newest record. A ledger line that
   is JSON but no object is an input error (exit 2) in every script that reads the ledger with the
@@ -436,10 +443,9 @@ history and the issues they name.
   installed plugin had no such file, so the step could not be done (#163, #210). It is the file of the repository
   root, byte for byte, and a test compares the two. A ledger that exists still goes by its own copy.
 - `propositions flow`: of lines of `SOURCES.md` in another order than `FLOW.md`, the fewest that have to move
-  are reported, each of them, and no longer the first one only; a section line that is missing is named
-  wherever it belongs. A function point other than the two of the format is a format problem, and an
-  empty directory argument is a wrong argument (#255). `flow check` and the three commands of the
-  renumbering share these. They are in the source at 0.9.0, which is not released.
+  are reported, each of them, and no longer the first one only; a section line that is missing is named wherever
+  it belongs. A function point other than the two of the format is a format problem, and an empty directory
+  argument is a wrong argument (#255). `flow check` and the three commands of the renumbering share these.
 - `propositions flow`: two ids outside the form that look alike and have other bytes are no longer reported as
   one id carried twice; `--help` of `renumber` and `renumber-check` says more exactly what stops a write, what
   is kept when one fails and which approval entry stops the check (#187).
@@ -472,12 +478,12 @@ history and the issues they name.
 - The same script reads the argument of `\nolinkurl` as that of `\url` (#252). A width or an optional argument
   that never closes is looked for up to the next empty line, not to the end of the file.
 - `propositions revise relocate` finds a sentence that has a line of comment between two of its lines (#196).
-  Until now it reported the proposition as missing, whether its text held the comment line or left it out,
-  while R1 and the coverage check found both. The schema now says which form is right, in the field `text`:
-  a line that is all comment inside the sentence is left out, as LaTeX reads it. A row of an earlier
-  ledger that holds the line keeps its text where the same line stands in the manuscript, and otherwise
-  gets the text without it. `propositions overlap` reads such a sentence in the same way. A comment at
-  the end of a line of text is read as before. In the source at 0.9.0, which is not released.
+  Until now it reported the proposition as missing, whether its text held the comment line or left it out, while
+  R1 and the coverage check found both. The schema now says which form is right, in the field `text`: a line that
+  is all comment inside the sentence is left out, as LaTeX reads it. A row of an earlier ledger that holds the
+  line keeps its text where the same line stands in the manuscript, and otherwise gets the text without it.
+  `propositions overlap` reads such a sentence in the same way. A comment at the end of a line of text is read as
+  before.
 
 ### Changed
 
@@ -543,8 +549,7 @@ history and the issues they name.
   are read across propositions, and no line is marked before that. `[x]` in Mode B now stands for E1 to E10 and
   the location. The layer L5 has a test for each evidence class. The obligations table counts E8, E9 and E10 as
   checks (#57). The layers L1, L2, L3 and L5 of an empirical section are read in a second walk with a checklist of
-  its own, `.proofread/ledger/<file>.md`; `prop-fix` takes its findings too, and it is not converted to
-  verification records: `proofread-to-verification.py` refuses it. The empirical walk reads the propositions of
+  its own, `.proofread/ledger/<file>.md`; `prop-fix` takes its findings too, and it is converted to verification records apart from the first, with `--reading ledger`; `proofread-to-verification.py` refuses it. The empirical walk reads the propositions of
   the classes `measured`, `tested`, `descriptive` and `not_computable` and marks any other `[-]`. `prop-fix` has
   a route for E9 and E10. For the obligations table, a record on E6, E8 or E10 has to name the files of the
   manuscript.

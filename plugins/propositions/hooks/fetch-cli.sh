@@ -12,6 +12,10 @@
 # Developer ID signature of the team in cli.lock. This guards against a wrong or altered
 # download. It is no guard against a process that can already write in the user's home.
 #
+# The hook runs in the background (`async` in hooks.json), so that a slow download delays no
+# session: it gives up after ten minutes, or when less than 1 kB arrives in each second of a
+# minute. Until it is done, run-cli.sh says that the tool is not installed.
+#
 # The hook always exits 0 and prints at most one line: a session never fails because of it.
 set -u
 
@@ -63,7 +67,7 @@ TMP="$(mktemp "$BIN_DIR/.fetch.XXXXXX" 2>/dev/null)" || { echo "propositions: ca
 trap 'rm -f "$TMP" 2>/dev/null' EXIT
 
 URL="https://github.com/$REPO/releases/download/propositions-cli-v$VERSION/propositions"
-if ! curl -q -fsL --proto '=https' --connect-timeout 5 --max-time 30 --max-filesize 52428800 -o "$TMP" "$URL" 2>/dev/null; then
+if ! curl -q -fsL --proto '=https' --connect-timeout 5 --speed-limit 1000 --speed-time 60 --max-time 600 --max-filesize 52428800 -o "$TMP" "$URL" 2>/dev/null; then
   echo "propositions: could not download the command-line tool v$VERSION; the checks that need it are reported as not run"
   exit 0
 fi

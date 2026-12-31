@@ -46,7 +46,7 @@ WANT="${BASH_REMATCH[1]}"
 
 BIN="$DATA/bin/propositions-$WANT"
 [ ! -L "$DATA/bin" ] && [ -f "$BIN" ] && [ ! -L "$BIN" ] && [ -x "$BIN" ] \
-  || not_run "the command-line tool v$VERSION is not installed; it is fetched at session start, on macOS only"
+  || not_run "the command-line tool v$VERSION is not installed; it is fetched in the background after a session starts, on macOS only"
 [ "$(shasum -a 256 "$BIN" 2>/dev/null | cut -d' ' -f1)" = "$WANT" ] \
   || not_run "the file in the place of the command-line tool v$VERSION does not have the pinned SHA-256"
 

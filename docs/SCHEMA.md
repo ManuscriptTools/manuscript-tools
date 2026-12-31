@@ -150,7 +150,7 @@ manuscript's argument explicit as a DAG of cite-able atomic claims (Locke's
 
 ### Versioning
 
-`_meta.json` 含 `schema_version: "1.9"`(v1.0 = pre-#77 single-file JSON;v1.1 =
+`_meta.json` 含 `schema_version: "1.10"`(v1.0 = pre-#77 single-file JSON;v1.1 =
 post-#77 JSONL + _meta sidecar + sentence_index/clause_index fields;v1.2 =
 post-`migrate-prop-id-to-stable-uuid` UUID v7 identity contract,P/C-prefix 改
 成 view-time derivation;**v1.3** = `sentence_index` / `clause_index` 移除,
@@ -159,7 +159,7 @@ proposition ordering 改用 JSONL 檔案行序;**v1.4** = `retired` 欄位新增
 本 canonical 於 add-manuscript-onboarding change 回收);**v1.5** =
 `retired.superseded_mechanism` 欄位新增;**v1.6** = multi-file manuscript 支援:
 `location` 允許檔名前綴(見 §Multi-file manuscripts)+ `_meta.json` 選填
-`source.parts` 快照);**v1.7** = `_meta.json` 選填 `profile`(`default` | `empirical`),決定 R11/R12 接受的詞彙(見 §Profiles (v1.7+));**v1.8** = `retired.replaced_by` 欄位新增(改版重抽記錄取代句,#56;選填,舊版帳冊不必遷移);**v1.9** = `replaced_by` 的一項可以是 `{"ledger", "id"}`,指到另一份帳冊的命題(內容搬到另一份文件時,#133;舊版帳冊不必遷移);**v1.10** = 每個命題都要有 `claim_type`,而且除了 `connective`、`reference`、`scope_qualifier`、`commentary` 四種,都要有 `evidence_class`(#70;見 §缺欄位的命題 (v1.10+))。v1.10 只有 `propositions validate ledger` 檢查,在 skill 改用它之前,新帳冊仍是 v1.9 — schema 改動要 bump version + migration note。
+`source.parts` 快照);**v1.7** = `_meta.json` 選填 `profile`(`default` | `empirical`),決定 R11/R12 接受的詞彙(見 §Profiles (v1.7+));**v1.8** = `retired.replaced_by` 欄位新增(改版重抽記錄取代句,#56;選填,舊版帳冊不必遷移);**v1.9** = `replaced_by` 的一項可以是 `{"ledger", "id"}`,指到另一份帳冊的命題(內容搬到另一份文件時,#133;舊版帳冊不必遷移);**v1.10** = 每個命題都要有 `claim_type`,而且除了 `connective`、`reference`、`scope_qualifier`、`commentary` 四種,都要有 `evidence_class`(#70;見 §缺欄位的命題 (v1.10+))。v1.10 只有 `propositions validate ledger` 檢查;`/propositions:prop-onboard` 建的新帳冊是 v1.10 — schema 改動要 bump version + migration note。
 
 ## File layout
 
@@ -517,7 +517,7 @@ The R9 implementation inlines the LaTeX env parser from `scripts/audit-theorem-b
 
 ### 每條規則檢查了哪些單位:`--report`
 
-`propositions validate ledger` 是 `validate-propositions.py` 的 Swift 版(#68),選項、印出的內容與結束碼相同,差異的封閉清單在規格 `ledger-validation`。它還沒有發布;在那之前 skill 呼叫的是 Python 版。
+`propositions validate ledger` 是 `validate-propositions.py` 的 Swift 版(#68),選項、印出的內容與結束碼相同,差異的封閉清單在規格 `ledger-validation`。`/propositions:prop-validate` 呼叫它,工具沒裝時呼叫 Python 版。
 
 加上 `--report <檔>` 時,它另外寫一份 JSON,印出的內容不變。報告逐條規則列出檢查過的單位、沒有東西要比的單位(例如不在定理類區塊裡的命題之於 R9、沒有引用的命題之於 R2)、略過的單位與原因(例如 R13 定位不到的命題、同一個 id 出現多次時 R2 與 R3 沒有讀的那幾筆),以及發現。格式、單位的寫法與三份清單的分別見 plugin 的 `docs/CHECK-REPORT.md`。
 

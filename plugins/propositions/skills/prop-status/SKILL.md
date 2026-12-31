@@ -112,6 +112,49 @@ and item 8 names no file. For item 9, name the three steps that `propositions:pr
 on request, `propositions:prop-proofread`, `propositions:prop-audit` and `propositions:prop-clarify`:
 none of them has run here.
 
+## Is the article sound
+
+In state `ready`, or when the author asks whether the article is sound, say what the obligations table
+(`docs/OBLIGATIONS.md`) gives. Read "Computing the outcomes" of
+`${CLAUDE_PLUGIN_ROOT}/docs/OBLIGATIONS.md` first; when it cannot be read, leave this part out and say
+so. It needs the plugin's tool: after exit 3 (`NOT RUN`) say that this was not computed, and why.
+
+Run each check with `--report` into the stage directory, then the command, all from the root of the
+repository, with `LEDGER` and `MAIN` as they are written from there:
+
+```bash
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+REPORTS="$STATE_DIR/reports"; mkdir -p "$REPORTS"
+"${CLI[@]}" validate ledger --jsonl="$LEDGER/main.jsonl" --meta="$LEDGER/_meta.json" --tex="$MAIN" --report="$REPORTS/ledger.json" > "$REPORTS/ledger.txt"
+```
+
+The others are those of "The runs that are needed" there: `validate structure` with
+`--vocabulary="$PLUGIN_ROOT/catalog/vocabulary.yaml"`, `validate verification` when
+`verification.jsonl` is there, `validate coverage` for each file, `ledger-order`, `cite-order`,
+`placement`, `placeholders`, the three `audit` commands and `revise check`. A check that exits 1 has a
+finding, and its report counts all the same. For `--code-root` and `--manuscript-root` take the
+directories that `/propositions:prop-audit` would take, and ask only when they are not clear; when the
+article has no analysis code, `docs/OBLIGATIONS.md` says what to give. Then:
+
+```bash
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+REPORTS="$STATE_DIR/reports"
+CODE='<directory of the analysis code>'
+MANUSCRIPT='<directory of the manuscript>'
+"${CLI[@]}" obligations --jsonl="$LEDGER/main.jsonl" --tex="$MAIN" --code-root="$CODE" --manuscript-root="$MANUSCRIPT" \
+  --table="$PLUGIN_ROOT/catalog/obligations.yaml" --report "$REPORTS"/*.json > "$REPORTS/outcomes.txt"
+tail -3 "$REPORTS/outcomes.txt"
+```
+
+Report whether the article is sound, the number of outcomes of each kind, every entry that **failed**
+with its units, the reports that did not count with the reason, and the entries that are **unverified**
+in three groups: no check exists yet (with the issue the entry names), a reading or a record is missing,
+and a warning that nobody has judged. Do not call an article sound in other words than the command does,
+and say that no article is sound yet while the table has entries without a check. Exit 2 means that
+nothing was computed: show what was printed.
+
 ## The next skill
 
 For the current state, say in one sentence which skill does the next thing: the one the Action

@@ -80,6 +80,7 @@ same call, with this skill's own line after them:
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 # here the lines of "The scripts" in scripts-and-paths.md, then:
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher
 for f in "$VALIDATOR" "$COVERAGE" "$VSTRUCT" "$METRICS" "$MIGRATE"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
 ```
 
@@ -300,6 +301,7 @@ Steps 1–7 annotate a manuscript from the start. Sidecars whose tree already ex
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 SCRIPTS="$PLUGIN_ROOT/scripts"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
 : "${LEDGER:?set LEDGER to the ledger directory, as in Resolve scripts and paths}"
 : "${MAIN:?set MAIN to the manuscript's main .tex file, as in Resolve scripts and paths}"
 ```
@@ -329,18 +331,24 @@ If 1.0 sidecars exist, `migrate-structure-v2.py` produces this skeleton instead.
 ### 3. Split
 
 ```bash
-python3 "$SCRIPTS/structure-batch.py" split --jsonl "$LEDGER/main.jsonl" \
-  --structure "$STAGE/structure.json" --discourse "$STAGE/discourse.jsonl" --out-dir "$STAGE/batches"
+"${CLI[@]}" structure split --jsonl="$LEDGER/main.jsonl" \
+  --structure="$STAGE/structure.json" --discourse="$STAGE/discourse.jsonl" --out-dir="$STAGE/batches"
 ```
 
 Batches hold whole paragraphs (at most 60 propositions unless a paragraph is longer; `--max-props`).
+
+After exit 3 (`propositions: NOT RUN`, the tool is not installed), run the Python version in this step
+and in each step below that runs `structure split` or `structure merge`, with the same options:
+`python3 "$SCRIPTS/structure-batch.py" split …` and `… merge …`. With `--moves-only` it does not look
+whether the tree is in place: check that no `head` is `pending`, and that
+`python3 "$VSTRUCT" --partial` on the staged files fails no rule but S9, before you split.
 
 ### 4. One subagent per batch
 
 Dispatch in parallel, one per `input-NN.json`, pinned to a cheaper model when there are many. Give each one:
 
 - the path of its input file and of `docs/vocabulary.md` of this plugin;
-- the output path `output-NN.json` and the format in the `structure-batch.py` docstring;
+- the output path `output-NN.json` and the format that `"${CLI[@]}" help structure merge` prints (or the docstring of `structure-batch.py`);
 - this instruction: choose heads for the tree as the text reads, and never move a head only to avoid a crossing. Keep a crossing and add a `note`.
 - the instruction that `note` is only for close calls, written as `runner-up: <the other choice>; lost because <reason>`, and that most propositions have none. When you write the subagent's prompt, do not list `note` as a field every proposition fills, and do not show it on every entry of an example: a note on every record makes A5's list of close calls the whole article (#34).
 - the instruction to report every place where the natural head would cross, naming both candidates. The summary needs that count: otherwise a low crossing rate says little.
@@ -353,8 +361,8 @@ flag such choices for you to check.
 ### 5. Merge
 
 ```bash
-python3 "$SCRIPTS/structure-batch.py" merge --jsonl "$LEDGER/main.jsonl" \
-  --structure "$STAGE/structure.json" --discourse "$STAGE/discourse.jsonl" --out-dir "$STAGE/batches"
+"${CLI[@]}" structure merge --jsonl="$LEDGER/main.jsonl" \
+  --structure="$STAGE/structure.json" --discourse="$STAGE/discourse.jsonl" --out-dir="$STAGE/batches"
 ```
 
 Exit 2 names the missing answers; nothing is written. Fix that batch and rerun.
@@ -387,9 +395,12 @@ mkdir "$TREE" && cp "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" "$TREE/"
 position and relation.
 
 ```bash
-python3 "$SCRIPTS/structure-batch.py" split --moves-only --jsonl "$LEDGER/main.jsonl" \
-  --structure "$TREE/structure.json" --discourse "$TREE/discourse.jsonl" --out-dir "$TREE/moves"
+"${CLI[@]}" structure split --moves-only --jsonl="$LEDGER/main.jsonl" \
+  --structure="$TREE/structure.json" --discourse="$TREE/discourse.jsonl" --out-dir="$TREE/moves"
 ```
+
+Exit 1 means that the tree is not in place: it names each `pending` head and each failing rule, and
+nothing is written. Finish the tree first (steps 3 to 6, or by hand when it is a few places).
 
 **One subagent per batch.** Dispatch them as in step 4. Give each one:
 
@@ -413,8 +424,8 @@ python3 "$SCRIPTS/structure-batch.py" split --moves-only --jsonl "$LEDGER/main.j
 **Merge.** Only `move` and `type` change; every other field of the staged sidecars stays as it is.
 
 ```bash
-python3 "$SCRIPTS/structure-batch.py" merge --moves-only --jsonl "$LEDGER/main.jsonl" \
-  --structure "$TREE/structure.json" --discourse "$TREE/discourse.jsonl" --out-dir "$TREE/moves"
+"${CLI[@]}" structure merge --moves-only --jsonl="$LEDGER/main.jsonl" \
+  --structure="$TREE/structure.json" --discourse="$TREE/discourse.jsonl" --out-dir="$TREE/moves"
 ```
 
 Exit 2 names the missing answers, and no sidecar is written. If a subagent left an answer out because no

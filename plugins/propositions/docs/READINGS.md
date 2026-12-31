@@ -8,14 +8,13 @@ second model repeats it.
 
 | Reading | Check | Asked of | Can it be made now |
 |---|---|---|---|
-| [Contradictions](#contradictions) | `proofread:contradiction` | every proposition | No: it starts from `propositions comparison-groups`, which is in the source of the binary 0.9.0 and not released |
+| [Contradictions](#contradictions) | `proofread:contradiction` | every proposition | Where the plugin's tool is installed (macOS): it starts from `propositions comparison-groups` |
 | [Faithful sidecars](#faithful-sidecars) | `proofread:structure` | every proposition, when the sidecars exist | Yes |
 | [The manuscript's own data](#the-manuscripts-own-data) | `proofread:profile` | every proposition of a ledger with the default profile | Yes |
 | | `proofread:data-class` | every proposition of a ledger with the empirical profile | Yes |
 | [A method section that interprets](#a-method-section-that-interprets) | `proofread:interpretation` | every proposition of a section with the role `method`, in a ledger with the default profile | Yes |
 
-"Every proposition" is every one that is not retired. While the pinned binary does not have
-`comparison-groups`, say that the reading of contradictions was not made. Do not put groups together
+"Every proposition" is every one that is not retired. Where the tool is not installed, say that the reading of contradictions was not made. Do not put groups together
 by hand instead: nothing could then say what was not compared.
 
 ## How every reading runs
@@ -47,8 +46,8 @@ by hand instead: nothing could then say what was not compared.
    models of one maker can share an error. When the session cannot start another model, tell the author
    that the second reading is still to be made, and with which material. No tool starts one yet
    (issue #21). Without it the entry stays unverified.
-6. **Write the records**, once a reader's reply is saved: [The records](#the-records). Then run
-   `validate-verification.py`, and tell the author how many propositions got each status, every one that
+6. **Write the records**, once a reader's reply is saved: [The records](#the-records). Then run the
+   verification validator as `/propositions:prop-validate` does, and tell the author how many propositions got each status, every one that
    is `refuted` or `partial` with the place of the finding, and on which the two readers differ. Two
    readers who differ are left as they are: the unfavourable verdict stands.
 7. **After a correction, read again.** Once the text, the ledger or the sidecar is corrected, the

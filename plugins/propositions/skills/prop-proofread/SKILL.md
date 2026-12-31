@@ -17,9 +17,9 @@ This skill examines and records judgments; it fixes nothing. It hosts these seve
 1. **The per-proposition semantic walk** over a ledger, in Mode A (derivation) or Mode B
    (empirical): § Pick the mode first through § Procedure, Steps 0 to 4. Output: the
    `.proofread/<file>.md` checklist with its § Findings table, verdicts through
-   `scripts/proofread-to-verification.py`, and, for severe findings, an `audit-finding` issue.
+   `propositions records proofread`, and, for severe findings, an `audit-finding` issue.
    An empirical section has a second checklist, `.proofread/ledger/<file>.md`, with a § Findings
-   table of its own; it is not converted to verdicts (Step 3).
+   table of its own; it is converted apart from the first (Step 3).
 2. **The readability sweep** of a section or derivation: § Readability sweep. Output: the list
    of the stumbles found, by the nine categories, with the place of each.
 3. **The premise check** of an outline, before the author reads it: § Premise check of an
@@ -324,7 +324,7 @@ The text on the line is `prop.text` as the JSON value reads, so that `\n` in the
 break, and each run of white space in it, line breaks included, becomes one space, with none at
 the ends. Only then count the 80 characters. A line break left in the text would cut the line in
 two: the first half has no closing quote, and the second half can read as a checklist line of its
-own. `proofread-to-verification.py` reads the text in the same way before it compares.
+own. The converter to verification records reads the text in the same way before it compares.
 
 Add a git-blame hyperlink per line for the audit trail.
 
@@ -447,10 +447,11 @@ A Mode B walk reads none of the layers L1 to L5. A prop that rests on data needs
 as well, because they ask whether the ledger states the sentence rightly. Read those four and the
 location in a second walk of the same section, without L4, and write it to a checklist of its own,
 `.proofread/ledger/<file>.md`, so that neither walk writes over the other. That walk alone is the
-false negative described above, so it does not replace the Mode B walk. Do not convert its
-checklist to verification records: a record of `proofread-to-verification.py` does not say which
-walk it came from, and of those only the latest counts, so a `[x]` there would hide an open finding
-of the Mode B walk. That script refuses a checklist under `.proofread/ledger/`.
+false negative described above, so it does not replace the Mode B walk. Convert each checklist to
+verification records with the walk it holds, `--reading empirical` for the Mode B walk and
+`--reading ledger` for this one: the records then say which walk they come from, and neither hides an
+open finding of the other. Where the plugin's tool is not installed, do not convert this checklist: the
+script that is there, `proofread-to-verification.py`, writes no walk into its records, and refuses it.
 
 Mark `[x]` (CLEAN on all six layers in Mode A; in Mode B, CLEAN on E1 to E10 and location;
 in the second walk of a Mode B section, CLEAN on L1, L2, L3, L5 and location), `[~]`
@@ -542,9 +543,9 @@ it is not told, the task message, which status each answer gives, and how a seco
 Follow "How every reading runs" and the section of the reading; `docs/VERIFICATION.md` beside it has
 the format of a record. Steps 0 to 4 above are the walk's.
 
-The reading of contradictions waits for the next release of the `propositions` command-line tool, which
-lists what is to be compared. Until this plugin pins it, say that this reading was not made, and make no
-groups by hand. The other three run now.
+The reading of contradictions starts from the groups that the plugin's tool lists; `READINGS.md` says
+how. Where the tool is not installed (the launcher exits 3), say that this reading was not made, and make
+no groups by hand. The other three need no tool.
 
 The judgment is the reader's, a fresh agent for each reading, which opens only the files that its task
 message names; this skill does not answer in its place, and does not tell a second reader what the first one found. A reading that no second model has
@@ -925,4 +926,4 @@ the ROI numbers above.
 - `/propositions:prop-fix` — fixes the findings of the walk and the stumbles of the sweep that the author names
 - `/flow:flow-draft`, `/flow:flow-revise`, `/flow:flow-approve`, `/flow:flow-status`, `/flow:flow-sync` — the skills of the `flow` plugin that lay out, revise, approve, report on and sync a flow; a flow is judged here
 - Rule [`../../rules/manuscript-jsonl-sync.md`](../../rules/manuscript-jsonl-sync.md) — sync discipline for L1/L3/L4 fixes
-- [`../../docs/VERIFICATION.md`](../../docs/VERIFICATION.md) — record walk results as `method=proofread` verdicts via `scripts/proofread-to-verification.py`. The fields that say which walk a record comes from, what it read and who read it are described there; they come with the next release of the `propositions` command-line tool, and until this plugin pins it the walk writes its checklist and records without them
+- [`../../docs/VERIFICATION.md`](../../docs/VERIFICATION.md) — record walk results as `method=proofread` verdicts with `propositions records proofread`, once the walk is done and before anything it read changes: which walk it was, what it read and who read it go into the records. "proofread" there gives the command, and the script for a system without the tool
