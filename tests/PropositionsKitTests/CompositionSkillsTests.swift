@@ -30,7 +30,7 @@ enum CompositionSkill {
     static let unique = [
         "The first state that holds" + " is the current one",
         "a finished ledger" + " exits 1 too",
-        "> \"$STAGE/before" + ".sha256\"",
+        "> \"$STATE_DIR/before" + ".sha256\"",
     ]
 
     /// The rows of the state table of the shared file, by state: the cells after the first.

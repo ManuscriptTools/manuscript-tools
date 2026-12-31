@@ -59,7 +59,7 @@ Then establish, from the user's request or by asking once (AskUserQuestion, all 
 
 Each Bash call is a new shell: begin every call below with the block above and these lines, with
 the values written out (a `'` inside one as `'\''`), and with the `STAGE=` line that Step 5 prints
-once it has run. Do not run Step 5's first line again to get the path back: it makes a new, empty
+once it has run, its value between single quotes too (`STAGE='<path>'`). Do not run Step 5's first line again to get the path back: it makes a new, empty
 directory.
 
 ```bash

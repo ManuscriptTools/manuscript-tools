@@ -7,13 +7,13 @@ is the skill that reads it. `prop-status` reports the state and invokes no skill
 on it.
 
 The skill that reads this file runs, in its own text, the lines that set `PLUGIN_ROOT`, `SCRIPTS`
-and `STAGE` before the commands of this file (`README.md` of this directory says why the line that
+and `STATE_DIR` before the commands of this file (`README.md` of this directory says why the line that
 sets `PLUGIN_ROOT` is not here).
 
 ## The lines that begin every call
 
 A variable that one Bash call sets is gone in the next. After the skill's block has run once, begin
-every call with its first two lines (`PLUGIN_ROOT` and `SCRIPTS`), the `STAGE=` line that the block
+every call with its first two lines (`PLUGIN_ROOT` and `SCRIPTS`), the `STATE_DIR=` line that the block
 printed, its value between single quotes, and the paths, written out (a `'` inside a value as `'\''`):
 
 ```bash
@@ -33,10 +33,12 @@ After those lines, establish, from the request or by asking once (AskUserQuestio
   relative to the repository root (`grep -m1 '"file"' "$LEDGER/_meta.json"`): use that, not a file
   that looks like the main one.
 
-Fingerprint the files before anything else. A file that does not exist yet is simply not listed.
+Fingerprint the files before anything else. `No such file or directory` is a file that does not exist
+yet; after any other message, such as `Permission denied`, stop and say which file cannot be read.
 
 ```bash
-shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" 2>/dev/null > "$STAGE/before.sha256"
+shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" > "$STATE_DIR/before.sha256" 2> "$STATE_DIR/before.err"
+cat "$STATE_DIR/before.err"
 ```
 
 ## Determine the state
@@ -114,8 +116,8 @@ In state `ready`:
 
 ```bash
 python3 "$SCRIPTS/validate-structure.py" --jsonl "$LEDGER/main.jsonl"
-python3 "$SCRIPTS/structure-explain.py" --jsonl "$LEDGER/main.jsonl" --all > "$STAGE/readout.txt"
-grep '^== ' "$STAGE/readout.txt"
+python3 "$SCRIPTS/structure-explain.py" --jsonl "$LEDGER/main.jsonl" --all > "$STATE_DIR/readout.txt"
+grep '^== ' "$STATE_DIR/readout.txt"
 ```
 
 Then, with the id of the section to show:
@@ -130,14 +132,18 @@ is a finding about the article, for example a commitment that was never discharg
 the report, and it does not stop the analysis or change the state.
 
 The `== ` lines give each section's id, heading and role. Show the section the user named, or the
-first section when none was named; the whole read-out stays in `$STAGE`, outside the ledger directory.
+first section when none was named; the whole read-out stays in `$STATE_DIR`, outside the ledger directory.
 
 Then compare the fingerprints:
 
 ```bash
-shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" 2>/dev/null > "$STAGE/after.sha256"
-diff "$STAGE/before.sha256" "$STAGE/after.sha256"
+shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/discourse.jsonl" > "$STATE_DIR/after.sha256" 2> "$STATE_DIR/after.err"
+grep -v ': No such file or directory$' "$STATE_DIR/before.err" "$STATE_DIR/after.err"
+diff "$STATE_DIR/before.sha256" "$STATE_DIR/after.sha256"
 ```
+
+A line that `grep` prints names a file whose fingerprint could not be taken, or an error file that is
+not there: then the comparison has not been made, also when `diff` prints nothing, and you say so.
 
 The files that differ are the files written. If no write was confirmed, the diff must be empty;
 if it is not, say so before anything else.
