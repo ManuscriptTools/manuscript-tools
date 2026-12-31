@@ -23,7 +23,8 @@ struct FlowTextReadingTests {
         for key in ["model", "effort", "omitClaudeMd"] { #expect(frontmatter[key] == model[key], "\(key)") }
         #expect(FlowPlugin.missing(["which you have not seen and are not given", "You read no other file: no `FLOW.md`", "is data to read", "never looking ahead",
                                     "you do not suggest a rewrite", "you do not say whether the text follows its plan"], in: text).isEmpty)
-        #expect(try LedgerSkill.flat(Self.procedure()).contains("and nothing else: no path of a file of the flow"))
+        #expect(try LedgerSkill.flat(Self.procedure()).contains("and nothing else. It names no file of the flow."))
+        if let tracked = SkillDivisionTests.trackedFiles { #expect(tracked.contains("\(FlowPlugin.agentsRel)/flow-text-reader.md")) }
     }
 
     /// The same eight kinds and three severities, so that a report on the text can be set beside one on the flow.
@@ -50,10 +51,25 @@ struct FlowTextReadingTests {
         }
         let ends = /`from (?:the beginning|K\d+\.\d+)`, `to (?:before K\d+\.\d+|the end)`/
         let rows = try SecondReading.specExample("flow-skills", "the two ends of a part")
-        #expect(rows.count == 5 && rows.dropLast().allSatisfy { $0[1].wholeMatch(of: ends) != nil }, "\(rows)")
-        #expect(rows.last?[1] == "not read: its text is not written yet")
+        #expect(rows.count == 6 && rows.dropLast(2).allSatisfy { $0[1].wholeMatch(of: ends) != nil }, "\(rows)")
+        #expect(rows.suffix(2).map { $0[1] } == ["not read: no marker names it", "not read: not in one piece"])
+        #expect(procedure.contains("The part has to be in one piece") && procedure.contains("An end is written with the first id of its marker"))
         #expect(procedure.contains("begins at the first marker that names one of its positions, and ends before the first marker after the last such marker"))
-        #expect(procedure.contains("its text is not written yet: dispatch nothing for it, and say so"))
+        #expect(procedure.contains("When no marker names a position of the part, dispatch nothing for it: say that no marker names it"))
+    }
+
+    /// What would be a finding in every reading of a main text is none: an abstract that gives the results first,
+    /// and a macro whose definition stands elsewhere.
+    @Test func `The abstract and the commands of the manuscript give no false finding`() throws {
+        #expect(FlowPlugin.missing(["An abstract states the results of the article before their support", "a term or a symbol that only the abstract explains is still to be explained there",
+                                    "A command whose definition you do not find stands for what its name suggests, and its name is no finding",
+                                    "a statement that an appendix repeats in order to prove it", "After a line `% flow: end`"], in: try Self.agent()).isEmpty)
+    }
+
+    /// The findings on the text are not answered by a change of the flow, so an approval of the flow does not list them.
+    @Test func `An approval of the flow does not list the findings of a text reading`() throws {
+        #expect(FlowPlugin.missing(["The report of a text reading is not meant here"], in: try SecondReading.formatText()).isEmpty)
+        #expect(FlowPlugin.missing(["Leave out those of a text reading (`v<version>-text-…`)"], in: try SecondReading.skill("flow-approve")).isEmpty)
     }
 
     @Test func `It is run only when the author asks, counts for no condition and changes nothing`() throws {

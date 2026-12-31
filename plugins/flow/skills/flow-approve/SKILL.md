@@ -118,7 +118,7 @@ Decide each from the records, as the last section of the format document says. A
 
 ### 4. Collect the unanswered HIGH findings
 
-Read the reports in `readers/`, and judge each against the `DECISIONS.md` read with them. List every finding of severity `HIGH` that is not answered, as the last section of the format document says, with its report and its position. When the position or the point it names was changed after the reading for another reason, the finding is still listed, with that change beside it, for the author to judge. These findings are shown to the author; they do not prevent the approval.
+Read the reports in `readers/`, and judge each against the `DECISIONS.md` read with them. Leave out those of a text reading (`v<version>-text-…`), whose findings are about the written text and not about the flow. List every finding of severity `HIGH` that is not answered, as the last section of the format document says, with its report and its position. When the position or the point it names was changed after the reading for another reason, the finding is still listed, with that change beside it, for the author to judge. These findings are shown to the author; they do not prevent the approval.
 
 Collect also the open marks of support by analogy: every position whose source line holds a part `analogy:`, with the direct evidence the part names, except one for which an entry of `DECISIONS.md` records the author's words that the step stays as it is and after which no entry records a change of that position. They are shown to the author with the findings and do not prevent the approval either.
 

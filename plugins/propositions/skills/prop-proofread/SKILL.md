@@ -848,17 +848,25 @@ not one of the four conditions of a version, and no skill runs it by itself.
 1. Do steps 1 and 2 of the agreement check: the version, an unfinished renumbering, a file that is
    not LaTeX, and a manuscript without markers stop this procedure in the same way. For a manuscript
    without markers name the readability sweep, which needs none.
-2. Find the two ends of the part in the markers that name a position, in the order of the text. For a
-   range of ideas, or for an appendix, the part begins at the first marker that names one of its
+2. Find the two ends of the part in the markers that name a position, in the order of the text: a
+   marker of an included file stands at the line of the command that includes it, and a line that is
+   not printed, or is printed as it stands, is no marker. An end is written with the first id of its
+   marker. For a range of ideas, or for an appendix, the part begins at the first marker that names one of its
    positions, and ends before the first marker after the last such marker, or at the end when there
    is none. The main sections begin at the beginning, the abstract included, and end before the
    first marker that names a position of an appendix, or at the end. The whole flow is the main
-   sections and each appendix, one reader each. When no marker names a position of the part, its
-   text is not written yet: dispatch nothing for it, and say so.
+   sections and each appendix, one reader each, and a range that runs from one part of the flow into
+   another is divided as for the sequential reading. When no marker names a position of the part,
+   dispatch nothing for it: say that no marker names it, because its text is not written yet or its
+   markers are missing or malformed. When only some of its ideas have a marker, run the reading and
+   tell the author which have none. The part has to be in one piece: when a marker between its ends
+   names a position outside it, or a marker outside them names a position of it, dispatch nothing,
+   list those markers, and name the agreement check, which reports the order. Otherwise some text
+   would be read as another part's, or by nobody.
 3. Dispatch the agent `propositions:flow-text-reader`, a fresh agent for every reading. The task
    message holds the paths of the files of the manuscript in the order they are read and the two
    ends of the part, `from the beginning` or `from <position id>` and `to before <position id>` or
-   `to the end`, and nothing else: no path of a file of the flow. Dispatch it in the foreground and
+   `to the end`, and nothing else. It names no file of the flow. Dispatch it in the foreground and
    wait for it to return before saving what it returns; do not schedule a wake-up for it.
 4. Save what the agent returns, unchanged, under `readers/` of the flow as
    `v<version>-text-<scope>-<integer>.md`. When it returns only the line `not read | <the reason>`,
@@ -868,7 +876,8 @@ not one of the four conditions of a version, and no skill runs it by itself.
 5. Tell the author how many findings there are of each kind and severity, list those of severity
    `HIGH`, the questions the reader left open and the files that were included and not given. The
    author decides what is corrected, and where: a sentence that does not carry what its position
-   says, by `flow:flow-write`; a step the flow itself lacks or has in the wrong place, by
+   says, by the agreement check over its idea and then `flow:flow-write`, which corrects the text
+   from that report; a step the flow itself lacks or has in the wrong place, by
    `flow:flow-revise` first and then `flow:flow-write`; the wording of a passage alone, by
    `propositions:prop-clarify`, after which the agreement check says whether the text still says what
    the flow says. Say also that no command checked the format of the flow files and that this skill
