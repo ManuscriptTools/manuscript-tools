@@ -5,9 +5,9 @@ TeX:  tests/fixtures/_smoke_tests/duplicate_id.tex
 Props: 2
 
 [PASS] R1 prop-subset-check — all prop.text found in .tex (Phase 1; see #77 for full bijection)
-[PASS] R1.5 surjective coverage — every top-level section has ≥1 prop
-[PASS] R2 cite-resolve — all cites resolve
-[PASS] R3 DAG — no cycles
+[PASS] R1.5 surjective coverage — no section found without a prop
+[PASS] R2 cite-resolve — no dangling cite found
+[PASS] R3 DAG — no cycle found
 [PASS] R4 mechanical-contradiction — no known pattern violations
 [PASS] R7 id-format — every prop.id is canonical UUID v7, no parallel id field
 [SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)

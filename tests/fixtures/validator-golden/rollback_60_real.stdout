@@ -5,9 +5,9 @@ TeX:  tests/fixtures/_smoke_tests/rollback_60_real.tex
 Props: 4
 
 [PASS] R1 prop-subset-check — all prop.text found in .tex (Phase 1; see #77 for full bijection)
-[PASS] R1.5 surjective coverage — every top-level section has ≥1 prop
-[PASS] R2 cite-resolve — all cites resolve
-[PASS] R3 DAG — no cycles
+[PASS] R1.5 surjective coverage — no section found without a prop
+[PASS] R2 cite-resolve — no dangling cite found
+[PASS] R3 DAG — no cycle found
 [PASS] R8 unique-ids — every prop.id is unique within file
 [PASS] R9 env-consistency — no prop found outside its declared theorem-like env boundaries (1 envs checked)
 [summary] R9 — checked=0 skipped_non_main_tex=1 skipped_malformed_loc=0

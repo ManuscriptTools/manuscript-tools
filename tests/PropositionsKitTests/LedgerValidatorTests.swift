@@ -130,7 +130,7 @@ struct LedgerValidatorTests {
         let count = 3000
         let ledger = (1...count).map { Case.row($0 + 10, ["cites": $0 == count ? "[]" : "[\"\(Case.id($0 + 11))\"]", "text": #""The first claim holds.""#]) }
         let output = Case.swift(["--jsonl", "main.jsonl", "--tex", "main.tex"], in: try Case(name: "", ledger: ledger).box())
-        #expect(output.stdout.contains("[PASS] R3 DAG — no cycles") && output.exit == 0)
+        #expect(output.stdout.contains("[PASS] R3 DAG — no cycle found") && output.exit == 0)
     }
 
     // spec-example: ledger-validation / the default files

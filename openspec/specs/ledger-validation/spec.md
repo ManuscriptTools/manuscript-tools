@@ -62,7 +62,7 @@ These are the differences, and the list is closed:
 
 - **GIVEN** 3,000 propositions, each of which cites the next one
 - **WHEN** the Swift command runs
-- **THEN** it prints `[PASS] R3 DAG — no cycles` and exits with 0
+- **THEN** it prints `[PASS] R3 DAG — no cycle found` and exits with 0
 
 ##### Example: the default files
 
@@ -200,17 +200,25 @@ For a ledger whose `schema_version` is 1.10 or later, the Swift command SHALL re
 ---
 ### Requirement: A pass line says no more than the rule looked at
 
-R9, R11 and R12 can pass over a proposition: R9 one whose environment it does not find, R11 and R12 one without the field. Their pass lines SHALL say what was not found and SHALL NOT say that all propositions have the property, in both ledger validators.
+These rules can pass over a part of what they are about: R1.5 a `\section` that does not begin its line, R2 and R3 an entry whose `id` a later entry has too, R9 a proposition whose environment it does not find, R11 and R12 one without the field. Their pass lines SHALL say what was not found and SHALL NOT say that every section, citation or proposition has the property, in both ledger validators.
 
 #### Scenario: A proposition without a claim type or an evidence class
 
 - **WHEN** a ledger of a schema version from 1.2 to 1.9 has a proposition without `claim_type` and without `evidence_class`, and every other proposition has values of the profile
 - **THEN** the lines of R11 and R12 begin with `[PASS]`, and neither says "all props"
 
+#### Scenario: A section that is not looked at, and an entry behind another
+
+- **WHEN** a manuscript has a `\section` after spaces that no proposition covers, or an `id` stands twice and only the first entry cites an id that does not exist
+- **THEN** the line of R1.5 or R2 says what was not found, and does not say that every section has a proposition or that all citations resolve
+
 ##### Example: the pass lines
 
 | Rule | Profile | Words after the name of the rule |
 |---|---|---|
+| R1.5 | any | `no section found without a prop` |
+| R2 | any | `no dangling cite found` |
+| R3 | any | `no cycle found` |
 | R9 | any | `no prop found outside its declared theorem-like env boundaries (<n> envs checked)` |
 | R11 | default | `no evidence_class outside the canonical set (verified/derived/hypothesized/conventional/open)` |
 | R11 | another | `no evidence_class outside profile '<name>'` |
