@@ -72,7 +72,9 @@ Before the first paragraph is written:
    of the venue and nothing between `\begin{document}` and `\end{document}`: no skill makes it.
 2. It needs a ledger: without `$LEDGER/_meta.json`, `/propositions:prop-onboard`.
 
-When the ledger or a sidecar is invalid, the fourth row does not hold: the states below come first. When the
+When the ledger or a sidecar is invalid, the fourth row does not hold: the states below come first. The
+empty pair of sidecars beside a ledger without a proposition, which `/propositions:prop-write` leaves when
+the first paragraph was declined, does not count as invalid. When the
 last row holds and there is an outline, say which of its sections do not stand as approved, and, when it was
 derived from this manuscript, that a change of the order, a merge or a drop made since then is carried over
 with `/propositions:prop-reorganize`: no file shows whether there was one. Then go on with the states.

@@ -150,7 +150,10 @@ CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
 "${CLI[@]}" revise repoint --jsonl="<ledger directory>/main.jsonl" --repoint "<retired id>=<new id>" --write
 ```
 
-Exit 3 (`NOT RUN`) means that the tool is not installed: say so, and leave the entry.
+`--repoint` gives the whole new list: after the `=`, name every proposition that is to stand, those that are
+right already among them, separated by commas; one in another ledger is `<ledger>#<id>`. The retired id
+alone, without `=`, says that the passage was deleted and nothing takes its place. Exit 3 (`NOT RUN`) means
+that the tool is not installed: say so, and leave the entry.
 
 What changes what the paper claims belongs to the author, here as in the walk: show the evidence and the
 options, and do not decide. An entry that rests on a reading (`proofread:` and `records:not-refuted`) is not
