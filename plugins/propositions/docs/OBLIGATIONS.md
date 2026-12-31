@@ -868,10 +868,9 @@ Four things keep every article from being sound today, and each has an owner.
 The command that turns what the checks report into outcomes (issue #71) is not
 released either.
 
-Three checks cannot settle their entry for some articles, whatever the article
-is like, and the entry then stays unverified. The rule R9 does not run on a
-manuscript without a labelled theorem-like environment. The check on the profile
-does not run when the ledger has no `_meta.json`; `propositions:prop-onboard`
+Two checks cannot settle their entry for some articles, whatever the article
+is like, and the entry then stays unverified. The check on the profile does not
+run when the ledger has no `_meta.json`; `propositions:prop-onboard`
 writes one. The rules R7, R11 and R12 do not run under a schema version below
 1.2. A reading cannot settle one either: that of contradictions, for a proposition
 that shares no object, no citation and no artifact with another one.

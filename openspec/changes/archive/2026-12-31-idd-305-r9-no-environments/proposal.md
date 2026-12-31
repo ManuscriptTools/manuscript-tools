@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- 沒有環境可以比時，R9 照樣依 `containing_block` 把命題歸類：章節的沒有東西要比，定理類的略過並說明原因。
+- 沒有環境可以比時，R9 照樣依 `containing_block` 把命題歸類：確定是章節的沒有東西要比，其他的略過並說明原因。
 - 印出的內容不變，和 Python 版一樣。
 
 ## Non-Goals

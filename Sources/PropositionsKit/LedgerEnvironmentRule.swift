@@ -6,6 +6,9 @@ extension LedgerValidator {
     /// What a label begins with when it names a theorem-like environment (docs/SCHEMA.md, Validator rules, R9).
     private static let labelPrefixes = ["thm", "lem", "prop", "cor", "def", "rem", "conj"]
 
+    /// What a label begins with when it names a section.
+    private static let sectionPrefixes = ["sec", "ssec", "subsec", "subsubsec", "app"]
+
     mutating func checkEnvironments() throws {
         var rule = CheckReport.Rule("R9", unit: .proposition)
         defer { rules.append(rule) }
@@ -32,9 +35,12 @@ extension LedgerValidator {
         }
 
         // No environment to compare with. The proposition of a section is still one of which R9 asks nothing,
-        // so that an article without theorems is not left unexamined (issue 305).
+        // so that an article without theorems is not left unexamined (issue 305). Only what names a section
+        // for certain counts: the article may have an environment without a label, or declare one in a way
+        // that is not read.
         guard count > 0 else {
             lines.append("[SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)")
+            let labels = Set(files.flatMap { $0.flatMap(TheoremEnvironments.labels) })
             for row in rows {
                 guard let written = row["containing_block"], written.isTrue else {
                     rule.skipped.append(.init(row.unit, "it has no containing_block"))
@@ -46,7 +52,14 @@ extension LedgerValidator {
                     continue
                 }
                 let (label, hasType) = TheoremEnvironments.label(ofBlock: block)
-                leave(row, block: block, label: label, isTheorem: hasType)
+                let prefix = Array(label.prefix { $0 != UInt8(ascii: ":") })
+                let isSection = label.count > prefix.count
+                    ? Self.sectionPrefixes.contains { $0.utf8.elementsEqual(prefix) } : !labels.contains(label)
+                if isSection || hasType || Self.labelPrefixes.contains(where: { $0.utf8.elementsEqual(prefix) }) {
+                    leave(row, block: block, label: label, isTheorem: hasType)
+                } else {
+                    rule.skipped.append(.init(row.unit, "no environment has a label, and its containing_block \(PythonText.repr(.string(block))) is not known to name a section"))
+                }
             }
             return
         }

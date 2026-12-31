@@ -162,8 +162,9 @@ extension LedgerValidatorCase {
              prints: ["[summary] R9 — checked=1", "[summary] R9 — 1 prop(s) not examined"]),
         Case(name: "R9 no environment", ledger: [
             row(1, ["containing_block": nil]), row(2, ["containing_block": #""sec:one/2""#]), row(3, ["containing_block": #""thm:none""#]),
-            row(4, ["containing_block": #""thm:open""#]),
-        ], tex: "\\section{One}\nThe first claim holds.\n\\begin{theorem}\\label{thm:open}\n", prints: ["[SKIP] R9"], exit: 1),
+            row(4, ["containing_block": #""thm:open""#]), row(5, ["containing_block": #""hyp:x""#]), row(6, ["containing_block": #""main""#]),
+            row(7, ["containing_block": #""discussion/2""#]), row(8, ["containing_block": #""app:a""#]),
+        ], tex: "\\declaretheorem{hypothesis}\n\\section{One}\nThe first claim holds.\n\\begin{hypothesis}\\label{main}\n\\end{hypothesis}\n\\begin{theorem}\\label{thm:open}\n", prints: ["[SKIP] R9"], exit: 1),
         Case(name: "R9 no environment and a block that is no string", ledger: [row(1, ["containing_block": "7"])],
              tex: "\\section{One}\nThe first claim holds.\n", prints: ["[SKIP] R9"], exit: 1),
         Case(name: "R9 an empty manuscript", ledger: [row(1)], tex: "", prints: ["[SKIP] R9", "[PASS] R1.5"], exit: 1),
