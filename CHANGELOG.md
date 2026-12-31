@@ -23,6 +23,9 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
   by R9, with the reason, also in a manuscript that has theorems (#306). It was counted as having nothing to
   compare. A block that is a section's title (`open-directions` for `Open directions`) is recognised.
 
+- `/propositions:prop-reorganize` says what to do when a rewrite retires a proposition that replaced an earlier
+  one: `revise repoint` on the staged ledger, before `retire` is run again (#244).
+
 ### Changed
 
 - `propositions validate coverage` looks for a proposition from its recorded line outwards and is faster on a

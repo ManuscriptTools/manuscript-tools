@@ -122,7 +122,7 @@ to R6 there, and R8 for the new propositions) on the staged ledger and the stage
   was dropped. Say which propositions are retired and with what.
 - Run its commands on the staged paths, never on the ledger: every call of this step begins with
   `LEDGER='<WRITE_STAGE as printed>/ledger'` and `MAIN='<staged main file>'`, written out, in place of the lines
-  that name the originals. The one exception is the `repoint` below, which names the original ledger.
+  that name the originals. The one exception is the last `repoint` below, which names the original ledger.
 - When the passage moved to another document (the second of the two runs), its replacements are
   the propositions that the first run wrote in that document's ledger: write each one
   `<ledger>#<id>`, the path relative to the directory of the original ledger (not of the staged
@@ -131,6 +131,11 @@ to R6 there, and R8 for the new propositions) on the staged ledger and the stage
   is not carried into the other ledger: `redirect` drops it and says so. The propositions of a
   moved paragraph are those of the other ledger from the `first_prop` the first run traced for
   it, in reading order, up to the next traced paragraph.
+- When `revise retire` stops because a proposition of this rewrite "replaces" one that was retired earlier,
+  that earlier retirement has to name what stands instead, and in the staged ledger: tell the author, run
+  `"${CLI[@]}" revise repoint --jsonl="$LEDGER/main.jsonl" --repoint <earlier id>=<new id>` with the new propositions
+  that replace the one retired now (the bare `<earlier id>` when nothing does), read its dry run, run it again
+  with `--write`, and run `retire` again.
 - When `revise check` reports a replacement that is no longer live (the receiving document retired it
   later, or an earlier rewrite of this one did), the retirement has to name what stands instead. Find it
   in the `replaced_by` of the replacement itself, tell the author, and stop this rewrite: the original
