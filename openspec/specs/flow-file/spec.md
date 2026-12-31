@@ -62,7 +62,7 @@ tests:
 ---
 ### Requirement: Ideas and positions carry identifiers that are never reused
 
-An idea id SHALL be one capital letter followed by an integer, optionally followed by one lower-case letter that marks an idea split off from, or inserted after, the idea with the same letter and integer. A position id SHALL be formed when the position is created, from the idea it is created in: the id of that idea without its lower-case letter, a period, and an integer. The prefix of a position id SHALL NOT change afterwards: a position that has moved to another idea stands under an idea whose id its own id need not begin with, and that SHALL NOT be reported as a format problem. Within one flow, every idea id SHALL be unique and every position id SHALL be unique. A position SHALL keep its id when it is reworded and when it moves to another idea. A new position SHALL take the next integer that has not been used for that letter and integer in the flow file or in the removed file. An id that has left the flow SHALL NOT be given to another position.
+An idea id SHALL be one capital letter followed by an integer, optionally followed by one lower-case letter that marks an idea split off from, or inserted after, the idea with the same letter and integer. A position id SHALL be formed when the position is created, from the idea it is created in: the id of that idea without its lower-case letter, a period, and an integer. The prefix of a position id SHALL NOT change afterwards, except by a renumbering, as the requirement "A renumbering is a version in which only position ids differ" says: a position that has moved to another idea stands under an idea whose id its own id need not begin with, and that SHALL NOT be reported as a format problem. Within one flow, every idea id SHALL be unique and every position id SHALL be unique. A position SHALL keep its id when it is reworded and when it moves to another idea. A new position SHALL take the next integer that has not been used for that letter and integer in the flow file or in the removed file. An id that has left the flow SHALL NOT be given to another position before the next renumbering. After one, an id that `REMOVED.md` holds under a heading of an earlier version than that of the last mapping file SHALL NOT count as used.
 
 #### Scenario: A reworded position keeps its id
 
@@ -116,16 +116,17 @@ An idea id SHALL be one capital letter followed by an integer, optionally follow
 
 
 <!-- @trace
-source: idd-170-main-findings
-updated: 2026-12-03
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
 code:
   - plugins/flow/docs/FLOW.md
-tests:
-  - tests/PropositionsKitTests/FlowMainFindingsTests.swift
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
+  - plugins/propositions/agents/flow-sentence-checker.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
   - tests/PropositionsKitTests/FlowPluginCase.swift
-  - tests/PropositionsKitTests/FlowPluginTests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingFix1Tests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingTests.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
 
 ---
@@ -356,7 +357,7 @@ tests:
 ---
 ### Requirement: A position that leaves the flow moves to the removed file
 
-A position SHALL NOT be deleted. A position that leaves the flow SHALL be moved into the file `REMOVED.md` beside the flow file: its position line as written, followed by its source line as written, under a line `## removed from <idea id> in version <integer>: <reason in one sentence>`. Every position id that was in the previous version SHALL be in the flow file or in the removed file, in exactly one of them and once.
+A position SHALL NOT be deleted. A position that leaves the flow SHALL be moved into the file `REMOVED.md` beside the flow file: its position line as written, followed by its source line as written, under a line `## removed from <idea id> in version <integer>: <reason in one sentence>`. Every position id that was in the previous version SHALL be in the flow file or in the removed file, in exactly one of them, the ids of the previous version being read through the mapping file when a renumbering lies between the two and once.
 
 #### Scenario: A dropped position is kept
 
@@ -373,13 +374,17 @@ A position SHALL NOT be deleted. A position that leaves the flow SHALL be moved 
 
 
 <!-- @trace
-source: idd-142-flow-plugin
-updated: 2026-12-02
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
 code:
   - plugins/flow/docs/FLOW.md
-tests:
-  - tests/PropositionsKitTests/FlowPluginTests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingTests.swift
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
+  - plugins/propositions/agents/flow-sentence-checker.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/FlowPluginCase.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
 
 ---
@@ -761,7 +766,6 @@ tests:
 -->
 
 ---
-
 ### Requirement: An abstract is outside the flow, and a content that no role names plainly has one
 
 An abstract SHALL have no section line and no position in `FLOW.md`; it is outside the flow. `flow:flow-draft` SHALL list for the author each claim that only the abstract of the base text makes. The format document SHALL say which of the nine roles is given to an assumption, a step of a method, the body of an environment and a statement about a figure or a table, and SHALL add no role for them.
@@ -792,7 +796,6 @@ tests:
 -->
 
 ---
-
 ### Requirement: A finding can be answered by a change made at another place
 
 A finding of severity `HIGH` SHALL count as answered also when the change made in answer to it stands at another place than the one it names, as a position added for it does, when the item of that place names, in its clause of `Read as:`, the report and the position or point of the finding and quotes its question. A range of ideas SHALL run from its first idea to its last in the order of `FLOW.md`, and not by their numbers.
@@ -826,4 +829,70 @@ code:
   - plugins/propositions/skills/prop-proofread/SKILL.md
 tests:
   - tests/PropositionsKitTests/FlowCompleteRunTests.swift
+-->
+
+---
+### Requirement: A renumbering is a version in which only position ids differ
+
+`plugins/flow/docs/FLOW.md` SHALL have a section "Renumbering the positions" that says all of this. A flow is renumbered only when the author asks for it and it stands as approved. Renumbering version N makes version N+1, whose `FLOW.md` differs from that of version N in position ids only; idea ids do not change. The directory then holds `RENUMBER_v<N+1>.tsv`, one line for each position with its earlier id, a tab and its new id, which is not changed afterwards.
+
+A record, that is, an entry of `DECISIONS.md`, a heading of `REMOVED.md` with its lines, a report in `readers/`, a tag of a source line or an entry of `APPROVALS.md`, names positions by the ids of its version and SHALL NOT be rewritten. An id in a record of version v SHALL be read through every mapping file of a version greater than v, in their order. Every other text, `FLOW.md`, the section notes and sources of `SOURCES.md`, `WRITING.md` outside the author's words, and the markers of a manuscript, names positions by their present ids; but the author's words in the entry of the renumbering, and those in `WRITING.md` dated before it, use the earlier ones, and an id in a point or in the content of a position is listed for the author and not changed.
+
+The renumbering SHALL have one entry in `DECISIONS.md`, written last; while the directory holds the mapping file of the current version and no entry of that version names it, the renumbering is unfinished, and no skill but `flow:flow-renumber` SHALL change the flow, approve it, write from it or compare a manuscript with it. That entry is headed version N+1, that names the mapping file, the number of ids changed and the result of the check that puts the ids back, and that repeats under `To do in version <N+2>:`, with the new ids, every item recorded as to do in version N+1. For the four conditions of a version made so: the mapping file shows the renumbering and no position has a tag for it; the items to do that earlier entries recorded for it are items of the next version; the sequential readings of version N count when the entry says that the check found `FLOW.md` as approved in version N; a change to `FLOW.md` made in it after the renumbering carries `Read again in:`, although `readers/` holds no report of version N+1; and the approval SHALL be stated again.
+
+#### Scenario: A record of an earlier version names a position
+
+- **WHEN** the author asks about a finding at `K3.2` in `v2-read-main-1.md` and the flow was renumbered into version 4, whose mapping file holds `K3.2`, a tab and `K4.1`
+- **THEN** the finding is about the position that is now `K4.1`, and not about the position that is now `K3.2`
+
+##### Example: which position a record names
+
+| Record | Id in it | `RENUMBER_v4.tsv` holds | The position now |
+| ------ | -------- | ----------------------- | ---------------- |
+| an entry headed version 3 | `K3.9` | `K3.9` and `K3.2` | `K3.2` |
+| an entry headed version 4 | `K3.2` | not read | `K3.2` |
+| `REMOVED.md`, removed in version 3 | `K3.5` | no line that begins with it | none |
+
+<!-- @trace
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
+code:
+  - plugins/flow/docs/FLOW.md
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
+  - plugins/propositions/agents/flow-sentence-checker.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/FlowPluginCase.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
+-->
+
+---
+### Requirement: The files of a citation check stand in a directory of their own
+
+`plugins/flow/docs/FLOW.md` SHALL say that `flow:flow-cite` keeps the files of a check under `citations/v<version>-<integer>/` of the flow, where the integer is one more than the largest of that version already there and 1 when there is none, and SHALL name them: `sections/<section>.md`, `works.json`, `answers/<section>.json`, `results.json`, `second/<section>.md` with `second/<section>-answer.md`, `report.md` and `decisions.json`. The files hold short passages of the works and no full text. A check is finished when an entry of `DECISIONS.md` that has its line `Applied:` names its directory in `Read as:`. A check is no reading: no line `Read again in:` names it, and it is not one of the conditions of a complete version.
+
+#### Scenario: A second check of a version
+
+- **WHEN** `citations/v3-1/` is there and the citations of version 3 are checked again
+- **THEN** the files go to `citations/v3-2/`, and the first directory stays as it is
+
+##### Example: the directory of the next check
+
+| In `citations/` | Version | Directory |
+| --------------- | ------- | --------- |
+| nothing | 3 | `v3-1` |
+| `v3-1`, `v3-3` | 3 | `v3-4` |
+| `v3-1` | 4 | `v4-1` |
+
+<!-- @trace
+source: idd-145-flow-cite-skill
+updated: 2026-12-31
+code:
+  - plugins/flow/agents/citation-reader.md
+  - plugins/flow/agents/citation-second-reader.md
+  - plugins/flow/docs/FLOW.md
+  - plugins/flow/skills/flow-cite/SKILL.md
+  - tests/PropositionsKitTests/FlowCiteSkillTests.swift
+  - tests/PropositionsKitTests/FlowPluginCase.swift
 -->

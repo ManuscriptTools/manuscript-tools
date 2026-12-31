@@ -78,11 +78,19 @@ import Testing
 
     // MARK: - The checks
 
+    /// The checks that this command knows and that the version the plugin runs does not. That version refuses a
+    /// table with one of them, so the table takes them in the change that moves `cli.lock`: this set is empty
+    /// from then on, and the tests here fail until `dependence.symbols-introduced` names its check (issue 55).
+    static func waiting() throws -> Set<String> {
+        let lock = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/hooks/cli.lock"), encoding: .utf8)
+        return lock.hasPrefix("version=0.9.0\n") ? ["order:symbols"] : []
+    }
+
     /// The inventory is the list in the specification `article-obligations`; the guard compares the table with it.
     @Test func `The command knows every check of the inventory and no other`() throws {
         let table = try ObligationTable(Self.shipped, name: "obligations.yaml")
         let named = Set(table.entries.compactMap(\.check))
-        #expect(named == Set(ObligationChecks.all.map(\.id)).union(Reading.everyLayer))
+        #expect(named.union(try Self.waiting()) == Set(ObligationChecks.all.map(\.id)).union(Reading.everyLayer))
         #expect(Set(ObligationChecks.all.map(\.id)).count == ObligationChecks.all.count)
         #expect(named == Set(ObligationGuard.inventory) && Set(ObligationGuard.inventory).count == ObligationGuard.inventory.count)
         #expect(Set(ObligationChecks.commands.map(\.name)) == Set(ObligationChecks.all.map(\.command)))
@@ -105,8 +113,10 @@ import Testing
     @Test func `Every rule that the command looks for is in the report of its command`() throws {
         let run = try ObligationCase().write().check()
         let reports = try ObligationRun.commands.keys.map { try run.report($0) }
-        #expect(Set(reports.map(\.command)) == Set(ObligationChecks.commands.map(\.name)))
-        for check in ObligationChecks.all {
+        // What waits for the table is not among the commands of the document either; SymbolOrderTests reads its report.
+        let waiting = try Self.waiting(), asked = ObligationChecks.all.filter { !waiting.contains($0.id) }
+        #expect(Set(reports.map(\.command)) == Set(asked.map(\.command)))
+        for check in asked {
             let report = try #require(reports.first { $0.command == check.command })
             for rule in check.rules { #expect(report.rules.contains { $0.id == rule }, "\(check.id)") }
         }

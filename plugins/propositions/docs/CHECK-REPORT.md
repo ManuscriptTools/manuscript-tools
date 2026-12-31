@@ -92,6 +92,7 @@ because the list of files does not: a rule can be given a file and look at one k
 | `propositions ledger-order`, the dry run only | `order:ledger` | the same |
 | `propositions placement` | `placement:hypothesis`, `placement:interpretation` | the same |
 | `propositions placeholders` | `placeholder:left` | the same |
+| `propositions symbol-order`, from 0.9.1 on | `order:symbols` | not there yet (issue #55) |
 | `propositions revise check` | `ledger:replaced-by` | the same |
 | `propositions audit symbols` | `R1` | `audit:R1` |
 | `propositions audit citations` | `R2`, `R2-bis` | `audit:R2`, which stands for both |
