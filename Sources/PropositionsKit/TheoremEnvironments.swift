@@ -95,16 +95,41 @@ enum TheoremEnvironments {
 
     /// The labels that follow a sectioning command: on its line or one of the next three, before a `\begin`.
     static func sectionLabels(_ lines: [Bytes]) -> Set<Bytes> {
-        let commands: [StaticString] = ["\\part", "\\chapter", "\\section", "\\subsection", "\\subsubsection", "\\paragraph", "\\subparagraph"]
         var found: Set<Bytes> = []
         for (index, line) in lines.enumerated() where line.contains(UInt8(ascii: "\\")) {
             let first = code(line)
-            let after = commands.flatMap { places(of: $0, in: first) }.filter { $0 == first.count || !MatchText.isLetter(first[$0]) }.min()
-            guard let after else { continue }
+            guard let after = afterSectioning(first).min() else { continue }
             for part in [Bytes(first[after...])] + lines[(index + 1)..<min(index + 4, lines.count)].map(code) {
                 let begin = places(of: "\\begin", in: part).first
                 found.formUnion(labels(begin.map { Bytes(part[..<$0]) } ?? part))
                 if begin != nil { break }
+            }
+        }
+        return found
+    }
+
+    /// The offset after each sectioning command of a line.
+    private static func afterSectioning(_ line: Bytes) -> [Int] {
+        let commands: [StaticString] = ["\\part", "\\chapter", "\\section", "\\subsection", "\\subsubsection", "\\paragraph", "\\subparagraph"]
+        return commands.flatMap { places(of: $0, in: line) }.filter { $0 == line.count || !MatchText.isLetter(line[$0]) }
+    }
+
+    /// The titles of the sections as a `containing_block` writes one that has no label: the runs of ASCII letters
+    /// and digits in small letters, joined by hyphens (`Open directions` is `open-directions`). A title that does
+    /// not end on the line of its command, or holds a command, a formula or a letter outside ASCII, gives none.
+    static func sectionTitles(_ lines: [Bytes]) -> Set<Bytes> {
+        var found: Set<Bytes> = []
+        for line in lines where line.contains(UInt8(ascii: "\\")) {
+            let line = code(line)
+            for after in afterSectioning(line) {
+                var rest = line[after...]
+                if rest.first == UInt8(ascii: "*") { rest = rest.dropFirst() }
+                if rest.first == UInt8(ascii: "["), let close = rest.firstIndex(of: UInt8(ascii: "]")) { rest = rest[(close + 1)...] }
+                guard rest.first == UInt8(ascii: "{"), let close = rest.firstIndex(of: UInt8(ascii: "}")) else { continue }
+                let title = rest[..<close].dropFirst()
+                guard !title.contains(where: { $0 >= 0x80 || [UInt8(ascii: "\\"), UInt8(ascii: "$"), UInt8(ascii: "{")].contains($0) }) else { continue }
+                let words = title.split { !(MatchText.isLetter($0) || (0x30...0x39).contains($0)) }
+                if !words.isEmpty { found.insert(Bytes(words.joined(separator: [UInt8(ascii: "-")])).map { (0x41...0x5A).contains($0) ? $0 + 0x20 : $0 }) }
             }
         }
         return found

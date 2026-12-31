@@ -151,8 +151,8 @@ struct LedgerValidatorTests {
         let test = try #require(Case.all.first { $0.name == "R9 every way past it" })
         let lines = try test.run().stdout.components(separatedBy: "\n")
         let start = try #require(lines.firstIndex { $0.hasSuffix("not a mismatch):") })
-        #expect(lines[start] == "[summary] R9 — 11 prop(s) not examined (skipped from env check, not a mismatch):")
-        #expect(Array(lines[(start + 1)...(start + 11)]) == [
+        #expect(lines[start] == "[summary] R9 — 12 prop(s) not examined (skipped from env check, not a mismatch):")
+        #expect(Array(lines[(start + 1)...(start + 12)]) == [
             "    \(Case.id(1)) — it has no containing_block",
             "    \(Case.id(2)) — it has no location",
             "    \(Case.id(3)) — its location 'main.tex:L9-L3' cannot be read",
@@ -164,15 +164,30 @@ struct LedgerValidatorTests {
             "    \(Case.id(10)) — the label of its containing_block 'far' stands more than two lines after the \\begin of the environment around it",
             "    \(Case.id(11)) — the environment with the label of its containing_block 'open' has no \\end",
             "    \(Case.id(12)) — it has no containing_block",
+            "    \(Case.id(13)) — no environment has the label of its containing_block \"it's thm:main\", which is not known to name a section",
         ])
+    }
+
+    // spec-example: ledger-validation / a block that is not known to name a section
+    @Test func `R9 takes for a section only what names one, with and without an environment`() throws {
+        let blocks = ["hyp:x", "main", "open-directions/item-1", "theorem-2", "results-and-uses", "sec:none", "old-ideas", "fig:a", "a-b", "late"]
+        let tex = "\\subsection*{Open Directions}\n\\section[Short]{Results, and: uses}\\label{sec:r}\n\\section{Theorem 2}\n% \\section{Old ideas}\n\\section{The $x$ a}\\section{A--b}\n"
+            + "\\begin{hypothesis}\\label{main}\n\\end{hypothesis}\n\\begin{figure}\\label{fig:a}\n\\end{figure}\n\\section{Late\n}\nThe first claim holds.\n"
+        for environment in ["", "\\begin{theorem}\\label{thm:q}\n\\end{theorem}\n"] {
+            let test = Case(name: "", ledger: blocks.enumerated().map { Case.row($0.offset + 1, ["containing_block": "\"\($0.element)\""]) }, tex: tex + environment)
+            let found = try #require(try Self.report(test)?.rules.first { $0.id == "R9" })
+            #expect(found.nothingToCompare == [3, 5, 6, 9].map { Case.id($0) }, "\(found.skipped)")
+            #expect(found.skipped.map(\.unit) == [1, 2, 4, 7, 8, 10].map { Case.id($0) })
+        }
     }
 
     // spec-example: ledger-validation / a label that does not name its environment
     @Test func `R9 says of a label only what is so`() throws {
         let blocks = try rule("R9", of: "R9 labels that do not name their environment")
-        #expect(blocks.nothingToCompare == [Case.id(1), Case.id(2)])
-        #expect(blocks.skipped.map(\.unit) == [Case.id(3)])
-        #expect(blocks.skipped.first?.reason == "the environment around the label of its containing_block 'thm:c' has another label before it")
+        #expect(blocks.nothingToCompare.isEmpty)
+        #expect(blocks.skipped.map(\.unit) == [Case.id(1), Case.id(2), Case.id(3)])
+        #expect(blocks.skipped.prefix(2).map(\.reason) == ["eq:b", "pf:a"].map { "no environment has the label of its containing_block '\($0)', which is not known to name a section" })
+        #expect(blocks.skipped.last?.reason == "the environment around the label of its containing_block 'thm:c' has another label before it")
         let far = Case(name: "", ledger: [Case.row(1, ["containing_block": #""thm:far""#]), Case.row(1, ["containing_block": #""eq:far""#])],
                        tex: Case.manuscript + "\\begin{theorem}\n\n\n\\label{thm:far}\n\\end{theorem}\n")
         let lines = try far.run().stdout.components(separatedBy: "\n")
@@ -287,8 +302,8 @@ struct LedgerValidatorTests {
         #expect(try rule("R1.5", of: "R9 an empty manuscript").scope.contains("no \\section command that R1.5 reads"))
 
         let blocks = try rule("R9", of: "R9 every way past it")
-        #expect(blocks.skipped.count == 11, "\(blocks.skipped)")
-        #expect(blocks.nothingToCompare == [Case.id(9), Case.id(13)])
+        #expect(blocks.skipped.count == 12, "\(blocks.skipped)")
+        #expect(blocks.nothingToCompare == [Case.id(9)])
         let without = try rule("R9", of: "R9 no environment")
         #expect(without.notRun == nil && without.examined.isEmpty)
         #expect(without.nothingToCompare == [2, 7, 8, 10, 12, 14].map { Case.id($0) })
@@ -296,7 +311,7 @@ struct LedgerValidatorTests {
         #expect(without.skipped.prefix(3).map(\.reason) == ["it has no containing_block", "no environment has the label of its containing_block 'thm:none'",
                                                             "the environment with the label of its containing_block 'thm:open' has no \\end"])
         #expect(without.skipped.dropFirst(3).map(\.reason) == ["hyp:x", "main", "hypothesis-1", "app:h", "footnote-x", "thm"].map {
-            "R9 has no environment to compare with, and its containing_block '\($0)' is not known to name a section"
+            "no environment has the label of its containing_block '\($0)', which is not known to name a section"
         })
         #expect(try rule("R9", of: "R9 no environment and a block that is no string").skipped.map(\.reason) == ["its containing_block is not a string"])
 

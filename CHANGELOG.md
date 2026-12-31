@@ -19,6 +19,10 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
   could be programs in another language, and links to directories, are listed as not read, so that an article
   whose analysis is in R is not passed for having no Python.
 
+- `propositions validate ledger` counts a proposition whose `containing_block` it cannot recognise as not examined
+  by R9, with the reason, also in a manuscript that has theorems (#306). It was counted as having nothing to
+  compare. A block that is a section's title (`open-directions` for `Open directions`) is recognised.
+
 ### Changed
 
 - `propositions validate coverage` looks for a proposition from its recorded line outwards and is faster on a
