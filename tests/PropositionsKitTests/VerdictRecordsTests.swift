@@ -58,7 +58,7 @@ struct VerdictRecordsTests {
         try "".write(to: box.box.root.appendingPathComponent("paper/ledger/verification.jsonl"), atomically: true, encoding: .utf8)
         let old = convert(box, "lean", ["--read-ledger", "old.jsonl"])
         let then = try JSONValue.parse(try #require(old.stdout.first))["inputs"]?.array?[0]["sha256"]?.string
-        #expect(old.stderr.isEmpty && then == records[0]["inputs"]?.array?[0]["sha256"]?.string)
+        #expect(old.stderr == ["⚠ v.jsonl L1: proposition '\(Case.a)' has changed since it was read"] && then == records[0]["inputs"]?.array?[0]["sha256"]?.string)
     }
 
     // spec-example: verification-records / the records of another model
@@ -105,12 +105,46 @@ struct VerdictRecordsTests {
         #expect(convert(try self.box([Self.verdict()], records: [broad]), "cross_model", ["--model", "m2", "--covers", "proofread:L1"]).stderr.first?
             .hasSuffix("still stands beside this supported; it covers a check that this one does not, so this one cannot replace it") == true)
         #expect(convert(try self.box([Self.verdict("refuted")], records: [plain])).stderr == [Self.ledgerNote])
+        // An out-of-date one that covers more is not settled either, and neither is one when the new record is out of date itself.
+        let old = Case.record("cross_model", "refuted", with: #""reader": {"model": "m3"}, "covers": ["proofread:L1", "proofread:L2"], "inputs": [\#(own)]"#)
+        #expect(convert(try self.box([Self.verdict()], records: [old]), "cross_model", ["--model", "m2", "--covers", "proofread:L1"]).stderr.first?
+            .hasSuffix("checked again; it covers a check that this one does not, so this one cannot replace it") == true)
+        let before = Case.ledger.map { $0.replacingOccurrences(of: "First claim", with: "An older claim") }.joined(separator: "\n")
+        let late = convert(try self.box([Self.verdict()], records: [earlier(own)], files: ["old.jsonl": before]), "lean", ["--read-ledger", "old.jsonl"]).stderr
+        #expect(late.count == 2 && late[0].contains("is about an earlier version") && late[1] == "⚠ v.jsonl L1: proposition '\(Case.a)' has changed since it was read")
         // Of the records of the earlier format only the latest counts, so one before it does not stand.
         let later = Case.record("lean", "supported", on: Case.a, "2026-09-28", ref: "q")
         #expect(convert(try self.box([Self.verdict()], records: [plain, later])).stderr == [Self.ledgerNote])
         #expect(convert(try self.box([Self.verdict()], records: [later, Case.record("lean", "partial", on: Case.a, "2026-09-28")])).stderr.count == 2)
         // Of another method, or on another proposition.
         #expect(convert(try self.box([Self.verdict()], records: [Case.record("cas", "refuted"), Case.record("lean", "refuted", on: Case.b)])).stderr == [Self.ledgerNote])
+    }
+
+    // spec-example: verification-records / what is printed can be appended
+    @Test func `What is printed is one line for each record, and what cannot be appended is said`() throws {
+        // JSON allows these three characters in a string; Python ends a line at them.
+        for character in ["\\u2028", "\\u2029", "\\u0085"] {
+            let box = try box([Self.verdict("supported", on: Case.a, #""evidence_ref": "a\#(character)b", "notes": "a\#(character)b""#), Self.verdict(on: Case.b)])
+            let result = convert(box, "lean", ["--checker", "x\u{2028}y"])
+            #expect(result.exitCode == 0 && result.stdout.count == 2 && result.stderr == [Self.ledgerNote])
+            try append(result, to: box)
+            #expect(box.validate().exitCode == 0 && box.findings("V1") == [])
+        }
+        let box = try box([Self.verdict()], records: [Case.record("cas")]), sidecar = box.box.root.appendingPathComponent("paper/ledger/verification.jsonl")
+        try Case.record("cas").write(to: sidecar, atomically: true, encoding: .utf8)
+        #expect(convert(box).stderr == ["⚠ the last line of the records there are has no line end: add one before you append", Self.ledgerNote])
+        #expect(convert(box, "lean", ["--input", "sidecar=paper/ledger/verification.jsonl"])
+            == CommandResult(stderr: ["✗ paper/ledger/verification.jsonl is the file of the records: it changes when this record is appended"], exitCode: 2))
+        try FileManager.default.removeItem(at: sidecar)
+        #expect(convert(box).stderr == [Self.ledgerNote])
+        try FileManager.default.createSymbolicLink(at: sidecar, withDestinationURL: box.box.root.appendingPathComponent("nowhere"))
+        #expect(convert(box).exitCode == 2 && convert(box).stderr.first?.hasPrefix("✗ cannot read ") == true)
+        // An id on two lines of the ledger names no proposition for certain.
+        let twice = try Case(records: [], ledger: Case.ledger + [Case.ledger[0]], files: ["v.jsonl": Self.verdict() + "\n"])
+        #expect(convert(twice).stderr.first == "✗ v.jsonl L1: prop_id '\(Case.a)' is the id of 2 lines of the ledger")
+        // A reading that is no walk of the derivation was not given the cited propositions.
+        let reading = convert(try self.box([Self.verdict()]), "cross_model", ["--model", "m2", "--covers", "proofread:interpretation"])
+        #expect(try inputs(try #require(reading.stdout.first)) == ["proposition \(Case.a)"])
     }
 
     // spec-example: verification-records / verdicts that cannot be used
@@ -155,6 +189,8 @@ struct VerdictRecordsTests {
             ("lean", ["--tool-version", "4"], "--tool-version needs --tool"),
             ("lean", ["--run", "r"], "--run needs --model"),
             ("lean", ["--covers", "proofread:L1"], "--covers is for cross_model: lean does no reading of the proofread walk"),
+            ("cross_model", ["--model", "m", "--covers", "foo"], "--covers: 'foo' is not a check id such as 'proofread:L1'"),
+            ("cross_model", ["--model", "m", "--covers", "proofread:L1", "--covers", "proofread:L1"], "--covers must be a list of check ids, at least one and each once"),
             ("human", [], "human needs --checker, the reviewer"),
             ("human", ["--checker", " "], "--checker is empty"),
             ("lean", ["--input", "x"], "--input 'x' is not <kind>=<path> with a kind of manuscript/artifact/sidecar"),

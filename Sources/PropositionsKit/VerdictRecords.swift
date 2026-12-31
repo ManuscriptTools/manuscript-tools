@@ -53,6 +53,7 @@ enum VerdictRecords {
     /// The verdicts of the file, or every reason why it cannot be used.
     static func read(_ text: String, ledger: VerificationLedger) -> (verdicts: [Verdict], problems: [String]) {
         var verdicts: [Verdict] = [], problems: [String] = [], seen: [JSONKey: Int] = [:]
+        let rows = Dictionary(ledger.rows.compactMap { row in row.id.string.map { (JSONKey($0), 1) } }, uniquingKeysWith: +)
         for (index, raw) in PythonText.lines(text).enumerated() where !PythonText.stripped(raw).isEmpty {
             func refuse(_ why: String) { problems.append("L\(index + 1): \(why)") }
             guard let value = try? JSONValue.parse(raw), let members = value.members else { refuse("is not a JSON object"); continue }
@@ -66,6 +67,7 @@ enum VerdictRecords {
                 refuse("prop_id \(PythonText.repr(.string(id))) is not the full id of a proposition of the ledger")
                 continue
             }
+            if let count = rows[JSONKey(id)], count > 1 { refuse("prop_id \(PythonText.repr(.string(id))) is the id of \(count) lines of the ledger"); continue }
             if let earlier = seen[JSONKey(id)] {
                 refuse("a second verdict on the proposition of line \(earlier); one run gives one, which is partial or refuted when its parts came out differently")
                 continue
@@ -113,8 +115,9 @@ enum VerdictRecords {
             guard let row = ledger[concerned] else { throw VerificationLedger.Failure(message: "concerns names \(PythonText.repr(.string(concerned))), which is not in the ledger that was checked") }
             add(.init(kind: "proposition", ref: concerned, sha256: CanonicalJSON.digest(ofRow: row.value)))
         }
-        // Another model is given the propositions that this one cites; the other methods check a statement.
-        if run.method == "cross_model" {
+        // A model that derives the proposition again is given those that it cites. The other methods check a
+        // statement, and so do the readings that are no walk of the derivation.
+        if run.method == "cross_model", run.covers.isEmpty || !Set(run.covers).isDisjoint(with: Reading.derivation.checks) {
             for input in try ProofreadRecords.propositions(of: own, reading: .derivation, in: ledger).dropFirst() { add(input) }
         }
         run.inputs.forEach(add)
@@ -126,17 +129,24 @@ enum VerdictRecords {
         return .object(members + given("supersedes") + given("concerns"))
     }
 
-    /// What is said of the earlier records of the method that are against a proposition and that the new
-    /// record leaves as they are. `replaced` are the digests that some record names in `supersedes`.
-    static func standing(_ new: VerificationRecord, among earlier: [VerificationRecord], replaced: Set<String>,
+    /// A record on one line, also for a reader that ends a line where Python does: JSON allows the three
+    /// characters above U+0020 at which it does inside a string.
+    static func line(_ record: JSONValue) -> String {
+        Revise.dumps(record).replacing("\u{2028}", with: "\\u2028").replacing("\u{2029}", with: "\\u2029").replacing("\u{85}", with: "\\u0085")
+    }
+
+    /// What is said of the earlier records on the proposition that are against it and that the new record
+    /// leaves as they are. `replaced` are the digests that some record names in `supersedes`, `unsettled`
+    /// the lines of the records that are out of date and that no present one stands for.
+    static func standing(_ new: VerificationRecord, among earlier: [VerificationRecord], replaced: Set<String>, unsettled: Set<Int>,
                          isOutdated: (VerificationRecord) -> Bool) -> [String] {
         guard new.hasVerdict, new.status != "refuted" else { return [] }
-        let same = earlier.filter { JSONKey($0.propID) == JSONKey(new.propID) && JSONKey($0.method) == JSONKey(new.method) && $0.judges == nil && $0.hasVerdict }
+        let same = earlier.filter { JSONKey($0.method) == JSONKey(new.method) && $0.judges == nil && $0.hasVerdict }
         // Of the records of the earlier format only the latest counts (VerificationVerdicts, rule 4).
         let latest = same.filter(\.isPlain).reduce(nil as VerificationRecord?) { best, record in best.map { $0.checkedAt <= record.checkedAt ? record : $0 } ?? record }
         return same.filter { old in
             old.isAgainst && (!old.isPlain || old.line == latest?.line) && !replaced.contains(old.digest)
-                && !(isOutdated(old) && new.lists(everyInputOf: old))
+                && (!isOutdated(old) || unsettled.contains(old.line))
         }.map { old in
             let start = "the \(old.status) of \(old.checkedAt) on line \(old.line) of the records "
                 + (isOutdated(old) ? "is about an earlier version, and nothing shows that what was found wrong was checked again" : "still stands beside this \(new.status)")
@@ -232,6 +242,9 @@ struct VerdictRecordsOptions: ResultCommand {
         if run != nil, model == nil { throw Stop(message: "--run needs --model") }
         if method == "cross_model", model == nil { throw Stop(message: "cross_model needs --model: without it nothing shows that another model read") }
         if method == "human", checker == nil { throw Stop(message: "human needs --checker, the reviewer") }
+        if !covers.isEmpty, let problem = VerificationRecord.shapeProblems(.object([JSONMember(key: "covers", value: .array(covers.map(JSONValue.string)))])).first {
+            throw Stop(message: "--\(problem)")
+        }
         if method != "cross_model", !covers.isEmpty { throw Stop(message: "--covers is for cross_model: \(method) does no reading of the proofread walk") }
         return .init(method: method, checkedAt: date, readAt: readAt, checker: checker, tool: tool, toolVersion: toolVersion, model: model, session: run, covers: covers)
     }
@@ -251,8 +264,12 @@ struct VerdictRecordsOptions: ResultCommand {
         var about = try checked(checkedAt ?? ProofreadRecordsOptions.today())
         let present = try VerificationLedger(try contents(ledger)), read = try readLedger.map { try VerificationLedger(try contents($0)) } ?? present
         let directory = PythonText.parent(resolve(ledger)), shown = PythonText.path(verdicts)
+        let beside = directory + "/verification.jsonl", sidecar = records.map(resolve) ?? beside
         var files: [String] = []
         func file(_ kind: String, _ path: String) throws -> VerificationRecord.Input {
+            if ReadingOrder.following(resolve(path)) == ReadingOrder.following(sidecar) {
+                throw VerificationLedger.Failure(message: "\(PythonText.path(path)) is the file of the records: it changes when this record is appended")
+            }
             let input = try VerificationRecord.Input(kind: kind, file: resolve(path), directory: directory)
             let name = "\(kind) \(input.ref)"
             if !files.contains(name) { files.append(name) }
@@ -271,15 +288,16 @@ struct VerdictRecordsOptions: ResultCommand {
         if !problems.isEmpty { return refuse(problems) }
         var lines: [String] = [], unusable: [String] = []
         for verdict in found {
-            do { lines.append(Revise.dumps(try VerdictRecords.record(verdict, of: about, ledger: read, file: file))) } catch let failure as VerificationLedger.Failure {
+            do { lines.append(VerdictRecords.line(try VerdictRecords.record(verdict, of: about, ledger: read, file: file))) } catch let failure as VerificationLedger.Failure {
                 unusable.append("L\(verdict.line): \(failure.message)")
             }
         }
         if !unusable.isEmpty { return refuse(unusable) }
 
         // The records there are, and the new ones after them, as the sidecar will have them.
-        let beside = directory + "/verification.jsonl"
-        let earlierText = try records.map(text) ?? (PythonFiles.kind(beside) == nil ? "" : text(beside))
+        // A link to nothing is no absence: earlier records could be where it leads.
+        var info = stat()
+        let earlierText = try records.map(text) ?? (lstat(beside, &info) == 0 ? text(beside) : "")
         let before = PythonText.lines(earlierText).count
         let whole = PythonText.lines(earlierText) + lines
         let outcome = VerificationCheck.run(records: whole.map { $0 + "\n" }.joined(), ledger: present, directory: directory, given: "")
@@ -289,15 +307,20 @@ struct VerdictRecordsOptions: ResultCommand {
 
         let all = whole.enumerated().compactMap { index, raw in (try? JSONValue.parse(raw)).flatMap { $0.isObject ? VerificationRecord(line: index + 1, value: $0) : nil } }
         let valid = all.filter { outcome.currency[$0.line] != nil }, replaced = VerificationVerdicts.replacedDigests(valid)
+        let earlier = Dictionary(grouping: valid.filter { $0.line <= before }) { JSONKey($0.propID) }
+        let unsettled = Set(outcome.verdicts.flatMap { $0.outdated.map(\.line) })
         for record in valid where record.line > before {
-            notes += VerdictRecords.standing(record, among: valid.filter { $0.line <= before }, replaced: replaced) { outcome.currency[$0.line] == .outdated }
+            notes += VerdictRecords.standing(record, among: earlier[JSONKey(record.propID)] ?? [], replaced: replaced, unsettled: unsettled) { outcome.currency[$0.line] == .outdated }
                 .map { "⚠ \(shown) L\(verdict(record.line).line): \($0)" }
         }
-        for finding in outcome.sameModel + outcome.warnings where finding.line > before {
+        for finding in outcome.sameModel + outcome.warnings + outcome.stale where finding.line > before {
             notes.append("⚠ \(shown) L\(verdict(finding.line).line): \(finding.message)")
         }
         if outcome.errors.contains(where: { $0.line <= before }) {
             notes.append("⚠ the records there are have errors, and a record with an error was not compared; propositions validate verification names them")
+        }
+        if let last = earlierText.unicodeScalars.last, last != "\n", last != "\r" {
+            notes.append("⚠ the last line of the records there are has no line end: add one before you append")
         }
         if readLedger == nil, found.contains(where: { $0.status != "not_attempted" }) {
             notes.append("⚠ nothing shows that \(PythonText.path(ledger)) is the ledger whose statements were checked; the digests are those of the ledger as it is now")

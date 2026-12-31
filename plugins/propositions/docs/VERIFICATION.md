@@ -475,7 +475,9 @@ It writes the `inputs` with their digests, checks the new records together with 
 verdict that cannot be used stops the run, and then nothing is printed. A verdict can also have
 `evidence_snapshot`, `inputs` (such as `["artifact=out/certificate.json"]`), `supersedes` and
 `concerns`. `propositions help records verdicts` lists the options: `cross_model` needs
-`--model`, and `human` needs `--checker`. An earlier verdict of the method that would still
+`--model`, and `human` needs `--checker`. For a second reading give each check that it repeats
+with `--covers`, such as `--covers proofread:L1`: the obligations table takes a `cross_model`
+record only for the checks it covers. An earlier verdict of the method that would still
 stand against the proposition is named on standard error with its digest, for `supersedes`.
 
 Where the tool is not installed or is older, write the records by hand in the
