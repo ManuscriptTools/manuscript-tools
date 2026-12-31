@@ -5,12 +5,13 @@ description: >-
   "ship fixes" step that the proofread walk used to end with). Its input is a closed list:
   findings of the per-proposition walk, findings of the premise check of an outline, stumbles
   from the readability sweep, items of an audit report that are to be fixed, and body paragraphs of
-  one sentence that the author lists (joined to a paragraph beside them or left with a reason).
+  one sentence that the author lists (joined to a paragraph beside them or left with a reason), and entries of the obligations table that
+  failed.
   Each finding is
   routed to its edit (the ledger, the manuscript and its sibling files, or an issue to file),
   shown first, and written only after the author confirms it. Use when the author says "fix these
   findings", "fix the stalls you found", "ship fixes", "apply the fixes", "修這幾個" after an
-  examination or an audit, or "把這些只有一句的段落併掉", "merge these one-sentence paragraphs". Does not look for problems of its own: examining is
+  examination or an audit, "修義務表沒過的這幾條", or "把這些只有一句的段落併掉", "merge these one-sentence paragraphs". Does not look for problems of its own: examining is
   /propositions:prop-proofread and /propositions:prop-audit; rewriting one passage the author
   points at is /propositions:prop-clarify.
 allowed-tools:
@@ -26,9 +27,9 @@ allowed-tools:
 This skill changes files only for findings the author names. It does not look for problems of
 its own: it reports no finding beyond the ones it was given.
 
-## Its input: these five sources and no other
+## Its input: these six sources and no other
 
-The findings come from these five sources and no other:
+The findings come from these six sources and no other:
 
 1. Findings of the per-proposition walk of `propositions:prop-proofread` (Mode A: L1-L5 and
    location; Mode B: E1-E10 and location), as the § Findings table of its
@@ -44,6 +45,9 @@ The findings come from these five sources and no other:
 5. Body paragraphs of one sentence that the author names: the author's own list, or the lines that
    `propositions single-sentence-paragraphs` printed, which `/propositions:prop-validate` runs (this
    skill does not run it).
+6. Entries of the obligations table that failed, as `/propositions:prop-status` reports them under
+   "Is the article sound": the id of the entry, its check and the units. An entry that is unverified is not
+   one of them: nothing has been found there, and what is missing is a check, a reading or a judgment.
 
 When the request names no findings, ask the author which ones to fix (AskUserQuestion). This
 skill does not examine the manuscript to find some: that is `propositions:prop-proofread` or
@@ -115,6 +119,48 @@ Commit with a cross-link to the `.proofread` ledger entry.
   re-validate.
 - A sentence of a method section interprets a result → move or reword it in main.tex, then sync the ledger.
 
+### Entries of the obligations table that failed
+
+The route goes by the check of the entry, which the report of `/propositions:prop-status` names. Take one
+entry at a time, and its units one at a time:
+
+| Check | What is done |
+|---|---|
+| `ledger:R1`, `ledger:R13`, `order:ledger` | `/propositions:prop-sync`: the ledger follows the manuscript |
+| `ledger:R1.5`, `coverage:text` | `/propositions:prop-extract` for the section or the lines named |
+| `ledger:R2`, `ledger:R3`, `ledger:R7` to `ledger:R12`, `ledger:profile` | the field of the ledger that the message names, then re-validate. Which proposition a citation should name, and which citation of a circle goes, is the author's decision |
+| `ledger:R4` | the route of two propositions that contradict each other, above |
+| `ledger:replaced-by` | the author says which live proposition takes the place of the retired one; then the command below |
+| `structure:S1` to `structure:S9` | a commitment that is never kept, or is kept before it is made, and an article that states no thesis, are faults of the text: the author chooses between keeping the commitment and not making it, and says what the thesis is. Any other is a fault of the sidecar: `/propositions:prop-annotate` |
+| `records:V1` to `records:V6` | a line of `verification.jsonl` is not in its form, or names what is not there. Appending a good record does not mend it: show the line and what is wrong, and correct or remove it once the author agrees. A judgment that is lost with it is made anew with `/propositions:prop-proofread` |
+| `records:not-refuted`, `proofread:L1` to `proofread:L5`, `proofread:E1` to `proofread:E10` | the routes of the per-proposition walk, above, for the finding behind the verdict |
+| `order:cites` | the author chooses: move the proposition or the citation, or let the sentence announce what comes later |
+| `placement:hypothesis`, `placement:interpretation` | move or reword the sentence in main.tex, then sync the ledger |
+| `placeholder:left` | the author supplies what the placeholder asks for; do not make it up |
+| `audit:R1` to `audit:R3` | the route of an item of an audit report, below |
+| `proofread:contradiction`, `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` | the routes of the readings, above |
+
+For `ledger:replaced-by`, the first call shows the change and writes nothing, and ends with 1 when there is one; the second writes it after
+the author confirms:
+
+```bash
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+"${CLI[@]}" revise repoint --jsonl="<ledger directory>/main.jsonl" --repoint "<retired id>=<new id>"
+"${CLI[@]}" revise repoint --jsonl="<ledger directory>/main.jsonl" --repoint "<retired id>=<new id>" --write
+```
+
+`--repoint` gives the whole new list: after the `=`, name every proposition that is to stand, those that are
+right already among them, separated by commas; one in another ledger is `<ledger>#<id>`. The retired id
+alone, without `=`, says that the passage was deleted and nothing takes its place. Exit 3 (`NOT RUN`) means
+that the tool is not installed: say so, and leave the entry.
+
+What changes what the paper claims belongs to the author, here as in the walk: show the evidence and the
+options, and do not decide. An entry that rests on a reading (`proofread:` and `records:not-refuted`) is not
+passed by the correction: the proposition is read again with `/propositions:prop-proofread`, whose record
+names the earlier one it takes the place of. When the entries the author named are done, say that
+`/propositions:prop-status` computes the table again; a fixed entry is not reported as passed before.
+
 ### Findings of the premise check of an outline
 
 A finding of the premise check is fixed by revising the outline, which is
@@ -164,6 +210,7 @@ text of the propositions is the same, their locations, their order and the parag
 
 - `/propositions:prop-proofread` — the walk and the readability sweep whose findings this fixes
 - `/propositions:prop-audit` — the audit whose items this fixes
+- `/propositions:prop-status` — reports the entries of the obligations table that failed
 - `/propositions:prop-validate` — re-validation after a ledger edit
 - `/propositions:prop-sync` — the ledger after a sentence moved to another paragraph
 - `/propositions:prop-clarify` — rewrites one passage the author points at, without a sweep
