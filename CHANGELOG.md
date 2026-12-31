@@ -9,6 +9,13 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Changed
+
+- The format of a flow says what the point of an idea is when it holds more than one claim (#144): the core claim, in
+  about one line. An idea is a candidate to split only when later ideas use each of its claims by itself. An idea
+  that raises a question which its positions do not answer can have the question as its point. The sentence check asks
+  for a recorded reason only for a claim that stands beside the core claim.
+
 ## [0.26.0] - 2026-12-31
 
 The command-line tool 0.9.1 was published on the same day (`propositions-cli-v0.9.1`), and this release pins it.
