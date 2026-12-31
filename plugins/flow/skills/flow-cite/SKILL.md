@@ -99,7 +99,7 @@ Ask, in one message, for what the conversation does not make clear: the director
 
 Run `flow check`. With exit code 1 the files have format problems: list them, name `flow:flow-revise`, and stop. With exit code 2 say what it reports, and stop. When a renumbering was left unfinished, as the section "Renumbering the positions" of the format document tells, name `flow:flow-renumber` and stop.
 
-When `citations/` or a directory in it is a symbolic link, say where it leads and stop. Otherwise the directory of this check is `citations/v<version>-<integer>/`, the integer one more than the largest there for that version, and 1 when there is none. A check is finished when an entry of `DECISIONS.md` names its directory. When the last directory for this version is not finished, ask whether to go on with it. It can be gone on with only when the SHA-256 in its section files is that of `FLOW.md` now. Go on at the first step whose files are not there, and make none of those anew that are: `sections/`, `works.json`, an answer in `answers/`, a file in `second/`. With `report.md` there, that is step 7. The files of the temporary directory are made again.
+When `citations/` or a directory in it is a symbolic link, say where it leads and stop. Otherwise the directory of this check is `citations/v<version>-<integer>/`, the integer one more than the largest there for that version, and 1 when there is none. A check is finished when an entry of `DECISIONS.md` that has its line `Applied:` names its directory. When the last directory for this version is not finished, ask whether to go on with it. It can be gone on with only when the SHA-256 in its section files is that of `FLOW.md` now. Go on at the first step whose files are not there, and make none of those anew that are: `sections/`, `works.json`, an answer in `answers/`, a file in `second/`. With `report.md` there, that is step 7, and `cite-quotes` is run once more first, because `SOURCES.md` can have changed; with neither `report.md` nor a file in `second/`, and every answer there, it is step 5, also when `results.json` is there. The files of the temporary directory are made again.
 
 Otherwise make the two directories, and run `cite-split`.
 
@@ -135,7 +135,7 @@ A content can also be one that the command will not add, because it changes a wo
 
 For each section with a line reported by either command that a new answer can help, dispatch a fresh `flow:citation-reader` once, with the same task message and those lines after the sentence `These quotations, places or contents were refused; answer for the whole section again.` Save its answer in place of the first, run `cite-quotes` and the trial again, and keep what `cite-quotes` says about changed verdicts for the report.
 
-What is reported or refused after that stays so: that position is not addable in this check. Do not correct a quotation, a page or a place by hand, and do not say that a quotation is there because you saw it.
+What is reported or refused after that stays so: that position is not addable in this check. A line `not told apart` is no refusal: it names two works of one author and year, and the content is taken because the answer names the file. Show that line with the position in step 7. Do not correct a quotation, a page or a place by hand, and do not say that a quotation is there because you saw it.
 
 ### 6. The second reader
 

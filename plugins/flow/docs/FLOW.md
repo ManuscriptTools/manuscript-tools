@@ -498,7 +498,7 @@ The reports are written by `propositions:prop-proofread`, which judges a flow an
 | `report.md` | what the author was shown |
 | `decisions.json` | which citations the author decided to add and to leave |
 
-These files quote short passages of the works word for word, and hold no full text. A check is not a reading: it is not under `readers/`, no line `Read again in:` names it, and it is not one of the conditions of a complete version. A citation that is added is a correction of citation, recorded in an entry of `DECISIONS.md` like any other. A check is finished when an entry names its directory in `Read as:`, also when that entry applies nothing.
+These files quote short passages of the works word for word, and hold no full text. A check is not a reading: it is not under `readers/`, no line `Read again in:` names it, and it is not one of the conditions of a complete version. A citation that is added is a correction of citation, recorded in an entry of `DECISIONS.md` like any other. A check is finished when an entry that has its line `Applied:` names its directory in `Read as:`, also when that entry applies nothing.
 
 ## The approval record, APPROVALS.md
 
