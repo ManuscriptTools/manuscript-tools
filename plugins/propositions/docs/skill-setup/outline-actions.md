@@ -826,7 +826,7 @@ F="$SEC"
            | select(.r | has("edits") and ((.edits | type) != "string" or (.edits | length) == 0 or .carry != true))
            | "line \(.l): edits is not a non-empty string on a record that carries carry"),
       (.[] | select($para and (.r | type == "object"))
-           | select(.r | def k: objects | select((.file | type) == "string" and (has("label") or has("starts")) and ((has("label") | not) or (.label | type) == "string") and ((has("starts") | not) or (.starts | type) == "string") and ((has("lines") | not) or has("commit"))) | [.file, (if has("label") then ["label", .label] else ["starts", .starts] end)]; ([.from | arrays | .[] | k]) as $f | any((.replaces | arrays | .[] | k); . as $x | any($f[]; . == $x)))
+           | select(.r | def k: objects | select((.file | type) == "string" and (has("label") or has("starts")) and ((has("label") | not) or (.label | type) == "string") and ((has("starts") | not) or (.starts | type) == "string") and ((has("lines") | not) or has("commit"))) | [.file, (if has("label") then ["label", .label] else ["starts", (.starts | gsub("[ \\t\\r\\n]+"; " ") | sub("^ "; "") | sub(" $"; "")), .occurrence] end)]; ([.from | arrays | .[] | k]) as $f | any((.replaces | arrays | .[] | k); . as $x | any($f[]; . == $x)))
            | "line \(.l): a locator is in both from and replaces"),
       (.[] | select(.r | type == "object")
            | select([.r.id, (if $para then (.r.points[]? | if type == "object" then .id else null end) else empty end)] | any(type != "string" or length == 0))
@@ -848,7 +848,7 @@ a key included, holds a control character; every record has an `id` that is a no
 string, and in the paragraph file every point has one too, and no `id` repeats among the records of the file and, in the paragraph
 file, their points; in the paragraph file, `points`, where a record has it, is a list,
 `edits` is a non-empty string on a record that carries `carry`, and no locator (two locators with the same `file` and the same `label`, or with
-no `label` and the same `starts`, are the same one) is in both the `from` and the
+no `label` and the same `starts` and the same `occurrence`, are the same one) is in both the `from` and the
 `replaces` of a record. In both files, `moved_to` is a non-empty string on a record that carries
 `dropped`; in the section file, `part` is one of `main`, `appendix` and `supplement`, `length`
 is a whole number from 1 to 999999999, and `unread` is a list of one or more objects with a
@@ -966,7 +966,17 @@ standard error and no other line means that a file could not be read or that the
 repository: nothing was resolved, the list is empty, and the work stops as it does without `ok locator
 files listed`. It takes the name
 of a file as it is on the disk: one written in another letter case is reported, also where the file
-system does not tell the two apart. Without the tool, run the commands that follow.
+system does not tell the two apart. Version 0.9.0 does not know `occurrence`: when it prints that a
+`starts` occurs as often as the `occurrence` of its locator says, that locator resolves; when every line
+it printed is of that kind, go on as after `ok locators`. When it prints nothing about a locator with
+`occurrence`, its words occur once, and it does not resolve. The list is filled all the same. That version
+does not look at the form of `occurrence` either, so look at each yourself: a list of two whole numbers, not
+a text, the first not above the second. And when a record has the same words in `from` and in `replaces`
+with different occurrences, its `outline check` and `outline edit` say that a locator is in both, which is
+not so. `outline edit` then writes nothing in that outline: change it by hand, as "Writing a record" says for
+a machine without the tool, and run the `jq` write check. `propositions:prop-validate` reports the same
+false line, and `propositions:prop-write` and `propositions:prop-reorganize` may refuse such an outline until the
+plugin runs 0.9.1: tell the author. Without the tool, run the commands that follow.
 
 First list the files that the locators name. The names are written to a file in the stage
 directory and printed with a number each; the second command prints which records name each
@@ -1003,10 +1013,13 @@ FILE=$(sed -n "${N}p" "$STAGE/locator-files.txt")
       (if has("lines") and (has("commit") | not) then "\($r.id | tojson): a locator has lines without commit" else empty end),
       (if has("starts") and ((.starts | type) != "string") then "\($r.id | tojson): starts is not a string" else empty end),
       (if has("label") and ((.label | type) != "string") then "\($r.id | tojson): label is not a string" else empty end),
+      (if has("occurrence") and (has("starts") | not) then "\($r.id | tojson): a locator has occurrence without starts" else empty end),
+      (if has("occurrence") and has("starts") and (.occurrence | (type == "array" and length == 2 and all(.[]; type == "number" and . == floor and . > 0) and .[1] > 1 and .[0] <= .[1]) | not) then "\($r.id | tojson): occurrence is not a list of two whole numbers, which occurrence it is and how many there are, two or more" else empty end),
       (if (.starts | type) == "string" then
+         (if has("occurrence") then (.occurrence | arrays | .[1]) // 1 else 1 end) as $m |
          (.starts | gsub("[ \\t\\r\\n]+"; " ") | sub("^ "; "") | sub(" $"; "")) as $s
          | (if ($s | length) == 0 then 0 else ($t | indices($s) | length) end) as $n
-         | select($n != 1) | "\($r.id | tojson): starts occurs \($n) times, not once"
+         | select($n != $m) | "\($r.id | tojson): starts occurs \($n) times, not \(if $m == 1 then "once" else "\($m) as its occurrence says" end)"
        else empty end),
       (if (.label | type) == "string" then
          ("\\label{" + (.label | gsub("[ \\t\\r\\n]+"; " ")) + "}") as $l | ($t | indices($l) | length) as $n
@@ -1037,8 +1050,9 @@ that overlap count as two. White space at either end of a `starts` is ignored. R
 white space inside a label count as one space too, in the file and in `label`. An occurrence of a
 label in a LaTeX comment counts, and a label written with a space before its brace is not found.
 It also reports a locator that has neither, one whose `starts` or `label`
-is not a string, and one that has `lines` without `commit`. When a locator has both `label`
-and `starts`, each is counted and each has to occur once. The values of `lines` and `commit` are
+is not a string, one whose `occurrence` is not two whole numbers or stands without `starts`, and one that has `lines` without `commit`. When a locator has both `label`
+and `starts`, each is counted and each has to occur once; a `starts` with `occurrence` has to occur
+as often as its second number says. The values of `lines` and `commit` are
 not checked.
 
 For each file it read, the command adds one line to `checker-files.jsonl`: the name the
@@ -1048,12 +1062,12 @@ counted in is removed when it ends.
 | It prints | Meaning |
 |---|---|
 | `ok locators in <file>` | Every locator naming that file resolves |
-| Lines naming a record | Those locators do not resolve: the count is not 1, or the object is not a locator |
+| Lines naming a record | Those locators do not resolve: the count is not the one it has to be, or the object is not a locator |
 | Nothing, or an error from `realpath` or `tr` | The file is missing, leads outside the repository, is inside a `.git` directory, or is not a file git lists: no locator naming it resolves. The file was not read. Do not read it by other means |
 
 A locator that does not resolve is a finding of the sixth kind of the premise check. In derive
 it is a mistake of this skill: correct the staged record and run the commands again, except
-in the first two cases step 7 of derive names. In draft, a locator comes from the author: step 4 of
+in the first case step 7 of derive names. In draft, a locator comes from the author: step 4 of
 draft says what to do.
 
 ## References to another outline: do they resolve
@@ -1241,6 +1255,15 @@ while a command runs.
    - Runs of white space count as one space. When a passage opens like another one (every proof
      opens with the same command on a line of its own), go on into its next line, with one
      space where the file has the line break, until the words occur once.
+   - A passage that has no label of its own and whose whole text, to its end, occurs again in
+     the same file gets that whole text as `starts` and `occurrence`, a list of two numbers: which
+     occurrence it is, counted from the top of the file, and how many there are: `[2, 3]`, the second
+     of three, in a file of changes `from[1].occurrence := [2, 3]`, with `:=`. The other one can be another passage that reads the same (two proofs that both read
+     "The proof is immediate."), part of a longer one, or a comment: count all of them. Do not take
+     words from the passage that follows, and do not write `occurrence` when more words of the passage
+     itself make `starts` occur once. The count of the commands confirms the second number only, so
+     look up each place in the file before you write the first, and name these passages to the author
+     when the outline is shown.
    - Do not write `lines`. Line numbers are optional in the format, and this skill does not
      record them.
 7. Write the two files into the stage directory. With the tool, write the whole outline as changes
@@ -1260,15 +1283,9 @@ while a command runs.
    A manuscript that has paragraphs gives a paragraph file that is not empty: `EMPTY` is never
    accepted here.
 
-   Three cases cannot be corrected, and only these three. In each, stop: tell the author which
-   passage or file it is and why, show nothing as an outline, and write nothing to the
+   Two cases cannot be corrected, and only these two. In each, stop: tell the author which
+   file it is and why, show nothing as an outline, and write nothing to the
    repository.
-   - A passage that has no label of its own and whose whole text, to its end, occurs a
-     second time in the same file: as another passage that reads the same (two proofs that
-     both read "The proof is immediate."), or inside a longer one. Its opening words occur
-     twice however many of them are taken, and the format has no other way to name it
-     (issue 84). Do not take words from the passage that follows it. The author can change
-     one of the two places, or give the passage a label when it is a block that can carry one.
    - A file that derive read and that the locator commands do not accept: the count prints
      nothing for it, or the listing reports its name. Say what the commands printed.
    - The files derive read hold no paragraph and no block at all, and no included file was

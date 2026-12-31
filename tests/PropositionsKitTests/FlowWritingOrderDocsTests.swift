@@ -117,6 +117,15 @@ struct FlowWritingOrderDocsTests {
         return paragraph.contains(fromDraft) ? [] : ["the opening lacks the words `\(fromDraft)`"]
     }
 
+    /// A flow that was read is not written from before it is approved (issue 201): the README and
+    /// `flow:flow-approve` say the same.
+    @Test func `The README has the flow approved before its sentences are written`() throws {
+        let readme = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/flow/README.md"), encoding: .utf8)
+        let body = try #require(Self.section(readme, heading: Self.heading))
+        #expect(body.contains("When a flow was read and is not approved yet, `flow:flow-approve` comes first."))
+        #expect(body.contains("only when the author says to go on, and calls the text a working draft"))
+    }
+
     // spectra-scenario: flow-skills / The README names both orders of writing
     @Test func `the README says when to lay out the flow first and names the skills of the draft-first order`() throws {
         let readme = try FlowPlugin.read(FlowPlugin.readme)

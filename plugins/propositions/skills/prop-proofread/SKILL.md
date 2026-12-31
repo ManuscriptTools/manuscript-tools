@@ -554,7 +554,8 @@ made with `propositions:prop-outline-revise`, not here.
 
 Use this part when the author asks whether the article contradicts itself, whether the structure
 sidecars say what the text does, whether the ledger's profile and evidence classes fit an article that
-reports data, whether a method section interprets results in a ledger with the default profile, or for
+reports data, whether a method section interprets results in a ledger with the default profile, whether
+something before each definition, example and result asks for it, or for
 the readings that `docs/OBLIGATIONS.md` names.
 
 First read `${CLAUDE_PLUGIN_ROOT}/docs/READINGS.md`. When it cannot be read, stop and name the file
@@ -564,7 +565,8 @@ Follow "How every reading runs" and the section of the reading; `docs/VERIFICATI
 the format of a record. Steps 0 to 4 above are the walk's.
 
 The reading of contradictions starts from the groups that the plugin's tool lists, `"${CLI[@]}" comparison-groups`, after the two lines at the start of "Procedure"; `READINGS.md` says how. Where the tool is not installed (the launcher exits 3), say that this reading was not made, and make
-no groups by hand. The other three need no tool.
+no groups by hand. The other four need no tool, but the
+records of the reading of what nothing asked for need version 0.9.1.
 
 The judgment is the reader's, a fresh agent for each reading, which opens only the files that its task
 message names; this skill does not answer in its place, and does not tell a second reader what the first one found. A reading that no second model has

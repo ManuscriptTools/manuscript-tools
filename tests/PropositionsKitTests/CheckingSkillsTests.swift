@@ -505,7 +505,12 @@ struct AuditSkillTests {
 
     @Test func `Definite and Likely findings get an issue, and items to be fixed go to the fix skill`() throws {
         let step4 = try LedgerSkill.section(try LedgerSkill.text("prop-audit"), from: "### Step 4:", to: "\n## ")
-        #expect(step4.contains("| Definite + Likely | file an `audit-finding` issue (`scope:manuscript` label) in the manuscript repo |"))
+        #expect(step4.contains("| Definite + Likely | file an `audit-finding` issue (`scope:manuscript` label) in the outer repository when the manuscript is a submodule of one, and in the manuscript's own repository otherwise |"))
+        // The two rules that ship with the plugin name the same place (issue 318).
+        for rule in ["manuscript-consistency-audit", "code-and-manuscript-sync"] {
+            let text = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/rules/\(rule).md"), encoding: .utf8)
+            #expect(text.contains("稿件沒有上層 repo 時,開在稿件自己的 repo"), "\(rule)")
+        }
         #expect(LedgerSkill.flat(step4).contains("`propositions:prop-fix`"))
     }
 

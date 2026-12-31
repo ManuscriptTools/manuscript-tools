@@ -118,6 +118,9 @@ Commit with a cross-link to the `.proofread` ledger entry.
 - A result of the manuscript's own data has another evidence class → fix `evidence_class`, then
   re-validate.
 - A sentence of a method section interprets a result → move or reword it in main.tex, then sync the ledger.
+- Nothing before a definition, an example or a result asks for it → the author chooses: move it behind the
+  sentence that needs it, or say before it what it is for. Show the place and what the reader missed;
+  then edit main.tex and sync the ledger.
 
 ### Entries of the obligations table that failed
 

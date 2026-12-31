@@ -13,6 +13,13 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Added
 
+- A locator of an outline can say which of several passages that read the same it means: `occurrence`, the
+  number of the occurrence and how many there are, `[2, 3]` (#84). Deriving an outline no longer stops at two
+  short proofs with the same words. When a passage with those words is added or removed, the locator no longer
+  resolves instead of naming another passage.
+- `propositions:prop-proofread` can have the text read for definitions, examples and results that nothing before
+  them asks for (#141), described in `docs/READINGS.md`. The replies are kept and the findings told; records
+  need version 0.9.1 of the command-line tool, and the obligations table takes the check once the plugin runs it.
 - `propositions symbol-order` warns where a symbol is used before a proposition introduces it, once for each symbol,
   and names the later proposition that introduces it (#55). It is rule 5 of `docs/SCHEMA.md`, which was written and
   not built. The skills and the obligations table use it once the plugin runs 0.9.1.
@@ -56,6 +63,10 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Changed
 
+- `/propositions:prop-audit` files its issues where the rules of the plugin say (#318): in the outer repository when
+  the manuscript is a submodule of one, and in its own repository otherwise.
+- The README of `flow` says that the sentences are written after the author has approved the flow, as
+  `flow:flow-approve` does (#201). It let a flow that was read and not approved go straight to the sentences.
 - The sentence check of a flow gives its checker the mapping files as well, so that a decision recorded before
   a renumbering is compared with the right position (#184).
 - `propositions validate coverage` looks for a proposition from its recorded line outwards and is faster on a

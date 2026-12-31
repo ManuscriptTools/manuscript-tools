@@ -80,10 +80,11 @@ import Testing
 
     /// The checks that this command knows and that the version the plugin runs does not. That version refuses a
     /// table with one of them, so the table takes them in the change that moves `cli.lock`: this set is empty
-    /// from then on, and the tests here fail until `dependence.symbols-introduced` names its check (issue 55).
+    /// from then on, and the tests here fail until `dependence.symbols-introduced` names its check (issue 55) and
+    /// `motivation.called-for-by-prefix`, with an entry for the claims of a default ledger, its own (issue 141).
     static func waiting() throws -> Set<String> {
         let lock = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/hooks/cli.lock"), encoding: .utf8)
-        return lock.hasPrefix("version=0.9.0\n") ? ["order:symbols"] : []
+        return lock.hasPrefix("version=0.9.0\n") ? ["order:symbols", "proofread:motivation"] : []
     }
 
     /// The inventory is the list in the specification `article-obligations`; the guard compares the table with it.

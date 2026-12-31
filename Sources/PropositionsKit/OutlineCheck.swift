@@ -155,6 +155,10 @@ public enum OutlineCheck {
         if !value.has("label") && !value.has("starts") { return "a locator has neither label nor starts" }
         if value.has("label"), value["label"]?.string == nil { return "label is not a string" }
         if value.has("starts"), value["starts"]?.string == nil { return "starts is not a string" }
+        if value.has("occurrence") {
+            if !value.has("starts") { return "a locator has occurrence without starts" }
+            if occurrence(value) == nil { return "occurrence is not a list of two whole numbers, which occurrence it is and how many there are, two or more" }
+        }
         if value.has("lines") {
             if !value.has("commit") { return "a locator has lines without commit" }
             let numbers = value["lines"]?.array ?? []
@@ -166,6 +170,17 @@ public enum OutlineCheck {
         }
         if value.has("commit"), value["commit"]?.nonEmptyString == nil { return "commit is not a non-empty string" }
         return nil
+    }
+
+    /// Which occurrence of its `starts` a locator means and how many there are, when it says so in the form
+    /// `[2, 3]`: the second of three (issue 84).
+    static func occurrence(_ value: JSONValue) -> (which: Int, total: Int)? {
+        let numbers = (value["occurrence"]?.array ?? []).map { item -> Int? in
+            guard case let .number(n) = item, n.isPositiveInteger, n.exponent < 9 else { return nil }
+            return Int(n.digits + String(repeating: "0", count: n.exponent))
+        }
+        guard numbers.count == 2, let which = numbers[0], let total = numbers[1], total > 1, which <= total else { return nil }
+        return (which, total)
     }
 
     /// What is wrong with a reference to another outline, or nil.
@@ -187,7 +202,7 @@ public enum OutlineCheck {
         if let starts = value["starts"]?.string {
             // As the resolver reads it: runs of white space are one space, and the ends are trimmed.
             let squeezed = String(decoding: OutlineLocators.squeezed(Array(starts.utf8), trim: true), as: UTF8.self)
-            return [JSONKey(file), JSONKey("starts"), JSONKey(squeezed)]
+            return [JSONKey(file), JSONKey("starts"), JSONKey(squeezed)] + (occurrence(value).map { [JSONKey("\($0.which) of \($0.total)")] } ?? [])
         }
         return nil
     }

@@ -338,7 +338,7 @@ R3 預設只比對 Python AST symbol,不認識這些 LaTeX-domain 名稱。
 ## §10 Relationship to other rules / skills
 
 - [`code-and-manuscript-sync.md`](code-and-manuscript-sync.md) — PR-time prevention,本 SOP audit-time detection,互補
-- Issue 開在哪裡 — `audit-finding` issue 一律開上層 repo,加 `scope:manuscript` label
+- Issue 開在哪裡 — `audit-finding` issue 一律開上層 repo,加 `scope:manuscript` label;稿件沒有上層 repo 時,開在稿件自己的 repo
 - `/spectra-verify` — spec-driven verify 不取代本 SOP;前者驗 spec contract,後者驗內部一致性
 - Pre-commit hook integration + skill orchestration — 由 #44 (sister concern of #42) 追蹤
 

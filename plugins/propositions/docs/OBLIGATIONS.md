@@ -163,17 +163,18 @@ definition, nor the axiom's second half (that the element, or the sentence just 
 question it answers, or that it comes right after the sentence that raises it), so an entry that passes does not show that the group's principle holds. In
 a default-profile ledger a result and a step of a derivation are both `claim`, and the claim type
 cannot tell them apart, so the entry does not cover those results either: listing `claim` would
-make every derived sentence answer to it, including the ones the axiom says are not elements. Its
-check is a gap owned by #141, which is also where default-profile results are to be covered.
+make every derived sentence answer to it, including the ones the axiom says are not elements.
 
 What exists today looks at the plan and not at the text: the seventh kind of the premise check of
 an outline ("Not called for", `docs/OUTLINE.md`) reports a point that gives an example, a
 definition or a result which nothing before it asks for. It is not a check of this entry. The
 entry is about propositions of a written ledger, and a verdict on one is a record in
-`verification.jsonl` that covers a check of this entry (`covers`, #62). No reading of the text makes
-such records yet, so the entry stays a gap; the layer of the walk that judges it then
-tells a stated result of a default-profile ledger from a step of a derivation by the theorem-like
-environment it stands in (`containing_block`). The premise check gives its reasons for leaving out
+`verification.jsonl` that covers a check of this entry (`covers`, #62). The reading "What nothing asked
+for" of [`READINGS.md`](READINGS.md) judges the text, and its check is `proofread:motivation`. Version
+0.9.0 of the tool, which the plugin runs, does not know that check and would refuse a table that names
+it. So the entry stays a gap of #141 until the plugin runs 0.9.1, and takes the check then, together with
+a second entry for the `claim`s of a ledger with the default profile: there the reader says from the text
+whether a `claim` is a stated result or a step, and nothing is asked of a step. The premise check gives its reasons for leaving out
 notation, quotations, figures and tables, and the axiom's second half.
 
 **The kinds a flow's reader reports.** `propositions:flow-reader` reads a flow, not a ledger, and
@@ -762,6 +763,7 @@ Under an entry that lists methods, the verdicts count by the rule in
 | `proofread:profile` | `_meta.json`, when the ledger has one |
 | `proofread:data-class` | Nothing more |
 | `proofread:interpretation` | The structure file, which gives the section its role |
+| `proofread:motivation`, from version 0.9.1 of the tool on | Nothing more |
 
 The command forms the comparison groups itself, from the ledger as it is now and
 without a limit on their size; no report of `propositions comparison-groups` is

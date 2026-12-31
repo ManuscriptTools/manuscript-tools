@@ -253,6 +253,7 @@ A `supported` record settles a check when each of its `inputs` is as it was read
 | `proofread:profile` | `_meta.json`, when the ledger has one, as `sidecar`; every file of the input tree |
 | `proofread:data-class` | every file of the input tree |
 | `proofread:interpretation` | the structure file, as `sidecar`; every file of the input tree |
+| `proofread:motivation` | every file of the input tree |
 
 A file is among the inputs when one of the named kind has the digest that the file has now. The comparison groups are those of the specification `obligation-readings`, formed from the ledger as it is and without a limit on their size. A `supported` record for `proofread:contradiction` does not settle the check for a proposition that is in no group, or of which a field that makes a group cannot be read; for one that asserts nothing, no other proposition is asked.
 
@@ -298,6 +299,32 @@ An entry verified by methods has no unit but its propositions. A verdict on a re
 - **GIVEN** two `supported` records for `proofread:contradiction` that name every proposition in a group with the one they are about
 - **WHEN** a proposition that lists the same object is added; or 25 that share another object with it; or its citations are taken away, so that it is in no group; or its `introduces` is a string
 - **THEN** the entry is `unverified` each time, and `passed` for a proposition that asserts nothing
+
+
+<!-- @trace
+source: idd-84-141-201-locators-and-motivation
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - Sources/PropositionsKit/OutlineCheck.swift
+  - Sources/PropositionsKit/OutlineLocators.swift
+  - Sources/PropositionsKit/VerificationRecords.swift
+  - plugins/flow/README.md
+  - plugins/propositions/agents/outline-checker.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/FlowWritingOrderDocsTests.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
+  - tests/PropositionsKitTests/OutlineTests.swift
+-->
 
 ---
 ### Requirement: The table is read strictly
