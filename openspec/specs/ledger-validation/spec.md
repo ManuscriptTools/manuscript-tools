@@ -163,9 +163,9 @@ When a theorem-like environment has a label, the Swift command SHALL print, belo
 
 ##### Example: the propositions of an article without theorems
 
-- **GIVEN** a manuscript with `\section{One}\label{intro}`, a second section with `\label{s:two}` two lines below, a `\declaretheorem{hypothesis}`, a `hypothesis` with the labels `main` and `app:h`, and a theorem labelled `thm:open` without `\end`; and a proposition with each of these: no `containing_block`, `sec:one/2`, `thm:none`, `thm:open`, `hyp:x`, `main`, `discussion/2`, `app:a`, `hypothesis-1`, `intro`, `app:h`, `footnote-3`, `footnote-x`, `s:two/1`
+- **GIVEN** a manuscript with `\section{One}\label{intro}`, a second section with `\label{s:two}` two lines below, a `\declaretheorem{hypothesis}`, a `hypothesis` with the labels `main` and `app:h`, and a theorem labelled `thm:open` without `\end`; and a proposition with each of these: no `containing_block`, `sec:one/2`, `thm:none`, `thm:open`, `hyp:x`, `main`, `discussion/2`, `app:a`, `hypothesis-1`, `intro`, `app:h`, `footnote-3`, `footnote-x`, `s:two/1`, `thm`
 - **WHEN** the command writes its report
-- **THEN** those with `sec:one/2`, `discussion/2`, `app:a`, `intro`, `footnote-3` and `s:two/1` are in `nothing_to_compare`, and the eight others are in `skipped`, each with its reason
+- **THEN** those with `sec:one/2`, `discussion/2`, `app:a`, `intro`, `footnote-3` and `s:two/1` are in `nothing_to_compare`, and the nine others are in `skipped`, each with its reason
 
 
 <!-- @trace

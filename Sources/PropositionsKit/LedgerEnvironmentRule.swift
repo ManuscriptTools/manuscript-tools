@@ -67,7 +67,7 @@ extension LedgerValidator {
                 let prefix = Array(label.prefix { $0 != UInt8(ascii: ":") })
                 // A label of the manuscript is a section's when it follows a sectioning command, however it is written.
                 let isSection = labels.contains(label) ? ofSections.contains(label) : Self.namesSection(String(decoding: label, as: UTF8.self))
-                if isSection || hasType || Self.labelPrefixes.contains(where: { $0.utf8.elementsEqual(prefix) }) {
+                if isSection || hasType || label.count > prefix.count && Self.labelPrefixes.contains(where: { $0.utf8.elementsEqual(prefix) }) {
                     leave(row, block: block, label: label, isTheorem: hasType)
                 } else {
                     rule.skipped.append(.init(row.unit, "R9 has no environment to compare with, and its containing_block \(PythonText.repr(.string(block))) is not known to name a section"))

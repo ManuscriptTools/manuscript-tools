@@ -292,10 +292,10 @@ struct LedgerValidatorTests {
         let without = try rule("R9", of: "R9 no environment")
         #expect(without.notRun == nil && without.examined.isEmpty)
         #expect(without.nothingToCompare == [2, 7, 8, 10, 12, 14].map { Case.id($0) })
-        #expect(without.skipped.map(\.unit) == [1, 3, 4, 5, 6, 9, 11, 13].map { Case.id($0) })
+        #expect(without.skipped.map(\.unit) == [1, 3, 4, 5, 6, 9, 11, 13, 15].map { Case.id($0) })
         #expect(without.skipped.prefix(3).map(\.reason) == ["it has no containing_block", "no environment has the label of its containing_block 'thm:none'",
                                                             "the environment with the label of its containing_block 'thm:open' has no \\end"])
-        #expect(without.skipped.dropFirst(3).map(\.reason) == ["hyp:x", "main", "hypothesis-1", "app:h", "footnote-x"].map {
+        #expect(without.skipped.dropFirst(3).map(\.reason) == ["hyp:x", "main", "hypothesis-1", "app:h", "footnote-x", "thm"].map {
             "R9 has no environment to compare with, and its containing_block '\($0)' is not known to name a section"
         })
         #expect(try rule("R9", of: "R9 no environment and a block that is no string").skipped.map(\.reason) == ["its containing_block is not a string"])

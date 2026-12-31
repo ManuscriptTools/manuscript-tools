@@ -165,7 +165,7 @@ extension LedgerValidatorCase {
             row(4, ["containing_block": #""thm:open""#]), row(5, ["containing_block": #""hyp:x""#]), row(6, ["containing_block": #""main""#]),
             row(7, ["containing_block": #""discussion/2""#]), row(8, ["containing_block": #""app:a""#]),
             row(9, ["containing_block": #""hypothesis-1""#]), row(10, ["containing_block": #""intro""#]), row(11, ["containing_block": #""app:h""#]),
-            row(12, ["containing_block": #""footnote-3""#]), row(13, ["containing_block": #""footnote-x""#]), row(14, ["containing_block": #""s:two/1""#]),
+            row(12, ["containing_block": #""footnote-3""#]), row(13, ["containing_block": #""footnote-x""#]), row(14, ["containing_block": #""s:two/1""#]), row(15, ["containing_block": #""thm""#]),
         ], tex: "\\declaretheorem{hypothesis}\n\\section{One}\\label{intro}\nThe first claim holds.\n\\section{Two}\n% \\label{hyp:x}\n\\label{s:two}\n\\begin{hypothesis}\\label{main}\n\\label{app:h}\n\\end{hypothesis}\n\\begin{theorem}\\label{thm:open}\n", prints: ["[SKIP] R9"], exit: 1),
         Case(name: "R9 no environment and a block that is no string", ledger: [row(1, ["containing_block": "7"])],
              tex: "\\section{One}\nThe first claim holds.\n", prints: ["[SKIP] R9"], exit: 1),
