@@ -9,7 +9,17 @@ history and the issues they name.
 
 ## [Unreleased]
 
-The next version of the command-line tool, 0.9.1, is not published; the skills run 0.9.0 until `cli.lock` names it.
+## [0.26.0] - 2026-12-31
+
+The command-line tool 0.9.1 was published on the same day (`propositions-cli-v0.9.1`), and this release pins it.
+Of the obligations table two gaps are closed, so that only the check of the cited works (#50) is still missing. No
+skill of `propositions` is added, removed or renamed.
+
+The `flow` plugin (`plugins/flow/`) is 0.3.0 with this release: it has two more skills, `flow:flow-renumber` and
+`flow:flow-cite`, and pins the same tool. `tschema-check` stays at 0.1.1, and `cite-check` is not released: its
+version stays 0.0.0.
+
+Pinned entry-point contract unchanged
 
 ### Added
 
@@ -18,11 +28,11 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
   short proofs with the same words. When a passage with those words is added or removed, the locator no longer
   resolves instead of naming another passage.
 - `propositions:prop-proofread` can have the text read for definitions, examples and results that nothing before
-  them asks for (#141), described in `docs/READINGS.md`. The replies are kept and the findings told; records
-  need version 0.9.1 of the command-line tool, and the obligations table takes the check once the plugin runs it.
+  them asks for (#141), described in `docs/READINGS.md`. The obligations table has the check for those three, and
+  in a ledger with the default profile for each `claim`, of which the reader says whether it is a result or a step.
 - `propositions symbol-order` warns where a symbol is used before a proposition introduces it, once for each symbol,
   and names the later proposition that introduces it (#55). It is rule 5 of `docs/SCHEMA.md`, which was written and
-  not built. The skills and the obligations table use it once the plugin runs 0.9.1.
+  not built. `prop-validate` runs it as its tenth check, and the obligations table has it as `order:symbols`.
 - `flow:flow-cite` checks the citations of a flow against the full texts of the works before the sentences are
   written (#145). A reader answers for every position and quotes the words that support it, `propositions flow
   cite-quotes` looks for each quotation on its page, and a second reader who is not told what the first concluded

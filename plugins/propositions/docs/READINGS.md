@@ -13,7 +13,7 @@ second model repeats it.
 | [The manuscript's own data](#the-manuscripts-own-data) | `proofread:profile` | every proposition of a ledger with the default profile | Yes |
 | | `proofread:data-class` | every proposition of a ledger with the empirical profile | Yes |
 | [A method section that interprets](#a-method-section-that-interprets) | `proofread:interpretation` | every proposition of a section with the role `method`, in a ledger with the default profile | Yes |
-| [What nothing asked for](#what-nothing-asked-for) | `proofread:motivation` | every definition, example and result, and every `claim` of a ledger with the default profile | Yes, but its records need version 0.9.1 of the plugin's tool |
+| [What nothing asked for](#what-nothing-asked-for) | `proofread:motivation` | every definition, example and result, and every `claim` of a ledger with the default profile | Yes |
 
 "Every proposition" is every one that is not retired. Where the tool is not installed, say that the reading of contradictions was not made. Do not put groups together
 by hand instead: nothing could then say what was not compared.
@@ -396,9 +396,3 @@ premise check of the outline reported.
 | `cannot-tell` | `unresolved` |
 
 **`inputs`**: the proposition and the files of the manuscript.
-
-An earlier version of the tool takes `proofread:motivation` for a mistake in the record. So look at
-`"${CLI[@]}" --version` first, as the skill sets `CLI`: when it is older than 0.9.1, or the tool is not
-installed, save the replies, and beside them the digests that a record would have in `inputs`, as they were
-when the material was made; tell the author what was found, and write no record. The entry `motivation.called-for-by-prefix` of the
-obligations table is a gap until the plugin runs 0.9.1.

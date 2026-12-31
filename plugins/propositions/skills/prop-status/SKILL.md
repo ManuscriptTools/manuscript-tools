@@ -133,7 +133,7 @@ REPORTS="$STATE_DIR/reports"; mkdir -p "$REPORTS"
 The others are those of "The runs that are needed" there: `validate structure` with
 `--vocabulary="$PLUGIN_ROOT/catalog/vocabulary.yaml"`, `validate verification` when
 `verification.jsonl` is there, `validate coverage` for each file, `ledger-order`, `cite-order`,
-`placement`, `placeholders`, the three `audit` commands and `revise check`. A check that exits 1 has a
+`symbol-order`, `placement`, `placeholders`, the three `audit` commands and `revise check`. A check that exits 1 has a
 finding, and its report counts all the same. For `--code-root` and `--manuscript-root` take the
 directories that `/propositions:prop-audit` would take, and ask only when they are not clear; when the
 article has no analysis code, make an empty directory `$STATE_DIR/no-code` and give that to both commands. Then:

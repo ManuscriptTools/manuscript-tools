@@ -98,7 +98,7 @@ import Testing
     }
 
     /// A precondition decided by a script, a gap, and an obligation decided by a reading.
-    static let index: String = "index.text-in-manuscript", gap: String = "dependence.symbols-introduced", model: String = "support.cites-imply"
+    static let index: String = "index.text-in-manuscript", gap: String = "truth.cited-work-agrees", model: String = "support.cites-imply"
 
     // The cases stand in lists of one kind, each with its type written: the compiler gives up on a long
     // expression that mixes literals and closures.
@@ -247,8 +247,8 @@ import Testing
         .listed("blank reason", .unconstrainedReason, ["why is not one line"], #"{"field": "section_role", "value": "appendix", "why": ""}"#),
     ]
 
-    /// Every pinned entry, gone and with each of its pinned keys changed. The two that are still gaps are among them
-    /// by name: `truth.cited-work-agrees` (#50) and `motivation.called-for-by-prefix` (#141).
+    /// Every pinned entry, gone and with each of its pinned keys changed. The one that is still a gap is among
+    /// them by name: `truth.cited-work-agrees` (#50).
     static let ofTheReview: [Case] = {
         var all: [Case] = Guard.reviewed.sorted { $0.key < $1.key }.flatMap { (row) -> [Case] in ofAPinnedEntry(row.key, row.value) }
         all += Guard.externalSourceEntries.map { (id: String) -> Case in
@@ -439,16 +439,6 @@ import Testing
                 #expect(section.contains(part), "\(section.prefix { $0 != "\n" }): \(part)")
             }
         }
-    }
-
-    /// The tool that the plugin runs takes the check of this reading for a mistake (issue 141), so until it is
-    /// changed the document says that no record is written, and the obligations table does not name the check.
-    @Test func `The reading that waits for the tool writes no record yet`() throws {
-        let text = LedgerSkill.flat(try Self.text("docs/READINGS.md"))
-        let waits = try ObligationTableTests.waiting().contains("proofread:motivation")
-        #expect(text.contains("when it is older than 0.9.1, or the tool is not installed, save the replies"))
-        #expect(text.contains("tell the author what was found, and write no record"))
-        #expect(try Self.text("catalog/obligations.yaml").contains("check: proofread:motivation") == !waits)
     }
 
     /// The released tools do not know the fields; a record that has them is valid all the same.

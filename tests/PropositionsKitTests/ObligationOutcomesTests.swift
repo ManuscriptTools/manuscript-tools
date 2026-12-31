@@ -686,10 +686,11 @@ import Testing
     // spec-example: obligation-outcomes / what a reading has to name
     @Test func `A reading for the table passes when it names everything that it read`() throws {
         let contradiction = "proofread:contradiction", structure = "proofread:structure", profile = "proofread:profile"
-        let dataClass = "proofread:data-class", interpretation = "proofread:interpretation"
+        let dataClass = "proofread:data-class", interpretation = "proofread:interpretation", motivation = "proofread:motivation"
         let entries = [contradiction: "consistency.no-contradiction", structure: "index.structure-faithful", profile: "index.profile-fits-manuscript",
-                       dataClass: "index.data-claims-carry-data-class", interpretation: "placement.method-does-not-interpret-default"]
-        #expect(Set(entries.keys).union(try ObligationTableTests.waiting().filter { $0.hasPrefix("proofread:") }) == Set(Reading.ofTheTable))
+                       dataClass: "index.data-claims-carry-data-class", interpretation: "placement.method-does-not-interpret-default",
+                       motivation: "motivation.called-for-by-prefix"]
+        #expect(Set(entries.keys) == Set(Reading.ofTheTable))
         /// The outcome with both records, and the reason when the first one leaves out one input.
         func check(_ check: String, on n: Int, without ref: String? = nil, _ edit: (inout Case) throws -> Void = { _ in }) throws -> (String?, String) {
             let found = try outcomes([]) { article in
@@ -704,7 +705,7 @@ import Testing
             }
             return (found.of(entries[check]!, n), found.why(entries[check]!, n))
         }
-        for (name, n) in [(contradiction, 4), (structure, 4), (profile, 4), (dataClass, 4), (interpretation, 3)] {
+        for (name, n) in [(contradiction, 4), (structure, 4), (profile, 4), (dataClass, 4), (interpretation, 3), (motivation, 4)] {
             #expect(try check(name, on: n) == ("passed", ""), "\(name)")
         }
         let directory = Case.directory
@@ -719,6 +720,7 @@ import Testing
             (dataClass, 4, "../main.tex", "manuscript/main.tex, a file of the manuscript, among what it read"),
             (interpretation, 3, "structure.json", "\(directory)/structure.json, the structure file, among what it read"),
             (interpretation, 3, "../main.tex", "manuscript/main.tex, a file of the manuscript, among what it read"),
+            (motivation, 4, "../main.tex", "manuscript/main.tex, a file of the manuscript, among what it read"),
         ]
         for (name, n, ref, words) in left {
             #expect(try check(name, on: n, without: ref) == ("unverified", "the proofread record on line 1 does not name \(words)"), "\(name) \(ref)")

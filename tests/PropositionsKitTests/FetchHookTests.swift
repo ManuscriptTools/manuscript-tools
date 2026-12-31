@@ -446,6 +446,7 @@ struct FetchHookTests {
         #""${CLI[@]}" placement --jsonl="$JSONL""#,
         #""${CLI[@]}" placeholders --tex="$TEX""#,
         #""${CLI[@]}" single-sentence-paragraphs --tex="$TEX" --jsonl="$JSONL""#,
+        #""${CLI[@]}" symbol-order --jsonl="$JSONL""#,
     ]
 
     /// What keeps a skill's text from calling the tool other than through the launcher. Inside a

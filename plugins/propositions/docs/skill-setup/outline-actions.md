@@ -966,17 +966,7 @@ standard error and no other line means that a file could not be read or that the
 repository: nothing was resolved, the list is empty, and the work stops as it does without `ok locator
 files listed`. It takes the name
 of a file as it is on the disk: one written in another letter case is reported, also where the file
-system does not tell the two apart. Version 0.9.0 does not know `occurrence`: when it prints that a
-`starts` occurs as often as the `occurrence` of its locator says, that locator resolves; when every line
-it printed is of that kind, go on as after `ok locators`. When it prints nothing about a locator with
-`occurrence`, its words occur once, and it does not resolve. The list is filled all the same. That version
-does not look at the form of `occurrence` either, so look at each yourself: a list of two whole numbers, not
-a text, the first not above the second. And when a record has the same words in `from` and in `replaces`
-with different occurrences, its `outline check` and `outline edit` say that a locator is in both, which is
-not so. `outline edit` then writes nothing in that outline: change it by hand, as "Writing a record" says for
-a machine without the tool, and run the `jq` write check. `propositions:prop-validate` reports the same
-false line, and `propositions:prop-write` and `propositions:prop-reorganize` may refuse such an outline until the
-plugin runs 0.9.1: tell the author. Without the tool, run the commands that follow.
+system does not tell the two apart. Without the tool, run the commands that follow.
 
 First list the files that the locators name. The names are written to a file in the stage
 directory and printed with a number each; the second command prints which records name each

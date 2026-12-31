@@ -156,25 +156,20 @@ and does not restate it.
 `motivation` is a property of the sequence rather than of one sentence: an example, a definition
 or a result can be true, cited and backward-dependent and still arrive before the reader holds the
 question it answers. It is a group of its own rather than part of `placement`, which is about the
-section a piece of content belongs in, not about when it appears (#139). Its one entry covers
+section a piece of content belongs in, not about when it appears (#139). Its two entries cover
 definitions, examples and results, and only the axiom's first half: that something earlier asks
 for the element. It does not cover figures, tables, quotations or notation that is not a
 definition, nor the axiom's second half (that the element, or the sentence just before it, names the
 question it answers, or that it comes right after the sentence that raises it), so an entry that passes does not show that the group's principle holds. In
 a default-profile ledger a result and a step of a derivation are both `claim`, and the claim type
-cannot tell them apart, so the entry does not cover those results either: listing `claim` would
-make every derived sentence answer to it, including the ones the axiom says are not elements.
+cannot tell them apart. The second entry is for those claims: the reader
+says from the text whether the claim is a stated result or a step, and nothing is asked of a step.
 
-What exists today looks at the plan and not at the text: the seventh kind of the premise check of
-an outline ("Not called for", `docs/OUTLINE.md`) reports a point that gives an example, a
-definition or a result which nothing before it asks for. It is not a check of this entry. The
-entry is about propositions of a written ledger, and a verdict on one is a record in
-`verification.jsonl` that covers a check of this entry (`covers`, #62). The reading "What nothing asked
-for" of [`READINGS.md`](READINGS.md) judges the text, and its check is `proofread:motivation`. Version
-0.9.0 of the tool, which the plugin runs, does not know that check and would refuse a table that names
-it. So the entry stays a gap of #141 until the plugin runs 0.9.1, and takes the check then, together with
-a second entry for the `claim`s of a ledger with the default profile: there the reader says from the text
-whether a `claim` is a stated result or a step, and nothing is asked of a step. The premise check gives its reasons for leaving out
+The check of both entries is `proofread:motivation`, the reading "What nothing asked for" of
+[`READINGS.md`](READINGS.md), which judges the text of a written article and leaves a record in
+`verification.jsonl` for each proposition. The seventh kind of the premise check of an outline ("Not
+called for", `docs/OUTLINE.md`) looks at the plan: it reports a point that gives an example, a
+definition or a result which nothing before it asks for. It is not a check of these entries. The premise check gives its reasons for leaving out
 notation, quotations, figures and tables, and the axiom's second half.
 
 **The kinds a flow's reader reports.** `propositions:flow-reader` reads a flow, not a ledger, and
@@ -407,12 +402,13 @@ findings, or leaves records, about units under an id of its own.
 | `order:ledger` | The dry run of `propositions ledger-order` | The batched path of the annotate skill (`propositions:prop-annotate`) |
 | `ledger:replaced-by` | `propositions revise check`, a command of the Swift package at the root of the repository, which reports each `retired.replaced_by` (schema v1.8) that does not name a live proposition, of the ledger or, for an item `{"ledger", "id"}` (v1.9), of the ledger it names | `docs/SCHEMA.md`, `retired` |
 | `order:cites` | `propositions cite-order`, a command of the Swift package at the root of the repository, which warns about each citation of a proposition that comes later, except those it lists apart (see [An entry](#an-entry)). A plugin session fetches the binary on macOS; where the pinned binary is not there the check does not run, and the entry is unverified | The spec `citation-order` |
+| `order:symbols` | `propositions symbol-order`, a command of the Swift package at the root of the repository, which warns once about each symbol that a proposition uses and that neither it nor an earlier one introduces. It compares the names in `mathematical_objects` and `introduces` as they are written, leaves out the abstract, and lists as not checked a proposition whose text holds mathematics and that has no `mathematical_objects`. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `symbol-order` |
 | `placement:hypothesis`, `placement:interpretation` | `propositions placement`, a command of the Swift package at the root of the repository, which reports a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`. Where the plugin's tool is not installed the check does not run, and the entry is unverified. In a ledger with the default profile no claim type says that a sentence interprets a result: the command lists the propositions of method sections as not checked, and an entry of their own names the reading `proofread:interpretation` | The spec `section-placement` |
 | `placeholder:left` | `propositions placeholders`, a command of the Swift package at the root of the repository, which lists each `{PENDING: …}` in the files of the manuscript's input tree; a command that names a file it does not read makes the check incomplete. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `placeholders` |
 | `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`, in that order; `propositions audit code` makes the check of the last. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
 | `proofread:L1` to `L5`, `proofread:E1` to `E10` | The per-proposition walk of the proofread skill | The proofread skill |
-| `proofread:contradiction` | The reading of contradictions of the proofread skill, which leaves a verification record for each proposition, as the four below do. It starts from the groups that `propositions comparison-groups` lists, a command of the plugin's tool; where that is not installed the reading is not made, and the entry is unverified | [`READINGS.md`](READINGS.md) |
-| `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` | The other readings of the proofread skill: the sidecars against the text, the manuscript's own data in a ledger of either profile, and a method section in a ledger with the default profile | The same |
+| `proofread:contradiction` | The reading of contradictions of the proofread skill, which leaves a verification record for each proposition, as the five below do. It starts from the groups that `propositions comparison-groups` lists, a command of the plugin's tool; where that is not installed the reading is not made, and the entry is unverified | [`READINGS.md`](READINGS.md) |
+| `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation`, `proofread:motivation` | The other readings of the proofread skill: the sidecars against the text, the manuscript's own data in a ledger of either profile, a method section in a ledger with the default profile, and what nothing before it asked for | The same |
 
 ### What is not in the inventory
 
@@ -625,6 +621,7 @@ propositions validate verification --records $D/verification.jsonl --ledger $D/m
 propositions validate coverage --tex $T --lines <first>-<last> --jsonl $D/main.jsonl --report $R/coverage.json
 propositions ledger-order --jsonl $D/main.jsonl --tex $T --report $R/order.json
 propositions cite-order --jsonl $D/main.jsonl --tex $T --discourse $D/discourse.jsonl --report $R/cites.json
+propositions symbol-order --jsonl $D/main.jsonl --report $R/introduced.json
 propositions placement --jsonl $D/main.jsonl --report $R/placement.json
 propositions placeholders --tex $T --report $R/placeholders.json
 propositions audit symbols --manuscript-root manuscript --report $R/symbols.json
@@ -763,7 +760,7 @@ Under an entry that lists methods, the verdicts count by the rule in
 | `proofread:profile` | `_meta.json`, when the ledger has one |
 | `proofread:data-class` | Nothing more |
 | `proofread:interpretation` | The structure file, which gives the section its role |
-| `proofread:motivation`, from version 0.9.1 of the tool on | Nothing more |
+| `proofread:motivation` | Nothing more |
 
 The command forms the comparison groups itself, from the ledger as it is now and
 without a limit on their size; no report of `propositions comparison-groups` is
@@ -856,7 +853,7 @@ Two things keep every article from being sound today.
 1. **Gaps.** Each entry whose `check` is `gap` is unverified for every unit it
    applies to. Its `owner` is the issue that will supply the check.
 2. **No second reading.** Every entry that needs a `cross_model` record is
-   unverified until another model has read. From the tool 0.9.1 on,
+   unverified until another model has read.
    `propositions records verdicts` writes such records by the rules of issue #21.
    An entry takes one only for the check that it names: give it with `--covers`.
    The readings themselves have to be done.
@@ -865,27 +862,24 @@ Two checks cannot settle their entry for some articles, whatever the article
 is like, and the entry then stays unverified. The check on the profile does not
 run when the ledger has no `_meta.json`; `propositions:prop-onboard`
 writes one. The rules R7, R11 and R12 do not run under a schema version below
-1.2. With the tool 0.9.0 there is a third, the code pass, where it has nothing to
-compare (the next paragraph). A reading cannot settle one either: that of
+1.2. A reading cannot settle one either: that of
 contradictions, for a proposition that shares no object, no citation and no
 artifact with another one.
 
 On a manuscript that has no analysis code the audit's code pass runs on an
 empty directory. With documents that name no code symbol it then has nothing to
-compare. From the tool 0.9.1 on, its two entries are then passed, unless
+compare. Its two entries are then passed, unless
 something is there that it does not read: a file under the directory of the code
 that is not Python and could be a program, a link to a directory, a script named
 `test_…`, a document in a frozen directory, or a fenced code block.
-With 0.9.0 they stay unverified, because its report always says that it does not
-read those (issue 309). A name that a document gives in backticks is reported
+They then stay unverified (issue 309). A name that a document gives in backticks is reported
 as missing from the code. The pass knows a code
 symbol by its form: a name alone in backticks, with an underscore or a capital
 letter after the first character. A clean result does not say that the
 documents refer to no code. The pass reads only `.py` files: for a manuscript
 with analysis code in other files those entries are unverified, unless it also
 has a Python script with a name that was compared. They can then be passed
-although the other files were not read; the `scope` of the report names them (from
-0.9.1 on).
+although the other files were not read; the `scope` of the report names them.
 
 The commands of the `propositions` command-line tool are released for macOS
 only; where the pinned binary is not there, the checks that need it do not run,
