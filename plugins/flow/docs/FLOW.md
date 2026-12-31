@@ -123,6 +123,19 @@ For some contents the table alone does not settle the role:
 
 Every idea line is followed immediately by one point line. The point is one proposition that the positions of the idea support, limit or yield, and it adds no claim, number, condition or citation that the positions lack.
 
+The point gives the core claim of the idea, the one that a referee could dispute and that the other positions support, limit or lead up to, in about one line: some 30 words in English. The other claims of the idea stay in its positions. It uses no term that the flow has not introduced before the end of the idea. Two kinds of idea have another core:
+
+- an idea that raises a question and does not answer it can have that one question as its point;
+- an idea that only defines something has the statement that defines its main object.
+
+**When an idea seems to hold two claims.** It is a candidate to split when later ideas use each of the two by itself. When one of them is only a premise or a detail of the other, it is one idea, and the point gives the other one. The skills list the candidates, and the author decides. An idea that is split keeps its positions with their ids, and the idea split off takes the id with a lower-case letter that the section "Identifiers" gives.
+
+| The two claims of an idea | What is done |
+| ------------------------- | ------------ |
+| "the second ferry was withdrawn" and "the new timetable has fewer crossings"; Section 4 uses the first and Section 5 the second | a candidate to split: later ideas use each by itself |
+| "two crossings are the most one ferry can run" and "a crossing takes four hours", which only the first uses | one idea: the second supports the first, and the point is the first |
+| a result and the method of its proof, in an appendix | one idea: the point is the result |
+
 An idea that has a function and no proposition writes one of these two points, and these two functions are the only exceptions:
 
 - `> point: — (function: road map)`, for an idea that only tells the reader the order of the sections;

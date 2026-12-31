@@ -768,7 +768,7 @@ Every point and every position of the range gets one line with `ok`, `finding` a
 the item, or `cannot-tell`, against these six items and no other:
 
 1. the sentence holds one main proposition; not asked of the body of an environment, which is kept as
-   the manuscript has it;
+   the manuscript has it, and met by a point that is a question when it asks one thing;
 2. what the sentence refers to can be identified from this sentence and the ones before it;
 3. a sentence that states a gap or a criticism says what the problem is and whether the conclusion
    still holds;

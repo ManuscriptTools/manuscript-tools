@@ -24,6 +24,21 @@ struct FlowOrderTests {
         #expect(FlowPlugin.missing(["This is a kind of road map", "is not a return", "it is made only on the author's word for that move"], in: part).isEmpty)
     }
 
+    // spec-example: flow-file / what is done with two claims
+    /// The author's rules of 2026-11-23 on what a point gives and when an idea is split (#144).
+    @Test func `A point gives the core claim, and an idea is split when each of its claims is used by itself`() throws {
+        let part = try Self.format("## Points", to: "\n## ")
+        let table = try #require(FlowPlugin.tables(part).first { $0.first?.first == "The two claims of an idea" })
+        #expect(Array(table.dropFirst()) == (try SecondReading.specExample("flow-file", "what is done with two claims")))
+        #expect(FlowPlugin.missing(["gives the core claim of the idea", "can have that one question as its point", "the statement that defines its main object",
+                                    "a candidate to split when later ideas use each of the two by itself", "the author decides"], in: part).isEmpty)
+        #expect(FlowPlugin.missing(["a candidate to split when later ideas use each of its two claims by itself", "The author decides splits."],
+                                   in: try SecondReading.skill("flow-draft")).isEmpty)
+        // The sentence check takes a question for a point, which is no proposition.
+        let checker = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/agents/flow-sentence-checker.md"), encoding: .utf8)
+        #expect(checker.contains("A point that is a question meets item 1 when it asks one thing"))
+    }
+
     // spec-example: flow-file / what the check of the contributions lists
     @Test func `Two tables stand beside the flow and are no part of it`() throws {
         let part = try Self.format("## The tables beside the flow", to: "\n## ")
