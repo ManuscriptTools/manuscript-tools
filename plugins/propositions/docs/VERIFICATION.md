@@ -342,7 +342,7 @@ table passes is not decided by this rule; see `docs/OBLIGATIONS.md`.
 
 Any method connects the same way: write records in this format and run the
 validator. `proofread` has a converter in the plugin's tool; the other
-methods have rules for the status, below, and their records are written by hand.
+methods have rules for the status, below, and `propositions records verdicts` writes their records.
 
 ### proofread
 
@@ -455,10 +455,34 @@ writes the note when it makes the checklist.
 ### Other methods
 
 `lean`, `exact_certificate`, `cas`, `cross_model` and `human` have no checklist
-to convert: what each one produces is a verdict on propositions you name. No
-command writes their records yet (issue #301). Write them by hand in the
+to convert: what each one produces is a verdict on propositions you name. From the
+tool 0.9.1 on, `propositions records verdicts` (issue #301) makes the records of one run from a
+file with one JSON object on a line:
+
+```jsonl
+{"prop_id": "019e2fbe-c7f3-77a7-be41-bfde9e052faf", "status": "supported", "evidence_ref": "proofs/lean4/Proofs/FixedPoint.lean:FixedPoint.unique_fixed_point"}
+{"prop_id": "019e2fbe-c7f3-7abc-8d15-4a5c6d7e8f90", "status": "partial", "evidence_ref": "proofs/lean4/Proofs/Rate.lean:Rate.bound", "notes": "only for n > 1"}
+{"prop_id": "019e2fbe-c7f3-7def-9a01-2b3c4d5e6f70", "status": "not_attempted", "notes": "a remark on notation"}
+```
+
+```bash
+propositions records verdicts --verdicts verdicts.jsonl --ledger main.jsonl --method lean \
+  --checker "<who compared the statements>" --tool lean --tool-version 4.23.0 > new-records.jsonl
+```
+
+It writes the `inputs` with their digests, checks the new records together with those of
+`verification.jsonl`, and prints them; append what it printed to the sidecar yourself. One
+verdict that cannot be used stops the run, and then nothing is printed. A verdict can also have
+`evidence_snapshot`, `inputs` (such as `["artifact=out/certificate.json"]`), `supersedes` and
+`concerns`. `propositions help records verdicts` lists the options: `cross_model` needs
+`--model`, and `human` needs `--checker`. For a second reading give each check that it repeats
+with `--covers`, such as `--covers proofread:L1`: the obligations table takes a `cross_model`
+record only for the checks it covers. An earlier verdict of the method that would still
+stand against the proposition is named on standard error with its digest, for `supersedes`.
+
+Where the tool is not installed or is older, write the records by hand in the
 [record format](#record-format), check a copy of the sidecar with the new lines in
-it by the [validator](#validator), and only then append them.
+it by the [validator](#validator), and only then append them. In both cases:
 
 - `evidence_ref` is only checked for presence, so look yourself that what it names
   is there.

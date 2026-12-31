@@ -160,7 +160,12 @@ struct VerificationRecordsTests {
 
     @Test func `The records of the document are in the format`() throws {
         let document = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/docs/VERIFICATION.md"), encoding: .utf8)
-        let records = try document.components(separatedBy: "\n").filter { $0.hasPrefix("{\"prop_id\"") }.map(JSONValue.parse)
+        let lines = try document.components(separatedBy: "\n").filter { $0.hasPrefix("{\"prop_id\"") }.map(JSONValue.parse)
+        let records = lines.filter { $0.has("method") }, verdicts = lines.filter { !$0.has("method") }
+        // The verdicts that the document shows for `records verdicts` are ones it takes.
+        let ledger = try VerificationLedger(Data(verdicts.map { "{\"id\": \"\($0["prop_id"]!.string!)\"}\n" }.joined().utf8))
+        let read = VerdictRecords.read(verdicts.map { Revise.dumps($0) + "\n" }.joined(), ledger: ledger)
+        #expect(read.verdicts.count == 3 && read.problems.isEmpty)
         #expect(records.count == 3 && records.allSatisfy { VerificationRecord.shapeProblems($0).isEmpty })
         #expect(records[2]["supersedes"] == .array([.string(CanonicalJSON.digest(records[1]))]))
         for field in ["read_at", "reader", "covers", "inputs", "judges", "supersedes", "concerns"] { #expect(document.contains("| `\(field)` | — |"), "\(field)") }

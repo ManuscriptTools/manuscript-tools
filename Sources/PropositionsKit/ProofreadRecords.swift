@@ -241,7 +241,7 @@ struct RecordsOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "records",
         abstract: "Turn the result of a check into verification records.",
-        subcommands: [ProofreadRecordsOptions.self])
+        subcommands: [ProofreadRecordsOptions.self, VerdictRecordsOptions.self])
 }
 
 extension Reading: ExpressibleByArgument {}
@@ -393,9 +393,7 @@ struct ProofreadRecordsOptions: ResultCommand {
 
         let directory = PythonText.parent(resolve(ledger))
         func file(_ kind: String, _ path: String) throws -> VerificationRecord.Input {
-            let ref = ReadingOrder.relativePath(of: URL(fileURLWithPath: path).standardizedFileURL, from: URL(fileURLWithPath: directory).standardizedFileURL)
-            guard let bytes = VerificationCheck.contents(ofFile: directory + "/" + ref) else { throw Stop("cannot read the \(kind) \(path)") }
-            return .init(kind: kind, ref: ref, sha256: CheckReport.digest(bytes))
+            do { return try VerificationRecord.Input(kind: kind, file: path, directory: directory) } catch let failure as VerificationLedger.Failure { throw Stop(failure.message) }
         }
         var files = facts.files
         func add(_ new: VerificationRecord.Input, to list: inout [VerificationRecord.Input]) throws {
@@ -412,11 +410,8 @@ struct ProofreadRecordsOptions: ResultCommand {
             }
         }
         for item in input {
-            let parts = item.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
-            guard parts.count == 2, VerificationRecord.fileKinds.contains(parts[0]), !parts[1].isEmpty else {
-                throw Stop("--input \(PythonText.repr(.string(item))) is not <kind>=<path> with a kind of \(VerificationRecord.fileKinds.joined(separator: "/"))")
-            }
-            try addPresent(file(parts[0], resolve(parts[1])), to: &files)
+            guard let (kind, path) = VerificationRecord.Input.kindAndPath(item) else { throw Stop("--input \(VerificationRecord.Input.problem(item))") }
+            try addPresent(file(kind, resolve(path)), to: &files)
         }
 
         var lines: [String] = [], unusable: [String] = [], artifactsLeft = 0
