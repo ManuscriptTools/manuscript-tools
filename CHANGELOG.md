@@ -11,14 +11,14 @@ history and the issues they name.
 
 ### Added
 
-- `propositions:prop-proofread` has an eighth procedure, the text reading (#142): when the author asks for it, a reader
-  who has seen neither the flow nor the manuscript, the new agent `propositions:flow-text-reader`, reads the finished
-  text from the top and reports where it stops a reader, by the eight kinds of the sequential reading. It is not one of
-  the four conditions of a version.
 - The plugins `tschema-check` and `cite-check` fetch their command themselves (#239, #220): a hook downloads it in the
   background when a session starts, on macOS only, and installs it only when it has the pinned SHA-256 and signature,
   as the plugins `propositions` and `flow` do. No release has the two commands yet. Until one does, the lock of each
   plugin says `version=unreleased`, and the hook downloads nothing and says so.
+- `propositions:prop-proofread` has an eighth procedure, the text reading (#142): when the author asks for it, a reader
+  who has seen neither the flow nor the manuscript, the new agent `propositions:flow-text-reader`, reads the finished
+  text from the top and reports where it stops a reader, by the eight kinds of the sequential reading. It is not one of
+  the four conditions of a version.
 
 ### Changed
 
