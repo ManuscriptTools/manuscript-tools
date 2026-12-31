@@ -51,15 +51,17 @@ enum FlowPlugin {
                             "markers \"<directory>\" --tex \"<main file>\" --ideas \"<first idea>-<last idea>\""].map {
         "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
     }
-    /// The nine that `flow-cite` gives (#145): the seven steps of the tool, and the two that prepare the full texts.
+    /// The twelve that `flow-cite` gives (#145): nine calls of the tool, and the three that make the directories and prepare the full texts.
     static let citeLines = ["check \"<directory>\"", "cite-split \"<directory>\" --out \"<check>/sections\"",
+                            "cite-works --library \"<library.json>\" --bib \"<bibliography>\" --fulltext \"<full texts>\"",
+                            "cite-apply \"<directory>\" --results \"<check>/results.json\" --decisions \"<temporary directory>/trial.json\"",
                             "cite-works --library \"<library.json>\" --bib \"<bibliography>\" --fulltext \"<full texts>\" --out \"<check>/works.json\"",
                             "cite-quotes \"<directory>\" --works \"<check>/works.json\" --fulltext \"<full texts>\" --answers \"<check>/answers\" --out \"<check>/results.json\"",
                             "cite-report --results \"<check>/results.json\"",
                             "cite-apply \"<directory>\" --results \"<check>/results.json\" --decisions \"<check>/decisions.json\"",
                             "cite-apply \"<directory>\" --results \"<check>/results.json\" --decisions \"<check>/decisions.json\" --entry \"<heading>\" --write"].map {
         "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
-    } + ["shasum -a 256 \"<full text>.pdf\"", "pdftotext -layout \"<full text>.pdf\" \"<temporary directory>/<full text>.txt\""]
+    } + ["mkdir -p \"<check>\" \"<temporary directory>\"", "shasum -a 256 \"<full text>.pdf\"", "pdftotext -layout \"<full text>.pdf\" \"<temporary directory>/<full text>.txt\""]
     static let allowedLines = Set([shasum] + toolLines + citeLines)
     /// The two readers of `flow-cite`, agents of this plugin.
     static let citationAgents = ["citation-reader", "citation-second-reader"]

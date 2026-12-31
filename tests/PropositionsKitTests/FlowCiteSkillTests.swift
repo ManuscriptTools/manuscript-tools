@@ -12,7 +12,8 @@ struct FlowCiteSkillTests {
         let skill = try Self.skill()
         for line in FlowPlugin.citeLines { #expect(skill.components(separatedBy: line + "\n").count == 2, "\(line)") }
         #expect(FlowPlugin.missing([
-            "Wait for the reply, and change nothing in the flow before it", "A silence about one is not a decision",
+            "Wait for the reply, and change nothing in the flow before it", "cover a position only when every passage of it got `supports`", "A position the author says nothing about is not decided",
+            "with what the author's words ask for and nothing else", "or gave no answer",
             "Do not correct a quotation, a page or a place by hand", "Do not repair an answer",
             "When the agent has returned, and not before, save its answer unchanged", "flow: NOT RUN",
             "It holds no verdict, no note and no word about the first reader", "Do not decide between them",

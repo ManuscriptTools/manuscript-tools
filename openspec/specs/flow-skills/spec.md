@@ -1427,7 +1427,7 @@ tests:
 
 The only source files under `plugins/flow/` (`.py`, `.sh`, `.swift`, or a file with a shebang) SHALL be `hooks/fetch-cli.sh` and `hooks/run-cli.sh`. They SHALL be those of `plugins/propositions/hooks/` with the name of the plugin changed and nothing else: the first fetches the binary that `hooks/cli.lock` names, in the background when a session starts, on macOS only, into the data directory of the `flow` plugin and no other; the second runs that binary only when it has the pinned SHA-256, and otherwise prints one line that begins `flow: NOT RUN` and exits with 3. `hooks/cli.lock` and `hooks/hooks.json` SHALL be byte for byte those of the `propositions` plugin.
 
-No `SKILL.md` or document of the plugin SHALL hold a program handed to an interpreter. The only command lines in the text of the plugin SHALL be `shasum -a 256 FLOW.md SOURCES.md`, run in the directory of the flow, and in `flow-renumber` the five that call `run-cli.sh` with `flow check`, `flow renumber`, `flow renumber` with `--write`, `flow renumber-check` and `flow markers`, and in `flow-cite` the seven that call it with `flow check`, `flow cite-split`, `flow cite-works`, `flow cite-quotes`, `flow cite-report`, `flow cite-apply` and `flow cite-apply` with `--write`, and the two that prepare the full texts, `shasum -a 256` of a PDF and `pdftotext -layout`.
+No `SKILL.md` or document of the plugin SHALL hold a program handed to an interpreter. The only command lines in the text of the plugin SHALL be `shasum -a 256 FLOW.md SOURCES.md`, run in the directory of the flow, and in `flow-renumber` the five that call `run-cli.sh` with `flow check`, `flow renumber`, `flow renumber` with `--write`, `flow renumber-check` and `flow markers`, and in `flow-cite` those that call it with `flow check`, `flow cite-split`, `flow cite-works`, `flow cite-quotes`, `flow cite-apply` and `flow cite-report`, `mkdir -p` for the directories of the check, and the two that prepare the full texts, `shasum -a 256` of a PDF and `pdftotext -layout`.
 
 #### Scenario: The tool is not there
 
@@ -1503,10 +1503,12 @@ code:
 
 1. it runs `flow check`, splits the flow with `flow cite-split`, and matches the full texts with `flow cite-works`; what has no match is shown to the author before a reader is started;
 2. the agent `flow:citation-reader`, a fresh one for each section, is given the path of the section's file, the path of the table of the works, the directory of the full texts and that of their plain text, and nothing else, and answers for every position in the form of the capability `flow-citations`;
-3. `flow cite-quotes` looks for each quotation. What it reports for a section is given to one more fresh reader of that section, once; what is reported after that stays reported;
+3. `flow cite-quotes` looks for each quotation, and a dry run of `flow cite-apply` with every content whose quotations are found shows which contents it refuses. What the two report for a section is given to one more fresh reader of that section, once; what is reported or refused after that stays so, and that position is not addable;
 4. the agent `flow:citation-second-reader`, a fresh one for each section, is given the path of one file that holds the statements with their places and passages, and nothing else. The file SHALL hold no verdict, no note and no word about the first reader. It answers `supports`, `supports in part`, `does not support` or `cannot tell` for each passage;
-5. the author is shown the positions that say more than their source, the positions without a source, the works that were not read in full, each passage for which the second reader gave anything but `supports` with both readings, the positions left without a source as common knowledge, and the citations that can be added with the passage of each. The skill waits for the author's decision on each citation, and a silence about one is not a decision;
-6. it begins the entry of `DECISIONS.md` with the author's words and runs `flow cite-apply` with `--write` and the heading of that entry, then completes the entry, with its lines `Read again in:` when the version has had a sequential reading, and runs `flow check` again.
+5. the author is shown the positions that say more than their source, the positions without a source, the works that were not read in full, each passage for which the second reader gave anything but `supports`, or no answer, with both readings, the positions left without a source as common knowledge, and the positions whose citations can be added, with each passage and what the second reader said of it. The author decides for each position, since the command adds its whole content. General words cover a position only when every passage of it got `supports`. A position the author does not speak of is left, with the reason that the author has not decided;
+6. it begins the entry of `DECISIONS.md` with the author's words and runs `flow cite-apply` with `--write` and the heading of that entry, then completes the entry, with its lines `Read again in:` when the version has had a sequential reading or was made by renumbering, and runs `flow check` again.
+
+The entry SHALL name the directory of the check, also when nothing is added; a check that no entry names is unfinished and can be gone on with while the flow is the same. Under `To do in version <integer>:` the entry SHALL hold only what the author's words ask for; what the author has not settled stands under `Left for the author:`.
 
 An answer SHALL be saved after its agent has returned and SHALL NOT be changed by hand, and neither SHALL a quotation, a page or a place. Both agents SHALL be shipped by the `flow` plugin and can only read: the first has the tools `Read` and `Grep`, the second `Read` alone. The nine verdicts in the text of the first SHALL be those of the command, word for word. The report SHALL say that a command found the quotations and that readers judged whether a passage supports its position; it SHALL NOT say that a citation is right.
 
@@ -1515,7 +1517,7 @@ When the tool or `pdftotext` is not there, the skill SHALL start no reader and c
 #### Scenario: The two readers differ
 
 - **WHEN** the first reader gave `needs a place` for `K3.2` and the second `supports in part` for its passage
-- **THEN** the author sees both answers beside the passage, the skill does not decide between them, and nothing is added to `K3.2` unless the author says so
+- **THEN** the author sees both answers beside the passage, the skill does not decide between them, and nothing is added to `K3.2` unless the author names it
 
 #### Scenario: A quotation is not found twice
 
