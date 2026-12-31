@@ -30,7 +30,7 @@ This also installs `propositions`, which the plugin depends on.
 
 Judging a flow is not a skill of this plugin. A sequential reading by a reader who has not seen the flow, a check of every sentence, and the agreement check of a manuscript written from the flow are done by `propositions:prop-proofread`, which dispatches agents that can only read and saves their reports beside the flow. `flow:flow-sync` works from an agreement report and judges nothing itself.
 
-The skills use the `propositions` plugin only by naming its skills: `propositions:prop-onboard` and `propositions:prop-extract` for a manuscript that has no ledger yet, `propositions:prop-validate` for checking a ledger, and `propositions:prop-proofread` for judging a flow. They do not write a ledger, a structure sidecar, an outline file or a verification record. Only `flow:flow-write` writes the manuscript, one section at a time, each shown first.
+The skills use the `propositions` plugin only by naming its skills: `propositions:prop-onboard` and `propositions:prop-extract` for a manuscript that has no ledger yet, `propositions:prop-validate` for checking a ledger, and `propositions:prop-proofread` for judging a flow. They do not write a ledger, a structure sidecar, an outline file or a verification record. Only `flow:flow-write` writes the text of the manuscript, one section at a time, each shown first; `flow:flow-renumber` changes the ids in its marker lines, which are comments.
 
 ## When to lay out the flow first
 

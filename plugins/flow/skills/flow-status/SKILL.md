@@ -111,6 +111,7 @@ Name the one skill that does the next thing, and do not run it. When more than o
 | no file of a flow in the directory | `flow:flow-draft` |
 | no `FLOW.md` in the directory, but another file of a flow | nothing in this plugin |
 | `FLOW.md`, but no `SOURCES.md` or no version line as its first line | nothing in this plugin |
+| a mapping file of the current version, and no entry headed that version that names it: the renumbering is unfinished | `flow:flow-renumber` |
 | a change or an item to do still owed in the files | `flow:flow-revise`, within the version, or the author's word to leave the item |
 | version 1 has had no reading, and a source line holds `author to decide` or a claim with no support given is not yet settled | `flow:flow-revise`, within version 1, with the author's word on each |
 | no sequential reading of the whole flow for the version | `propositions:prop-proofread`, a sequential reading of the main sections, unless the flow has none, and of each appendix that holds an idea |

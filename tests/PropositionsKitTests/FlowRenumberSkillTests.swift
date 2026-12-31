@@ -59,7 +59,9 @@ struct FlowRenumberSkillTests {
             "every id is in order. Say so and stop", "list them, name `flow:flow-revise`, and stop",
             "directly after it, before anything else is changed, `flow renumber-check`",
             "The check ends with any other code: stop. Change nothing more",
-            "leave the manuscript out", "When the author wants the order changed first, that is `flow:flow-revise`",
+            "stop: the markers have to be put right first", "Do not write the entry while a difference is left", "Do not change `FLOW.md`",
+            "leave it, and name it in the report", "ids in those words are those of the version before", "do not guess from a marker whether it was changed",
+            "When the author wants the order changed first, that is `flow:flow-revise`",
             "Then change nothing, say so, and stop. The ids are not worked out by hand",
             "The ids inside a tag `v<integer>: …` stay",
         ], in: skill) == [])
@@ -70,6 +72,13 @@ struct FlowRenumberSkillTests {
         for reader in ["flow-approve", "flow-status", "flow-revise", "flow-write"] {
             #expect(FlowPlugin.missing(["read through the mapping files", "\"Renumbering the positions\""], in: try Self.text("plugins/flow/skills/\(reader)/SKILL.md")) == [], "\(reader)")
         }
+        // A renumbering without its entry is finished before anything else is done, and a change after one is read again.
+        for stops in ["flow-approve", "flow-status", "flow-revise", "flow-sync", "flow-write"] {
+            #expect(FlowPlugin.missing(["renumbering is unfinished"], in: try Self.text("plugins/flow/skills/\(stops)/SKILL.md")) == [], "\(stops)")
+        }
+        #expect(FlowPlugin.missing(["the renumbering of the flow is unfinished"], in: try FlowPlugin.read(FlowPlugin.proofread)) == [])
+        #expect(FlowPlugin.missing(["in a version made by renumbering, from the renumbering on"], in: try Self.text("plugins/flow/skills/flow-revise/SKILL.md")) == [])
+        #expect(FlowPlugin.missing(["or the version was made by renumbering, add the lines"], in: try Self.text("plugins/flow/skills/flow-sync/SKILL.md")) == [])
         for writer in ["flow-revise", "flow-sync"] {
             #expect(FlowPlugin.missing(["from before it do not count"], in: try Self.text("plugins/flow/skills/\(writer)/SKILL.md")) == [], "\(writer)")
         }
@@ -102,5 +111,30 @@ struct FlowRenumberSkillTests {
             #expect(result.exitCode == (now == nil ? 1 : 0), "\(id) of version \(version): \(result)")
             if let now { #expect(result.stdout.first?.contains(now) == true, "\(id) of version \(version): \(result)") }
         }
+    }
+
+    /// A manuscript with the text of some positions only: a marker with its earlier id can name another position and stand
+    /// in order, so that the markers alone show nothing; the positions without a marker do (review of #184).
+    // spec-example: flow-skills / what a run does
+    @Test func `The positions without a marker show an earlier id that names another position now`() throws {
+        let box = try FlowBox()
+        func flow(_ ids: [String]) -> String {
+            "# A ferry study: the flow\n# Section 2. Setting\n## K3 An idea\n> point: A point.\n" + ids.map { "- \($0) | claim | A claim.\n" }.joined()
+        }
+        func missing(_ ids: [String], _ marker: String) throws -> (exit: Int32, lines: [String]) {
+            try box.lay(flow(ids), version: 3)
+            try box.write("% flow: \(marker)\nA claim.\n% flow: end\n", to: "main.tex")
+            let result = box.run(["markers", ".", "--tex", "main.tex", "--ideas", "K3-K3"])
+            return (result.exitCode, result.stdout.filter { !$0.hasPrefix("outside") && !$0.hasPrefix("flow markers") })
+        }
+        // Before: K3.4 is second and has text. The mapping makes it K3.2, and K3.2, third, becomes K3.3.
+        let before = try missing(["K3.1", "K3.4", "K3.2"], "K3.2")
+        #expect(before.lines == ["no marker | K3.1", "no marker | K3.4"])
+        let mapping = ["K3.1": "K3.1", "K3.4": "K3.2", "K3.2": "K3.3"]
+        let expected = before.lines.map { line in "no marker | \(mapping[String(line.dropFirst(12))]!)" }
+        #expect(try missing(["K3.1", "K3.2", "K3.3"], "K3.3").lines == expected)
+        // The marker left as it was is no marker problem and in order: only the comparison shows it.
+        let left = try missing(["K3.1", "K3.2", "K3.3"], "K3.2").lines
+        #expect(left.allSatisfy { $0.hasPrefix("no marker") } && left != expected)
     }
 }

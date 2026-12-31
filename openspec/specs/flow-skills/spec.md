@@ -1466,7 +1466,7 @@ code:
 ---
 ### Requirement: Renumbering shows the places first and is checked before anything else changes
 
-`flow:flow-renumber` SHALL run the dry run and show the author the positions whose ids are out of order, and SHALL renumber only a flow that stands as approved and only after the author says so in the message being answered. Directly after the write, and before any other change, it SHALL run the check that puts the earlier ids back; when that check does not end with exit code 0 it SHALL change nothing more and say so. It SHALL then change, by the mapping file and from the text as it was, the ids in the notes and sources of `SOURCES.md` outside the tags, in `WRITING.md` outside the author's words, and in the marker lines of the manuscript the author named, and SHALL append the entry of the renumbering. It SHALL run the marker command before and after and compare the two results. It SHALL NOT change a record of an earlier version, and it SHALL name `flow:flow-approve` as the next step.
+`flow:flow-renumber` SHALL run the dry run and show the author the positions whose ids are out of order, and SHALL renumber only a flow that stands as approved and only after the author says so in the message being answered. Directly after the write, and before any other change, it SHALL run the check that puts the earlier ids back; when that check does not end with exit code 0 it SHALL change nothing more and say so. It SHALL then change, by the mapping file and from the text as it was, the ids in the marker lines of the manuscript, in `WRITING.md` outside the author's words, and in the notes and sources of `SOURCES.md` outside the tags, where the text means a position. It SHALL run the marker command over every idea before and after: there is no marker problem, no position out of order and no command it could not follow, and the positions without a marker afterwards SHALL be those without one before, under their new ids. Only then SHALL it append the entry of the renumbering. It SHALL NOT renumber a flow whose manuscript has markers that fail this before the write or cannot be changed. It SHALL NOT change a record of an earlier version, and it SHALL name `flow:flow-approve` as the next step.
 
 #### Scenario: The flow does not stand as approved
 
@@ -1481,7 +1481,9 @@ code:
 | the flow has a format problem | lists it, names `flow:flow-revise` and stops |
 | the author wants the order at one place changed first | changes nothing and names `flow:flow-revise` |
 | the check after the write ends with 1 | stops, shows what it reports, and changes no note, marker or record |
-| the manuscript has a marker problem before the renumbering | says so and leaves the manuscript out until it is put right |
+| the manuscript has a marker problem before the renumbering | stops and changes nothing |
+| a run was interrupted after the write | finishes the renumbering, with the manuscript put back to the revision before it |
+| a marker still has its earlier id after the change, in a manuscript written in part | the positions without a marker differ, and the skill puts the marker right before it writes the entry |
 
 <!-- @trace
 source: idd-184-flow-renumber-skill

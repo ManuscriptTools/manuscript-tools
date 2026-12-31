@@ -72,7 +72,7 @@ Step 0 above.
 
 ### 2. Settle the input
 
-When the author has not named the directory of the flow and the conversation does not make it clear, ask for it before reading. When the directory holds no `FLOW.md`, or holds `FLOW.md` and no `SOURCES.md`, or a `SOURCES.md` whose first line is not its version line, stop: write nothing, and say which of these it is.
+When the author has not named the directory of the flow and the conversation does not make it clear, ask for it before reading. When the directory holds no `FLOW.md`, or holds `FLOW.md` and no `SOURCES.md`, or a `SOURCES.md` whose first line is not its version line, stop: write nothing, and say which of these it is. When the directory holds a mapping file `RENUMBER_v<version>.tsv` of the current version and no entry headed that version names it, the renumbering is unfinished and the markers can name other positions than their text: write nothing, name `flow:flow-renumber`, and stop.
 
 Read `FLOW.md` and `SOURCES.md` in full and check them by reading, against the format document:
 

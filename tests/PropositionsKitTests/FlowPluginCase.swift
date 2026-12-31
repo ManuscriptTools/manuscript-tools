@@ -47,7 +47,7 @@ enum FlowPlugin {
     /// The one Bash permission a skill may hold: the command above and nothing else.
     /// The five that `flow-renumber` gives as well (requirement "The flow plugin runs one pinned tool and no other program").
     static let toolLines = ["check \"<directory>\"", "renumber \"<directory>\"", "renumber \"<directory>\" --write", "renumber-check \"<directory>\"",
-                            "markers \"<directory>\" --tex \"<main file>\""].map {
+                            "markers \"<directory>\" --tex \"<main file>\" --ideas \"<first idea>-<last idea>\""].map {
         "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
     }
     static let allowedLines = Set([shasum] + toolLines)

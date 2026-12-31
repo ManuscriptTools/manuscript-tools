@@ -248,7 +248,7 @@ canonical schema contract, and `plugins/propositions/docs/SCHEMA.md` is a copy w
 - Python 3.10+
 - pytest 7+
 - `jq` and `realpath`, for the commands of the outline actions only (`plugins/propositions/docs/skill-setup/outline-actions.md`, which `/propositions:prop-outline-draft`, `/propositions:prop-outline-revise`, `/propositions:prop-approve`, the premise check of `/propositions:prop-proofread` and the outline status of `/propositions:prop-status` follow), which also need `git`, as `/propositions:prop-audit` and `/propositions:prop-onboard` already do (the commands were run with jq 1.7.1 and 1.8.2 and git 2.54 and 2.55; they test for the three tools before anything else, and stop when `jq` cannot tell two long numbers apart, as versions before 1.7 cannot, when `git` is older than 2.38, or when the system's `pwd` is in neither `/usr/bin` nor `/bin`)
-- `shasum`, for `/flow:flow-approve` and `/flow:flow-status`, which compute the SHA-256 of `FLOW.md` and `SOURCES.md` with `shasum -a 256 FLOW.md SOURCES.md`
+- `shasum`, for the hooks of `propositions` and `flow`, and for `/flow:flow-approve`, `/flow:flow-status`, `/flow:flow-write` and `/flow:flow-renumber`, which compute the SHA-256 of `FLOW.md` and `SOURCES.md` with `shasum -a 256 FLOW.md SOURCES.md`
 - LaTeX manuscript with `manuscript/main.tex` + `manuscript/propositions/main.jsonl` layout (paths configurable via skill args)
 - Schema versions v1.0 / v1.1 / v1.2 / v1.3
 

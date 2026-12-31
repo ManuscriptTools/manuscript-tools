@@ -793,6 +793,9 @@ The manuscript carries a marker before the text of each position, a comment line
 
 1. Read the first line of `SOURCES.md` for the version. When `SOURCES.md` is missing or its first
    line is not a version line, stop and say so.
+   When the directory of the flow holds a mapping file `RENUMBER_v<version>.tsv` of that version
+   and no heading of `DECISIONS.md` with that version, the renumbering of the flow is unfinished and
+   a marker can name another position than its text: stop, and name `flow:flow-renumber`.
 2. When a file of the manuscript is not a LaTeX file, one whose name ends in `.tex`, stop this
    procedure: say that only the LaTeX form of a marker is defined. Search the files with the Grep
    tool for comment lines whose first word is `flow`, in any letter case; when none of them is a
