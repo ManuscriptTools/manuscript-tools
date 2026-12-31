@@ -73,7 +73,7 @@ enum ObligationGuard {
     private static let structureChecks: [String] = numbered("structure:S", 1...9)
     private static let recordChecks: [String] = numbered("records:V", 1...6)
     private static let otherChecks: [String] = [
-        "ledger:profile", "records:not-refuted", "coverage:text", "order:ledger", "order:cites", "ledger:replaced-by",
+        "ledger:profile", "records:not-refuted", "coverage:text", "order:ledger", "order:cites", "order:symbols", "ledger:replaced-by",
         "placement:hypothesis", "placement:interpretation", "placeholder:left",
     ]
     private static let auditChecks: [String] = numbered("audit:R", 1...3)
@@ -81,13 +81,14 @@ enum ObligationGuard {
     static let empiricalLayers: [String] = numbered("proofread:E", 1...10)
     private static let readings: [String] = [
         "proofread:contradiction", "proofread:structure", "proofread:profile", "proofread:data-class", "proofread:interpretation",
+        "proofread:motivation",
     ]
 
     /// The empirical layers apply where a claim rests on data: these classes, in an empirical ledger. Anything wider
     /// reaches propositions the walk cannot check (an `external` one, or one with no artifact), which then stay unverified.
     static let empiricalApplies = json(#"{"profile": ["empirical"], "evidence_class": ["measured", "tested", "descriptive", "not_computable"]}"#)
 
-    static let requiredOwners = [50, 55, 141]
+    static let requiredOwners = [50]
 
     /// `info` is the one setting that sets a warning aside without a judgment, so it is allowed only on the entries the
     /// maintainer reviewed for it. Each is named by its id together with its check: a list of checks alone would let
@@ -128,11 +129,13 @@ enum ObligationGuard {
         rows["consistency.variable-roles"] = row(obligation("consistency"), data, #""check": "proofread:E8", "#, read)
         rows["truth.composite-holds-per-component"] = row(obligation("truth"), data, #""check": "proofread:E9", "#, read)
         rows["support.exposures-separable"] = row(obligation("support"), data, #""check": "proofread:E10", "#, read)
-        // The two gaps that the specification pins by name. The entry on cited works is decided for every proposition:
+        rows["dependence.symbols-introduced"] = row(obligation("dependence"), #""applies": null, "check": "order:symbols", "#, judge)
+        rows["motivation.called-for-by-prefix"] = row(obligation("motivation"), #""applies": {"claim_type": ["definition", "example", "result"]}, "check": "proofread:motivation", "#, read)
+        rows["motivation.claims-called-for"] = row(obligation("motivation"), #""applies": {"profile": ["default"], "claim_type": ["claim"]}, "check": "proofread:motivation", "#, read)
+        // The gap that the specification pins by name. The entry on cited works is decided for every proposition:
         // only the empirical profile has an evidence class for support outside the paper, so `applies` would leave
         // the propositions of a default ledger out.
         rows["truth.cited-work-agrees"] = row(obligation("truth"), #""applies": null, "check": "gap", "owner": 50, "external_source": true"#)
-        rows["motivation.called-for-by-prefix"] = row(obligation("motivation"), #""applies": {"claim_type": ["definition", "example", "result"]}, "check": "gap", "owner": 141"#)
         for (id, check) in reviewedForInformation {
             rows[id] = row(#""class": "\#(id.hasPrefix("index.") ? "precondition" : "obligation")", "check": "\#(check)", "on_warning": "info""#)
         }

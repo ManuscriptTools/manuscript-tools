@@ -143,7 +143,7 @@ struct ValidateSkillTests {
         #expect(SkillDivision.frontmatter(try LedgerSkill.text("prop-validate"))["name"] == "prop-validate")
     }
 
-    /// The nine validators, each by the command line that runs it, in the order of the requirement.
+    /// The ten validators, each by the command line that runs it, in the order of the requirement.
     static let validators = [
         #""${CLI[@]}" validate ledger --jsonl="$JSONL""#,
         #""${CLI[@]}" cite-order --jsonl="$JSONL" --tex="$TEX""#,
@@ -154,6 +154,7 @@ struct ValidateSkillTests {
         #""${CLI[@]}" placement --jsonl="$JSONL""#,
         #""${CLI[@]}" placeholders --tex="$TEX""#,
         #""${CLI[@]}" single-sentence-paragraphs --tex="$TEX" --jsonl="$JSONL""#,
+        #""${CLI[@]}" symbol-order --jsonl="$JSONL""#,
     ]
 
     // spectra-scenario: skill-division / The tool is not installed
@@ -171,7 +172,7 @@ struct ValidateSkillTests {
         #expect(flat.contains("The others have none and are reported as **not checked**, with the reason printed."))
     }
 
-    @Test func `It runs the nine validators in order`() throws {
+    @Test func `It runs the ten validators in order`() throws {
         let text = try LedgerSkill.text("prop-validate")
         var previous = text.startIndex
         for command in Self.validators {
@@ -196,8 +197,8 @@ struct ValidateSkillTests {
                                 ("verification validator", "the verification validator"),
                                 ("overlap", "propositions overlap"), ("placement", "propositions placement"),
                                 ("placeholders", "propositions placeholders"),
-                                ("one-sentence paragraphs", "propositions single-sentence-paragraphs")]
-    static let always = ["overlap", "placeholders", "one-sentence paragraphs"]
+                                ("one-sentence paragraphs", "propositions single-sentence-paragraphs"), ("symbols", "propositions symbol-order")]
+    static let always = ["overlap", "placeholders", "one-sentence paragraphs", "symbols"]
 
     // spec-example: skill-division / what runs for which files
     /// The Example's rows: the files in the ledger directory, and the validators that run. A
@@ -206,10 +207,10 @@ struct ValidateSkillTests {
     @Test(arguments: [
         (["main.jsonl", "_meta.json"], ["ledger validator", "cite-order"] + always),
         (["main.jsonl", "_meta.json", "structure.json", "discourse.jsonl"],
-         ["ledger validator", "cite-order", "structure validator", "overlap", "placement", "placeholders", "one-sentence paragraphs"]),
+         ["ledger validator", "cite-order", "structure validator", "overlap", "placement", "placeholders", "one-sentence paragraphs", "symbols"]),
         (["main.jsonl", "_meta.json", "structure.json", "discourse.jsonl", "verification.jsonl"],
          ["ledger validator", "cite-order", "structure validator", "verification validator", "overlap", "placement", "placeholders",
-          "one-sentence paragraphs"]),
+          "one-sentence paragraphs", "symbols"]),
     ])
     func `The validators that run for the files of a row of the Example`(files: [String], expected: [String]) throws {
         let table = try LedgerSkill.section(try LedgerSkill.text("prop-validate"), from: "| Validator | Its input files |", to: "\n\n")

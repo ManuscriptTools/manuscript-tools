@@ -160,8 +160,7 @@ section, whose records cover L1, L2, L3 and L5.
 
 **The readings for the obligations table** (`proofread:contradiction`,
 `proofread:structure`, `proofread:profile`, `proofread:data-class`,
-`proofread:interpretation` and, from version 0.9.1 of the tool on,
-`proofread:motivation`, one to a record). Each asks one thing that the walk does
+`proofread:interpretation` and `proofread:motivation`, one to a record). Each asks one thing that the walk does
 not, and its status is about that thing and not about the truth of the proposition:
 a `refuted` of `proofread:structure` says that a sidecar is wrong.
 [`READINGS.md`](READINGS.md) says what each asks, what each status stands for, and
@@ -456,8 +455,8 @@ writes the note when it makes the checklist.
 ### Other methods
 
 `lean`, `exact_certificate`, `cas`, `cross_model` and `human` have no checklist
-to convert: what each one produces is a verdict on propositions you name. From the
-tool 0.9.1 on, `propositions records verdicts` (issue #301) makes the records of one run from a
+to convert: what each one produces is a verdict on propositions you name.
+`propositions records verdicts` (issue #301) makes the records of one run from a
 file with one JSON object on a line:
 
 ```jsonl

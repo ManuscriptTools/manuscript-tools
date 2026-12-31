@@ -131,7 +131,7 @@ struct ObligationReadingsTests {
     // spec-example: verification-records / a check that no reading does
     @Test func `The checks a record can cover are those the obligations table names`() throws {
         let named = try Self.text("catalog/obligations.yaml").matches(of: /(?m)^    check: (proofread:\S+)$/).map { String($0.1) }
-        #expect(Set(named).union(try ObligationTableTests.waiting().filter { $0.hasPrefix("proofread:") }) == Reading.everyLayer)
+        #expect(Set(named) == Reading.everyLayer)
         #expect(Reading.ofTheTable.count == 6)
         for check in Reading.ofTheTable {
             let covers = "\"covers\": [\"\(check)\"]"

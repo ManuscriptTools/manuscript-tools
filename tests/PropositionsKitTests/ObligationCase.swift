@@ -182,6 +182,7 @@ struct ObligationRun {
         "order": ["ledger-order", "--jsonl", ledger, "--tex", "manuscript/main.tex"],
         "cites": ["cite-order", "--discourse", ObligationCase.directory + "/discourse.jsonl"],
         "placement": ["placement"],
+        "introduced": ["symbol-order"],
         "placeholders": ["placeholders", "--tex", "manuscript/main.tex"],
         "symbols": ["audit", "symbols", "--manuscript-root", "manuscript"],
         "citations": ["audit", "citations", "--manuscript-root", "manuscript"],

@@ -399,8 +399,7 @@ entries:
     group: dependence
     unit: proposition
     criterion: "Every symbol the proposition uses is introduced by the proposition itself or by an earlier one."
-    check: gap
-    owner: 55
+    check: order:symbols
     verified_by: [mechanical]
     on_warning: judge
 
@@ -410,8 +409,9 @@ entries:
   # a result can be true, cited and backward-dependent and still arrive before
   # the reader holds the question it answers (issue 139). A result in a
   # default-profile ledger is a `claim`, and so is every step of a derivation:
-  # the claim type cannot tell them apart, so default-profile results are not
-  # covered here (issue 141); `result` exists in the empirical profile only.
+  # the claim type cannot tell them apart, so the second entry has the reader
+  # say from the text which one it is (issue 141); `result` exists in the
+  # empirical profile only.
   - id: motivation.called-for-by-prefix
     class: obligation
     group: motivation
@@ -419,8 +419,18 @@ entries:
     applies:
       claim_type: [definition, example, result]
     criterion: "An earlier sentence of the article asks for, or makes the reader need, what this proposition supplies."
-    check: gap
-    owner: 141
+    check: proofread:motivation
+    verified_by: [proofread, cross_model]
+
+  - id: motivation.claims-called-for
+    class: obligation
+    group: motivation
+    unit: proposition
+    applies:
+      profile: [default]
+      claim_type: [claim]
+    criterion: "When the claim states a result, an earlier sentence of the article asks for it or makes the reader need it; nothing is asked of a step of a derivation."
+    check: proofread:motivation
     verified_by: [proofread, cross_model]
 
   # ---- Commitment ----

@@ -138,10 +138,11 @@ entry at a time, and its units one at a time:
 | `records:V1` to `records:V6` | a line of `verification.jsonl` is not in its form, or names what is not there. Appending a good record does not mend it: show the line and what is wrong, and correct or remove it once the author agrees. A judgment that is lost with it is made anew with `/propositions:prop-proofread` |
 | `records:not-refuted`, `proofread:L1` to `proofread:L5`, `proofread:E1` to `proofread:E10` | the routes of the per-proposition walk, above, for the finding behind the verdict |
 | `order:cites` | the author chooses: move the proposition or the citation, or let the sentence announce what comes later |
+| `order:symbols` | the author chooses: say in main.tex what the symbol is, before or where it is first used, then sync the ledger; or, when that sentence already says it, add the symbol to its `introduces`. One symbol written in two ways gets one way in the ledger |
 | `placement:hypothesis`, `placement:interpretation` | move or reword the sentence in main.tex, then sync the ledger |
 | `placeholder:left` | the author supplies what the placeholder asks for; do not make it up |
 | `audit:R1` to `audit:R3` | the route of an item of an audit report, below |
-| `proofread:contradiction`, `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` | the routes of the readings, above |
+| `proofread:contradiction`, `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation`, `proofread:motivation` | the routes of the readings, above |
 
 For `ledger:replaced-by`, the first call shows the change and writes nothing, and ends with 1 when there is one; the second writes it after
 the author confirms:

@@ -7,7 +7,7 @@ description: >-
   file-aware location anchoring incl. multi-file \input trees), the citation-direction check, the
   structure-sidecar validator (S1-S9), the format check of the outline files, the
   verification-record validator (V1-V6), and the checks of overlapping propositions, of hypotheses and
-  interpretations in the wrong section, of placeholders and of one-sentence paragraphs, and report each finding. Use when the user wants to
+  interpretations in the wrong section, of placeholders, of one-sentence paragraphs and of symbols used before they are introduced, and report each finding. Use when the user wants to
   "validate the ledger", "check the ledger", "run the validators", "run the mechanical gate"
   before an audit or submission, or asks why the R13 location-drift WARN spiked after editing the
   tex — even if they never name this skill. Not for fixing location drift or bringing a ledger up
@@ -97,6 +97,7 @@ ls -1 -- "$LEDGER"
 | 7. the section of a claim, `propositions placement` | `main.jsonl`, `structure.json` and `discourse.jsonl` |
 | 8. the placeholders, `propositions placeholders` | `MAIN` |
 | 9. the one-sentence paragraphs, `propositions single-sentence-paragraphs` | `main.jsonl` and `MAIN` |
+| 10. the symbols, `propositions symbol-order` | `main.jsonl` |
 
 A validator one of whose input files is not there is not run, and the report says
 `not run: <file> absent`, naming each missing file. The other validators still run. A
@@ -297,17 +298,18 @@ warning, not an error: it shows which verdicts need a human to read them. An emp
 
 ## The checks of the text and the sections
 
-Four more commands of the tool. None has a Python version; after exit 3 each is **not checked**.
+Five more commands of the tool. None has a Python version; after exit 3 each is **not checked**.
 
 ```bash
 "${CLI[@]}" overlap --jsonl="$JSONL" --tex="$TEX"
 "${CLI[@]}" placement --jsonl="$JSONL"
 "${CLI[@]}" placeholders --tex="$TEX"
 "${CLI[@]}" single-sentence-paragraphs --tex="$TEX" --jsonl="$JSONL"
+"${CLI[@]}" symbol-order --jsonl="$JSONL"
 ```
 
 Run each in a call of its own, so that each keeps its exit status. With `article.json` in the ledger
-directory, add `--article="$LEDGER/article.json"` to the last: the author can have turned it off there.
+directory, add `--article="$LEDGER/article.json"` to `single-sentence-paragraphs`: the author can have turned it off there.
 
 | Command | Exit 0 | Exit 1 | Exit 2 |
 |---|---|---|---|
@@ -315,10 +317,11 @@ directory, add `--article="$LEDGER/article.json"` to the last: the author can ha
 | `placement`: a hypothesis opened in a discussion, an interpretation in a method section | list the warnings, or that there is none; the author judges each | incomplete: list what was not checked, and say so. In a ledger with the `default` profile the method sections have to be read (the reading "A method section that interprets" of `/propositions:prop-proofread`) | **not checked** |
 | `placeholders`: `{PENDING: …}` still in the manuscript | none is left | list each with its file and line; before a submission this is a finding, in a draft it is the list of what is still to write. A line `not read:` names a file that was not looked at: list it too, and say that the check is incomplete | **not checked** |
 | `single-sentence-paragraphs`: body paragraphs of one sentence | list them, or that there is none or that the author turned the check off; this is no failure, and `/propositions:prop-fix` joins the ones the author names | — | **not checked** |
+| `symbol-order`: a symbol that a proposition uses before one introduces it | list the warnings, or that there is none; the author judges each: the sentence may introduce the symbol by its words while the ledger does not say so | incomplete: list the warnings and what was not checked. A proposition with mathematics and no `mathematical_objects` is among them | **not checked** |
 
 ## The report
 
-Report the nine validators in the order they ran, each with its result as the validator
+Report the ten validators in the order they ran, each with its result as the validator
 reports it: PASS with its warnings, or the failing rules with the offending ids or lines,
 **not checked** with the reason, or `not run: <file> absent`. Say which ones ran in their Python
 version.

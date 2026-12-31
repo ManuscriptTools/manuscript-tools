@@ -13,10 +13,11 @@
 與 R9 的逐筆清單 #63）也在 0.9.0 裡，由 `prop-validate` 呼叫；Python 版 `validate-propositions.py` 留著，工具沒裝時與其他 skill 的閘門呼叫它，兩版由
 `LedgerValidatorTests.swift` 逐位元組比對。驗證紀錄的兩支 Python 有了 Swift 版：`validate verification`（`validate-verification.py`）與 `records proofread`（`proofread-to-verification.py`），
 #62，規格 `verification-records`，也在 0.9.0 裡，由 `prop-validate` 與 `prop-proofread` 呼叫，工具沒裝時呼叫 Python 版。紀錄的新欄位、判定算不算數的規則與 `--report` 只有 Swift 版有；兩支 Python 留著並且凍結，兩版由 `VerificationParityTests.swift` 比對，差異的封閉清單在同一份規格。propositions plugin 在
-session 開始時用 hook 在背景取得 `hooks/cli.lock` 鎖定的版本（現在是 0.9.0）（只有 macOS；`hooks/fetch-cli.sh`），skill 經由
+session 開始時用 hook 在背景取得 `hooks/cli.lock` 鎖定的版本（現在是 0.9.1）（只有 macOS；`hooks/fetch-cli.sh`），skill 經由
 `hooks/run-cli.sh` 呼叫（skill 名稱照 2026-12-02 #165 的分工）：`prop-validate` 在驗證器之後呼叫 `cite-order`，`prop-write` 與
 `prop-reorganize` 的閘門也呼叫它；`prop-annotate` 呼叫 `paragraphs`，它的分批路徑與 `prop-sync` 呼叫 `ledger-order`，`prop-audit` 讓 `run-audit.sh` 呼叫兩支稽核。綱要的 `outline check` 由 `prop-validate` 呼叫，`outline status` 與 `outline trace` 由 `prop-write` 與 `prop-reorganize` 呼叫，綱要的動作在工具是 0.9.0 以上時，用 `outline check`、`outline locators`、`outline status` 做寫入檢查、來源指標與狀態的第一段指令；同一個條件下，綱要的紀錄由 `outline edit` 照一份純文字的修改檔寫入，JSON 的跳脫由工具負責（#281），其餘的指令由 `outline begin`、`manuscript`、`ledgers`、`root`、`confirm`、`sources`、`references`、`place`、`ids`、`status --differences`、`keep`、`approve` 做（#282）；工具沒裝或較舊時用自己的 `jq` 指令，紀錄由 skill 直接寫（#102）。
 結構附檔的 S1–S9（`validate structure`，#68，規格 `article-structure`）也已移植，在 0.9.0 裡，由 `prop-validate` 呼叫：`validate-structure.py` 因為另有腳本載入它而留著、凍結，工具沒裝時與其他 skill 的閘門呼叫它；`--report` 只有 Swift 版有。
+0.9.1（2026-12-31 發布）多了符號先介紹再用的檢查（`symbol-order`，#55，規格 `symbol-order`），由 `prop-validate` 呼叫，與把其他方法的判定寫成驗證紀錄的 `records verdicts`（#301），還沒有 skill 呼叫；兩個都沒有對應的 Python。
 義務表的結果（`propositions obligations`，#71，規格 `obligation-outcomes`）只有 Swift 版，沒有對應的 Python；它在 0.9.0 裡，由 `prop-status` 呼叫。讀 `catalog/` 兩份資料檔的嚴格讀取程式是 `CatalogFile.swift`，套件沒有 YAML 函式庫。
 被取代的四支 Python 版（`reorder-ledger.py`、`derive-paragraphs.py`、`audit-symbols.py`、`audit-citations.py`）
 2026-11-21 退役，見〈例外〉第 5 類。
