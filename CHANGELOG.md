@@ -13,6 +13,11 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Added
 
+- `flow:flow-cite` checks the citations of a flow against the full texts of the works before the sentences are
+  written (#145). A reader answers for every position and quotes the words that support it, `propositions flow
+  cite-quotes` looks for each quotation on its page, and a second reader who is not told what the first concluded
+  judges the passages. The author decides which citations are added; each addition stands inside parentheses. The
+  files of a check are kept in `citations/` beside the flow. It needs the PDFs and `pdftotext`.
 - `flow:flow-renumber` puts the position ids of an approved flow back in reading order (#184). It shows the
   places where the ids step back, renumbers on the author's word with `propositions flow renumber`, checks at
   once that only the ids changed, and changes the ids in the notes, in `WRITING.md` and in the markers of the

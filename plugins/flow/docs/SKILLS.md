@@ -1,6 +1,6 @@
 # Which skill answers a request about a flow
 
-Each request about a flow goes to one skill. Seven are skills of this plugin; the requests to have a
+Each request about a flow goes to one skill. Eight are skills of this plugin; the requests to have a
 flow judged, and to judge whether a manuscript written from it still says what it says, go to
 `propositions:prop-proofread`, a skill of the `propositions` plugin, which this plugin depends on.
 
@@ -20,6 +20,7 @@ flow is at and what the version still lacks, and it changes nothing.
 | list what this article contributes, or its figures and tables, and check the flow against the list | `flow:flow-draft` for a new flow; for one that exists, `flow:flow-revise` to write or change the list, and `flow:flow-status` to check the flow against it |
 | I edited the manuscript; bring the flow into line with it | `flow:flow-sync` |
 | the numbers of the positions jump around; put them in order | `flow:flow-renumber` |
+| check the citations of the flow against the PDFs, and add the missing ones | `flow:flow-cite` |
 
 A correction within the current version is also `flow:flow-revise`; the corrections are the correction of an error of fact, of mathematics or of citation, the addition of a unit that a number lacks, the removal of a clause that no source supports, and a change that answers a finding of a reading of this version. `flow:flow-revise` also applies within the current version an item the version still owes and a comment the author says to apply at once. It also records the field of the manuscript, or its conventions, when the author names them, and marks the steps supported only by analogy in a field that does not accept them.
 
@@ -30,5 +31,7 @@ After the manuscript was edited, the agreement check of `propositions:prop-proof
 Which side a change begins on once there is text, the flow or the manuscript, is said in the section "What follows the flow, and what follows the manuscript" of `docs/FLOW.md`.
 
 After `flow:flow-write` rewrote a manuscript that has a ledger, `propositions:prop-sync` brings the ledger up to the new text.
+
+Whether the sources say what the flow says of them is the one thing about a flow that this plugin has judged itself: `flow:flow-cite` starts two readers of its own for it, because its result goes into the flow.
 
 The format of the files these skills read and write is in `docs/FLOW.md`, which also defines the markers that link the text of a manuscript to the positions of its flow.
