@@ -15,6 +15,10 @@ history and the issues they name.
   who has seen neither the flow nor the manuscript, the new agent `propositions:flow-text-reader`, reads the finished
   text from the top and reports where it stops a reader, by the eight kinds of the sequential reading. It is not one of
   the four conditions of a version.
+- `propositions flow environments` (#189) compares the theorem-like environments, proofs, algorithms, figures and tables
+  of a manuscript with those its flow holds, body by body, and lists those that only one side has; with `--before` it
+  also lists the environments that use a macro whose definition changed. It writes nothing. It comes with the next
+  release of the command-line tool, and `flow:flow-write` uses it after that.
 
 ### Changed
 
