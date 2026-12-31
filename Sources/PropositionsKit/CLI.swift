@@ -38,6 +38,9 @@ public enum PropositionsCLI {
                     jsonl: placement.jsonl, structure: placement.structure, discourse: placement.discourse,
                     report: placement.report.path, workingDirectory: workingDirectory)
             }
+            if let symbols = command as? SymbolOrderOptions {
+                return SymbolOrder.run(jsonl: symbols.jsonl, structure: symbols.structure, report: symbols.report.path, workingDirectory: workingDirectory)
+            }
             if let audit = command as? AuditSymbolsOptions {
                 return AuditRun.run(.symbols, manuscriptRoot: audit.common.manuscriptRoot, tex: audit.common.tex,
                                     format: audit.common.reportFormat, report: audit.common.report.path, workingDirectory: workingDirectory)
@@ -187,7 +190,7 @@ struct Root: ParsableCommand {
         commandName: "propositions",
         abstract: "Mechanical checks for a propositions ledger.",
         version: PropositionsVersion.current,
-        subcommands: [CiteOrderOptions.self, LedgerOrderOptions.self, OverlapOptions.self, ComparisonGroupsOptions.self, LocationsOptions.self, ParagraphsOptions.self, SingleSentenceParagraphsOptions.self, PlacementOptions.self, AuditOptions.self, ReviseOptions.self, WriteOptions.self, OutlineOptions.self, PhrasingOptions.self, PlaceholdersOptions.self, FlowOptions.self, ValidateOptions.self, StructureOptions.self, RecordsOptions.self, ObligationsOptions.self])
+        subcommands: [CiteOrderOptions.self, SymbolOrderOptions.self, LedgerOrderOptions.self, OverlapOptions.self, ComparisonGroupsOptions.self, LocationsOptions.self, ParagraphsOptions.self, SingleSentenceParagraphsOptions.self, PlacementOptions.self, AuditOptions.self, ReviseOptions.self, WriteOptions.self, OutlineOptions.self, PhrasingOptions.self, PlaceholdersOptions.self, FlowOptions.self, ValidateOptions.self, StructureOptions.self, RecordsOptions.self, ObligationsOptions.self])
 }
 
 struct CiteOrderOptions: ParsableCommand {

@@ -15,6 +15,8 @@ enum ObligationChecks {
         /// What its `mode` may hold. Any other key says that the run asked for less than the rule does.
         var modes: Set<String> = []
         let needs: [Need]
+        /// Files that an article need not have, and that the run has to have judged when the article has them.
+        var needsWhenThere: [Need] = []
         /// Whether it reads files that are not among the article's own: a bibliography, a vocabulary, the code.
         var readsOthers = false
     }
@@ -31,6 +33,8 @@ enum ObligationChecks {
         Command(name: "ledger-order", modes: ["tex"], needs: [.ledger, .tree]),
         // The two files by which a forward citation is one that the criterion allows.
         Command(name: "cite-order", modes: ["discourse", "structure"], needs: [.ledger, .tree]),
+        // Without the structure file what the abstract uses counts as introduced.
+        Command(name: "symbol-order", needs: [.ledger], needsWhenThere: [.structure]),
         Command(name: "placement", needs: [.ledger, .structure]),
         Command(name: "placeholders", needs: [.tree]),
         Command(name: "audit symbols", needs: [.tree]),
@@ -71,6 +75,7 @@ enum ObligationChecks {
         Check(id: "coverage:text", command: "validate coverage", rules: ["coverage:text"]),
         Check(id: "order:ledger", command: "ledger-order", rules: ["order:ledger"]),
         Check(id: "order:cites", command: "cite-order", rules: ["order:cites"]),
+        Check(id: "order:symbols", command: "symbol-order", rules: ["order:symbols"]),
         Check(id: "ledger:replaced-by", command: "revise check", rules: ["ledger:replaced-by"]),
         Check(id: "placement:hypothesis", command: "placement", rules: ["placement:hypothesis"]),
         Check(id: "placement:interpretation", command: "placement", rules: ["placement:interpretation"]),

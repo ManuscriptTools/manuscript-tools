@@ -92,6 +92,7 @@ struct CheckReportCommandTests {
         ("comparison-groups", ["comparison-groups", "--jsonl", "gone.jsonl"], ["comparison-groups"]),
         ("placement", ["placement", "--jsonl", "l.jsonl"], ["placement:hypothesis", "placement:interpretation"]),
         ("placeholders", ["placeholders", "--tex", "main.tex"], ["placeholder:left"]),
+        ("symbol-order", ["symbol-order", "--jsonl", "gone.jsonl"], ["order:symbols"]),
         ("audit symbols", ["audit", "symbols", "--manuscript-root", "."], ["R1"]),
         ("audit citations", ["audit", "citations", "--manuscript-root", "."], ["R2", "R2-bis"]),
         ("audit code", ["audit", "code", "--manuscript-root", ".", "--code-root", "gone"], ["R3", "R3/references", "R3/definitions", "R3/files"]),

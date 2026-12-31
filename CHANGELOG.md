@@ -13,6 +13,9 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Added
 
+- `propositions symbol-order` warns where a symbol is used before a proposition introduces it, once for each symbol,
+  and names the later proposition that introduces it (#55). It is rule 5 of `docs/SCHEMA.md`, which was written and
+  not built. The skills and the obligations table use it once the plugin runs 0.9.1.
 - `flow:flow-cite` checks the citations of a flow against the full texts of the works before the sentences are
   written (#145). A reader answers for every position and quotes the words that support it, `propositions flow
   cite-quotes` looks for each quotation on its page, and a second reader who is not told what the first concluded

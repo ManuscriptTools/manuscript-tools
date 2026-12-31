@@ -363,6 +363,24 @@ import Testing
         #expect(try reason("overlap", ["overlap", "--jsonl", ObligationRun.ledger, "--tex", "manuscript/main.tex"]) == nil)
     }
 
+    /// Found by the review of #55: a run made before the article had a structure file did not know the abstract.
+    @Test func `A report on the order of the symbols counts only with the structure file of the article`() throws {
+        let run = try Case().write()
+        let path = Case.directory + "/structure.json", file = run.box.root.appendingPathComponent(path)
+        let structure = try String(contentsOf: file, encoding: .utf8)
+        func reason() throws -> String? {
+            let result = run.cli(["obligations", "--table", Case.table, "--report", "r/symbols.json", "--json"])
+            return try JSONValue.parse(result.stdout.joined(separator: "\n"))["reports"]?.array?.first?["reason"]?.string
+        }
+        try FileManager.default.removeItem(at: file)
+        #expect(run.cli(["symbol-order", "--report", "r/symbols.json"]).exitCode < 2)
+        #expect(try reason() == nil)
+        try run.write(path, structure)
+        #expect(try reason() == "it did not judge \(path), the structure file")
+        #expect(run.cli(["symbol-order", "--report", "r/symbols.json"]).exitCode < 2)
+        #expect(try reason() == nil)
+    }
+
     /// A copy with the same bytes has another bibliography beside it, and other artifacts.
     @Test func `A report on a copy of the article does not count`() throws {
         var article = Case()
