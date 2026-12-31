@@ -646,7 +646,7 @@ An id of an earlier version can be the id of another position now. So an id is n
 **The conditions of such a version.** The four conditions of the last section are read for a version made by renumbering in this way:
 
 1. The renumbering is shown by the mapping file, and no position has a tag for it. The items to do that earlier entries recorded for this version are items of the next one.
-2. The sequential readings of version `N` count as readings of version `N+1`, when the entry of the renumbering says that the check found version `N` as approved: what the readers were given is the same but for the ids.
+2. The sequential readings of version `N` count as readings of version `N+1`, when the entry of the renumbering says that the check found `FLOW.md` as approved in version `N`: what the readers were given is the same but for the ids.
 3. A change made to `FLOW.md` in version `N+1` after the renumbering is a change after a reading, although no report in `readers/` has the name of version `N+1` yet: its entry carries `Read again in:`.
 4. As for any version.
 

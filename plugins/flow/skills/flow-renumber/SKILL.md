@@ -81,7 +81,7 @@ Step 0 above.
 
 ### 2. The dry run
 
-When the author has not named the directory of the flow and the conversation does not make it clear, ask for it. When `WRITING.md` is there, or the author speaks of a manuscript, ask in the same question for the main file of the manuscript.
+When the author has not named the directory of the flow and the conversation does not make it clear, ask for it. Ask in the same question whether a manuscript has been written from this flow, and for its main file, also when `WRITING.md` is not there: markers that nobody names keep the earlier ids.
 
 Look first whether a renumbering was left unfinished: the directory holds `RENUMBER_v<integer>.tsv` for the version `SOURCES.md` is at, and no entry of `DECISIONS.md` headed that version names it. Then go to "An unfinished renumbering" below.
 
@@ -97,7 +97,7 @@ When there is a manuscript, run `flow markers` as well and keep its lines `no ma
 
 ### 3. Show and ask
 
-Show the author the places out of order as the dry run lists them: for each, the position, its earlier and its new id, and whether it came from another idea or steps back. Say what they mean: a position was moved there, and after the renumbering that is no longer visible in the flow, only in the mapping file. Then say what else will change: the version line, the ids in the notes, in `WRITING.md` and in the markers of the manuscript with the number of markers, and that the approval ends and has to be stated again. When there is a manuscript, ask whether its files are saved as they are now, as a revision or a copy: a run that is interrupted is finished from there.
+Show the author the places out of order as the dry run lists them: for each, the position, its earlier and its new id, and whether it came from another idea or steps back. Say what they mean: a position was moved there, and after the renumbering that is no longer visible in the flow, only in the mapping file. Then say what else will change: the version line, the ids in the notes, in `WRITING.md` and in the markers of the manuscript with the number of markers, and that the approval ends and has to be stated again. When there is a manuscript, ask for the revision or the copy that holds its files and `WRITING.md` as they are now. Do not renumber before there is one: a run that is interrupted can only be finished from there, and until it is finished every other skill refuses the flow.
 
 Ask in plain words whether the order at these places is as the author wants it and whether to renumber now. Wait for the reply. When the author wants the order changed first, that is `flow:flow-revise`: change nothing here.
 
@@ -117,7 +117,7 @@ Read the mapping file. Change ids by it, each from the text as it was before thi
 2. In `WRITING.md`: the ids in the tables and lists, outside the author's words and outside the headings of entries. When the values of a line under `## Written from` are those of the approved version, the text of that section needs no change: once the entry of step 7 is written, write the line anew with the new version, the heading of the new entry and the new values of the two files, which `shasum -a 256 FLOW.md SOURCES.md` prints in the directory of the flow. The word `approved` or `working draft` stays as it was: it says how the flow stood when the text was prepared.
 3. In `SOURCES.md`: the ids that the report lists outside an id field, in notes and sources, where the text means a position of this flow. A string of the same form can be something else, such as the number of a table in `Smith (2020), Table A1.1`: leave it, and name it in the report. The ids inside a tag `v<integer>: …` stay: they are of that version.
 
-Do not change `FLOW.md`: it stays as the check found it. When the report lists an id in a point or a content that means a position, list it for the author with the id the position has now; `flow:flow-revise` changes it, and that change is read again.
+Do not change `FLOW.md`: it stays as the check found it. When the report lists an id in a point or a content that means a position, list it for the author with the id the position has now. When an entry of an earlier renumbering still lists such an id under `Left for the author:`, it is an id from before that renumbering, and the tool, which reads it as a present one, names the wrong position: read it through every mapping file since then instead. `flow:flow-revise` changes it, and that change is read again.
 
 ### 6. Check again
 
@@ -150,7 +150,8 @@ When it stopped before renumbering, say why, and that no file was changed.
 The flow has its new ids, and the markers, `WRITING.md` and the notes may have some of them. Tell the author so. Run `flow renumber-check`:
 
 - exit code 0: `FLOW.md` and `SOURCES.md` are as the tool left them, and the notes have the earlier ids.
-- any other code: show what it reports. When only `SOURCES.md` differs, the notes were begun: list each id outside the id fields with the position it names now and the one it named before, and let the author say which are done.
+- it names `SOURCES.md` only: the notes were begun. `FLOW.md` is as the author approved it, and the entry says so, with the line of the command: that is what the readings of the version before need, since a reader is given `FLOW.md` alone. List each id outside the id fields with the position it names now and the one it named before, and let the author say which are done.
+- it names `FLOW.md`, or ends with exit code 2: stop. Change nothing, show what it reports, and let the author decide.
 
 When there is a manuscript, ask the author to put its files and `WRITING.md` back to the revision or copy made before the renumbering; do not guess from a marker whether it was changed. Then go through steps 5 to 7. The lines `no marker` to compare with are, for this once, those that the positions without text in the manuscript give, worked out from its markers and the mapping file before anything is changed: every earlier id of the mapping file that no marker names. The author's words for the entry are the words that asked to finish.
 
