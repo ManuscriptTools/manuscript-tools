@@ -8,7 +8,7 @@ An author plans an article as a flow, before its sentences or from a draft that 
 
 ### Requirement: The flow plugin ships one skill for each request
 
-The plugin `flow` SHALL ship exactly these six skills, each in `plugins/flow/skills/<name>/SKILL.md` declaring that name, and no other skill:
+The plugin `flow` SHALL ship exactly these seven skills, each in `plugins/flow/skills/<name>/SKILL.md` declaring that name, and no other skill:
 
 | Skill | The request it answers | What it writes |
 | --- | --- | --- |
@@ -18,13 +18,14 @@ The plugin `flow` SHALL ship exactly these six skills, each in `plugins/flow/ski
 | `flow-status` | say which version a flow is at and what is missing | nothing |
 | `flow-sync` | bring the flow into line with its manuscript after the text of the manuscript was edited | `FLOW.md`, `SOURCES.md`, `REMOVED.md`, `DECISIONS.md`; when it changes an environment, a line of `WRITING.md` |
 | `flow-write` | write the sentences of an article from its flow | the text of the manuscript, and `WRITING.md` |
+| `flow-renumber` | put the position ids of an approved flow back in reading order | the ids in `FLOW.md`, `SOURCES.md`, `WRITING.md` and the marker lines of the manuscript, the version line, `RENUMBER_v<integer>.tsv`, and one entry appended to `DECISIONS.md` |
 
 Each description SHALL state the request, and SHALL name `propositions:prop-proofread` for the request to have a flow judged. The plugin SHALL ship no skill that judges a flow.
 
-#### Scenario: The skills directory holds the six names
+#### Scenario: The skills directory holds the seven names
 
 - **WHEN** `plugins/flow/skills/` is listed
-- **THEN** it holds the directories `flow-approve`, `flow-draft`, `flow-revise`, `flow-status`, `flow-sync` and `flow-write` and no other, and each `SKILL.md` declares the name of its directory
+- **THEN** it holds the directories `flow-approve`, `flow-draft`, `flow-renumber`, `flow-revise`, `flow-status`, `flow-sync` and `flow-write` and no other, and each `SKILL.md` declares the name of its directory
 
 ##### Example: which skill a request goes to
 
@@ -39,29 +40,27 @@ Each description SHALL state the request, and SHALL name `propositions:prop-proo
 | I edited the manuscript; bring the flow into line with it | `flow:flow-sync` |
 | does the manuscript still say what the flow says | `propositions:prop-proofread` |
 | write the article from this flow; the flow changed, update the manuscript | `flow:flow-write` |
+| the numbers of the positions jump around; put them in order | `flow:flow-renumber` |
+
 
 <!-- @trace
-source: idd-189-flow-write
-updated: 2026-12-25
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
 code:
-  - plugins/flow/skills/flow-approve/SKILL.md
-  - plugins/flow/skills/flow-draft/SKILL.md
-  - plugins/flow/skills/flow-revise/SKILL.md
-  - plugins/flow/skills/flow-status/SKILL.md
-  - plugins/flow/skills/flow-sync/SKILL.md
-  - plugins/flow/docs/SKILLS.md
-tests:
-
-  - tests/PropositionsKitTests/FlowBoundaryTests.swift
+  - plugins/flow/docs/FLOW.md
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
+  - plugins/propositions/agents/flow-sentence-checker.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
   - tests/PropositionsKitTests/FlowPluginCase.swift
-  - tests/PropositionsKitTests/FlowPluginTests.swift
-  - tests/PropositionsKitTests/FlowSyncTests.swift
-  - tests/PropositionsKitTests/FlowWriteSkillTests.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
+
 ---
 ### Requirement: The flow plugin depends on propositions and changes none of its files
 
-The manifest `plugins/flow/.claude-plugin/plugin.json` SHALL declare the dependency `propositions`. The skills of `flow` SHALL NOT write a ledger, a structure sidecar, an outline file or a verification record, and no skill of `flow` but `flow:flow-write` SHALL write the manuscript. A skill of `flow` that needs something done to one of these SHALL name the skill of `propositions` that does it: `propositions:prop-onboard` and `propositions:prop-extract` for a manuscript without a ledger, `propositions:prop-validate` for checking the ledger.
+The manifest `plugins/flow/.claude-plugin/plugin.json` SHALL declare the dependency `propositions`. The skills of `flow` SHALL NOT write a ledger, a structure sidecar, an outline file or a verification record, and no skill of `flow` but `flow:flow-write` SHALL write the manuscript; `flow:flow-renumber` changes the ids in its marker lines, which are comments, and nothing else. A skill of `flow` that needs something done to one of these SHALL name the skill of `propositions` that does it: `propositions:prop-onboard` and `propositions:prop-extract` for a manuscript without a ledger, `propositions:prop-validate` for checking the ledger.
 
 #### Scenario: A manuscript without a ledger
 
@@ -70,57 +69,23 @@ The manifest `plugins/flow/.claude-plugin/plugin.json` SHALL declare the depende
 
 
 <!-- @trace
-source: idd-189-flow-write
-updated: 2026-12-25
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
 code:
-  - plugins/flow/.claude-plugin/plugin.json
-  - plugins/flow/skills/flow-draft/SKILL.md
-tests:
-
-  - tests/PropositionsKitTests/FlowPluginCase.swift
-  - tests/PropositionsKitTests/FlowPluginTests.swift
-  - tests/PropositionsKitTests/FlowWriteSkillTests.swift
--->
----
-### Requirement: The flow plugin ships no executable code
-
-No file under `plugins/flow/` SHALL be a source file (`.py`, `.sh`, `.swift`, or a file with a shebang), and no `SKILL.md` or document of the plugin SHALL hold a program handed to an interpreter. The only command the plugin's text gives SHALL be the single command line `shasum -a 256 FLOW.md SOURCES.md`, run in the directory of the flow.
-
-#### Scenario: The plugin directory holds no program
-
-- **WHEN** the tracked files under `plugins/flow/` are listed and their fenced blocks and inline code are read
-- **THEN** none is a source file, and the only command line among them is `shasum -a 256 FLOW.md SOURCES.md`
-
-##### Example: text that is and is not allowed in the plugin
-
-| Text in a `SKILL.md` or document of the plugin | Allowed |
-| ---------------------------------------------- | ------- |
-| `shasum -a 256 FLOW.md SOURCES.md` | yes |
-| a fenced block beginning `python3 - <<'PY'` | no |
-| `jq '.version' file.json` | no |
-| a file `plugins/flow/scripts/check.sh` | no |
-
-
-<!-- @trace
-source: idd-142-flow-plugin
-updated: 2026-12-02
-code:
-  - plugins/flow/README.md
   - plugins/flow/docs/FLOW.md
-  - plugins/flow/docs/SKILLS.md
-  - plugins/flow/skills/flow-approve/SKILL.md
-  - plugins/flow/skills/flow-draft/SKILL.md
-  - plugins/flow/skills/flow-revise/SKILL.md
-  - plugins/flow/skills/flow-status/SKILL.md
-tests:
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
+  - plugins/propositions/agents/flow-sentence-checker.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
   - tests/PropositionsKitTests/FlowPluginCase.swift
-  - tests/PropositionsKitTests/FlowPluginTests.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
 
 ---
 ### Requirement: What no command checks is said in the output
 
-Each skill of the `flow` plugin that reads a flow SHALL check, by reading, that both files follow the format, that ids are unique, that every position has one source line, and, in a revision, that every id of the previous version is in the flow file or the removed file. Its output SHALL say, for each of these, that no command checked it. `propositions:prop-proofread` makes none of these checks. To route its work it SHALL read, of the files of a flow, only the version line of `SOURCES.md` and the field line after it when there is one, the section, appendix and idea lines of `FLOW.md` and the ids of its position lines, and the headings and the lines `Read again in:` and `Releases:` of `DECISIONS.md`; reading them is not a check of their format. Every reply it gives the author about a flow, also one that stops before an agent is dispatched or that saves nothing, SHALL say that no command checked the format of the flow files and that it did not check them by reading. That statement is part of its reply; a report it saves under `readers/` is what the agent returned, unchanged. A skill SHALL NOT report a flow as valid, verified or passed.
+Each skill of the `flow` plugin that reads a flow, `flow:flow-renumber` excepted, SHALL check, by reading, that both files follow the format, that ids are unique, that every position has one source line, and, in a revision, that every id of the previous version is in the flow file or the removed file. Its output SHALL say, for each of these, that no command checked it. `flow:flow-renumber` has the format, the ids and the source lines checked by `propositions flow check` and SHALL say which checks a command made and which were made by reading. `propositions:prop-proofread` makes none of these checks. To route its work it SHALL read, of the files of a flow, only the version line of `SOURCES.md` and the field line after it when there is one, the section, appendix and idea lines of `FLOW.md` and the ids of its position lines, and the headings and the lines `Read again in:` and `Releases:` of `DECISIONS.md`; reading them is not a check of their format. Every reply it gives the author about a flow, also one that stops before an agent is dispatched or that saves nothing, SHALL say that no command checked the format of the flow files and that it did not check them by reading. That statement is part of its reply; a report it saves under `readers/` is what the agent returned, unchanged. A skill SHALL NOT report a flow as valid, verified or passed.
 
 #### Scenario: The output names the checks that were read
 
@@ -171,16 +136,17 @@ Each skill of the `flow` plugin that reads a flow SHALL check, by reading, that 
 
 
 <!-- @trace
-source: idd-170-round5-flow
-updated: 2026-12-03
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
 code:
-  - plugins/flow/skills/flow-status/SKILL.md
+  - plugins/flow/docs/FLOW.md
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
+  - plugins/propositions/agents/flow-sentence-checker.md
   - plugins/propositions/skills/prop-proofread/SKILL.md
-tests:
   - tests/PropositionsKitTests/FlowPluginCase.swift
-  - tests/PropositionsKitTests/FlowPluginTests.swift
-  - tests/PropositionsKitTests/FlowRound5Tests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingTests.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
 
 ---
@@ -287,7 +253,7 @@ tests:
 The request to have a flow judged SHALL be answered by `propositions:prop-proofread`, which judges and SHALL NOT change `FLOW.md`, `SOURCES.md`, `REMOVED.md`, `DECISIONS.md` or `APPROVALS.md`. It SHALL offer two procedures for a flow and run the one, or both, that the author asks for:
 
 - the sequential reading: the agent `propositions:flow-reader` is given the path of `FLOW.md`, the part to examine and, when the field line says that analogy is not accepted, the fixed sentence on support by analogy, and nothing else, reads the positions in order without looking ahead, and reports findings, each of one of the eight kinds `FORWARD`, `GAP`, `ORDER`, `RETURN`, `REPEAT`, `CONTRA`, `OVERCLAIM`, `WORDING`, with one of the severities `HIGH`, `MEDIUM`, `LOW`, the position, and the question a reader would ask there; at the end it lists the questions still open;
-- the sentence check: the agent `propositions:flow-sentence-checker` is given the paths of `FLOW.md` and `DECISIONS.md`, the range of ideas to examine and, when the field line says that analogy is not accepted, the same sentence, and nothing else, and gives every point and every position of the range one line with one of `ok`, `finding` with the number of the item, or `cannot-tell`, against these six items and no other: (1) the sentence holds one main proposition; (2) what the sentence refers to can be identified from this sentence and the ones before it; (3) a sentence that states a gap or a criticism says what the problem is and whether the conclusion still holds; (4) every thread in the positions of an idea is in its point or has a recorded reason for being left out; (5) the sentence does what the author's recorded comment asks of it and no more; (6) the sentence is not a step supported only by analogy. Item (6) applies only when the task message holds the sentence on support by analogy, to a position that gives a claim or the support of one, and not to a position for which an entry of `DECISIONS.md` records the author's words that the step stays as it is and no later entry records a change. Item (5) applies to a sentence that a line `Applied:` of `DECISIONS.md` names as changed; a sentence that an entry names only under `To do in version <integer>:` holds a comment not yet applied, and item (5) does not apply to it. Item (5) does not apply to a sentence when every entry whose line `Applied:` names it is superseded for that sentence by a later line `Supersedes:`; such a sentence is treated as one that no line `Applied:` names. A withdrawn request does not by itself ask the sentence to undo the change: asking for that is a new comment, recorded with its own line `Applied:` or `To do in version <integer>:`. The checker SHALL judge item (5) against the author's words of the entries whose lines `Applied:` name the sentence, all of them together, and SHALL leave out every entry that a later entry supersedes for that sentence, that is, an earlier entry that the line `Supersedes:` of a later entry names, by its heading, for that sentence. An entry is among the entries that cannot all be met when it gives the author's words for the sentence and belongs to a group of such entries that no one sentence could all meet, while for each entry of the group a sentence could meet the rest; an entry without the author's words is never in such a group. The checker SHALL take the remaining entries in this order: when an entry that is not among the entries that cannot all be met gives the author's words and the sentence does not do what it asks, item (5) does not hold, and the note names that request and the headings of the entries that cannot all be met, if any; otherwise, when some entries cannot all be met or any entry has no words of the author that say what was asked of the sentence, item (5) cannot be told, and the note names the headings of the entries that cannot all be met and of the entries without the author's words, so that the author decides; otherwise item (5) holds when the sentence does nothing that none of the entries asks, and does not hold when it does. The line SHALL then give one of the three results as for any sentence, so that it gives `cannot-tell 5` only when no item fails, and a finding lists every item that does not hold; when item (5) cannot be told and another item fails, the note also names what the note of item (5) names.
+- the sentence check: the agent `propositions:flow-sentence-checker` is given the paths of `FLOW.md` and `DECISIONS.md`, those of the mapping files `RENUMBER_v<integer>.tsv` when there are any, the range of ideas to examine and, when the field line says that analogy is not accepted, the same sentence, and nothing else, and gives every point and every position of the range one line with one of `ok`, `finding` with the number of the item, or `cannot-tell`, against these six items and no other: (1) the sentence holds one main proposition; (2) what the sentence refers to can be identified from this sentence and the ones before it; (3) a sentence that states a gap or a criticism says what the problem is and whether the conclusion still holds; (4) every thread in the positions of an idea is in its point or has a recorded reason for being left out; (5) the sentence does what the author's recorded comment asks of it and no more; (6) the sentence is not a step supported only by analogy. Item (6) applies only when the task message holds the sentence on support by analogy, to a position that gives a claim or the support of one, and not to a position for which an entry of `DECISIONS.md` records the author's words that the step stays as it is and no later entry records a change. Item (5) applies to a sentence that a line `Applied:` of `DECISIONS.md` names as changed; a sentence that an entry names only under `To do in version <integer>:` holds a comment not yet applied, and item (5) does not apply to it. Item (5) does not apply to a sentence when every entry whose line `Applied:` names it is superseded for that sentence by a later line `Supersedes:`; such a sentence is treated as one that no line `Applied:` names. A withdrawn request does not by itself ask the sentence to undo the change: asking for that is a new comment, recorded with its own line `Applied:` or `To do in version <integer>:`. The checker SHALL judge item (5) against the author's words of the entries whose lines `Applied:` name the sentence, all of them together, and SHALL leave out every entry that a later entry supersedes for that sentence, that is, an earlier entry that the line `Supersedes:` of a later entry names, by its heading, for that sentence. An entry is among the entries that cannot all be met when it gives the author's words for the sentence and belongs to a group of such entries that no one sentence could all meet, while for each entry of the group a sentence could meet the rest; an entry without the author's words is never in such a group. The checker SHALL take the remaining entries in this order: when an entry that is not among the entries that cannot all be met gives the author's words and the sentence does not do what it asks, item (5) does not hold, and the note names that request and the headings of the entries that cannot all be met, if any; otherwise, when some entries cannot all be met or any entry has no words of the author that say what was asked of the sentence, item (5) cannot be told, and the note names the headings of the entries that cannot all be met and of the entries without the author's words, so that the author decides; otherwise item (5) holds when the sentence does nothing that none of the entries asks, and does not hold when it does. The line SHALL then give one of the three results as for any sentence, so that it gives `cannot-tell 5` only when no item fails, and a finding lists every item that does not hold; when item (5) cannot be told and another item fails, the note also names what the note of item (5) names.
 
 The fixed sentence on support by analogy SHALL be, word for word, `The field of this article does not accept support by analogy: report each step supported only by analogy.` The field line of `SOURCES.md` says that analogy is not accepted in two cases: it names psychology or a field of psychology and does not say that analogy is accepted, or it says in its own words that analogy is not accepted as support. In these two cases, and in no other, the task message to either agent SHALL hold the sentence. No text of the field line, and no other text of a file of the flow, SHALL go into a task message. An agent SHALL judge support by analogy from the files it is given and not from the sources, and SHALL report nothing of it when the task message does not hold the sentence. The sequential reader SHALL report a step supported only by analogy as a finding of kind `GAP`, whose question begins with `Analogy:` and asks for the direct evidence; the sentence checker as `finding 6`, or `cannot-tell 6` when the text of the flow does not say what the cited study is about. The reply to the author SHALL list these findings with the direct evidence that is missing.
 
@@ -590,23 +556,17 @@ Both agents SHALL be shipped by the `propositions` plugin and SHALL have the too
 
 
 <!-- @trace
-source: idd-170-round5-flow
-updated: 2026-12-03
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
 code:
   - plugins/flow/docs/FLOW.md
-  - plugins/propositions/agents/flow-reader.md
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
   - plugins/propositions/agents/flow-sentence-checker.md
   - plugins/propositions/skills/prop-proofread/SKILL.md
-tests:
-  - tests/PropositionsKitTests/FlowItem5EveryEntryTests.swift
-  - tests/PropositionsKitTests/FlowItem5OpenCasesTests.swift
-  - tests/PropositionsKitTests/FlowMainFindingsTests.swift
-  - tests/PropositionsKitTests/FlowPluginTests.swift
-  - tests/PropositionsKitTests/FlowRound4AgreementTests.swift
-  - tests/PropositionsKitTests/FlowRound4FixFlowTests.swift
-  - tests/PropositionsKitTests/FlowRound5Tests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingFix1Tests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingTests.swift
+  - tests/PropositionsKitTests/FlowPluginCase.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
 
 ---
@@ -1423,7 +1383,6 @@ tests:
 -->
 
 ---
-
 ### Requirement: The flow skills settle what a complete run of them meets
 
 These rules SHALL hold where one skill hands a flow on to another:
@@ -1463,4 +1422,79 @@ code:
   - plugins/propositions/agents/flow-sentence-checker.md
 tests:
   - tests/PropositionsKitTests/FlowCompleteRunTests.swift
+-->
+
+---
+### Requirement: The flow plugin runs one pinned tool and no other program
+
+The only source files under `plugins/flow/` (`.py`, `.sh`, `.swift`, or a file with a shebang) SHALL be `hooks/fetch-cli.sh` and `hooks/run-cli.sh`. They SHALL be those of `plugins/propositions/hooks/` with the name of the plugin changed and nothing else: the first fetches the binary that `hooks/cli.lock` names, in the background when a session starts, on macOS only, into the data directory of the `flow` plugin and no other; the second runs that binary only when it has the pinned SHA-256, and otherwise prints one line that begins `flow: NOT RUN` and exits with 3. `hooks/cli.lock` and `hooks/hooks.json` SHALL be byte for byte those of the `propositions` plugin.
+
+No `SKILL.md` or document of the plugin SHALL hold a program handed to an interpreter. The only command lines in the text of the plugin SHALL be `shasum -a 256 FLOW.md SOURCES.md`, run in the directory of the flow, and in `flow-renumber` the five that call `run-cli.sh` with `flow check`, `flow renumber`, `flow renumber` with `--write`, `flow renumber-check` and `flow markers`.
+
+#### Scenario: The tool is not there
+
+- **WHEN** `flow:flow-renumber` runs `run-cli.sh` and the pinned binary is not in the data directory of the plugin
+- **THEN** the line begins `flow: NOT RUN`, and the skill changes no file, says so and does not work out ids by hand
+
+##### Example: text that is and is not allowed in the flow plugin
+
+| Text or file in the plugin | Allowed |
+| -------------------------- | ------- |
+| `shasum -a 256 FLOW.md SOURCES.md` | yes |
+| the line of `flow-renumber` that calls `run-cli.sh` with `flow renumber-check` | yes |
+| the same line with `flow id` | no |
+| a fenced block beginning `python3 - <<'PY'` | no |
+| `jq '.version' file.json` | no |
+| a file `plugins/flow/scripts/check.sh` | no |
+| `hooks/run-cli.sh` with one byte changed | no |
+
+
+<!-- @trace
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
+code:
+  - plugins/flow/docs/FLOW.md
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
+  - plugins/propositions/agents/flow-sentence-checker.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/FlowPluginCase.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
+-->
+
+---
+### Requirement: Renumbering shows the places first and is checked before anything else changes
+
+`flow:flow-renumber` SHALL run the dry run and show the author the positions whose ids are out of order, and SHALL renumber only a flow that stands as approved and only after the author says so in the message being answered. Directly after the write, and before any other change, it SHALL run the check that puts the earlier ids back; when that check does not end with exit code 0 it SHALL change nothing more and say so. It SHALL then change, by the mapping file and from the text as it was, the ids in the marker lines of the manuscript, in `WRITING.md` outside the author's words, and in the notes and sources of `SOURCES.md` outside the tags, where the text means a position. It SHALL run the marker command over every idea before and after: there is no marker problem, no position out of order and no command it could not follow, and the positions without a marker afterwards SHALL be those without one before, under their new ids. Only then SHALL it append the entry of the renumbering. It SHALL NOT renumber a flow whose manuscript has markers that fail this before the write or cannot be changed. It SHALL NOT change a record of an earlier version, and it SHALL name `flow:flow-approve` as the next step.
+
+#### Scenario: The flow does not stand as approved
+
+- **WHEN** the author asks to renumber a flow that was changed after its last approval
+- **THEN** the skill shows no list to agree to, changes no file and names `flow:flow-status`
+
+##### Example: what a run does
+
+| State | What the skill does |
+| ----- | ------------------- |
+| every id is in order | says so and stops |
+| the flow has a format problem | lists it, names `flow:flow-revise` and stops |
+| the author wants the order at one place changed first | changes nothing and names `flow:flow-revise` |
+| the check after the write ends with 1 | stops, shows what it reports, and changes no note, marker or record |
+| the manuscript has a marker problem before the renumbering | stops and changes nothing |
+| a run was interrupted after the write | finishes the renumbering, with the manuscript put back to the revision before it |
+| a marker still has its earlier id after the change, in a manuscript written in part | the positions without a marker differ, and the skill puts the marker right before it writes the entry |
+
+<!-- @trace
+source: idd-184-flow-renumber-skill
+updated: 2026-12-31
+code:
+  - plugins/flow/docs/FLOW.md
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/flow/skills/flow-renumber/SKILL.md
+  - plugins/propositions/agents/flow-sentence-checker.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - tests/PropositionsKitTests/FlowPluginCase.swift
+  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->

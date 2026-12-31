@@ -13,6 +13,14 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Added
 
+- `flow:flow-renumber` puts the position ids of an approved flow back in reading order (#184). It shows the
+  places where the ids step back, renumbers on the author's word with `propositions flow renumber`, checks at
+  once that only the ids changed, and changes the ids in the notes, in `WRITING.md` and in the markers of the
+  manuscript with them. The earlier ids stay in `RENUMBER_v<n>.tsv`, and `docs/FLOW.md`, "Renumbering the
+  positions", says how a record of an earlier version is read. The author approves the new version again; it
+  needs no new reading.
+- The `flow` plugin fetches the command-line tool in the background when a session starts, on macOS, as the
+  `propositions` plugin does (#184). It keeps its own copy, about 14 MB.
 - `propositions records verdicts` makes verification records from the verdicts of a run of Lean, a certificate, a
   CAS, another model or a reviewer (#301). It takes a proposition by its full id only, records what was
   checked with its digest, asks for the model of `cross_model`, and refuses the whole run when one verdict
@@ -35,6 +43,8 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Changed
 
+- The sentence check of a flow gives its checker the mapping files as well, so that a decision recorded before
+  a renumbering is compared with the right position (#184).
 - `propositions validate coverage` looks for a proposition from its recorded line outwards and is faster on a
   long file; what it prints and reports is the same (#307).
 

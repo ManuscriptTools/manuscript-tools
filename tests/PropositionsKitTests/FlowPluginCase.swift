@@ -27,8 +27,8 @@ enum FlowPlugin {
     static let proofread = repositoryRoot.appendingPathComponent("plugins/propositions/skills/prop-proofread/SKILL.md")
     static let propositionsSkillTable = repositoryRoot.appendingPathComponent("plugins/propositions/docs/SKILLS.md")
 
-    /// The six skills, as `plugins/flow/skills/` lists them (flow-sync since #190, flow-write since #189).
-    static let skills = ["flow-approve", "flow-draft", "flow-revise", "flow-status", "flow-sync", "flow-write"]
+    /// The seven skills, as `plugins/flow/skills/` lists them (flow-sync since #190, flow-write since #189, flow-renumber since #184).
+    static let skills = ["flow-approve", "flow-draft", "flow-renumber", "flow-revise", "flow-status", "flow-sync", "flow-write"]
     /// The request each skill answers, as the table of the requirement "The flow plugin ships one
     /// skill for each request" gives it.
     static let requests: [String: String] = [
@@ -38,12 +38,21 @@ enum FlowPlugin {
         "flow-status": "say which version a flow is at and what is missing",
         "flow-sync": "bring the flow into line with its manuscript after the text of the manuscript was edited",
         "flow-write": "write the sentences of an article from its flow",
+        "flow-renumber": "put the position ids of an approved flow back in reading order",
     ]
     static let judge = "propositions:prop-proofread"
     static let agents = ["flow-reader", "flow-sentence-checker", "flow-agreement-checker"]
-    /// The one command line the plugin's text may give.
+    /// The command line the text of every skill may give.
     static let shasum = "shasum -a 256 FLOW.md SOURCES.md"
     /// The one Bash permission a skill may hold: the command above and nothing else.
+    /// The five that `flow-renumber` gives as well (requirement "The flow plugin runs one pinned tool and no other program").
+    static let toolLines = ["check \"<directory>\"", "renumber \"<directory>\"", "renumber \"<directory>\" --write", "renumber-check \"<directory>\"",
+                            "markers \"<directory>\" --tex \"<main file>\" --ideas \"<first idea>-<last idea>\""].map {
+        "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
+    }
+    static let allowedLines = Set([shasum] + toolLines)
+    /// The two source files the plugin may hold; FlowRenumberSkillTests compares them with those of `propositions`.
+    static let toolScripts: Set<String> = ["hooks/fetch-cli.sh", "hooks/run-cli.sh"]
     static let shasumPermission = "Bash(\(shasum))"
     /// The phrase every agent's description holds.
     static let dispatchedOnly = "Dispatch only from the flow procedures of /propositions:prop-proofread"
@@ -164,13 +173,14 @@ enum FlowPlugin {
         "flow-approve": ["Read", "Glob", "Grep", shasumPermission],
         "flow-status": ["Read", "Glob", "Grep", shasumPermission],
         "flow-sync": ["Read", "Glob", "Grep"],
+        "flow-renumber": ["Read", "Glob", "Grep"],
         "flow-write": ["Read", "Glob", "Grep", shasumPermission],
     ]
     /// The sentence of each judging procedure of prop-proofread that says what the task message
     /// holds, as the section heading and the sentence without its final full stop.
     static let taskMessages: [[String]] = [
         ["### The sequential reading", "The task message holds the path of `FLOW.md`, the part to examine and, when the field line says that analogy is not accepted, the fixed sentence on support by analogy, and nothing else"],
-        ["### The sentence check", "The task message holds the path of `FLOW.md`, the path of `DECISIONS.md`, the range of ideas to examine by its first and last idea id and, when the field line says that analogy is not accepted, the fixed sentence on support by analogy, and nothing else"],
+        ["### The sentence check", "The task message holds the path of `FLOW.md`, the path of `DECISIONS.md`, the paths of the mapping files `RENUMBER_v<integer>.tsv` when the directory of the flow holds any, the range of ideas to examine by its first and last idea id and, when the field line says that analogy is not accepted, the fixed sentence on support by analogy, and nothing else"],
         ["### The agreement check", "The task message holds the path of `FLOW.md`, the paths of the files of the manuscript in the order they are read, and the range of ideas to examine by its first and last idea id, and nothing else"],
     ]
     /// The fields of an entry of DECISIONS.md, as the format document names them.
@@ -427,10 +437,10 @@ enum FlowPlugin {
             if let block = code.block, let language = code.language, interpreterLanguages.contains(language) {
                 guard judgedBlocks.insert(block).inserted else { continue }
                 let lines = codes.filter { $0.block == block }.map { $0.text.trimmed }.filter { !$0.isEmpty }
-                if lines != [shasum] {
+                if lines.isEmpty || !lines.allSatisfy(allowedLines.contains) {
                     problems.append("\(file):\(block): a block handed to \(language): \(lines.first ?? "")")
                 }
-            } else if isCommandLine(code), code.text.trimmed != shasum {
+            } else if isCommandLine(code), !allowedLines.contains(code.text.trimmed) {
                 problems.append("\(file):\(code.line): a command line other than `\(shasum)`: \(code.text.trimmed)")
             }
         }
@@ -485,6 +495,7 @@ enum FlowPlugin {
                 problems.append("\(rel): cannot be read")
                 continue
             }
+            if toolScripts.contains(rel) { continue }
             if sourceExtensions.contains(url.pathExtension) || data.starts(with: Array("#!".utf8)) {
                 problems.append("\(rel): a source file")
             } else if documentExtensions.contains(url.pathExtension.lowercased()) {
@@ -761,7 +772,9 @@ enum FlowPlugin {
             problems.append("\(name): it does not say that it stops and names the file when the format document cannot be read")
         }
         let says = name == "flow-write" ? [writerSays] + everySkillSays.dropFirst() : everySkillSays
-        problems += missing(says + readingChecks + perCheckClauses, in: text).map { "\(name): it does not say '\($0)'" }
+        // flow-renumber has these three checked by a command and says so instead (#184).
+        let checks = name == "flow-renumber" ? ["Checks made by a command: the format, the ids and the source lines"] : readingChecks + perCheckClauses
+        problems += missing(says + checks, in: text).map { "\(name): it does not say '\($0)'" }
         problems += tableProblems(name, text)
         let rest = plain(text).replacingOccurrences(of: plain(everySkillSays[1]), with: "")
         if rest.firstMatch(of: /\b(valid|verified|passed)\b/) != nil {

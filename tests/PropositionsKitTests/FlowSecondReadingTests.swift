@@ -280,6 +280,8 @@ struct FlowSecondReadingFindingTests {
         let expected = ["no file of a flow in the directory",
                         "no FLOW.md in the directory, but another file of a flow",
                         "FLOW.md, but no SOURCES.md or no version line as its first line",
+                        // Before all others that name a skill: the other files may still name positions by earlier ids (#184).
+                        "a mapping file of the current version, and no entry headed that version that names it: the renumbering is unfinished",
                         "a change or an item to do still owed in the files",
                         "version 1 has had no reading, and a source line holds author to decide or a claim with no support given is not yet settled",
                         "no sequential reading of the whole flow for the version",
