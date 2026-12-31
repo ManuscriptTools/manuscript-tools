@@ -305,8 +305,8 @@ history and the issues they name.
 ### Fixed
 
 - The rules `code-and-manuscript-sync.md` and `manuscript-consistency-audit.md` no longer link to
-  `issue-routing.md`, a file that was never in this repository (#294). What the two passages say, that every
-  issue is opened in the parent repository, stays. The test of the links in the plugin now reads the rules and
+  `issue-routing.md`, a file that was never in this repository (#294). What the two passages say about where an
+  issue is opened stays. The test of the links in the plugin now reads the rules and
   the agents too, and links to a file in the same directory.
 - R1.5 no longer counts a proposition that R1 reports as expected-absent (retired as `line_comment` or
   `removed`, and its text gone) towards the coverage of a section, in `validate-propositions.py` and in

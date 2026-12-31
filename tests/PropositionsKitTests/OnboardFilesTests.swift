@@ -22,7 +22,7 @@ struct OnboardFilesTests {
         for case let url as URL in walker where url.pathExtension == "md" {
             read += 1
             let text = try String(contentsOf: url, encoding: .utf8)
-            for match in text.matches(of: #/\]\((?![A-Za-z][A-Za-z0-9+.\-]*:)([^)#\s\/][^)#\s]*)(?:#[^)\s]*)?\)/#) {
+            for match in text.matches(of: #/\]\((?![A-Za-z][A-Za-z0-9+.\-]*:)([^)#\s\/][^)#\s]*)(?:#[^)\s]*)?(?:\s+"[^"]*")?\)/#) {
                 let target = url.deletingLastPathComponent().appendingPathComponent(String(match.1)).standardizedFileURL
                 #expect(target.path.hasPrefix(root), "\(url.lastPathComponent) links to \(match.1), outside the plugin")
                 #expect(FileManager.default.fileExists(atPath: target.path), "\(url.path.dropFirst(root.count)) links to \(match.1), which is not there")
