@@ -131,9 +131,12 @@ enum VerdictRecords {
     static func standing(_ new: VerificationRecord, among earlier: [VerificationRecord], replaced: Set<String>,
                          isOutdated: (VerificationRecord) -> Bool) -> [String] {
         guard new.hasVerdict, new.status != "refuted" else { return [] }
-        return earlier.filter { old in
-            JSONKey(old.propID) == JSONKey(new.propID) && JSONKey(old.method) == JSONKey(new.method) && old.isAgainst && old.judges == nil
-                && !replaced.contains(old.digest) && !(isOutdated(old) && new.lists(everyInputOf: old))
+        let same = earlier.filter { JSONKey($0.propID) == JSONKey(new.propID) && JSONKey($0.method) == JSONKey(new.method) && $0.judges == nil && $0.hasVerdict }
+        // Of the records of the earlier format only the latest counts (VerificationVerdicts, rule 4).
+        let latest = same.filter(\.isPlain).reduce(nil as VerificationRecord?) { best, record in best.map { $0.checkedAt <= record.checkedAt ? record : $0 } ?? record }
+        return same.filter { old in
+            old.isAgainst && (!old.isPlain || old.line == latest?.line) && !replaced.contains(old.digest)
+                && !(isOutdated(old) && new.lists(everyInputOf: old))
         }.map { old in
             let start = "the \(old.status) of \(old.checkedAt) on line \(old.line) of the records "
                 + (isOutdated(old) ? "is about an earlier version, and nothing shows that what was found wrong was checked again" : "still stands beside this \(new.status)")

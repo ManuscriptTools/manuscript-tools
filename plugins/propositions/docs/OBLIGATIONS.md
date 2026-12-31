@@ -849,12 +849,14 @@ the reason of each, and the reports that did not count.
 
 ### No article is sound yet
 
-Two things keep every article from being sound today, and each has an owner.
+Two things keep every article from being sound today.
 
 1. **Gaps.** Each entry whose `check` is `gap` is unverified for every unit it
    applies to. Its `owner` is the issue that will supply the check.
-2. **No second reading.** No tool writes `cross_model` records, so every entry
-   that needs one is unverified. Issue #21.
+2. **No second reading.** Every entry that needs a `cross_model` record is
+   unverified until another model has read. From the tool 0.9.1 on,
+   `propositions records verdicts` writes such records by the rules of issue #21;
+   the readings themselves have to be done.
 
 Two checks cannot settle their entry for some articles, whatever the article
 is like, and the entry then stays unverified. The check on the profile does not

@@ -11,6 +11,13 @@ history and the issues they name.
 
 The next version of the command-line tool, 0.9.1, is not published; the skills run 0.9.0 until `cli.lock` names it.
 
+### Added
+
+- `propositions records verdicts` makes verification records from the verdicts of a run of Lean, a certificate, a
+  CAS, another model or a reviewer (#301). It takes a proposition by its full id only, records what was
+  checked with its digest, asks for the model of `cross_model`, and refuses the whole run when one verdict
+  cannot be used. An earlier verdict that would still stand against a proposition is named, not replaced.
+
 ### Fixed
 
 - `propositions audit code` says in its report that something was not read only when it is there. An article

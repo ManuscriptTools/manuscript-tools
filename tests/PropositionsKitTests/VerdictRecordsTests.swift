@@ -34,7 +34,7 @@ struct VerdictRecordsTests {
 
     // spec-example: verification-records / the records of a run of Lean
     @Test func `A run of Lean becomes records that the validator takes`() throws {
-        let box = try box([Self.verdict(), "", Self.verdict("partial", on: Case.b, #""evidence_ref": "proofs/B.lean:B.weak", "notes": "assumes n > 0", "evidence_snapshot": "#print axioms: propext""#),
+        let box = try box([Self.verdict(), "", Self.verdict("partial", on: Case.b, #""evidence_ref": "proofs/B.lean:B.weak", "notes": "assumes n > 0", "evidence_snapshot": "axioms: propext""#),
                            Self.verdict("not_attempted", on: Case.c, #""notes": "a remark on notation""#)], files: ["proofs/A.lean": "x"])
         let result = convert(box, "lean", ["--tool", "lean", "--tool-version", "4.23.0", "--checker", "che", "--input", "artifact=proofs/A.lean"])
         #expect(result.exitCode == 0)
@@ -48,7 +48,7 @@ struct VerdictRecordsTests {
         // Lean checks a statement: the propositions it cites are not among the inputs.
         #expect(try inputs(result.stdout[0]) == ["proposition \(Case.a)", "artifact ../../proofs/A.lean"])
         try append(result, to: box)
-        #expect(box.findings("V1", "V2", "V3", "V4", "V5", "V6", "stale", "not-refuted") == ["[not-refuted] \(Case.b): lean=partial"])
+        #expect(box.findings("V1", "V2", "V3", "V4", "V5", "V6", "stale", "not-refuted") == ["[not-refuted] \(Case.b): lean=partial; against it: L2"])
         // The record goes out of date with the proposition.
         let changed = Case.ledger.map { $0.replacingOccurrences(of: "First claim", with: "Another claim") }.joined(separator: "\n")
         try changed.write(to: box.box.root.appendingPathComponent("paper/ledger/main.jsonl"), atomically: true, encoding: .utf8)
@@ -105,6 +105,10 @@ struct VerdictRecordsTests {
         #expect(convert(try self.box([Self.verdict()], records: [broad]), "cross_model", ["--model", "m2", "--covers", "proofread:L1"]).stderr.first?
             .hasSuffix("still stands beside this supported; it covers a check that this one does not, so this one cannot replace it") == true)
         #expect(convert(try self.box([Self.verdict("refuted")], records: [plain])).stderr == [Self.ledgerNote])
+        // Of the records of the earlier format only the latest counts, so one before it does not stand.
+        let later = Case.record("lean", "supported", on: Case.a, "2026-09-28", ref: "q")
+        #expect(convert(try self.box([Self.verdict()], records: [plain, later])).stderr == [Self.ledgerNote])
+        #expect(convert(try self.box([Self.verdict()], records: [later, Case.record("lean", "partial", on: Case.a, "2026-09-28")])).stderr.count == 2)
         // Of another method, or on another proposition.
         #expect(convert(try self.box([Self.verdict()], records: [Case.record("cas", "refuted"), Case.record("lean", "refuted", on: Case.b)])).stderr == [Self.ledgerNote])
     }
