@@ -32,6 +32,7 @@ htmlcov/
 # conftest versions. Anchored for the reason spelled out above.
 /propositions/
 .spectra/
+openspec/.vector-search.db*
 tests/fixtures/hsu-regression/
 
 # LLVM coverage artifacts

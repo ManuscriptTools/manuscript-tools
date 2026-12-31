@@ -456,7 +456,7 @@ import Testing
 
     @Test func `A fresh report of the code pass counts, whatever it did not read`() throws {
         let run = try Case().write(), root = run.box.root
-        for (path, target) in [("code/s.tex", "elsewhere"), ("code/gone.R", "nowhere"), ("manuscript/docs/sub", "elsewhere")] {
+        for (path, target) in [("code/s.tex", "elsewhere"), ("code/gone.R", "nowhere"), ("manuscript/docs/sub", "elsewhere"), ("manuscript/docs/s.md", "elsewhere")] {
             try FileManager.default.createDirectory(at: root.appendingPathComponent("elsewhere"), withIntermediateDirectories: true)
             try FileManager.default.createDirectory(at: root.appendingPathComponent(path).deletingLastPathComponent(), withIntermediateDirectories: true)
             try FileManager.default.createSymbolicLink(at: root.appendingPathComponent(path), withDestinationURL: root.appendingPathComponent(target))

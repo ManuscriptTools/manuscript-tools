@@ -267,6 +267,7 @@ struct AuditCodeTests {
         // One under the directory of the code and under `docs` is listed once.
         #expect(try unread(["m/docs/x.Rmd": "x"], roots: ["--manuscript-root", "m", "--code-root", "."]).sorted()
             == ["not read: m/docs/x.Rmd (not a Markdown file by its name)", "not read: m/docs/x.Rmd \(program)"])
+        #expect(try unread(["other/n.md": "x"], links: ["m/docs/sub": "other"], roots: ["--manuscript-root", "m", "--code-root", "."]) == ["not read: m/docs/sub \(link)"])
         #expect(try unread(["code/data.zip": "x"]) == ["not read: code/data.zip \(program)"])
         #expect(try unread([:], links: ["code/fit.R": "nowhere"]) == ["not read: code/fit.R \(program)"])
         #expect(try unread([:], roots: ["--manuscript-root", "m", "--code-root", "code/a.py"]) == ["not read: code/a.py (not a directory)"])

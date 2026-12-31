@@ -209,17 +209,20 @@ enum AuditCode {
             outcome.inputs.append(.init(path: path, bytes: data))
             if names { files.examined.append(path) } else { files.nothingToCompare.append(path) }
         }
-        func skip(_ path: String, _ reason: String) { files.skipped.append(.init(path, reason)) }
+        /// A path is listed once, under the first reason: one directory given can stand inside the other.
+        func skip(_ path: String, _ reason: String) {
+            if !files.skipped.contains(where: { $0.unit == path }) { files.skipped.append(.init(path, reason)) }
+        }
 
         // What is there and gave no name because this rule does not read it. Where nothing was compared, a name
         // could stand in it, so the report says so of what is there, and not of what could be (issue 309).
         var passed: [(why: String, paths: [String])] = []
         func pass(_ path: String, _ why: String) {
-            if let known = passed.firstIndex(where: { $0.why == why }) { passed[known].paths.append(path) } else { passed.append((why, [path])) }
+            guard let known = passed.firstIndex(where: { $0.why == why }) else { return passed.append((why, [path])) }
+            if !passed[known].paths.contains(path) { passed[known].paths.append(path) }
         }
         for (item, why) in passedOver(request) {
-            // One under both directories is listed once.
-            if !files.skipped.contains(where: { $0.unit == item.shown }) { skip(item.shown, "it is \(why)") }
+            skip(item.shown, "it is \(why)")
             pass(item.shown, why)
         }
 
