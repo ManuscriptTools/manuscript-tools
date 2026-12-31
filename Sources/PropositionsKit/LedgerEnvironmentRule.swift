@@ -6,8 +6,19 @@ extension LedgerValidator {
     /// What a label begins with when it names a theorem-like environment (docs/SCHEMA.md, Validator rules, R9).
     private static let labelPrefixes = ["thm", "lem", "prop", "cor", "def", "rem", "conj"]
 
-    /// What a label begins with when it names a section.
-    private static let sectionPrefixes = ["sec", "ssec", "subsec", "subsubsec", "app"]
+    /// What a block begins with, before a colon, when it names a section.
+    private static let sectionPrefixes: Set = ["sec", "ssec", "subsec", "subsubsec", "app", "section"]
+    /// The blocks without a colon that name a part of an article; `footnote-<number>` is one more.
+    private static let sectionNames: Set = ["title", "abstract", "introduction", "background", "method", "methods", "results", "discussion",
+                                            "conclusion", "conclusions", "appendix", "acknowledgments", "acknowledgements"]
+
+    /// Whether the block is written as one of a section.
+    private static func namesSection(_ label: String) -> Bool {
+        if let colon = label.firstIndex(of: ":") { return sectionPrefixes.contains(String(label[..<colon])) }
+        let note = "footnote-"
+        return sectionNames.contains(label)
+            || label.hasPrefix(note) && label.count > note.count && label.dropFirst(note.count).utf8.allSatisfy { (0x30...0x39).contains($0) }
+    }
 
     mutating func checkEnvironments() throws {
         var rule = CheckReport.Rule("R9", unit: .proposition)
@@ -41,6 +52,7 @@ extension LedgerValidator {
         guard count > 0 else {
             lines.append("[SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)")
             let labels = Set(files.flatMap { $0.flatMap(TheoremEnvironments.labels) })
+            let ofSections = files.reduce(into: Set<[UInt8]>()) { $0.formUnion(TheoremEnvironments.sectionLabels($1)) }
             for row in rows {
                 guard let written = row["containing_block"], written.isTrue else {
                     rule.skipped.append(.init(row.unit, "it has no containing_block"))
@@ -53,12 +65,12 @@ extension LedgerValidator {
                 }
                 let (label, hasType) = TheoremEnvironments.label(ofBlock: block)
                 let prefix = Array(label.prefix { $0 != UInt8(ascii: ":") })
-                let isSection = label.count > prefix.count
-                    ? Self.sectionPrefixes.contains { $0.utf8.elementsEqual(prefix) } : !labels.contains(label)
+                // A label of the manuscript is a section's when it follows a sectioning command, however it is written.
+                let isSection = labels.contains(label) ? ofSections.contains(label) : Self.namesSection(String(decoding: label, as: UTF8.self))
                 if isSection || hasType || Self.labelPrefixes.contains(where: { $0.utf8.elementsEqual(prefix) }) {
                     leave(row, block: block, label: label, isTheorem: hasType)
                 } else {
-                    rule.skipped.append(.init(row.unit, "no environment has a label, and its containing_block \(PythonText.repr(.string(block))) is not known to name a section"))
+                    rule.skipped.append(.init(row.unit, "R9 has no environment to compare with, and its containing_block \(PythonText.repr(.string(block))) is not known to name a section"))
                 }
             }
             return
