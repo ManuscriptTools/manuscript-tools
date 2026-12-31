@@ -243,6 +243,7 @@ struct FlowEnvironmentsTests {
     @Test(arguments: [
         ("Proof of Lemma~\\ref{lem:a}", "lem:a"), ("Proof of \\cref{lem:a}", "lem:a"), ("Proof of the Main Theorem (\\ref{main})", "main"),
         ("Proof of the second part of Theorem~\\ref{thm:a}", "thm:a"), ("Proof of necessity", nil), ("Proof of Lemma 3.2", nil),
+        ("Proof of Lemma~\\protect\\ref{lem:a}", "lem:a"), ("Proof of \\textup{Lemma~\\ref{lem:a}}", "lem:a"), ("Proof of \\hyperref[lem:a]{Lemma 1}", "lem:a"),
         ("Proof, using Lemma~\\ref{lem:b}", nil), ("Proof of the claim by Lemma~\\ref{lem:b}", nil), ("Proof that \\eqref{eq:1} holds", nil), ("Proof of the main result", nil),
     ] as [(String, String?)])
     func `A title names the statement only as what is proved`(title: String, label: String?) {
@@ -371,6 +372,44 @@ struct FlowEnvironmentsTests {
 
     @Test func `A definition inside a definition counts`() throws {
         #expect(FlowEnvironments.macros([Array("\\newcommand{\\setup}{\\newcommand{\\fare}{3}}")])["fare"] == ["\\newcommand{\\fare}{3}"])
+    }
+
+    @Test(arguments: [("of lem:a", "lem:a"), ("of `lem:a`", "lem:a"), ("of lemma lem:a", "lem:a"), ("of the lemma lem:a", "lem:a"),
+                      ("of lem:a, first part", "lem:a"), ("of main", "main"), ("of theorem main", "main"), ("of the main result", nil), ("pr:a", nil)] as [(String, String?)])
+    func `The bracket of a proof names its statement after the word of`(words: String, label: String?) {
+        #expect(FlowEnvironments.looseTarget(words) == label)
+    }
+
+    @Test(arguments: ["Proof of Lemma 1", "Proof of the main theorem", "Proof of Lemma~\\protect\\ref{lem:a}"])
+    func `A proof whose title names another statement in words is not said to be of the one before it`(title: String) throws {
+        let text = ["\\begin{lemma}\\label{lem:a} A.\\end{lemma}", "\\begin{lemma}\\label{lem:b} B.\\end{lemma}", "\\begin{proof}[\(title)] N.\\end{proof}"]
+        #expect(try Self.kinds(text, ["[lemma lem:a] A.", "[lemma lem:b] B.", "[proof of lem:a] N."]).last == "same | main.tex:5-5 | K5.3")
+    }
+
+    @Test func `A label in the bracket of a proof is taken as written`() throws {
+        let lemma = "\\begin{lemma}\\label{lem:a} A.\\end{lemma}"
+        #expect(try Self.kinds([lemma, "\\begin{proof}[Proof of \\eqref{eq:1}] N.\\end{proof}"], ["[lemma lem:a] A.", "[proof of eq:1] N."]).last == "same | main.tex:4-4 | K5.2")
+        #expect(try Self.kinds([lemma, "\\begin{proof} N.\\end{proof}"], ["[lemma lem:a] A.", "[proof of lem:aa] N."]).last
+                == "differs | main.tex:4-4 | K5.2 | it is the proof of lem:a, in the flow that of lem:aa")
+        #expect(try Self.kinds([lemma, "\\begin{proof} N.\\end{proof}"], ["[lemma lem:a] A.", "[proof of thm:main] Another."]).suffix(2)
+                == ["only in the manuscript | main.tex:4-4", "only in the flow | K5.2"])
+    }
+
+    @Test(arguments: ["remark", "example", "definition"]) func `A proof is not that of what is not proved`(kind: String) throws {
+        let text = ["\\begin{lemma}\\label{lem:a} A.\\end{lemma}", "\\begin{\(kind)}\\label{x:a} R.\\end{\(kind)}", "\\begin{proof} N.\\end{proof}"]
+        #expect(try Self.kinds(text, ["[lemma lem:a] A.", "[proof] N new.", "[\(kind) x:a] R."]).last?.hasPrefix("differs | main.tex:5-5 | K5.2 | first difference") == true)
+    }
+
+    @Test func `A file that is brought in once where TeX reads it counts`() throws {
+        let two = ["\\begin{lemma}\\label{lem:z} Z.\\end{lemma}"]
+        for body in [["\\iffalse \\input{b} \\fi", "\\input{./b.tex}"], ["\\input{b}", "\\iffalse \\input{b} \\fi"], ["\\iffalse \\input{c} \\fi \\input{b}"]] {
+            let result = try Self.run(["main.tex": Self.document(body), "b.tex": two, "c.tex": ["\\begin{lemma} Y.\\end{lemma}"]], flow: Self.holding(["Nothing."]))
+            #expect(result.stdout.dropLast() == ["only in the manuscript | lemma lem:z | b.tex:1-1"])
+        }
+    }
+
+    @Test func `A new conditional inside text that is switched off does not keep it open`() throws {
+        #expect(try Self.compare("\\iffalse \\newif\\ifdraft \\begin{lemma} A.\\end{lemma} \\fi", "Nothing.").isEmpty)
     }
 
     @Test func `A flow outside the format is refused`() throws {

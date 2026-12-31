@@ -22,6 +22,9 @@ enum FlowEnvironments {
         var proves: String?
         /// Whether `proves` is only a word after `of`, which can be no label at all (`[proof of necessity]`).
         var isLoose = false
+        /// Whether `proves` is taken from the statement before the proof although its title says what it proves, in
+        /// words without a reference (`Proof of Lemma 1`): it can be the proof of another.
+        var isUnsure = false
         /// The body without the title and the label of the environment, and without the white space
         /// around it.
         let body: String
@@ -110,22 +113,26 @@ enum FlowEnvironments {
     private static let inclusions: Set<String> = ["input", "include", "InputIfFileExists", "import", "subimport", "inputfrom", "subinputfrom",
                                                   "includefrom", "subincludefrom", "subfile", "subfileinclude", "includestandalone"]
 
-    /// Each file of a manuscript as TeX reads it, and the lines of it on which a file is brought in. A file that is
-    /// brought in only where TeX passes over the command is empty here.
+    /// Each file of a manuscript as TeX reads it, and the lines of it on which a file is brought in. A file is empty
+    /// here when every command that brings it in stands where TeX passes over it.
     static func visible(_ manuscript: Audit.Manuscript) -> [(piece: Audit.Piece, inclusions: Set<Int>)] {
-        var found: [(piece: Audit.Piece, inclusions: Set<Int>)] = []
-        var files: [[Int]: Int] = [:]   // the prefix of the positions in a file, and its index
-        for (index, source) in manuscript.sources.enumerated() {
-            let prefix = Array(manuscript.order.position(ofFileAt: index, line: 1).dropLast())
-            files[prefix] = index
-            // The prefix is that of the including file, then the line and the number of the command there.
-            if prefix.count >= 2, let parent = files[Array(prefix.dropLast(2))], !found[parent].inclusions.contains(prefix[prefix.count - 2]) {
-                found.append((Audit.Piece(), []))
-                continue
+        /// A name as a path from the directory of the main file.
+        func place(_ name: String) -> String {
+            let path = URL(fileURLWithPath: "/" + name.trimmingCharacters(in: .whitespacesAndNewlines)).standardizedFileURL.path
+            return path.hasSuffix(".tex") ? path : path + ".tex"
+        }
+        let indices = Dictionary(manuscript.order.files.enumerated().map { (place($1), $0) }, uniquingKeysWith: { first, _ in first })
+        var found = manuscript.sources.map { _ in (piece: Audit.Piece(), inclusions: Set<Int>()) }
+        var waiting = [0], seen: Set = [0]
+        while let index = waiting.popLast() {
+            let source = manuscript.sources[index], piece = visible(source.code)
+            let commands = LatexText.commands(piece.chars).filter { inclusions.contains($0.name) }
+            found[index] = (piece, Set(commands.map { source.line(of: piece.offsets[$0.start]) }))
+            for command in commands {
+                guard let name = LatexReading.firstBraced(piece.chars, from: command.end),
+                      let next = indices[place(LatexText.content(piece.chars, name.range))], seen.insert(next).inserted else { continue }
+                waiting.append(next)
             }
-            let piece = visible(source.code)
-            let lines = LatexText.commands(piece.chars).filter { inclusions.contains($0.name) }.map { source.line(of: piece.offsets[$0.start]) }
-            found.append((piece, Set(lines)))
         }
         return found
     }
@@ -334,17 +341,23 @@ enum FlowEnvironments {
     /// title that mentions a statement in another way (`Proof, using Lemma~\ref{lem:day}`, `Proof of the claim by
     /// \cref{lem:day}`) names none, and one without a reference (`Proof of necessity`) does not either.
     static func target(_ title: String) -> String? {
-        guard let match = squeezed(title).firstMatch(of: #/^(?:[Tt]he )?(?:[Pp]roof )?of[ ~]([^\\]*)\\[A-Za-z]*ref\*? ?\{ ?([^{},]*[^{}, ]) ?\}/#) else { return nil }
-        let words = match.output.1.split { $0 == " " || $0 == "~" || $0 == "(" }.map { $0.lowercased() }
-        return Set(["by", "from", "using", "via", "with", "assuming", "given", "that", "when", "if"]).isDisjoint(with: words) ? String(match.output.2) : nil
+        guard let match = squeezed(title).firstMatch(of: #/^(?:[Tt]he )?(?:[Pp]roof )?of[ ~](.*?)\\(?:hyperref ?\[ ?([^\]]*[^\] ]) ?\]|[A-Za-z]*ref\*? ?\{ ?([^{},]*[^{}, ]) ?\})/#) else { return nil }
+        let words = match.output.1.split { !$0.isLetter }.map { $0.lowercased() }
+        guard Set(["by", "from", "using", "via", "with", "assuming", "given", "that", "when", "if"]).isDisjoint(with: words) else { return nil }
+        return (match.output.2 ?? match.output.3).map { String($0) }
     }
 
-    /// The label after `of` in the bracket of a position: `of lem:fare`, `of lemma lem:fare`.
+    /// The label after `of` in the bracket of a position: `of lem:fare`, `of lemma lem:fare`, `of lem:fare, first part`.
     static func looseTarget(_ words: String) -> String? {
-        let words = words.split(separator: " ").map { $0.trimmingCharacters(in: ["`"]) }
-        guard words.first == "of", (2...3).contains(words.count) else { return nil }
-        return words.count == 2 || known.contains(words[1].lowercased()) || words[2].contains(":") ? words[words.count - 1] : nil
+        let words = words.split(separator: " ").map { $0.trimmingCharacters(in: ["`", ","]) }
+        guard words.first == "of", words.count > 1 else { return nil }
+        if let label = words.dropFirst().first(where: { $0.contains(":") && $0.last != ":" }) { return label }
+        return words.count == 2 || (words.count == 3 && known.contains(words[1].lowercased())) ? words[words.count - 1] : nil
     }
+
+    /// Kinds of statement that are not proved, so that a proof after one is that of an earlier statement. The list is closed.
+    private static let unproved: Set = ["definition", "remark", "example", "notation", "assumption", "axiom", "condition", "conjecture",
+                                        "hypothesis", "postulate", "question", "problem", "exercise"]
 
     // MARK: the flow
 
@@ -508,7 +521,7 @@ enum FlowEnvironments {
         if manuscript.kind != "proof", let one = manuscript.name, let two = flow.name, !isEqual(one, two) {
             found.append("the title is \"\(shortened(one))\", in the flow \"\(shortened(two))\"")
         }
-        if manuscript.kind == "proof", let one = manuscript.proves, let two = flow.proves, one != two {
+        if manuscript.kind == "proof", !manuscript.isUnsure, !flow.isUnsure, let one = manuscript.proves, let two = flow.proves, one != two {
             found.append("it is the proof of \(one), in the flow that of \(two)")
         }
         let one = Array(squeezed(manuscript.body).unicodeScalars), two = Array(squeezed(flow.body).unicodeScalars)
@@ -558,16 +571,22 @@ enum FlowEnvironments {
         return pairs
     }
 
-    /// The items with each proof that names no statement given the label of the statement before it. A word after `of`
-    /// names one only when it is one of the `labels`.
+    /// The items with each proof that names no statement given the label of the statement before it, those that are not
+    /// proved left out. A word after `of` names one when it holds a colon, as a label does, or is one of the `labels`.
     static func withStatements(_ items: [Item], labels: Set<String>) -> [Item] {
         var last: String?
         return items.map { item in
             var item = item
             if item.kind == "proof" {
-                if item.isLoose, let word = item.proves, !labels.contains(word) { item.proves = nil }
-                if item.proves == nil { item.proves = last }
-            } else if item.isStatement {
+                if item.isLoose, let word = item.proves, !word.contains(":"), !labels.contains(word) {
+                    item.proves = nil
+                    item.isUnsure = true
+                }
+                if item.proves == nil {
+                    item.proves = last
+                    if let title = item.name, title.contains(#/\bof\b/#) { item.isUnsure = true }
+                }
+            } else if item.isStatement, unproved.isDisjoint(with: [item.kind, item.printed ?? ""]) {
                 last = item.label
             }
             return item
@@ -675,7 +694,8 @@ extension FlowRun {
 
         // The flow.
         let positions = contents.map { ($0, FlowEnvironments.item(position: $0.id, content: $0.text, declared: declared, used: used)) }
-        let labels = Set((inOrder + positions.compactMap(\.1)).filter(\.isStatement).compactMap(\.label))
+        let all = inOrder + positions.compactMap(\.1)
+        let labels = Set(all.filter { $0.kind != "proof" }.compactMap(\.label) + all.filter { !$0.isLoose }.compactMap(\.proves))
         let texts = FlowEnvironments.withStatements(inOrder, labels: labels)
         let held = FlowEnvironments.withStatements(positions.compactMap(\.1), labels: labels)
         let brackets = positions.filter { $0.1 == nil }.compactMap { position, _ in FlowEnvironments.firstWord(position.text).map { "\(position.id) [\($0) …]" } }
