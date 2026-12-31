@@ -2,7 +2,7 @@
 
 A flow is the plan of an article written as the sequence of steps a reader takes: the ideas in reading order, each with one point and the positions that carry it. The author has the flow read by readers who have not seen it, revises it one version at a time, and approves it. A flow can be laid out before the sentences are written or from a draft that already exists; the section "When to lay out the flow first" says which order fits.
 
-This plugin lays out, revises, approves and reports on a flow, writes the sentences of the article from it, and brings it into line with its manuscript after the text was edited. It depends on the `propositions` plugin and changes none of its files.
+This plugin lays out, revises, approves and reports on a flow, checks its citations against the full texts, writes the sentences of the article from it, and brings it into line with its manuscript after the text was edited. It depends on the `propositions` plugin and changes none of its files.
 
 ## Install
 
@@ -23,12 +23,13 @@ This also installs `propositions`, which the plugin depends on.
 | `flow:flow-approve` | record that the author approves a flow | one entry appended to the approval record |
 | `flow:flow-status` | say which version a flow is at and what is missing | nothing |
 | `flow:flow-sync` | bring the flow into line with its manuscript after the text of the manuscript was edited | the changes the author agrees to, and the record of them |
+| `flow:flow-cite` | check the citations of a flow against the full texts of the works, and add the missing ones | the files of the check, the citations the author decides on, and the record of them |
 | `flow:flow-renumber` | put the position ids of an approved flow back in reading order | the ids, a new version, the mapping file from the earlier ids to the new ones, and the record of it |
 | `flow:flow-write` | write the sentences of an article from its flow, or rewrite a manuscript to follow its flow | the text of the manuscript, and the record of the writing |
 
 `docs/SKILLS.md` gives, for each request about a flow, the skill that answers it.
 
-Judging a flow is not a skill of this plugin. A sequential reading by a reader who has not seen the flow, a check of every sentence, and the agreement check of a manuscript written from the flow are done by `propositions:prop-proofread`, which dispatches agents that can only read and saves their reports beside the flow. `flow:flow-sync` works from an agreement report and judges nothing itself.
+Judging a flow is not a skill of this plugin. A sequential reading by a reader who has not seen the flow, a check of every sentence, and the agreement check of a manuscript written from the flow are done by `propositions:prop-proofread`, which dispatches agents that can only read and saves their reports beside the flow. `flow:flow-sync` works from an agreement report and judges nothing itself. The one judgement made here is whether the sources say what the flow says of them: `flow:flow-cite` starts two readers of its own, who can only read, and the second is not told what the first concluded.
 
 The skills use the `propositions` plugin only by naming its skills: `propositions:prop-onboard` and `propositions:prop-extract` for a manuscript that has no ledger yet, `propositions:prop-validate` for checking a ledger, and `propositions:prop-proofread` for judging a flow. They do not write a ledger, a structure sidecar, an outline file or a verification record. Only `flow:flow-write` writes the text of the manuscript, one section at a time, each shown first; `flow:flow-renumber` changes the ids in its marker lines, which are comments.
 
@@ -79,9 +80,9 @@ A flow that was written before this format, with the version and the sources ins
 
 ## Known limits
 
-- In six of the seven skills no command checks the files of a flow. They check the format, the ids and the source lines by reading the files, and each says in its output, check by check, that no command checked it. `flow:flow-renumber` runs the command that makes these checks, `flow check` of the command-line tool; the others do not call it yet.
+- In six of the eight skills no command checks the files of a flow. They check the format, the ids and the source lines by reading the files, and each says in its output, check by check, that no command checked it. `flow:flow-renumber` and `flow:flow-cite` run the command that makes these checks, `flow check` of the command-line tool; the others do not call it yet.
 - The plugin declares its dependency on `propositions` in its manifest. What Claude Code does with that declaration when the plugin is installed from this marketplace has not been tried.
 - The markers of a manuscript have a command of their own in the executable of the `propositions` plugin (issue #191). `flow:flow-renumber` runs it before and after it changes the ids in the markers; the agreement checker reads the markers.
-- The plugin holds two shell scripts, and no other executable code: `hooks/fetch-cli.sh` downloads the command-line tool `propositions` in the background when a session starts, on macOS only, and `hooks/run-cli.sh` runs it when it is the version and has the SHA-256 that `hooks/cli.lock` names. They are those of the `propositions` plugin; each plugin keeps its own copy of the tool, about 14 MB, because an installed plugin cannot read the files of another. Only `flow:flow-renumber` needs the tool, and where it is not there it changes nothing and says so. The other command in the plugin's text computes the SHA-256 of the two files of a flow.
+- The plugin holds two shell scripts, and no other executable code: `hooks/fetch-cli.sh` downloads the command-line tool `propositions` in the background when a session starts, on macOS only, and `hooks/run-cli.sh` runs it when it is the version and has the SHA-256 that `hooks/cli.lock` names. They are those of the `propositions` plugin; each plugin keeps its own copy of the tool, about 14 MB, because an installed plugin cannot read the files of another. Only `flow:flow-renumber` and `flow:flow-cite` need the tool, and where it is not there they change nothing and say so. `flow:flow-cite` also needs `pdftotext` of Poppler. The other commands in the plugin's text compute SHA-256 values.
 - After a renumbering, an id in a file outside the directory of the flow is changed only in the marker lines of a manuscript the author names. Any other file that names a position keeps the earlier id, which the mapping file explains.
-- `flow:flow-write` has not been tried on a real article.
+- `flow:flow-write` has not been tried on a real article, and neither has `flow:flow-cite`. A command finds a quotation on its page; that the quotation supports the position is the judgement of two readers of one model family.

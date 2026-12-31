@@ -44,7 +44,7 @@ struct FlowSyncTests {
                                     "that no position of the flow says", "stands outside its marker"], in: agreement).isEmpty)
         #expect(FlowPlugin.missing(["these are the only deliberate differences", "% flow: end"], in: marker).isEmpty)
         let skills = try SecondReadingFix1.specRequirement("flow-skills", "The flow plugin ships one skill for each request")
-        #expect(skills.contains("SHALL ship exactly these seven skills, each in"))
+        #expect(skills.contains("SHALL ship exactly these eight skills, each in"))
     }
 
     // spec-example: flow-skills / which skill a request goes to
@@ -164,7 +164,7 @@ struct FlowSyncTests {
             #expect(text.contains("flow:flow-sync"), "\(rel) does not name flow:flow-sync")
         }
         let manifest = try FlowPlugin.read(FlowPlugin.manifest)
-        #expect(manifest.contains("Seven skills"), "the manifest of flow does not say seven skills")
+        #expect(manifest.contains("Eight skills"), "the manifest of flow does not say seven skills")
         #expect(!manifest.contains("Five skills"))
     }
 }

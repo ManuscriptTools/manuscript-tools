@@ -9,6 +9,7 @@ A flow lives in a directory of its own. The directory holds:
 - `REMOVED.md`, the positions that have left the flow;
 - `DECISIONS.md`, the author's decisions and what was done with them;
 - `readers/`, one report per reading;
+- `citations/`, one directory for each time the citations were checked against the full texts;
 - `APPROVALS.md`, the author's approvals, one entry per approval;
 - `CONTRIBUTIONS.md` and `DISPLAYS.md`, when the author wants them: two tables the flow is checked against, which are no part of it;
 - `WRITING.md`, once text has been written from the flow: what it was written from, and what was done with each environment;
@@ -482,6 +483,22 @@ The integer of the next report:
 The reports are written by `propositions:prop-proofread`, which judges a flow and writes no other file of it.
 
 `readers/` also holds the agreement reports of a manuscript with its flow, named as the section on the manuscript written from a flow says. They are not readings.
+
+## The record of a citation check, citations/
+
+`flow:flow-cite` keeps the files of a check in a directory of its own, `citations/v<version>-<integer>/`, where the integer is one more than the largest of that version already there, and 1 when there is none. A check of an earlier version stays as it is; its position ids are those of its version.
+
+| File | What it holds |
+| ---- | ------------- |
+| `sections/<section>.md` | what the first reader of a section was given |
+| `works.json` | which full text is which work |
+| `answers/<section>.json` | the answer of the first reader, as it was returned |
+| `results.json` | the answers, and where each quotation was found |
+| `second/<section>.md`, `second/<section>-answer.md` | the statements and passages the second reader was given, and the answer |
+| `report.md` | what the author was shown |
+| `decisions.json` | which citations the author decided to add and to leave |
+
+These files quote short passages of the works word for word, and hold no full text. A check is not a reading: it is not under `readers/`, no line `Read again in:` names it, and it is not one of the conditions of a complete version. A citation that is added is a correction of citation, recorded in an entry of `DECISIONS.md` like any other.
 
 ## The approval record, APPROVALS.md
 

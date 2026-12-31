@@ -13,13 +13,14 @@ the names used before version 0.23.0.
 
 A flow, the plan of an article written as the steps a reader takes, is judged here, by
 `propositions:prop-proofread`, and so is whether a manuscript written from it still says what it
-says; it is laid out, revised, approved, reported on, turned into sentences, brought into line with its manuscript and renumbered by
-the skills of the `flow` plugin, `flow:flow-draft`, `flow:flow-revise`, `flow:flow-approve`,
-`flow:flow-status`, `flow:flow-write`, `flow:flow-sync` and `flow:flow-renumber`, which its own skill table lists.
+says; it is laid out, revised, approved, reported on, turned into sentences, brought into line with its manuscript, renumbered and
+checked for its citations by the skills of the `flow` plugin, `flow:flow-draft`, `flow:flow-revise`, `flow:flow-approve`,
+`flow:flow-status`, `flow:flow-write`, `flow:flow-sync`, `flow:flow-renumber` and `flow:flow-cite`, which its own skill table lists.
 
 `propositions:prop-audit` compares the keys of the citations with the bibliography and does not read
 the cited works. Checking the citations against the works themselves is `cite-check:cite-check`, the
-skill of the `cite-check` plugin, which needs no ledger.
+skill of the `cite-check` plugin, which needs no ledger; for the citations of a flow, before the
+sentences are written, it is `flow:flow-cite`.
 
 | Works on | What you ask | Skill |
 |---|---|---|

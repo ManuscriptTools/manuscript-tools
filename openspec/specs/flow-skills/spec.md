@@ -8,7 +8,7 @@ An author plans an article as a flow, before its sentences or from a draft that 
 
 ### Requirement: The flow plugin ships one skill for each request
 
-The plugin `flow` SHALL ship exactly these seven skills, each in `plugins/flow/skills/<name>/SKILL.md` declaring that name, and no other skill:
+The plugin `flow` SHALL ship exactly these eight skills, each in `plugins/flow/skills/<name>/SKILL.md` declaring that name, and no other skill:
 
 | Skill | The request it answers | What it writes |
 | --- | --- | --- |
@@ -19,13 +19,14 @@ The plugin `flow` SHALL ship exactly these seven skills, each in `plugins/flow/s
 | `flow-sync` | bring the flow into line with its manuscript after the text of the manuscript was edited | `FLOW.md`, `SOURCES.md`, `REMOVED.md`, `DECISIONS.md`; when it changes an environment, a line of `WRITING.md` |
 | `flow-write` | write the sentences of an article from its flow | the text of the manuscript, and `WRITING.md` |
 | `flow-renumber` | put the position ids of an approved flow back in reading order | the ids in `FLOW.md`, `SOURCES.md`, `WRITING.md` and the marker lines of the manuscript, the version line, `RENUMBER_v<integer>.tsv`, and one entry appended to `DECISIONS.md` |
+| `flow-cite` | check the citations of a flow against the full texts of the works, and add the missing ones | the files of the check under `citations/`; on the author's word the citations in `FLOW.md` and `SOURCES.md`, and one entry appended to `DECISIONS.md` |
 
-Each description SHALL state the request, and SHALL name `propositions:prop-proofread` for the request to have a flow judged. The plugin SHALL ship no skill that judges a flow.
+Each description SHALL state the request, and SHALL name `propositions:prop-proofread` for the request to have a flow judged. The plugin SHALL ship no skill that judges a flow, except that `flow-cite` has two agents of the plugin judge whether the sources say what the flow says of them.
 
-#### Scenario: The skills directory holds the seven names
+#### Scenario: The skills directory holds the eight names
 
 - **WHEN** `plugins/flow/skills/` is listed
-- **THEN** it holds the directories `flow-approve`, `flow-draft`, `flow-renumber`, `flow-revise`, `flow-status`, `flow-sync` and `flow-write` and no other, and each `SKILL.md` declares the name of its directory
+- **THEN** it holds the directories `flow-approve`, `flow-cite`, `flow-draft`, `flow-renumber`, `flow-revise`, `flow-status`, `flow-sync` and `flow-write` and no other, and each `SKILL.md` declares the name of its directory
 
 ##### Example: which skill a request goes to
 
@@ -41,20 +42,19 @@ Each description SHALL state the request, and SHALL name `propositions:prop-proo
 | does the manuscript still say what the flow says | `propositions:prop-proofread` |
 | write the article from this flow; the flow changed, update the manuscript | `flow:flow-write` |
 | the numbers of the positions jump around; put them in order | `flow:flow-renumber` |
+| check the citations of the flow against the PDFs, and add the missing ones | `flow:flow-cite` |
 
 
 <!-- @trace
-source: idd-184-flow-renumber-skill
+source: idd-145-flow-cite-skill
 updated: 2026-12-31
 code:
+  - plugins/flow/agents/citation-reader.md
+  - plugins/flow/agents/citation-second-reader.md
   - plugins/flow/docs/FLOW.md
-  - plugins/flow/hooks/fetch-cli.sh
-  - plugins/flow/hooks/run-cli.sh
-  - plugins/flow/skills/flow-renumber/SKILL.md
-  - plugins/propositions/agents/flow-sentence-checker.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/flow/skills/flow-cite/SKILL.md
+  - tests/PropositionsKitTests/FlowCiteSkillTests.swift
   - tests/PropositionsKitTests/FlowPluginCase.swift
-  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
 
 ---
@@ -85,7 +85,7 @@ code:
 ---
 ### Requirement: What no command checks is said in the output
 
-Each skill of the `flow` plugin that reads a flow, `flow:flow-renumber` excepted, SHALL check, by reading, that both files follow the format, that ids are unique, that every position has one source line, and, in a revision, that every id of the previous version is in the flow file or the removed file. Its output SHALL say, for each of these, that no command checked it. `flow:flow-renumber` has the format, the ids and the source lines checked by `propositions flow check` and SHALL say which checks a command made and which were made by reading. `propositions:prop-proofread` makes none of these checks. To route its work it SHALL read, of the files of a flow, only the version line of `SOURCES.md` and the field line after it when there is one, the section, appendix and idea lines of `FLOW.md` and the ids of its position lines, and the headings and the lines `Read again in:` and `Releases:` of `DECISIONS.md`; reading them is not a check of their format. Every reply it gives the author about a flow, also one that stops before an agent is dispatched or that saves nothing, SHALL say that no command checked the format of the flow files and that it did not check them by reading. That statement is part of its reply; a report it saves under `readers/` is what the agent returned, unchanged. A skill SHALL NOT report a flow as valid, verified or passed.
+Each skill of the `flow` plugin that reads a flow, `flow:flow-renumber` and `flow:flow-cite` excepted, SHALL check, by reading, that both files follow the format, that ids are unique, that every position has one source line, and, in a revision, that every id of the previous version is in the flow file or the removed file. Its output SHALL say, for each of these, that no command checked it. `flow:flow-renumber` and `flow:flow-cite` have the format, the ids and the source lines checked by `propositions flow check` and SHALL say which checks a command made and which were made by reading. `propositions:prop-proofread` makes none of these checks. To route its work it SHALL read, of the files of a flow, only the version line of `SOURCES.md` and the field line after it when there is one, the section, appendix and idea lines of `FLOW.md` and the ids of its position lines, and the headings and the lines `Read again in:` and `Releases:` of `DECISIONS.md`; reading them is not a check of their format. Every reply it gives the author about a flow, also one that stops before an agent is dispatched or that saves nothing, SHALL say that no command checked the format of the flow files and that it did not check them by reading. That statement is part of its reply; a report it saves under `readers/` is what the agent returned, unchanged. A skill SHALL NOT report a flow as valid, verified or passed.
 
 #### Scenario: The output names the checks that were read
 
@@ -136,17 +136,15 @@ Each skill of the `flow` plugin that reads a flow, `flow:flow-renumber` excepted
 
 
 <!-- @trace
-source: idd-184-flow-renumber-skill
+source: idd-145-flow-cite-skill
 updated: 2026-12-31
 code:
+  - plugins/flow/agents/citation-reader.md
+  - plugins/flow/agents/citation-second-reader.md
   - plugins/flow/docs/FLOW.md
-  - plugins/flow/hooks/fetch-cli.sh
-  - plugins/flow/hooks/run-cli.sh
-  - plugins/flow/skills/flow-renumber/SKILL.md
-  - plugins/propositions/agents/flow-sentence-checker.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/flow/skills/flow-cite/SKILL.md
+  - tests/PropositionsKitTests/FlowCiteSkillTests.swift
   - tests/PropositionsKitTests/FlowPluginCase.swift
-  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
 
 ---
@@ -1429,7 +1427,7 @@ tests:
 
 The only source files under `plugins/flow/` (`.py`, `.sh`, `.swift`, or a file with a shebang) SHALL be `hooks/fetch-cli.sh` and `hooks/run-cli.sh`. They SHALL be those of `plugins/propositions/hooks/` with the name of the plugin changed and nothing else: the first fetches the binary that `hooks/cli.lock` names, in the background when a session starts, on macOS only, into the data directory of the `flow` plugin and no other; the second runs that binary only when it has the pinned SHA-256, and otherwise prints one line that begins `flow: NOT RUN` and exits with 3. `hooks/cli.lock` and `hooks/hooks.json` SHALL be byte for byte those of the `propositions` plugin.
 
-No `SKILL.md` or document of the plugin SHALL hold a program handed to an interpreter. The only command lines in the text of the plugin SHALL be `shasum -a 256 FLOW.md SOURCES.md`, run in the directory of the flow, and in `flow-renumber` the five that call `run-cli.sh` with `flow check`, `flow renumber`, `flow renumber` with `--write`, `flow renumber-check` and `flow markers`.
+No `SKILL.md` or document of the plugin SHALL hold a program handed to an interpreter. The only command lines in the text of the plugin SHALL be `shasum -a 256 FLOW.md SOURCES.md`, run in the directory of the flow, and in `flow-renumber` the five that call `run-cli.sh` with `flow check`, `flow renumber`, `flow renumber` with `--write`, `flow renumber-check` and `flow markers`, and in `flow-cite` the seven that call it with `flow check`, `flow cite-split`, `flow cite-works`, `flow cite-quotes`, `flow cite-report`, `flow cite-apply` and `flow cite-apply` with `--write`, and the two that prepare the full texts, `shasum -a 256` of a PDF and `pdftotext -layout`.
 
 #### Scenario: The tool is not there
 
@@ -1443,6 +1441,7 @@ No `SKILL.md` or document of the plugin SHALL hold a program handed to an interp
 | `shasum -a 256 FLOW.md SOURCES.md` | yes |
 | the line of `flow-renumber` that calls `run-cli.sh` with `flow renumber-check` | yes |
 | the same line with `flow id` | no |
+| `pdftotext -layout "<full text>.pdf" "<temporary directory>/<full text>.txt"` in `flow-cite` | yes |
 | a fenced block beginning `python3 - <<'PY'` | no |
 | `jq '.version' file.json` | no |
 | a file `plugins/flow/scripts/check.sh` | no |
@@ -1450,17 +1449,15 @@ No `SKILL.md` or document of the plugin SHALL hold a program handed to an interp
 
 
 <!-- @trace
-source: idd-184-flow-renumber-skill
+source: idd-145-flow-cite-skill
 updated: 2026-12-31
 code:
+  - plugins/flow/agents/citation-reader.md
+  - plugins/flow/agents/citation-second-reader.md
   - plugins/flow/docs/FLOW.md
-  - plugins/flow/hooks/fetch-cli.sh
-  - plugins/flow/hooks/run-cli.sh
-  - plugins/flow/skills/flow-renumber/SKILL.md
-  - plugins/propositions/agents/flow-sentence-checker.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/flow/skills/flow-cite/SKILL.md
+  - tests/PropositionsKitTests/FlowCiteSkillTests.swift
   - tests/PropositionsKitTests/FlowPluginCase.swift
-  - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
 -->
 
 ---
@@ -1497,4 +1494,49 @@ code:
   - plugins/propositions/skills/prop-proofread/SKILL.md
   - tests/PropositionsKitTests/FlowPluginCase.swift
   - tests/PropositionsKitTests/FlowRenumberSkillTests.swift
+-->
+
+---
+### Requirement: The citations of a flow are checked by two readers and a command
+
+`flow:flow-cite` SHALL check the citations of a flow in this order, and SHALL change neither `FLOW.md` nor `SOURCES.md` before the sixth step:
+
+1. it runs `flow check`, splits the flow with `flow cite-split`, and matches the full texts with `flow cite-works`; what has no match is shown to the author before a reader is started;
+2. the agent `flow:citation-reader`, a fresh one for each section, is given the path of the section's file, the path of the table of the works, the directory of the full texts and that of their plain text, and nothing else, and answers for every position in the form of the capability `flow-citations`;
+3. `flow cite-quotes` looks for each quotation. What it reports for a section is given to one more fresh reader of that section, once; what is reported after that stays reported;
+4. the agent `flow:citation-second-reader`, a fresh one for each section, is given the path of one file that holds the statements with their places and passages, and nothing else. The file SHALL hold no verdict, no note and no word about the first reader. It answers `supports`, `supports in part`, `does not support` or `cannot tell` for each passage;
+5. the author is shown the positions that say more than their source, the positions without a source, the works that were not read in full, each passage for which the second reader gave anything but `supports` with both readings, the positions left without a source as common knowledge, and the citations that can be added with the passage of each. The skill waits for the author's decision on each citation, and a silence about one is not a decision;
+6. it begins the entry of `DECISIONS.md` with the author's words and runs `flow cite-apply` with `--write` and the heading of that entry, then completes the entry, with its lines `Read again in:` when the version has had a sequential reading, and runs `flow check` again.
+
+An answer SHALL be saved after its agent has returned and SHALL NOT be changed by hand, and neither SHALL a quotation, a page or a place. Both agents SHALL be shipped by the `flow` plugin and can only read: the first has the tools `Read` and `Grep`, the second `Read` alone. The nine verdicts in the text of the first SHALL be those of the command, word for word. The report SHALL say that a command found the quotations and that readers judged whether a passage supports its position; it SHALL NOT say that a citation is right.
+
+When the tool or `pdftotext` is not there, the skill SHALL start no reader and change nothing.
+
+#### Scenario: The two readers differ
+
+- **WHEN** the first reader gave `needs a place` for `K3.2` and the second `supports in part` for its passage
+- **THEN** the author sees both answers beside the passage, the skill does not decide between them, and nothing is added to `K3.2` unless the author says so
+
+#### Scenario: A quotation is not found twice
+
+- **WHEN** the quotation of the second fresh reader of a section is not found either
+- **THEN** it is reported as not found, and its citation is named as one that cannot be added
+
+##### Example: what each reader of the citations is given
+
+| Reader | Given | Not given |
+| ------ | ----- | --------- |
+| `flow:citation-reader` | the section's file, the table of the works, the full texts and their plain text; for its second round the lines the command printed for that section | another reader's answer, the conversation |
+| `flow:citation-second-reader` | `K3.2`, the statement `The second ferry was withdrawn in March (Harbour Office, 2025, p. 12).`, the work with `p. 12`, and the passage `The second ferry was withdrawn on 4 March` | the verdict `needs a place`, the note, the full text |
+
+<!-- @trace
+source: idd-145-flow-cite-skill
+updated: 2026-12-31
+code:
+  - plugins/flow/agents/citation-reader.md
+  - plugins/flow/agents/citation-second-reader.md
+  - plugins/flow/docs/FLOW.md
+  - plugins/flow/skills/flow-cite/SKILL.md
+  - tests/PropositionsKitTests/FlowCiteSkillTests.swift
+  - tests/PropositionsKitTests/FlowPluginCase.swift
 -->

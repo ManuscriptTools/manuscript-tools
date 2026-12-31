@@ -27,8 +27,8 @@ enum FlowPlugin {
     static let proofread = repositoryRoot.appendingPathComponent("plugins/propositions/skills/prop-proofread/SKILL.md")
     static let propositionsSkillTable = repositoryRoot.appendingPathComponent("plugins/propositions/docs/SKILLS.md")
 
-    /// The seven skills, as `plugins/flow/skills/` lists them (flow-sync since #190, flow-write since #189, flow-renumber since #184).
-    static let skills = ["flow-approve", "flow-draft", "flow-renumber", "flow-revise", "flow-status", "flow-sync", "flow-write"]
+    /// The eight skills, as `plugins/flow/skills/` lists them (flow-sync since #190, flow-write since #189, flow-renumber since #184, flow-cite since #145).
+    static let skills = ["flow-approve", "flow-cite", "flow-draft", "flow-renumber", "flow-revise", "flow-status", "flow-sync", "flow-write"]
     /// The request each skill answers, as the table of the requirement "The flow plugin ships one
     /// skill for each request" gives it.
     static let requests: [String: String] = [
@@ -39,6 +39,7 @@ enum FlowPlugin {
         "flow-sync": "bring the flow into line with its manuscript after the text of the manuscript was edited",
         "flow-write": "write the sentences of an article from its flow",
         "flow-renumber": "put the position ids of an approved flow back in reading order",
+        "flow-cite": "check the citations of a flow against the full texts of the works, and add the missing ones",
     ]
     static let judge = "propositions:prop-proofread"
     static let agents = ["flow-reader", "flow-sentence-checker", "flow-agreement-checker"]
@@ -50,7 +51,18 @@ enum FlowPlugin {
                             "markers \"<directory>\" --tex \"<main file>\" --ideas \"<first idea>-<last idea>\""].map {
         "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
     }
-    static let allowedLines = Set([shasum] + toolLines)
+    /// The nine that `flow-cite` gives (#145): the seven steps of the tool, and the two that prepare the full texts.
+    static let citeLines = ["check \"<directory>\"", "cite-split \"<directory>\" --out \"<check>/sections\"",
+                            "cite-works --library \"<library.json>\" --bib \"<bibliography>\" --fulltext \"<full texts>\" --out \"<check>/works.json\"",
+                            "cite-quotes \"<directory>\" --works \"<check>/works.json\" --fulltext \"<full texts>\" --answers \"<check>/answers\" --out \"<check>/results.json\"",
+                            "cite-report --results \"<check>/results.json\"",
+                            "cite-apply \"<directory>\" --results \"<check>/results.json\" --decisions \"<check>/decisions.json\"",
+                            "cite-apply \"<directory>\" --results \"<check>/results.json\" --decisions \"<check>/decisions.json\" --entry \"<heading>\" --write"].map {
+        "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
+    } + ["shasum -a 256 \"<full text>.pdf\"", "pdftotext -layout \"<full text>.pdf\" \"<temporary directory>/<full text>.txt\""]
+    static let allowedLines = Set([shasum] + toolLines + citeLines)
+    /// The two readers of `flow-cite`, agents of this plugin.
+    static let citationAgents = ["citation-reader", "citation-second-reader"]
     /// The two source files the plugin may hold; FlowRenumberSkillTests compares them with those of `propositions`.
     static let toolScripts: Set<String> = ["hooks/fetch-cli.sh", "hooks/run-cli.sh"]
     static let shasumPermission = "Bash(\(shasum))"
@@ -174,6 +186,7 @@ enum FlowPlugin {
         "flow-status": ["Read", "Glob", "Grep", shasumPermission],
         "flow-sync": ["Read", "Glob", "Grep"],
         "flow-renumber": ["Read", "Glob", "Grep"],
+        "flow-cite": ["Read", "Glob", "Grep"],
         "flow-write": ["Read", "Glob", "Grep", shasumPermission],
     ]
     /// The sentence of each judging procedure of prop-proofread that says what the task message
@@ -772,8 +785,8 @@ enum FlowPlugin {
             problems.append("\(name): it does not say that it stops and names the file when the format document cannot be read")
         }
         let says = name == "flow-write" ? [writerSays] + everySkillSays.dropFirst() : everySkillSays
-        // flow-renumber has these three checked by a command and says so instead (#184).
-        let checks = name == "flow-renumber" ? ["Checks made by a command: the format, the ids and the source lines"] : readingChecks + perCheckClauses
+        // flow-renumber and flow-cite have these three checked by a command and say so instead (#184, #145).
+        let checks = ["flow-renumber", "flow-cite"].contains(name) ? ["Checks made by a command: the format, the ids and the source lines"] : readingChecks + perCheckClauses
         problems += missing(says + checks, in: text).map { "\(name): it does not say '\($0)'" }
         problems += tableProblems(name, text)
         let rest = plain(text).replacingOccurrences(of: plain(everySkillSays[1]), with: "")
