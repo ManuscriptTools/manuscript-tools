@@ -407,7 +407,7 @@ A checklist MAY state the same in one line `<!-- proofread-record: {…} -->`, a
 ---
 ### Requirement: The Swift commands and the Python tools answer alike
 
-`propositions validate verification` and `propositions records proofread` are ports of `validate-verification.py` and `proofread-to-verification.py`, which stay until the skills call the commands. For the same files, of the format without the further fields, and the same options the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases and compare them. The Python tools take no new feature; a bug fixed in one is fixed in the other in the same change.
+`propositions validate verification` and `propositions records proofread` are ports of `validate-verification.py` and `proofread-to-verification.py`, which the skills run where the tool is not installed. For the same files, of the format without the further fields, and the same options the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases and compare them. The Python tools take no new feature; a bug fixed in one is fixed in the other in the same change.
 
 These are the differences, and the list is closed:
 
@@ -441,3 +441,44 @@ These are the differences, and the list is closed:
 - **GIVEN** a checklist with one walked line
 - **WHEN** both converters run with `--checked-at 2026-W01-1`, `2026-02-30`, `20260925` and `it's`
 - **THEN** both exit with 2 and print the same message
+
+<!-- @trace
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
+code:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
+-->

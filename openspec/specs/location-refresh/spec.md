@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How `refresh-prop-locations.py`, which `propositions:prop-sync` runs to refresh the locations that drifted, decides which lines a proposition's refreshed `location` covers.
+How `propositions locations` and `refresh-prop-locations.py`, one of which `propositions:prop-sync` runs to refresh the locations that drifted, decides which lines a proposition's refreshed `location` covers.
 
 ## Requirements
 

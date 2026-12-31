@@ -555,15 +555,15 @@ What this specification calls annotation mode, next mode, write mode, reorganize
 #### Scenario: A long ledger is annotated in batches by the same skill
 
 - **WHEN** `propositions:prop-annotate` runs on a ledger that holds 100 or more propositions that are not retired
-- **THEN** it splits the work with `structure-batch.py split`, merges with `structure-batch.py merge`, and invokes no other skill of the plugin for the batches
+- **THEN** it splits the work with `propositions structure split`, merges with `propositions structure merge`, or with the same two steps of `structure-batch.py` where the tool is not installed, and invokes no other skill of the plugin for the batches
 
 ##### Example: the batch steps of a ledger of 300 propositions
 
 | Step | What it does |
 | ---- | ------------ |
-| `structure-batch.py split` | writes the batches of the ledger in staging |
+| `propositions structure split` | writes the batches of the ledger in staging |
 | one subagent for each batch | annotates that batch in staging |
-| `structure-batch.py merge` | merges the batches into the two sidecars in staging |
+| `propositions structure merge` | merges the batches into the two sidecars in staging |
 | the commitments, then moves and types | are labelled in staging over the merged tree |
 | A4 of the skill | validates the staged files before they are shown to the author |
 
@@ -602,20 +602,44 @@ Sidecars whose tree is in place and that lack only moves and types take the move
 
 
 <!-- @trace
-source: idd-170-round5-prop
-updated: 2026-12-03
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
 code:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
   - plugins/propositions/skills/prop-annotate/SKILL.md
-  - plugins/propositions/skills/prop-next/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
   - plugins/propositions/skills/prop-reorganize/SKILL.md
-  - plugins/propositions/skills/prop-structure/SKILL.md
-  - plugins/propositions/skills/prop-write/SKILL.md
-tests:
-  - tests/PropositionsKitTests/AnnotationPathFindingsTests.swift
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
   - tests/PropositionsKitTests/ConstructionSkillsTests.swift
-  - tests/PropositionsKitTests/FlowMainFindingsTests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingTests.swift
-  - tests/PropositionsKitTests/Round5PropositionsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
 -->
 
 ---

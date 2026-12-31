@@ -35,9 +35,12 @@ before it moves its pin.
 - **Files that were not read before.** The validator and `refresh-prop-locations.py` read an `\input` that stood after a
   commented-out or quoted `\begin{comment}` (#94). A missing file there stops the run with exit code 2, and a file that
   is there can have findings. Correct the `\input`, or the findings, before the pin is moved.
+  The other way round, an `\input` that `\verb` or `minted` only quotes is no longer followed: a run that stopped there
+  with 2 goes on.
 - **Exit code 2.** Input that cannot be used no longer ends in a traceback with 1: a `_meta.json` or a
-  ledger line that is no JSON object (#72, #182), and in the code pass a script that cannot be read (#225). A document
-  that the code pass cannot read ends it with 2 as well, where it gave a warning and 0. A workflow that reads 1 as
+  ledger line that is no JSON object (#72, #182), and in the code pass a script or a document whose bytes
+  cannot be decoded (#225). One that the system does not let the code pass read ends it with 2 as well, where it
+  ended with 0. A workflow that reads 1 as
   findings has to treat 2 as "not checked".
 - **`run-audit.sh`** takes its R1 and R2 from the command-line tool. A workflow that gives it the tool through
   `PROPOSITIONS_CLI`, `PROPOSITIONS_PLUGIN_DATA` or the PATH has to fetch `propositions-cli-v0.9.0` first. The citation

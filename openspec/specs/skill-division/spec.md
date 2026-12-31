@@ -169,12 +169,12 @@ tests:
 ---
 ### Requirement: One skill runs every validator
 
-`propositions:prop-validate` SHALL run, on the files that exist, the ledger validator `validate-propositions.py` followed by `propositions cite-order`; the structure validator `validate-structure.py`; the commands that check an outline mechanically; and the validator of verification records `validate-verification.py`. It SHALL report each rule as the validator reports it, and SHALL change no file. No other skill SHALL be the place a user is sent to validate a file; a skill that needs a validator before it writes SHALL run that validator itself as a gate.
+`propositions:prop-validate` SHALL run, on the files that exist and in this order, nine checks of the plugin's command-line tool: the ledger validator `propositions validate ledger`, `cite-order`, the structure validator `validate structure`, `outline check`, the validator of verification records `validate verification`, `overlap`, `placement`, `placeholders` and `single-sentence-paragraphs`. Where the launcher answers that the tool is not installed (exit 3), and only then, it SHALL run the Python versions of the ledger validator, the structure validator and the validator of verification records, say in the report that it did and what they leave out, and report each of the other six as not checked. It SHALL report each rule as the validator reports it, and SHALL change no file. No other skill SHALL be the place a user is sent to validate a file; a skill that needs a validator before it writes SHALL run that validator itself as a gate.
 
 #### Scenario: The verification records are validated
 
 - **WHEN** `propositions:prop-validate` runs in a ledger directory that holds `verification.jsonl`
-- **THEN** `validate-verification.py` is run on it and its result is in the report
+- **THEN** `propositions validate verification` is run on it and its result is in the report
 
 #### Scenario: A missing file is reported as not present
 
@@ -185,18 +185,55 @@ tests:
 
 | Files in the ledger directory | Validators run |
 | ----------------------------- | -------------- |
-| `main.jsonl`, `_meta.json` | ledger validator, `cite-order` |
-| the above and `structure.json`, `discourse.jsonl` | the above and the structure validator |
+| `main.jsonl`, `_meta.json` | ledger validator, `cite-order`, `overlap`, `placeholders`, `single-sentence-paragraphs` |
+| the above and `structure.json`, `discourse.jsonl` | the above, the structure validator and `placement` |
 | the above and `verification.jsonl` | the above and the verification validator |
+
+#### Scenario: The tool is not installed
+
+- **WHEN** `propositions:prop-validate` runs where the launcher prints `propositions: NOT RUN` and exits with 3
+- **THEN** the ledger, the sidecars and the verification records are checked by the Python versions, the report says so, and it names the other six checks as not checked, with the reason
 
 
 <!-- @trace
-source: idd-165-prop-skills-by-action
-updated: 2026-12-02
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
 code:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
   - plugins/propositions/skills/prop-validate/SKILL.md
-tests:
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
   - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
 -->
 
 ---

@@ -146,7 +146,7 @@ The `.claude-plugin/marketplace.json` SHALL declare the marketplace name `manusc
 ---
 ### Requirement: Supported ledger schema range is declared, not vendored
 
-The core plugin SHALL declare the supported propositions-ledger schema range (currently up to 1.9) in its plugin description and in a "Schema compatibility" section of its README. The repository SHALL NOT hold a copy of any manuscript's SCHEMA.md. The canonical contract is `docs/SCHEMA.md`; `plugins/propositions/docs/SCHEMA.md` SHALL be a copy of it with the same bytes, which `propositions:prop-onboard` copies into a new ledger, because an installed plugin holds nothing from outside its directory. A ledger that exists goes by its own copy.
+The core plugin SHALL declare the supported propositions-ledger schema range (currently up to 1.10) in its plugin description and in a "Schema compatibility" section of its README. The repository SHALL NOT hold a copy of any manuscript's SCHEMA.md. The canonical contract is `docs/SCHEMA.md`; `plugins/propositions/docs/SCHEMA.md` SHALL be a copy of it with the same bytes, which `propositions:prop-onboard` copies into a new ledger, because an installed plugin holds nothing from outside its directory. A ledger that exists goes by its own copy.
 
 #### Scenario: User checks schema compatibility
 
@@ -162,13 +162,44 @@ The core plugin SHALL declare the supported propositions-ledger schema range (cu
 
 
 <!-- @trace
-source: idd-176-schema-range
-updated: 2026-12-03
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
 code:
-  - plugins/propositions/.claude-plugin/plugin.json
-  - plugins/propositions/README.md
-tests:
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
   - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
 -->
 
 ---

@@ -338,11 +338,12 @@ own. The converter to verification records reads the text in the same way before
 Put a note on one line at the top of the checklist, so that its records can say what was read: the
 walk (`derivation` for Mode A, `empirical` for Mode B, `ledger` for the second walk of an empirical
 section), today's date, the model that reads, and the SHA-256 (`shasum -a 256`) of the ledger and of each file of the
-manuscript as they are now, each path written from the checklist's directory.
-"proofread" of `docs/VERIFICATION.md` has the form:
+manuscript as they are now. Each path is written from the directory of the ledger, where the validator
+looks for it. The section "proofread" of `docs/VERIFICATION.md` says what each key does; a file that the note names
+is not given again with `--input`:
 
 ```markdown
-<!-- proofread-record: {"reading": "derivation", "read_at": "<date>", "reader": {"model": "<model>"}, "ledger_sha256": "<digest>", "inputs": [{"kind": "manuscript", "ref": "../manuscript/main.tex", "sha256": "<digest>"}]} -->
+<!-- proofread-record: {"reading": "derivation", "read_at": "<date>", "reader": {"model": "<model>"}, "ledger_sha256": "<digest>", "inputs": [{"kind": "manuscript", "ref": "../main.tex", "sha256": "<digest>"}]} -->
 ```
 
 Add a git-blame hyperlink per line for the audit trail.

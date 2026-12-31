@@ -70,7 +70,7 @@ tests:
 ---
 ### Requirement: Onboarding scaffolds a ledger for a manuscript without one
 
-The plugin SHALL provide an onboarding skill, `propositions:prop-onboard`, that, given a manuscript repository containing a target `.tex` main file but no propositions ledger, creates the ledger directory with: a `README.md`, a pinned copy of the canonical `SCHEMA.md`, a pinned copy of `EXTRACTION-PROMPT.md`, a populated `_meta.json`, an empty `main.jsonl`, and a `_smoke_tests/` skeleton. The pinned copies SHALL be taken from the plugin's canonical sources at scaffold time, not from a separately maintained template copy. The onboarding skill SHALL ask the user which ledger profile the manuscript uses, offering exactly `default` and `empirical`, and the populated `_meta.json` SHALL record `schema_version` `1.9` together with the selected `profile`.
+The plugin SHALL provide an onboarding skill, `propositions:prop-onboard`, that, given a manuscript repository containing a target `.tex` main file but no propositions ledger, creates the ledger directory with: a `README.md`, a pinned copy of the canonical `SCHEMA.md`, a pinned copy of `EXTRACTION-PROMPT.md`, a populated `_meta.json`, an empty `main.jsonl`, and a `_smoke_tests/` skeleton. The pinned copies SHALL be taken from the plugin's canonical sources at scaffold time, not from a separately maintained template copy. The onboarding skill SHALL ask the user which ledger profile the manuscript uses, offering exactly `default` and `empirical`, and the populated `_meta.json` SHALL record `schema_version` `1.10` together with the selected `profile`.
 
 The directory the skill proposes SHALL be `propositions` beside the main file, or, when the main file is in a directory that holds one version of the manuscript and is replaced by the next, beside the outermost such directory below the root of the outermost repository; a version directory that is a submodule counts. A date in the name of the paper's own directory makes it no version directory. When that place already holds the ledger or the outline of another manuscript, the skill SHALL say so and SHALL NOT propose it; one that names a file of this paper in another version directory, or a file that is not there any more, may be this manuscript's own, and the skill SHALL ask. The outline skills propose by the same rule, written in the same words (specification `article-outline`).
 
@@ -105,7 +105,7 @@ Before it proposes, the skill SHALL look for the files of an outline in the repo
 #### Scenario: profile recorded at scaffold time
 
 - **WHEN** the user selects `empirical` when the onboarding skill asks for the ledger profile and confirms the dry-run listing
-- **THEN** the created `_meta.json` contains `"schema_version": "1.9"` and `"profile": "empirical"`
+- **THEN** the created `_meta.json` contains `"schema_version": "1.10"` and `"profile": "empirical"`
 
 #### Scenario: refuse to overwrite an existing ledger
 
@@ -127,27 +127,43 @@ Before it proposes, the skill SHALL look for the files of an outline in the repo
 - **WHEN** the onboarding skill has scaffolded a ledger and no proposition has been extracted
 - **THEN** `validate-propositions.py` exits 0 on the empty `main.jsonl`, and `check-extraction-coverage.py` reports the manuscript's body as uncovered
 
----
-
 <!-- @trace
-source: idd-83-fix1
-updated: 2026-12-24
-code:
-  - CHANGELOG.md
-  - plugins/propositions/docs/OUTLINE.md
-  - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/skills/prop-onboard/SKILL.md
-  - tests/PropositionsKitTests/LedgerSkillsTests.swift
--->
-
-<!-- @trace
-source: idd-165-prop-skills-by-action
-updated: 2026-12-02
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
 code:
   - docs/SCHEMA.md
-  - plugins/propositions/docs/EXTRACTION-PROMPT.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
   - plugins/propositions/skills/prop-onboard/SKILL.md
-  - plugins/propositions/templates/ledger/README.md
-tests:
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
   - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
 -->

@@ -539,7 +539,7 @@ This capability fixes seven points that those rules have to keep:
 4. Under `on_warning: info`, the warning that the entry was reviewed for is no reason against `passed` and no reason for `failed`.
 5. Under `on_warning: judge`, a warning that nobody has judged keeps the unit from `passed`.
 6. A `supported` record counts only for the checks that its reading performed.
-7. With the released tools no outcome is `passed`, because nothing shows that a check examined a unit: no released mechanical check reports which units it examined (issue 68; the report is that of the specification `check-report`, and comes with a later binary), and the verification records that the released tools write do not show which reading produced them or which version they read (issue 62 gives the format the fields for both).
+7. A mechanical check shows that it examined a unit only by the report of the specification `check-report` (issue 68), and a record shows it only by the fields that say which reading produced it and which version was read (issue 62). A run of a Python script, and a record without these fields, let no outcome be `passed`.
 
 Three outcomes follow from the data file and from the manuscript's ledger and sidecars alone. The first of these rules that fits decides:
 
@@ -580,22 +580,54 @@ The table below holds what follows from the data file and the document alone. An
 
 #### Scenario: Nothing passes without a report
 
-- **WHEN** an entry whose `check` is not `gap` applies to a unit, and no check wrote a report, as no released one does
-- **THEN** its outcome for that unit is never `passed`, and the document says what has to be released before it can be
+- **WHEN** an entry whose `check` is not `gap` applies to a unit, and no check wrote a report
+- **THEN** its outcome for that unit is never `passed`, and the document says which runs are needed
 
 #### Scenario: A gap is unverified wherever it applies
 
 - **WHEN** an entry has `check: gap` and a unit satisfies its `applies`
 - **THEN** the outcome is `unverified`
 
+
 <!-- @trace
-source: idd-47-fix6
-updated: 2026-12-24
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
 code:
-  - plugins/propositions/catalog/obligations.yaml
+  - docs/SCHEMA.md
+  - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-tests:
-  - tests/test_plugin_payload_tracked.py
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
+  - plugins/propositions/docs/STRUCTURE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
 -->
 
 ---
@@ -605,7 +637,7 @@ tests:
 
 Where it defines the word, the document SHALL state what the word does not promise: that the article is interesting, or that its argument persuades. It SHALL say that this explains the definition and is no condition outside the table. It SHALL state that the table does not record how much the argument rests on a proposition and that no entry changes with it, with the reason: passing every entry would then mean something else in every article, and an order of work can be computed from data that exists.
 
-The document SHALL state that no article is sound yet and SHALL list the four reasons with the issue that owns each: entries whose `check` is `gap`, each owned by the issue in its `owner`; released checks that do not report which units they examined (issue 68, which takes in issue 63): the commands that do, by the specification `check-report`, are not released; verification records that do not say what they cover: the format has the fields, and one for the judgment of a warning under `on_warning: judge` (issue 62), and no released tool writes them; and `cross_model` records, which no tool produces yet (issue 21). It SHALL state that the command that computes an outcome from what the checks report (issue 71) is not released either, and name the three rules that cannot settle their entry for some articles: R9 on a manuscript without a labelled theorem-like environment, the check on the profile of a ledger without `_meta.json`, and R7, R11 and R12 under a schema version below 1.2; and the reading of contradictions, which cannot settle its entry for a proposition that is in no comparison group.
+The document SHALL state that no article is sound yet and SHALL list the two reasons with the issue that owns each: entries whose `check` is `gap`, each owned by the issue in its `owner`; and `cross_model` records, which no tool produces yet (issue 21). It SHALL say that a check states which units it examined only with `--report` (issue 68, which takes in issue 63), which the Python scripts do not have, and that a verification record says what it covers only when it has the fields of issue 62. It SHALL name the three checks that cannot settle their entry for some articles: the check on the profile of a ledger without `_meta.json`; R7, R11 and R12 under a schema version below 1.2; and the two rules of the code pass where there is no analysis code or no document that names a code symbol; and the reading of contradictions, which cannot settle its entry for a proposition that is in no comparison group.
 
 It SHALL also state how the audit's code pass runs on a manuscript that has no analysis code: on an empty directory, as the capability `manuscript-audit` requires. It SHALL state that the pass reads only `.py` files, so that for a manuscript with analysis code in other files the entries that the pass verifies are unverified. The commands of the `propositions` command-line tool are released for macOS only; where the pinned binary is not there, the checks that need it do not run, and the entries they verify are unverified.
 
@@ -643,101 +675,46 @@ The command `propositions obligations` computes soundness by this definition. Th
 - **WHEN** two propositions that are not retired share an id and an entry is `unverified` for each of them
 - **THEN** a report names each of the two by its line in the ledger
 
+
 <!-- @trace
-source: retire-python-ports
-updated: 2026-11-21
+source: idd-302-cli-0-9-0
+updated: 2026-12-31
 code:
-  - plugins/propositions/scripts/audit-citations.py
-  - plugins/propositions/skills/prop-construct/references/vocabulary.md
-  - plugins/propositions/.claude-plugin/plugin.json
-  - tests/fixtures/retired-python/reorder-ledger/text-outside-ascii-dry-run.json
-  - tests/fixtures/retired-python/derive-paragraphs/a-location-past-the-end.json
-  - tests/fixtures/retired-python/derive-paragraphs/no-proposition.json
-  - tests/fixtures/retired-python/derive-paragraphs/ids-that-need-escaping.json
-  - tests/fixtures/retired-python/reorder-ledger/another-file-write.json
-  - tests/fixtures/retired-python/reorder-ledger/lines-that-follow-their-predecessor-write.json
-  - tests/fixtures/retired-python/reorder-ledger/indented-lines-write.json
-  - plugins/propositions/scripts/derive-paragraphs.py
-  - tests/fixtures/retired-python/derive-paragraphs/a-row-with-white-space-outside-json-s-before-the-object.json
-  - tests/fixtures/retired-python/derive-paragraphs/a-structure-sidecar-that-starts-with-a-byte-order-mark.json
-  - tests/PropositionsKitTests/RetiredPython.swift
-  - tests/fixtures/retired-python/derive-paragraphs/no-location.json
   - docs/SCHEMA.md
-  - tests/fixtures/retired-python/derive-paragraphs/a-section-start-splits-a-paragraph.json
-  - tests/fixtures/retired-python/derive-paragraphs/a-location-from-the-root-of-the-file-system.json
-  - tests/fixtures/retired-python/derive-paragraphs/retired-propositions-and-empty-lines-are-passed-over.json
-  - tests/fixtures/retired-python/reorder-ledger/a-line-that-is-not-json-write.json
-  - tests/fixtures/structure/README.md
-  - tests/fixtures/retired-python/reorder-ledger/only-comments-dry-run.json
-  - plugins/propositions/skills/prop-construct-batch/SKILL.md
-  - tests/fixtures/retired-python/derive-paragraphs/an-input-of-the-main-file-that-leads-nowhere.json
-  - tests/fixtures/retired-python/derive-paragraphs/a-structure-that-is-not-json.json
-  - tests/fixtures/retired-python/reorder-ledger/a-line-that-is-not-json-dry-run.json
-  - plugins/propositions/skills/prop-manuscript-audit/SKILL.md
-  - tests/fixtures/retired-python/reorder-ledger/no-location-write.json
-  - tests/fixtures/retired-python/derive-paragraphs/a-location-that-cannot-be-parsed.json
-  - tests/fixtures/retired-python/reorder-ledger/a-key-written-twice-dry-run.json
-  - plugins/propositions/scripts/reorder-ledger.py
-  - .claude-plugin/marketplace.json
-  - tests/fixtures/retired-python/derive-paragraphs/the-main-file-written-with-a-dot-before-it.json
-  - plugins/propositions/rules/manuscript-consistency-audit.md
-  - tests/fixtures/retired-python/reorder-ledger/indented-lines-dry-run.json
-  - tests/fixtures/retired-python/reorder-ledger/a-comment-whose-slashes-carry-a-combining-mark-write.json
-  - tests/fixtures/retired-python/reorder-ledger/lines-that-follow-their-predecessor-dry-run.json
-  - tests/PropositionsKitTests/LedgerOrderTests.swift
-  - plugins/propositions/docs/PLAYBOOK.md
-  - tests/fixtures/retired-python/reorder-ledger/a-range-and-no-final-newline-write.json
-  - tests/fixtures/retired-python/derive-paragraphs/a-location-in-another-file.json
-  - tests/PropositionsKitTests/ParagraphsTests.swift
-  - plugins/propositions/scripts/run-audit.sh
-  - tests/fixtures/retired-python/derive-paragraphs/a-section-start-in-another-spelling-of-the-same-letters.json
-  - tests/conftest.py
-  - tests/fixtures/retired-python/reorder-ledger/two-lines-out-of-order-dry-run.json
-  - tests/fixtures/retired-python/reorder-ledger/ties-and-moves-write.json
+  - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - tests/fixtures/retired-python/derive-paragraphs/a-location-on-a-blank-line.json
-  - tests/fixtures/retired-python/reorder-ledger/white-space-that-python-strips-and-does-not-split-at-dry-run.json
-  - tests/fixtures/retired-python/reorder-ledger/two-lines-out-of-order-write.json
-  - plugins/propositions/skills/prop-construct/SKILL.md
-  - plugins/propositions/scripts/migrate-structure-v2.py
-  - plugins/propositions/scripts/audit-symbols.py
-  - tests/fixtures/retired-python/reorder-ledger/a-key-written-twice-write.json
-  - tests/fixtures/retired-python/reorder-ledger/a-range-and-no-final-newline-dry-run.json
-  - tests/fixtures/retired-python/reorder-ledger/an-empty-ledger-dry-run.json
-  - plugins/propositions/README.md
-  - tests/fixtures/retired-python/reorder-ledger/a-comment-whose-slashes-carry-a-combining-mark-dry-run.json
-  - tests/fixtures/retired-python/reorder-ledger/a-location-that-cannot-be-parsed-write.json
-  - tests/fixtures/retired-python/reorder-ledger/another-file-dry-run.json
-  - tests/fixtures/retired-python/reorder-ledger/in-order--two-on-one-line-write.json
-  - tests/fixtures/retired-python/reorder-ledger/an-empty-ledger-write.json
-  - tests/fixtures/retired-python/reorder-ledger/white-space-that-python-strips-and-does-not-split-at-write.json
-  - tests/fixtures/retired-python/derive-paragraphs/the-ledger-s-order-is-kept--not-the-reading-order.json
-  - tests/fixtures/retired-python/derive-paragraphs/sections-that-is-an-object.json
-  - tests/fixtures/retired-python/derive-paragraphs/a-structure-without-sections.json
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/READINGS.md
+  - plugins/propositions/docs/SCHEMA.md
   - plugins/propositions/docs/STRUCTURE.md
-  - tests/fixtures/retired-python/derive-paragraphs/carriage-returns-in-the-manuscript.json
-  - tests/fixtures/retired-python/reorder-ledger/a-location-that-cannot-be-parsed-dry-run.json
-  - README.md
-  - tests/fixtures/retired-python/derive-paragraphs/a-ledger-that-starts-with-a-byte-order-mark.json
-  - tests/fixtures/retired-python/reorder-ledger/no-location-dry-run.json
-  - tests/fixtures/retired-python/reorder-ledger/only-comments-write.json
-  - tests/fixtures/retired-python/reorder-ledger/text-outside-ascii-write.json
-  - tests/fixtures/retired-python/reorder-ledger/in-order--two-on-one-line-dry-run.json
-  - CLAUDE.md
+  - plugins/propositions/docs/VERIFICATION.md
+  - plugins/propositions/docs/skill-setup/article-state.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
   - plugins/propositions/hooks/cli.lock
-  - tests/fixtures/retired-python/derive-paragraphs/a-line-that-is-not-json.json
-  - tests/fixtures/retired-python/reorder-ledger/ties-and-moves-dry-run.json
-  - tests/fixtures/retired-python/derive-paragraphs/blank-lines-separate-paragraphs.json
-  - tests/fixtures/retired-python/derive-paragraphs/a-row-that-is-white-space-outside-json-s-only.json
-  - tests/fixtures/retired-python/derive-paragraphs/paragraphs-without-a-proposition-are-skipped.json
-tests:
-  - tests/test_plugin_payload_tracked.py
-  - tests/test_structure_tools.py
-  - tests/test_run_audit.sh
-  - tests/test_audit_citations.py
-  - tests/test_audit_symbols.py
-  - tests/test_root_shims.py
-  - tests/test_derive_paragraphs.py
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/hooks.json
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/propositions/skills/prop-all/SKILL.md
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - plugins/propositions/skills/prop-onboard/SKILL.md
+  - plugins/propositions/skills/prop-proofread/SKILL.md
+  - plugins/propositions/skills/prop-reorganize/SKILL.md
+  - plugins/propositions/skills/prop-status/SKILL.md
+  - plugins/propositions/skills/prop-sync/SKILL.md
+  - plugins/propositions/skills/prop-validate/SKILL.md
+  - plugins/propositions/templates/ledger/_meta.template.json
+  - tests/PropositionsKitTests/CheckingSkillsTests.swift
+  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
+  - tests/PropositionsKitTests/CompositionSkillsTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/PropositionWalkTests.swift
+  - tests/PropositionsKitTests/SchemaRangeTests.swift
+  - tests/PropositionsKitTests/SkillShellTests.swift
 -->
 
 ---
