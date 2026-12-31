@@ -481,7 +481,8 @@ A profile names the vocabulary a ledger uses for `claim_type` and `evidence_clas
 ## Validator rules (machinable)
 
 The numbers of this list are the list's own, not the validator's R numbers: item 6 is R9, and
-items 7 to 10 are R10 to R13. Item 5 is not implemented (#55).
+items 7 to 10 are R10 to R13. Item 5 has no R number and is a command
+of its own (#55).
 
 1. **iso-check**: tokenize `main.tex` into sentences (LaTeX-aware), and verify:
    - Every sentence has exactly 1 `prop` whose `text` matches verbatim

@@ -72,10 +72,8 @@ struct SymbolOrderTests {
         #expect(Self.list(rule, "nothing_to_compare") == ["p1", "p5"] && Self.list(rule, "skipped") == ["p3", "p6", "p7", "p8", "p9"])
         // Without the structure file the abstract is a section like the others; one that cannot be used is said.
         #expect(try run(Array(rows.prefix(2))).result.stdout == ["symbol-order: 0 warning(s); 2 proposition(s) checked, 0 not checked"])
-        #expect(try run(Array(rows.prefix(2)), structure: "{}").result.stdout == [
-            "NOTE the abstract is judged like any other section: the structure file does not have the structure version 2.0",
-            "symbol-order: 0 warning(s); 2 proposition(s) checked, 0 not checked",
-        ])
+        let bare = try run(Array(rows.prefix(2)))
+        #expect(bare.rule["scope"]?.array?.first?.string?.hasPrefix("the abstract is not known") == true && !rule.has("scope"))
     }
 
     // spec-example: symbol-order / runs that stop
@@ -87,9 +85,29 @@ struct SymbolOrderTests {
             let (result, rule) = try run(rows)
             #expect(result == CommandResult(stderr: [message], exitCode: 2) && rule.has("not_run"))
         }
-        #expect(try run([Self.row("p1")], ["--structure", "gone.json"]).result.stdout.first
-            == "NOTE the abstract is judged like any other section: the structure file cannot be read")
+        // A structure file that is there and cannot be used: what the abstract uses would pass for introduced.
+        let broken = try run([Self.row("p1")], structure: "{}"), gone = try run([Self.row("p1")], ["--structure", "gone.json"])
+        #expect(broken.result == CommandResult(stderr: ["error: the structure file does not have the structure version 2.0"], exitCode: 2) && broken.rule.has("not_run"))
+        #expect(gone.result == CommandResult(stderr: ["error: cannot read the structure file gone.json"], exitCode: 2) && gone.rule.has("not_run"))
+        let manuscript = try Manuscript(["manuscript/propositions/main.jsonl": Self.row("p1") + "\n"])
+        try FileManager.default.createSymbolicLink(at: manuscript.root.appendingPathComponent("manuscript/propositions/structure.json"),
+                                                   withDestinationURL: manuscript.root.appendingPathComponent("nowhere"))
+        #expect(PropositionsCLI.run(["symbol-order"], workingDirectory: manuscript.root).exitCode == 2)
     }
+
+    /// Found by the review of #55: the other list of a proposition that is not checked introduces its symbols.
+    @Test func `The list that can be read introduces its symbols although the other cannot`() throws {
+        let rows = [Self.row("p1", uses: "1", introduces: #"["g"]"#), Self.row("p2", uses: #"["h"]"#, introduces: "{}"), Self.row("p3", uses: #"["g", "h"]"#)]
+        #expect(try run(rows).result.stdout == [
+            "NOT CHECKED order:symbols: p1 (L1): its mathematical_objects or introduces is not a list of names",
+            "NOT CHECKED order:symbols: p2 (L2): its mathematical_objects or introduces is not a list of names",
+            "symbol-order: 0 warning(s); 1 proposition(s) checked, 2 not checked",
+        ])
+    }
+
+    @Test(arguments: [("$x$", true), (#"\(x\)"#, true), (#"\ensuremath{x}"#, true), (#"\begin{flalign}x\end{flalign}"#, true), (#"\begin{align*}x\end{align*}"#, true),
+                      (#"costs \$5 or \$6"#, false), (#"\begin{itemize}"#, false), ("x", false)])
+    func `Mathematics is found as LaTeX writes it`(text: String, holds: Bool) { #expect(SymbolOrder.holdsMathematics(text) == holds) }
 
     @Test func `Symbols are compared as they are written`() throws {
         // Two spellings of one letter are two symbols, and a control character is not printed as it is.

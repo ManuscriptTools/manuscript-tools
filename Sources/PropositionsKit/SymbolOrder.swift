@@ -11,14 +11,11 @@ enum SymbolOrder {
     struct Report {
         var warnings: [String] = []
         var unchecked: [String] = []
-        /// Why the abstract is not known, when a structure file is there and cannot be used.
-        var note: String?
         var checked = 0
         var rule = CheckReport.Rule("order:symbols", unit: .proposition)
 
         var lines: [String] {
-            warnings + unchecked + (note.map { ["NOTE the abstract is judged like any other section: \($0)"] } ?? [])
-                + ["symbol-order: \(warnings.count) warning(s); \(checked) proposition(s) checked, \(unchecked.count) not checked"]
+            warnings + unchecked + ["symbol-order: \(warnings.count) warning(s); \(checked) proposition(s) checked, \(unchecked.count) not checked"]
         }
     }
 
@@ -30,12 +27,14 @@ enum SymbolOrder {
         return texts.count == items.count ? texts : nil
     }
 
+    /// The names of the environments of mathematics, or how they begin.
+    private static let environments = OutlineLength.mathEnvironments.union(["xalignat", "xxalignat", "dmath", "dgroup", "darray", "IEEEeqnarray", "empheq"])
+
     /// Whether the text holds mathematics as LaTeX writes it, so that a proposition that lists no objects may
     /// use some all the same.
     static func holdsMathematics(_ text: String) -> Bool {
         let source = text.replacingOccurrences(of: "\\$", with: "")
-        return source.contains("$") || source.contains("\\(") || source.contains("\\[")
-            || ["equation", "align", "gather", "multline", "math", "displaymath", "eqnarray"].contains { source.contains("\\begin{\($0)") }
+        return ["$", "\\(", "\\[", "\\ensuremath"].contains(where: source.contains) || environments.contains { source.contains("\\begin{\($0)") }
     }
 
     static func check(propositions: [SectionPlacement.Proposition], abstract: Set<JSONKey>) -> Report {
@@ -58,12 +57,14 @@ enum SymbolOrder {
             }
             // It says again what the article says, before the article has introduced anything (issue 235).
             guard !abstract.contains(JSONKey(proposition.id)) else { report.rule.nothingToCompare.append(unit); continue }
-            guard let uses = strings(proposition.value["mathematical_objects"]), let introduces = strings(proposition.value["introduces"]) else {
+            let listed = strings(proposition.value["mathematical_objects"]), introduced = strings(proposition.value["introduces"])
+            // Of two lists the one that can be read introduces its symbols all the same.
+            defer { known.formUnion(((listed ?? []) + (introduced ?? [])).map { JSONKey($0) }) }
+            guard let uses = listed, let introduces = introduced else {
                 skip("its mathematical_objects or introduces is not a list of names")
                 continue
             }
             let own = Set(introduces.map { JSONKey($0) })
-            defer { known.formUnion(own); known.formUnion(uses.map { JSONKey($0) }) }
             guard !uses.isEmpty else {
                 if !proposition.value.has("mathematical_objects"), holdsMathematics(proposition.value["text"]?.string ?? "") {
                     skip("its text holds mathematics and it has no mathematical_objects")
@@ -100,17 +101,15 @@ enum SymbolOrder {
         guard let text = files.text(ledger) else { return stop("cannot read the ledger \(CiteOrder.visible(jsonl))") }
         do {
             let propositions = try SectionPlacement.propositions(ledger: text)
-            var abstract: Set<String> = [], note: String?
-            if structure != nil || FileManager.default.fileExists(atPath: sections.path) {
-                do {
-                    guard let list = files.text(sections) else { throw SectionPlacement.Failure(message: "the structure file cannot be read") }
-                    abstract = try SectionPlacement.abstract(structure: list, ledger: text)
-                } catch {
-                    note = (error as? SectionPlacement.Failure)?.message ?? "\(error)"
-                }
+            // Without the abstract a symbol that only the abstract uses would count as introduced: a file that is
+            // there and cannot be used stops the run. A link to nothing is there.
+            var abstract: Set<String>?, info = stat()
+            if structure != nil || lstat(sections.path, &info) == 0 {
+                guard let list = files.text(sections) else { return stop("cannot read the structure file \(CiteOrder.visible(structure ?? "structure.json"))") }
+                abstract = try SectionPlacement.abstract(structure: list, ledger: text)
             }
-            var report = check(propositions: propositions, abstract: Set(abstract.map { JSONKey($0) }))
-            report.note = note
+            var report = check(propositions: propositions, abstract: Set((abstract ?? []).map { JSONKey($0) }))
+            if abstract == nil { report.rule.scope.append("the abstract is not known: there is no structure file, so what it uses counts as introduced") }
             let named = [(jsonl, ledger), (structure ?? FilesRead.beside(jsonl, "structure.json"), sections)]
             return CommandResult(stdout: report.lines, exitCode: report.unchecked.isEmpty ? 0 : 1)
                 .reporting(CheckReport(command: "symbol-order", inputs: files.inputs(named.filter { files.asked.contains($0.1) }), rules: [report.rule]),
@@ -132,11 +131,11 @@ struct SymbolOrderOptions: ParsableCommand {
             later proposition that introduces it when there is one. The order is that of the ledger's lines; \
             ledger-order says whether it is the reading order. A proposition that is retired is left out, and so \
             is one of the abstract, the section that the structure file gives that role: what it uses introduces \
-            nothing. A proposition whose text holds mathematics and that has no mathematical_objects is not \
+            nothing. Without that file the abstract is judged like any other section. A proposition whose text holds mathematics and that has no mathematical_objects is not \
             checked.
             Warnings do not fail the command: the author judges whether the sentence says what the symbol is.
-            Exit codes: 0 every proposition was read, with or without warnings; 1 one was not checked; 2 a file \
-            cannot be read, an id is missing or stands twice, or an argument is wrong.
+            Exit codes: 0 every proposition was read, with or without warnings; 1 one was not checked; 2 the ledger \
+            or a structure file that is there cannot be read or used, or an argument is wrong.
             """)
 
     @Option(help: "The ledger.")

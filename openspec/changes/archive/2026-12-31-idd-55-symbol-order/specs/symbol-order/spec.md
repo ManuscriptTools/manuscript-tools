@@ -9,7 +9,7 @@ A symbol is an entry of `mathematical_objects`. Symbols SHALL be compared as the
 - `WARN order:symbols: <id> (<location>) uses <symbol>, which <id> (<location>) introduces later`, when a later live proposition holds it in `introduces`, the first such;
 - `WARN order:symbols: <id> (<location>) is the first to use <symbol>, and no proposition introduces it`, otherwise.
 
-Since a use introduces a symbol for what comes after, each symbol is reported at most once. The order is that of the ledger's lines, which `ledger-order` checks against the manuscript. The abstract is the section to which the structure file gives the role `abstract`, as `cite-order` reads it. When that file is there and cannot be used, or was named and cannot be read, the command SHALL print a line that begins `NOTE` with the reason and judge the abstract like any other section.
+Since a use introduces a symbol for what comes after, each symbol is reported at most once. The order is that of the ledger's lines, which `ledger-order` checks against the manuscript. The abstract is the section to which the structure file gives the role `abstract`, as `cite-order` reads it. Without that file the abstract is judged like any other section, and the rule's `scope` in the report says so. When the file is there and cannot be read or used, or was named and is not there, the command SHALL stop, because a symbol that only the abstract uses would count as introduced.
 
 The last line SHALL be `symbol-order: <n> warning(s); <c> proposition(s) checked, <u> not checked`.
 
@@ -29,7 +29,7 @@ The last line SHALL be `symbol-order: <n> warning(s); <c> proposition(s) checked
 
 ### Requirement: What was not checked is said
 
-The command SHALL print `NOT CHECKED order:symbols: <id> (<location>): <reason>` for each proposition whose `mathematical_objects` or `introduces` is there and is not a list of non-empty strings, whose `retired` block is not well formed, or that has no key `mathematical_objects` while its `text` holds LaTeX mathematics. Exit codes: 0 every proposition was read, with or without warnings; 1 at least one was not checked; 2 the ledger cannot be read, a line of it is no JSON object, an id is missing or stands on two live lines, or an argument is wrong.
+The command SHALL print `NOT CHECKED order:symbols: <id> (<location>): <reason>` for each proposition outside the abstract whose `mathematical_objects` or `introduces` is there and is not a list of non-empty strings, whose `retired` block is not well formed, or that has no key `mathematical_objects` while its `text` holds LaTeX mathematics. When one of its two lists can be read, the symbols of that list count as introduced for what comes after. Exit codes: 0 every proposition was read, with or without warnings; 1 at least one was not checked; 2 the ledger cannot be read, a line of it is no JSON object, an id is missing or stands on two live lines, the structure file is there and cannot be read or used, or an argument is wrong.
 
 With `--report` the command SHALL write the report of the capability `check-report` with the rule `order:symbols`, by proposition. A proposition of the abstract, and one that lists no symbol and whose text holds no mathematics or whose list is empty, has nothing to compare. A retired one and one that was not checked are skipped with the reason. A finding has the severity `warning`.
 
@@ -46,11 +46,11 @@ With `--report` the command SHALL write the report of the capability `check-repo
 | a retired one that introduces `z` | skipped; the next use of `z` is a first use |
 | one with the text `It costs \$5.` and no list | nothing to compare |
 | one whose `mathematical_objects` is a string | not checked |
-| one whose `introduces` holds a number | not checked |
+| one whose `introduces` holds a number and whose `mathematical_objects` holds `w` | not checked; a later use of `w` is no first use |
 | one whose `retired` is `true` | not checked |
 
 ##### Example: runs that stop
 
 - **GIVEN** a ledger with one id on two live lines, a ledger with a line that is no JSON object, and `--structure` with a file that is not there
 - **WHEN** the command runs on each
-- **THEN** the first two end with 2 and a report in which the rule has `not_run`, and the third prints the `NOTE` line and judges every proposition
+- **THEN** each ends with 2, a reason on standard error and a report in which the rule has `not_run`
