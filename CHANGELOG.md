@@ -304,6 +304,10 @@ history and the issues they name.
 
 ### Fixed
 
+- The report of R9 of `propositions validate ledger` sorts the propositions of a manuscript that has no labelled
+  theorem-like environment too, instead of saying that the rule did not run (#305). `propositions obligations`
+  left every proposition of such an article unverified, so that no article without theorems could be sound. What
+  the validator prints is as before.
 - The pass lines of R9, R11 and R12 no longer say "all props" (#68). R11 and R12 pass over a proposition
   without the field, and R9 one whose environment it does not find, so the lines now say what was not found:
   for example `no claim_type outside the canonical set`. Both validators print the same words. What passes and

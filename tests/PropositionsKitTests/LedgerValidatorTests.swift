@@ -289,7 +289,13 @@ struct LedgerValidatorTests {
         let blocks = try rule("R9", of: "R9 every way past it")
         #expect(blocks.skipped.count == 11, "\(blocks.skipped)")
         #expect(blocks.nothingToCompare == [Case.id(9), Case.id(13)])
-        #expect(try rule("R9", of: "R9 no environment").notRun == "no theorem-like environment with a label in the files of the manuscript")
+        let without = try rule("R9", of: "R9 no environment")
+        #expect(without.notRun == nil && without.examined.isEmpty)
+        #expect(without.nothingToCompare == [Case.id(2)])
+        #expect(without.skipped.map(\.unit) == [Case.id(1), Case.id(3), Case.id(4)])
+        #expect(without.skipped.map(\.reason) == ["it has no containing_block", "no environment has the label of its containing_block 'thm:none'",
+                                                  "the environment with the label of its containing_block 'thm:open' has no \\end"])
+        #expect(try rule("R9", of: "R9 no environment and a block that is no string").skipped.map(\.reason) == ["its containing_block is not a string"])
 
         #expect(try rule("R4", of: "a ledger that holds").nothingToCompare == ["article"])
         let pattern = try rule("R4", of: "R4 pattern C")

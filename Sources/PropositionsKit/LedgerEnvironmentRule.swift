@@ -16,12 +16,6 @@ extension LedgerValidator {
         let byLabel = environments.map { TheoremEnvironments.byLabel($0.closed) }
         let count = byLabel.reduce(0) { $0 + $1.count }
         rule.scope = [filesScope, "the environments " + types.map { String(decoding: $0, as: UTF8.self) }.sorted().joined(separator: ", ")]
-        guard count > 0 else {
-            rule.notRun = "no theorem-like environment with a label in the files of the manuscript"
-            lines.append("[SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)")
-            return
-        }
-
         // The labels that would name an environment and do not: the one of an environment without an \end;
         // those of an environment whose first three lines have none; and those after the one that names it.
         // The label of another environment inside, an equation say, is among the last two. A label never
@@ -35,6 +29,26 @@ extension LedgerValidator {
                 let inside = lines[(environment.begin - 1)..<environment.end].flatMap(TheoremEnvironments.labels)
                 if environment.label == nil { far.formUnion(inside) } else { further.formUnion(inside) }
             }
+        }
+
+        // No environment to compare with. The proposition of a section is still one of which R9 asks nothing,
+        // so that an article without theorems is not left unexamined (issue 305).
+        guard count > 0 else {
+            lines.append("[SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)")
+            for row in rows {
+                guard let written = row["containing_block"], written.isTrue else {
+                    rule.skipped.append(.init(row.unit, "it has no containing_block"))
+                    continue
+                }
+                // Python does not read the field here, so that a value of another type stops neither version.
+                guard let block = written.string else {
+                    rule.skipped.append(.init(row.unit, "its containing_block is not a string"))
+                    continue
+                }
+                let (label, hasType) = TheoremEnvironments.label(ofBlock: block)
+                leave(row, block: block, label: label, isTheorem: hasType)
+            }
+            return
         }
 
         let filesByKey = Dictionary(uniqueKeysWithValues: input.files.indices.dropFirst().map { (JSONKey(input.files[$0].key!), $0) })

@@ -91,7 +91,7 @@ A unit is sorted as follows.
 | R12 | — | no `claim_type`, under a schema below 1.10 |
 | R13 | retired as `line_comment` or `removed`, and the text is gone | no words in the text; the text is in no file; the location cannot be read; the text cannot be anchored; another entry with the `id` is retired |
 
-R7, R11 and R12 do not run under a schema version below 1.2, R11 and R12 do not run when the profile is not valid, and R9 does not run when no theorem-like environment has a label. A retired proposition whose absence R1 confirmed has a finding of the severity `info`. On a circle of citations every proposition SHALL have a finding of R3, also those that the printed line does not name; one that nobody cites and whose `claim_type` need not be cited has a finding of the severity `info`. A proposition with the `id` of one whose absence R1 confirmed covers no section, in both validators. The scope of R1.5 SHALL name those propositions, and the ones whose location covers no line; that of R4 what each of its two patterns found, that both are written in the words of one manuscript, and the propositions that introduce `H` after the first, which pattern C does not read.
+R7, R11 and R12 do not run under a schema version below 1.2, and R11 and R12 do not run when the profile is not valid. When no theorem-like environment has a label, R9 has nothing in `examined` and sorts each proposition as it does otherwise by its `containing_block`: one that names a section has nothing to compare, and one that names a theorem-like environment is skipped, as is one whose `containing_block` is not a string. A retired proposition whose absence R1 confirmed has a finding of the severity `info`. On a circle of citations every proposition SHALL have a finding of R3, also those that the printed line does not name; one that nobody cites and whose `claim_type` need not be cited has a finding of the severity `info`. A proposition with the `id` of one whose absence R1 confirmed covers no section, in both validators. The scope of R1.5 SHALL name those propositions, and the ones whose location covers no line; that of R4 what each of its two patterns found, that both are written in the words of one manuscript, and the propositions that introduce `H` after the first, which pattern C does not read.
 
 In the report of a check that exits with 2 because it could not be done, every rule SHALL have `not_run` with the reason.
 
@@ -124,10 +124,20 @@ In the report of a check that exits with 2 because it could not be done, every r
 - **WHEN** the command runs with `--report link`
 - **THEN** it exits with 2 and the ledger is unchanged
 
+
+<!-- @trace
+source: idd-305-r9-no-environments
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/LedgerEnvironmentRule.swift
+  - tests/PropositionsKitTests/LedgerValidatorCases.swift
+  - tests/PropositionsKitTests/LedgerValidatorTests.swift
+-->
+
 ---
 ### Requirement: R9 names the propositions it did not examine
 
-When R9 runs, the Swift command SHALL print, below the line with its counts, the number of propositions it did not examine and one line for each, with its `id`, or as `line <n>` or `entry <n>` where another proposition has the same `id`, and the reason, in the manner of the list of R13; when there is none, it prints no such line. These are the reasons: no `containing_block`; no `location`; a `location` that cannot be read; a `location` that names a file outside the input tree, or names a file under a schema version below 1.6; a `containing_block` whose label is that of an environment that has no `\end`; one whose label stands more than two lines after the `\begin` of an environment with no label on its first three lines; and one that names a theorem-like environment whose label no environment has, or whose label stands in an environment after the label that names it. A label in a proof names no environment. A `containing_block` names a theorem-like environment when it has a type in front (`theorem:thm:x`), or when its label begins with `thm:`, `lem:`, `prop:`, `cor:`, `def:`, `rem:`, `conj:` or the name of an environment that the manuscript declares with `\newtheorem`. A proposition with any other `containing_block` is not in the list: R9 asks nothing of it.
+When a theorem-like environment has a label, the Swift command SHALL print, below the line with its counts, the number of propositions it did not examine and one line for each, with its `id`, or as `line <n>` or `entry <n>` where another proposition has the same `id`, and the reason, in the manner of the list of R13; when there is none, it prints no such line. These are the reasons: no `containing_block`; no `location`; a `location` that cannot be read; a `location` that names a file outside the input tree, or names a file under a schema version below 1.6; a `containing_block` whose label is that of an environment that has no `\end`; one whose label stands more than two lines after the `\begin` of an environment with no label on its first three lines; and one that names a theorem-like environment whose label no environment has, or whose label stands in an environment after the label that names it. A label in a proof names no environment. A `containing_block` names a theorem-like environment when it has a type in front (`theorem:thm:x`), or when its label begins with `thm:`, `lem:`, `prop:`, `cor:`, `def:`, `rem:`, `conj:` or the name of an environment that the manuscript declares with `\newtheorem`. A proposition with any other `containing_block` is not in the list: R9 asks nothing of it.
 
 #### Scenario: A block that no environment has
 
@@ -145,6 +155,27 @@ When R9 runs, the Swift command SHALL print, below the line with its counts, the
 - **GIVEN** a theorem with `\label{thm:a}` on its first line, `\label{eq:b}` in an equation on its second line and `\label{thm:c}` on its fourth, a proof with `\label{pf:a}`, and a proposition with each of the last three labels as its `containing_block`
 - **WHEN** the command runs
 - **THEN** the list has the one with `thm:c`, with the reason that its environment has another label before it, and not the two others
+
+#### Scenario: A manuscript without theorems
+
+- **WHEN** no theorem-like environment of the manuscript has a label
+- **THEN** both validators print `[SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)` and no list, and the report of R9 has no `not_run`
+
+##### Example: the propositions of an article without theorems
+
+- **GIVEN** a manuscript whose only environment is a theorem labelled `thm:open` without `\end`, and propositions with no `containing_block`, with `sec:one/2`, `thm:none` and `thm:open`
+- **WHEN** the command writes its report
+- **THEN** the second is in `nothing_to_compare`, and the others are in `skipped` with the reasons that it has no containing_block, that no environment has the label, and that the environment has no `\end`
+
+
+<!-- @trace
+source: idd-305-r9-no-environments
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/LedgerEnvironmentRule.swift
+  - tests/PropositionsKitTests/LedgerValidatorCases.swift
+  - tests/PropositionsKitTests/LedgerValidatorTests.swift
+-->
 
 ---
 ### Requirement: A ledger of schema 1.10 classifies every proposition
