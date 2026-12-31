@@ -317,7 +317,7 @@ The status is one of these five: `proved here`, `computed here`, `shown by the d
 | Table 1 | the crossings of every winter day | B1b | to be made |
 ```
 
-The state is `exists`, `to be made` or `to be redrawn`. Two things are checked: every display named in `FLOW.md`, or in a note `> displays:` of `SOURCES.md`, has a row and serves an idea of the flow; and no display is `to be made` or `to be redrawn` that the flow already speaks of as if the reader could see it, unless the row is listed for the author.
+The state is `exists`, `to be made` or `to be redrawn`. Two things are checked: every display named in `FLOW.md`, or in a note `> displays:` of `SOURCES.md`, has a row and serves an idea of the flow; and no display is `to be made` or `to be redrawn` that the flow already speaks of as if the reader could see it, unless the row is listed for the author. A display that is still to be made is not one of the conditions of a complete version; `flow:flow-status` lists each.
 
 Whether an idea needs a display is decided by these rules, which are this format's own. Their source is the *Publication Manual of the American Psychological Association* (7th ed., 2020), Chapter 7, on tables and figures, whose checklists begin by asking whether the table or figure is necessary; the manual is named here and not quoted.
 
@@ -512,7 +512,7 @@ The reports are written by `propositions:prop-proofread`, which judges a flow an
 | `report.md` | what the author was shown |
 | `decisions.json` | which citations the author decided to add and to leave |
 
-These files quote short passages of the works word for word, and hold no full text. A check is not a reading: it is not under `readers/`, no line `Read again in:` names it, and it is not one of the conditions of a complete version. A citation that is added is a correction of citation, recorded in an entry of `DECISIONS.md` like any other. A check is finished when an entry that has its line `Applied:` names its directory in `Read as:`, also when that entry applies nothing.
+These files quote short passages of the works word for word, and hold no full text. A check is not a reading: it is not under `readers/`, no line `Read again in:` names it, and it is not one of the conditions of a complete version; `flow:flow-status` lists the positions with a cited work that no finished check covers, and those that changed after the last one that does. A citation that is added is a correction of citation, recorded in an entry of `DECISIONS.md` like any other. A check is finished when an entry that has its line `Applied:` names its directory in `Read as:`, also when that entry applies nothing.
 
 ## The approval record, APPROVALS.md
 

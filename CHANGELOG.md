@@ -11,6 +11,9 @@ history and the issues they name.
 
 ### Changed
 
+- `flow:flow-status` lists what is open for a version beside its four conditions (#149): the citations that
+  were not checked against the full texts or changed after the check, and the figures and tables still to be made or
+  redrawn. Neither keeps a version from being complete.
 - The format of a flow says what the point of an idea is when it holds more than one claim (#144): the core claim, in
   about one line. An idea is a candidate to split only when later ideas use each of its claims by itself. An idea
   that raises a question which its positions do not answer can have the question as its point. The sentence check asks
