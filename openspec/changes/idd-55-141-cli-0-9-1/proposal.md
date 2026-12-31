@@ -15,7 +15,7 @@
 
 ## Impact
 
-- Affected specs: article-obligations, obligation-readings, skill-division, article-outline
+- Affected specs: article-obligations, obligation-readings, skill-division, article-outline, article-construction, obligation-outcomes
 - Affected code:
   - New: (none)
   - Modified: plugins/propositions/hooks/cli.lock, plugins/flow/hooks/cli.lock, plugins/propositions/catalog/obligations.yaml, plugins/propositions/docs/, plugins/propositions/skills/, docs/SCHEMA.md, tests/PropositionsKitTests/
