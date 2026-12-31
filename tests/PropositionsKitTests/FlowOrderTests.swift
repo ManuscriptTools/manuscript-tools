@@ -30,13 +30,17 @@ struct FlowOrderTests {
         let part = try Self.format("## Points", to: "\n## ")
         let table = try #require(FlowPlugin.tables(part).first { $0.first?.first == "The two claims of an idea" })
         #expect(Array(table.dropFirst()) == (try SecondReading.specExample("flow-file", "what is done with two claims")))
-        #expect(FlowPlugin.missing(["gives the core claim of the idea", "can have that one question as its point", "the statement that defines its main object",
+        #expect(FlowPlugin.missing(["gives the core claim of the idea", "in about one line: some 30 words", "The other claims of the idea stay in its positions, and need no recorded reason",
+                                    "uses no term that no line before it has introduced", "In every other case the point is narrowed", "can have that one question as its point", "the statement that defines its main object",
                                     "a candidate to split when later ideas use each of the two by itself", "the author decides"], in: part).isEmpty)
-        #expect(FlowPlugin.missing(["a candidate to split when later ideas use each of its two claims by itself", "The author decides splits."],
+        #expect(FlowPlugin.missing(["narrow the point to the core claim", "Only when later ideas use each of the two claims by itself, list the idea", "The author decides splits."],
                                    in: try SecondReading.skill("flow-draft")).isEmpty)
         // The sentence check takes a question for a point, which is no proposition.
         let checker = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/agents/flow-sentence-checker.md"), encoding: .utf8)
         #expect(checker.contains("A point that is a question meets item 1 when it asks one thing"))
+        // What the point leaves in the positions is no finding of item 4.
+        #expect(checker.contains("only a claim that stands beside the core claim needs a recorded reason"))
+        #expect(LedgerSkill.flat(try LedgerSkill.text("prop-proofread")).contains("one that supports, limits, leads up to or follows from the core claim needs none"))
     }
 
     // spec-example: flow-file / what the check of the contributions lists

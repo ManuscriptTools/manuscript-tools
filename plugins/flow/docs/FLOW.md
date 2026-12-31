@@ -121,20 +121,21 @@ For some contents the table alone does not settle the role:
 
 ## Points
 
-Every idea line is followed immediately by one point line. The point is one proposition that the positions of the idea support, limit or yield, and it adds no claim, number, condition or citation that the positions lack.
+Every idea line is followed immediately by one point line. The point is one proposition, or the question of an idea that raises one, that the positions of the idea support, limit or yield, and it adds no claim, number, condition or citation that the positions lack.
 
-The point gives the core claim of the idea, the one that a referee could dispute and that the other positions support, limit or lead up to, in about one line: some 30 words in English. The other claims of the idea stay in its positions. It uses no term that the flow has not introduced before the end of the idea. Two kinds of idea have another core:
+The point gives the core claim of the idea, the one that a referee could dispute and that the other positions support, limit or lead up to, in about one line: some 30 words in English. The other claims of the idea stay in its positions, and need no recorded reason when they support, limit, lead up to or follow from the core claim. The point uses no term that no line before it has introduced. Two kinds of idea have another core:
 
-- an idea that raises a question and does not answer it can have that one question as its point;
-- an idea that only defines something has the statement that defines its main object.
+- an idea that raises a question which its own positions do not answer can have that one question as its point;
+- an idea that only defines something has the statement that defines its main object, and holds the term that it defines.
 
-**When an idea seems to hold two claims.** It is a candidate to split when later ideas use each of the two by itself. When one of them is only a premise or a detail of the other, it is one idea, and the point gives the other one. The skills list the candidates, and the author decides. An idea that is split keeps its positions with their ids, and the idea split off takes the id with a lower-case letter that the section "Identifiers" gives.
+**When an idea seems to hold two claims.** It is a candidate to split when later ideas use each of the two by itself. In every other case the point is narrowed: it gives the core claim, and the idea is no candidate. When one of the two is only a premise or a detail of the other, the core claim is the other one. `flow:flow-draft` lists the candidates with both claims and writes as the point, until the author decides, the claim that more of the positions support, or the one that comes first when that is equal; the author decides. An idea that is split keeps its positions with their ids, and the idea split off takes the id with a lower-case letter that the section "Identifiers" gives.
 
 | The two claims of an idea | What is done |
 | ------------------------- | ------------ |
 | "the second ferry was withdrawn" and "the new timetable has fewer crossings"; Section 4 uses the first and Section 5 the second | a candidate to split: later ideas use each by itself |
 | "two crossings are the most one ferry can run" and "a crossing takes four hours", which only the first uses | one idea: the second supports the first, and the point is the first |
 | a result and the method of its proof, in an appendix | one idea: the point is the result |
+| two claims that later ideas do not use, or of which they use one | one idea: the point is narrowed to the core claim |
 
 An idea that has a function and no proposition writes one of these two points, and these two functions are the only exceptions:
 

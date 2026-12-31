@@ -2,7 +2,7 @@
 
 ### Requirement: Every idea states one point
 
-Every idea line SHALL be followed immediately by one point line. The point SHALL be one proposition that the positions of the idea support, limit or yield, and SHALL add no claim, number, condition or citation that the positions lack. It SHALL give the core claim of the idea in about one line, and use no term that the flow has not introduced before the end of the idea. An idea that raises a question and does not answer it MAY have that one question as its point, and an idea that only defines something SHALL have the statement that defines its main object. An idea is a candidate to split when later ideas use each of two of its claims by itself; when one is only a premise or a detail of the other, it is one idea whose point gives the other. A skill SHALL list the candidates and SHALL NOT split an idea without the author's word. An idea that has a function and no proposition SHALL write `> point: — (function: road map)` or `> point: — (function: data availability)`; these two functions are the only exceptions, and each is written exactly so. A point line whose text begins with an em dash, or, spaces and dashes at its beginning aside, with `(function:`, is a function point; one that is not one of the two SHALL be reported as a format problem. A point that holds the word `function` elsewhere is a proposition.
+Every idea line SHALL be followed immediately by one point line. The point SHALL be one proposition, or the question of an idea that raises one, that the positions of the idea support, limit or yield, and SHALL add no claim, number, condition or citation that the positions lack. It SHALL give the core claim of the idea in about one line, and use no term that no line before it has introduced. An idea that raises a question which its own positions do not answer MAY have that one question as its point, and an idea that only defines something SHALL have the statement that defines its main object, with the term that it defines. When an idea seems to hold two claims, its point SHALL be narrowed to the core claim, the other claims staying in the positions; it is a candidate to split only when later ideas use each of the two by itself. `flow:flow-draft` SHALL list the candidates with both claims, and no skill SHALL split an idea without the author's word. An idea that has a function and no proposition SHALL write `> point: — (function: road map)` or `> point: — (function: data availability)`; these two functions are the only exceptions, and each is written exactly so. A point line whose text begins with an em dash, or, spaces and dashes at its beginning aside, with `(function:`, is a function point; one that is not one of the two SHALL be reported as a format problem. A point that holds the word `function` elsewhere is a proposition.
 
 #### Scenario: An idea without a point is a format problem
 
@@ -30,7 +30,7 @@ Every idea line SHALL be followed immediately by one point line. The point SHALL
 #### Scenario: An idea that holds two claims
 
 - **WHEN** one idea says that the second ferry was withdrawn and that the new timetable has fewer crossings, and a later section uses each of the two by itself
-- **THEN** the skill writes the narrower point, lists the idea as a candidate to split, and splits it only when the author says so
+- **THEN** `flow:flow-draft` writes one of the two as the point, lists the idea with both as a candidate to split, and splits it only when the author says so
 
 ##### Example: what is done with two claims
 
@@ -39,3 +39,4 @@ Every idea line SHALL be followed immediately by one point line. The point SHALL
 | "the second ferry was withdrawn" and "the new timetable has fewer crossings"; Section 4 uses the first and Section 5 the second | a candidate to split: later ideas use each by itself |
 | "two crossings are the most one ferry can run" and "a crossing takes four hours", which only the first uses | one idea: the second supports the first, and the point is the first |
 | a result and the method of its proof, in an appendix | one idea: the point is the result |
+| two claims that later ideas do not use, or of which they use one | one idea: the point is narrowed to the core claim |

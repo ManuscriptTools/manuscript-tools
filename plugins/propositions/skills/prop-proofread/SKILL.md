@@ -773,7 +773,7 @@ the item, or `cannot-tell`, against these six items and no other:
 3. a sentence that states a gap or a criticism says what the problem is and whether the conclusion
    still holds;
 4. every thread in the positions of an idea is in its point or has a recorded reason for being
-   left out;
+   left out; one that supports, limits, leads up to or follows from the core claim needs none;
 5. the sentence does what each entry whose `Applied:` names it asks, and nothing that none of them
    asks, leaving out an entry that a later entry's `Supersedes:` replaces for that sentence, and a
    sentence whose every such entry is superseded has no item 5; entries that cannot all be met, or

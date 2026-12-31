@@ -12,8 +12,9 @@ history and the issues they name.
 ### Changed
 
 - The format of a flow says what the point of an idea is when it holds more than one claim (#144): the core claim, in
-  about one line. An idea is a candidate to split when later ideas use each of its claims by itself. An idea that
-  raises a question and does not answer it can have the question as its point.
+  about one line. An idea is a candidate to split only when later ideas use each of its claims by itself. An idea
+  that raises a question which its positions do not answer can have the question as its point. The sentence check asks
+  for a recorded reason only for a claim that stands beside the core claim.
 
 ## [0.26.0] - 2026-12-31
 
