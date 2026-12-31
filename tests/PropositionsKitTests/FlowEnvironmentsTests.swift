@@ -131,6 +131,7 @@ struct FlowEnvironmentsTests {
         #expect(result.stdout.dropLast().map { String($0.split(separator: " | ")[1]) } == [
             "law (law of the sea) \"Tides\"", "assumption as:b", "thm (theorem) thm:c", "figure fig:d", "lemma",
         ])
+        #expect(result.stdout.dropLast().allSatisfy { $0.hasPrefix("only in the manuscript | ") })
     }
 
     // spec-example: flow-environments / pairs without a common label
@@ -159,7 +160,7 @@ struct FlowEnvironmentsTests {
     @Test func `Two labels are two environments even with one title`() throws {
         let result = try Self.run(["main.tex": Self.document(["\\begin{lemma}[Tides]\\label{lem:a} A. \\end{lemma}"])],
                                   flow: Self.holding(["[lemma lem:b: Tides] A."]))
-        #expect(result.stdout.map { String($0.prefix { $0 != "|" }) } == ["only in the manuscript ", "only in the flow ", result.stdout[2]])
+        #expect(result.stdout.dropLast() == ["only in the manuscript | lemma lem:a | main.tex:3-3", "only in the flow | lemma lem:b | K5.1"])
     }
 
     // spec-example: flow-environments / a macro that is defined in another way than before
@@ -179,16 +180,138 @@ struct FlowEnvironmentsTests {
 
     @Test func `Files are read in reading order and what is not read is said`() throws {
         let result = try Self.run([
-            "main.tex": Self.document(["\\begin{lemma} A. \\end{lemma}", "\\input{two}", "\\begin{lemma} C. \\end{lemma}", "\\input{none}", "\\begin{lemma}"]),
+            "main.tex": Self.document(["\\begin{lemma} A. \\end{lemma}", "\\input{two}", "\\begin{lemma} C. \\end{lemma}", "\\import{./}{none}", "\\begin{lemma}"]),
             "two.tex": ["\\begin{lemma} B. \\end{lemma}"],
         ], flow: Self.holding(["[lemma] A.", "[lemma] B.", "[lemma] C."]))
         #expect(result.stdout == [
             "same | lemma | main.tex:3-3 | K5.1", "same | lemma | two.tex:1-1 | K5.2", "same | lemma | main.tex:5-5 | K5.3",
-            "not read | main.tex:6 | \\input{none} names a file that this command does not read",
+            "not read | main.tex:6 | \\import{./}{none} names a file that this command does not read",
             "not read | main.tex:7 | lemma begins here and has no end in its file",
             "flow environments: version 3, 3 in the manuscript, 3 in the flow; 3 same, 0 but for white space, 0 differ(s), 0 only in the manuscript, 0 only in the flow, 2 place(s) not read",
         ])
         #expect(result.exitCode == 1)
+    }
+
+    /// One lemma in the manuscript with this body, beside one position.
+    private static func compare(_ body: String, _ position: String, preamble: [String] = []) throws -> [String] {
+        try Array(run(["main.tex": document([body], preamble: preamble)], flow: holding([position])).stdout.dropLast())
+    }
+
+    // spec-example: flow-environments / which label is that of the environment
+    @Test func `Only the label of the environment is no part of the body`() throws {
+        #expect(try Self.compare("\\begin{lemma}\\label{lem:a}A $$x$$ b.\\end{lemma}", "[lemma lem:a] A $$x\\label{eq:1}$$ b.")
+                == ["differs | lemma lem:a | main.tex:3-3 | K5.1 | first difference: the manuscript has \"A $$x$$ b.\", the flow \"A $$x\\label{eq:1}$$ b.\""])
+        for body in ["A $$x\\label{eq:1}$$ b.", "A \\[x\\label{eq:1}\\] b.", "A\\footnote{\\label{fn:a} N.} b."] {
+            #expect(try Self.compare("\\begin{lemma}\\label{lem:a}\(body)\\end{lemma}", "[lemma lem:a] \(body)") == ["same | lemma lem:a | main.tex:3-3 | K5.1"])
+        }
+        // A step of a proof has a label of its own.
+        #expect(try Self.compare("\\begin{proof}\\textbf{Step 1.}\\label{st:1} A.\\end{proof}", "[proof] \\textbf{Step 1.}\\label{st:1} A.") == ["same | proof | main.tex:3-3 | K5.1"])
+        let isOuter = FlowEnvironments.cleaned("\\begin{subfigure}\\label{fig:in}\\end{subfigure}\\caption{C}\\label{fig:out}", .float)
+        #expect(isOuter.label == "fig:out")
+    }
+
+    @Test(arguments: ["[lemma lem:a: On $[0,1)$] One [x] and ].", "[lemma lem:a: On $(0,1]$] One [x] and ].", "[lemma lem:a: On {[}] One [x] and ]."])
+    func `A bracket in a formula does not end the bracket of the position`(content: String) throws {
+        #expect(try #require(FlowEnvironments.item(position: "K1.1", content: content, declared: [:])).body == "One [x] and ].")
+    }
+
+    @Test func `A definition holds no environment, with a star or without`() throws {
+        let result = try Self.compare("Text.", "Nothing.", preamble: [
+            "\\newcommand*{\\bl}{\\begin{lemma}}", "\\newcommand*{\\el}{\\end{lemma}}", "\\newenvironment*{own}{\\begin{lemma}}{\\end{lemma}}",
+            "\\NewDocumentEnvironment{two}{m}{\\begin{lemma}}{\\end{lemma}}",
+        ])
+        #expect(result.isEmpty)
+    }
+
+    @Test func `What TeX passes over is no environment and no end`() throws {
+        #expect(try Self.compare("x \\iffalse \\begin{lemma} A. \\end{lemma} \\fi y", "Nothing.").isEmpty)
+        #expect(try Self.compare("\\begin{lemma} A \\iffalse\n\\end{lemma}\n\\fi b. \\end{lemma}", "[lemma] A \\iffalse\n  \\end{lemma}\n  \\fi b.")
+                == ["same | lemma | main.tex:3-5 | K5.1"])
+        let after = try Self.run(["main.tex": Self.document(["Text."]) + ["\\begin{lemma} A. \\end{lemma}"]], flow: Self.holding(["Nothing."]))
+        #expect(after.exitCode == 0)
+    }
+
+    // spec-example: flow-environments / a name that nothing declares
+    @Test func `A name that a package declares is compared or named`() throws {
+        // The bracket of a position says that `claimbox` is one.
+        #expect(try Self.compare("\\begin{claimbox}\\label{c:a} Other.\\end{claimbox}", "[claimbox c:a] A.").map { $0.prefix(8) } == ["differs "])
+        #expect(try Self.compare("\\begin{lem}\\label{lem:a} A.\\end{lem}\\begin{keybox} B.\\end{keybox}\\begin{itemize}\\end{itemize}", "[lem lem:a] A.")
+                == ["same | lem lem:a | main.tex:3-3 | K5.1", "other environments, not compared | keybox (1)"])
+    }
+
+    @Test(arguments: [
+        ("Proof of Lemma~\\ref{lem:a}", "lem:a"), ("Proof of \\cref{lem:a}", "lem:a"), ("Proof of the Main Theorem (\\ref{main})", "main"),
+        ("of main", "main"), ("of `lem:a`", "lem:a"), ("of lemma lem:a", "lem:a"),
+        ("Proof, using Lemma~\\ref{lem:b}", nil), ("Proof of the claim by Lemma~\\ref{lem:b}", nil), ("Proof that \\eqref{eq:1} holds", nil), ("Proof of the main result", nil),
+    ] as [(String, String?)])
+    func `A title names the statement only as what is proved`(title: String, label: String?) {
+        #expect(FlowEnvironments.target(title) == label)
+    }
+
+    // spec-example: flow-environments / two of one title
+    @Test func `Of two with one title those with one body are a pair and the rest is not guessed`() throws {
+        let text = Self.document(["\\begin{example}[Ferry] One.\\end{example}", "\\begin{example}[Ferry] Two.\\end{example}"])
+        #expect(try Self.run(["main.tex": text], flow: Self.holding(["[example: Ferry] Two.", "[example: Ferry] One."])).stdout.dropLast()
+                == ["same | example \"Ferry\" | main.tex:3-3 | K5.2", "same | example \"Ferry\" | main.tex:4-4 | K5.1"])
+        let unlike = try Self.run(["main.tex": text], flow: Self.holding(["[example: Ferry] Three.", "[example: Ferry] Four."]))
+        #expect(unlike.stdout.dropLast().map { String($0.prefix { $0 != "|" }) } == ["only in the manuscript ", "only in the manuscript ", "only in the flow ", "only in the flow "])
+        // The title of a proof pairs it as any other.
+        #expect(try Self.compare("\\begin{proof}[Proof of the main result] A.\\end{proof}", "[proof: Proof of the main result] B.").map { $0.prefix(8) } == ["differs "])
+    }
+
+    @Test func `Another kind or another title is a difference`() throws {
+        #expect(try Self.compare("\\begin{lemma}[Fares]\\label{lem:a} A.\\end{lemma}", "[theorem lem:a: Days] A.")
+                == ["differs | lemma lem:a | main.tex:3-3 | K5.1 | the flow calls it theorem; the title is \"Fares\", in the flow \"Days\""])
+    }
+
+    @Test(arguments: [
+        ("\\begin{figure}[ht] A. \\label{x:a} \\end{figure}", "[figure x:a] A."),
+        ("\\begin{wrapfigure}{r}{3cm} A. \\label{x:a} \\end{wrapfigure}", "[figure x:a] A."),
+        ("\\begin{theo}{Fares}{a} A. \\end{theo}", "[theo x:a: Fares] A."),
+        ("\\begin{law}[name={Fares}, label=x:a] A. \\end{law}", "[law x:a: Fares] A."),
+        ("\\begin{law}\\label{x:a} A. \\end{law}", "[Main Law x:a: Fares] A."),
+        ("\\begin{alg}\\label{x:a} A. \\end{alg}", "[algorithm x:a] A."),
+        ("\\begin{remark}\\label{x:a}\\end{remark}", "[remark x:a] \\label{x:a}"),
+    ])
+    func `The opening is no part of the body, whatever it holds`(text: String, position: String) throws {
+        let found = try Self.compare(text, position, preamble: [
+            "\\newtcbtheorem{theo}{Theorem}{}{x}", "\\newtheorem{law}{Main Law}", "\\spnewtheorem{alg}{Algorithm}{\\bfseries}{\\itshape}",
+        ])
+        #expect(found.count == 1 && found[0].hasPrefix("same | "), "\(found)")
+    }
+
+    @Test(arguments: [
+        ("\\DeclareMathOperator*{\\fare}{a}", "\\DeclareMathOperator*{\\fare}{b}", true), ("\\newcommand*{\\fare}{3}", "\\newcommand*{\\fare}{4}", true),
+        ("\\def\\fare{3}", "\\def\\fare{4}", true), ("\\let\\fare\\a", "\\let\\fare\\b", true), ("\\NewDocumentCommand{\\fare}{m}{3}", "\\NewDocumentCommand{\\fare}{m}{4}", true),
+        ("\\newcommand{\\fare}{3}", "\\newcommand {\\fare} { 3}", false), ("\\newcommand{\\fare@x}{3}", "\\newcommand{\\fare@x}{4}", false),
+        ("\\renewcommand{\\|}{\\fare a}", "\\renewcommand{\\|}{\\fare b}", false), ("\\newcommand{\\fare}{3}", "\\newcommand{\\fare}{3} \\iffalse \\newcommand{\\fare}{5} \\fi", false),
+    ])
+    func `Only a changed definition of a macro that is used counts`(now: String, old: String, isListed: Bool) throws {
+        let text = ["\\begin{lemma}\\label{lem:a} \\fare. \\end{lemma}"]
+        let result = try Self.run(["main.tex": Self.document(text, preamble: [now]), "old.tex": Self.document(text, preamble: [old])],
+                                  ["--before", "old.tex"], flow: Self.holding(["[lemma lem:a] \\fare."]))
+        #expect(result.stdout.contains { $0.hasPrefix("macro | ") } == isListed)
+        #expect(result.exitCode == (isListed ? 1 : 0))
+    }
+
+    @Test func `A file of the earlier manuscript that is not read is said`() throws {
+        let text = Self.document(["\\begin{lemma} A. \\end{lemma}"])
+        let result = try Self.run(["main.tex": text, "old.tex": Self.document(["\\import{./}{m}"])], ["--before", "old.tex"], flow: Self.holding(["[lemma] A."]))
+        #expect(result.stdout.contains("not read | the earlier manuscript, old.tex:3 | \\import{./}{m} names a file that this command does not read"))
+        #expect(result.exitCode == 1)
+    }
+
+    @Test func `A difference between two forms of one letter is a difference`() throws {
+        #expect(try Self.compare("\\begin{lemma} caf\u{E9}. \\end{lemma}\\begin{lemma} x \\end{lemma}", "[lemma] cafe\u{301}.").count == 3)
+        #expect(try Self.compare("\\begin{lemma}\\label{lem:a} caf\u{E9}. \\end{lemma}", "[lemma lem:a] cafe\u{301}.").first?.hasSuffix("\"caf\u{E9}.\", the flow \"cafe\u{301}.\"") == true)
+    }
+
+    @Test func `A flow outside the format is refused`() throws {
+        let box = try FlowBox()
+        try box.lay("no flow\n", version: 3)
+        try box.write(FlowCase.text(Self.manuscript), to: "main.tex")
+        let result = box.run(["environments", ".", "--tex", "main.tex"])
+        #expect(result.exitCode == 2 && result.stdout.isEmpty && !result.stderr.isEmpty)
     }
 
     @Test func `Neither side holds an environment`() throws {

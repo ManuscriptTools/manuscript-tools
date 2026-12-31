@@ -1,3 +1,0 @@
-- [ ] 1.1 Tests: the bracket of a position, the environments of a manuscript, the pairs, the macros, the report and the arguments
-- [ ] 1.2 The command and its help
-- [ ] 1.3 The specification, `CLAUDE.md`, the rule file and the change log
