@@ -16,7 +16,7 @@ struct FlowTextReadingTests {
     @Test func `The reader can only read, is dispatched only by prop-proofread and is given no file of the flow`() throws {
         let text = try Self.agent()
         let frontmatter = SkillDivision.frontmatter(text)
-        let model = SkillDivision.frontmatter(try FlowPluginTests.agent("flow-reader"))
+        let model = SkillDivision.frontmatter(try FlowPluginTreeTests.agent("flow-reader"))
         #expect(frontmatter["name"] == "flow-text-reader")
         #expect(FlowPlugin.toolList(text, key: "tools") == ["Read"])
         #expect((frontmatter["description"] ?? "").contains(FlowPlugin.dispatchedOnly))
