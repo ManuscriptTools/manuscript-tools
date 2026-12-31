@@ -31,6 +31,8 @@ enum ObligationChecks {
         Command(name: "ledger-order", modes: ["tex"], needs: [.ledger, .tree]),
         // The two files by which a forward citation is one that the criterion allows.
         Command(name: "cite-order", modes: ["discourse", "structure"], needs: [.ledger, .tree]),
+        // It also reads the structure file beside the ledger, for the abstract; an article need not have one.
+        Command(name: "symbol-order", needs: [.ledger]),
         Command(name: "placement", needs: [.ledger, .structure]),
         Command(name: "placeholders", needs: [.tree]),
         Command(name: "audit symbols", needs: [.tree]),
@@ -71,6 +73,7 @@ enum ObligationChecks {
         Check(id: "coverage:text", command: "validate coverage", rules: ["coverage:text"]),
         Check(id: "order:ledger", command: "ledger-order", rules: ["order:ledger"]),
         Check(id: "order:cites", command: "cite-order", rules: ["order:cites"]),
+        Check(id: "order:symbols", command: "symbol-order", rules: ["order:symbols"]),
         Check(id: "ledger:replaced-by", command: "revise check", rules: ["ledger:replaced-by"]),
         Check(id: "placement:hypothesis", command: "placement", rules: ["placement:hypothesis"]),
         Check(id: "placement:interpretation", command: "placement", rules: ["placement:interpretation"]),

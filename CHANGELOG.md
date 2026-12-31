@@ -13,6 +13,9 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Added
 
+- `propositions symbol-order` warns where a symbol is used before a proposition introduces it, once for each symbol,
+  and names the later proposition that introduces it (#55). It is rule 5 of `docs/SCHEMA.md`, which was written and
+  not built. The skills and the obligations table use it once the plugin runs 0.9.1.
 - `propositions records verdicts` makes verification records from the verdicts of a run of Lean, a certificate, a
   CAS, another model or a reviewer (#301). It takes a proposition by its full id only, records what was
   checked with its digest, asks for the model of `cross_model`, and refuses the whole run when one verdict
