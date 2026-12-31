@@ -72,7 +72,7 @@ Step 0 above.
 
 ### 2. Settle the input
 
-When the author has not named the directory of the flow and the conversation does not make it clear, ask for it before reading. When the directory holds no `FLOW.md`, or holds `FLOW.md` and no `SOURCES.md`, or a `SOURCES.md` whose first line is not its version line, stop: write nothing, and say which of these it is.
+When the author has not named the directory of the flow and the conversation does not make it clear, ask for it before reading. When the directory holds no `FLOW.md`, or holds `FLOW.md` and no `SOURCES.md`, or a `SOURCES.md` whose first line is not its version line, stop: write nothing, and say which of these it is. When the directory holds a mapping file `RENUMBER_v<version>.tsv` of the current version and no entry headed that version names it, the renumbering is unfinished and the markers can name other positions than their text: write nothing, name `flow:flow-renumber`, and stop.
 
 Read `FLOW.md` and `SOURCES.md` in full and check them by reading, against the format document:
 
@@ -90,7 +90,7 @@ Look with the Glob tool for a ledger, a file `main.jsonl` beside a file `_meta.j
 
 When `WRITING.md` is there and the author asks for the text to follow a flow that changed, find for each section it lists what changed since that section was written. The version alone does not say it, since corrections, changes applied at once and everything `flow:flow-sync` changes stay within a version:
 
-- take from its line under `## Written from` the version, the two values and the heading of the last entry of `DECISIONS.md` then; when both values are those of now, its positions have not changed;
+- take from its line under `## Written from` the version, the two values and the heading of the last entry of `DECISIONS.md` then; when both values are those of now, its positions have not changed; an id in a record of an earlier version is read through the mapping files `RENUMBER_v<integer>.tsv`, as the section "Renumbering the positions" of the format document says;
 - otherwise read every entry of `DECISIONS.md` that stands after that heading, all of them when the line says `none`, and take each position, point and note it names under `Applied:`, those moved into or out of the section, the new ones and the ones moved to `REMOVED.md` included;
 - take also every row under `## Placeholders and open places` whose source line no longer says `author to decide`, or whose source has been read since, because settling such a place gives no tag and no item under `Applied:`;
 - take also every position listed there as a change the author declined at an earlier update, since its section has a new line under `## Written from` and no entry after that line names the position;
