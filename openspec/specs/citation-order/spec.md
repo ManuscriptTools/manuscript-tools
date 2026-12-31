@@ -372,9 +372,9 @@ tests:
 ---
 ### Requirement: The binary is published only by the maintainer
 
-The repository SHALL hold a release script, `scripts/release-signed.sh`, that runs the package's tests, builds the `propositions` binary, signs it, submits it for notarization, and tags and publishes it only when the notarization result is `Accepted`. It is not run by a skill or by this change: publishing a signed binary is the maintainer's action. No plugin directory SHALL hold a `bin/` directory: a plugin that has one is not installed by claude.ai or Cowork, and what the directory holds is put on the Bash tool's `PATH`. How a plugin obtains the binary is the requirement on the session-start hook below. The release script publishes a binary and changes no plugin: a plugin keeps the version its lock file names until a plugin release changes that file.
+The repository SHALL hold a release script, `scripts/release-signed.sh`, that runs the package's tests, builds the binaries `propositions`, `tschema-check` and `cite-check`, signs each, submits each for notarization, and tags and publishes them, all three in one release with a file of the SHA-256 of each, only when each was built, reports the version of the package and has the notarization result `Accepted`. The release has the one tag `propositions-cli-v<version>` and each asset the name of its binary, so the address of `propositions` stays the one installed plugins use. It is not run by a skill or by this change: publishing signed binaries is the maintainer's action. No plugin directory SHALL hold a `bin/` directory: a plugin that has one is not installed by claude.ai or Cowork, and what the directory holds is put on the Bash tool's `PATH`. How a plugin obtains its binary is stated by the requirement on the session-start hook below and the one on its copies. The release script publishes binaries and changes no plugin: a plugin keeps the version its lock file names until a plugin release changes that file.
 
-The script SHALL refuse, before it runs any other tool, a version that differs from the package's version. Signing, notarization and publishing themselves have no test: they act on the maintainer's signing identity and on a release, which no test can supply. These are tested, with stand-ins for the tools the script runs, and no other path of the script is: the refusal of a version that is not the package's, of a missing version, of a missing signing identity, of a working tree that is not clean, of a tag that names another commit, and of a notarization that is not accepted; and the order of the steps when all of these pass. The script builds with the dependency versions that `Package.resolved` names.
+The script SHALL refuse, before it runs any other tool, a version that differs from the package's version. Signing, notarization and publishing themselves have no test: they act on the maintainer's signing identity and on a release, which no test can supply. These are tested, with stand-ins for the tools the script runs, and no other path of the script is: the refusal of a version that is not the package's, of a missing version, of a missing signing identity, of a working tree that is not clean, of a tag that names another commit, of a binary that was not built, that reports another version, or whose notarization is not accepted; and the order of the steps when all of these pass. The script builds with the dependency versions that `Package.resolved` names.
 
 #### Scenario: No plugin ships an executable directory
 
@@ -404,6 +404,13 @@ The script SHALL refuse, before it runs any other tool, a version that differs f
 - **GIVEN** the same stand-ins, with a notarization that reports `Accepted`
 - **WHEN** the release script runs
 - **THEN** it runs the tests, then the notarization, then tags `propositions-cli-v<version>`, then creates the release, in that order
+- **AND** each of the three binaries was signed, verified and submitted, and the release holds the six files `propositions`, `propositions.sha256`, `tschema-check`, `tschema-check.sha256`, `cite-check` and `cite-check.sha256`
+
+##### Example: one of the three binaries is not good
+
+- **GIVEN** the same stand-ins, where one of the three binaries is not built, or reports `0.0.1`, or gets the notarization result `Invalid`, and the other two are good
+- **WHEN** the release script runs
+- **THEN** it names that binary, exits with 1, and made no tag, pushed nothing and created no release
 
 ##### Example: the release script refuses a tree or a tag that is not the commit it builds
 
@@ -413,23 +420,25 @@ The script SHALL refuse, before it runs any other tool, a version that differs f
 
 
 <!-- @trace
-source: idd-46-plugin-binary
-updated: 2026-11-20
+source: idd-239-220-executables
+updated: 2027-01-01
 code:
-  - plugins/propositions/.claude-plugin/plugin.json
-  - docs/RELEASE-FLOW.md
-  - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/hooks/hooks.json
-  - .claude-plugin/marketplace.json
+  - plugins/cite-check/hooks/cli.lock
+  - plugins/cite-check/hooks/fetch-cli.sh
+  - plugins/cite-check/hooks/hooks.json
+  - plugins/cite-check/hooks/run-cli.sh
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/tschema-check/hooks/cli.lock
+  - plugins/tschema-check/hooks/fetch-cli.sh
+  - plugins/tschema-check/hooks/hooks.json
+  - plugins/tschema-check/hooks/run-cli.sh
+  - plugins/tschema-check/skills/tschema-check/SKILL.md
   - scripts/release-signed.sh
-  - CLAUDE.md
-  - plugins/propositions/hooks/fetch-cli.sh
-  - plugins/propositions/hooks/cli.lock
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
   - tests/PropositionsKitTests/FetchHookTests.swift
-  - plugins/propositions/skills/prop-ledger/SKILL.md
-  - plugins/propositions/catalog/obligations.yaml
-tests:
-  - tests/test_plugin_payload_tracked.py
+  - tests/PropositionsKitTests/PluginHookCopiesTests.swift
+  - tests/PropositionsKitTests/ReleaseScriptTests.swift
+  - tests/PropositionsKitTests/TschemaCheckTests.swift
 -->
 
 ---
@@ -759,3 +768,61 @@ For every command of `propositions`, a group of commands included, `propositions
 
 - **WHEN** `propositions` runs with the arguments
 - **THEN** it prints that help on standard output and exits with 0
+
+---
+### Requirement: The other plugins with a command have copies of the hook
+
+The plugins `tschema-check` and `cite-check` SHALL each have in `hooks/` a `hooks.json` that is byte for byte that of the `propositions` plugin, and a `fetch-cli.sh` and a `run-cli.sh` that are those of the `propositions` plugin with four things changed and nothing else: the name of the plugin; the name of the binary, installed as `bin/<binary>-<sha256>`; the name of the asset that is downloaded from the release `propositions-cli-v<version>`; and the words of the comment that say what the script decides nothing about. What the requirement on the session-start hook says of the hook and the launcher holds for these copies with those names in place. A test SHALL compare the copies. The copy in the `flow` plugin, which runs the `propositions` binary, is stated in the specification `flow-skills`.
+
+Each of the two plugins has a `cli.lock` of its own, which holds the SHA-256 of its own asset. Until a release has that asset, the lock SHALL be the three lines `version=unreleased`, `sha256=` and `team=6W377FS7BS`. That is a form both scripts refuse: the hook makes no download and says in its one line that the lock has no usable version, and the launcher runs nothing and exits with 3. The version of the plugin SHALL NOT change while its lock is in this form.
+
+#### Scenario: A session before the first release of the command
+
+- **WHEN** a session starts with one of the two plugins enabled, and its lock waits for a release
+- **THEN** nothing is downloaded, and the skill reports that the command is not installed and works without it
+
+##### Example: the copies of the hook
+
+- **GIVEN** `fetch-cli.sh` and `run-cli.sh` of the `propositions` plugin, with `propositions` replaced by `cite-check` everywhere but in `propositions-cli-v`, and `a ledger or an outline` by `a manuscript`
+- **WHEN** they are compared with the scripts in `plugins/cite-check/hooks/`
+- **THEN** they are the same, and the same holds for `tschema-check` with `a document`
+
+##### Example: the copies fetch and run their own command
+
+- **GIVEN** a lock that names version 9.9.9, and stand-ins for `curl` and `codesign`
+- **WHEN** the hook of `cite-check` runs, and then its launcher with `--version`, each with the data directory `cite-check-test`
+- **THEN** the hook downloads an address that ends in `/releases/download/propositions-cli-v9.9.9/cite-check`, installs it and says `cite-check: installed the command-line tool v9.9.9`; the launcher runs it with `--version`; and with the data directory `propositions-test` the launcher prints a line that begins `cite-check: NOT RUN (` and exits with 3
+
+##### Example: a lock that waits for a release
+
+- **GIVEN** the lock `version=unreleased`, `sha256=`, `team=6W377FS7BS`
+- **WHEN** the hook of `tschema-check` runs, and then its launcher
+- **THEN** the hook starts no download and says `tschema-check: cli.lock has no usable version; the command-line tool was not fetched`, and the launcher prints `tschema-check: NOT RUN (cli.lock is unusable)` and exits with 3
+
+##### Example: the locks of the repository
+
+- **GIVEN** `plugins/tschema-check/hooks/cli.lock` and `plugins/cite-check/hooks/cli.lock` of the repository
+- **WHEN** each is read
+- **THEN** it has the three fields of a usable lock with the team `6W377FS7BS`, or it waits for a release and the version of its plugin is still 0.1.1 for `tschema-check` and 0.0.0 for `cite-check`
+
+<!-- @trace
+source: idd-239-220-executables
+updated: 2027-01-01
+code:
+  - plugins/cite-check/hooks/cli.lock
+  - plugins/cite-check/hooks/fetch-cli.sh
+  - plugins/cite-check/hooks/hooks.json
+  - plugins/cite-check/hooks/run-cli.sh
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/tschema-check/hooks/cli.lock
+  - plugins/tschema-check/hooks/fetch-cli.sh
+  - plugins/tschema-check/hooks/hooks.json
+  - plugins/tschema-check/hooks/run-cli.sh
+  - plugins/tschema-check/skills/tschema-check/SKILL.md
+  - scripts/release-signed.sh
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/PluginHookCopiesTests.swift
+  - tests/PropositionsKitTests/ReleaseScriptTests.swift
+  - tests/PropositionsKitTests/TschemaCheckTests.swift
+-->

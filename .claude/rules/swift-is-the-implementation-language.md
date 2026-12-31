@@ -55,9 +55,12 @@ plugin 內的腳本，所以使用者端要有 Python 3.10 以上；帳冊附檔
 | 測試，含 repo 層級的守衛（marketplace 條目、plugin 內容有沒有被追蹤這一類） | Swift Testing target，放在 `tests/PropositionsKitTests/`（`Package.swift` 明寫路徑：repo 已有小寫的 `tests/`，在不分大小寫的檔案系統上另開 `Tests/` 會是同一個目錄） | 測試和被測程式用同一個 toolchain，版本不會歪斜 |
 
 repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；不要在 plugin 目錄或其他位置另建 package。
-`tschema-check` 這個 executable 做得到 plugin 的全部檢查（#96），還沒有發布，plugin 仍呼叫 Python 版。兩版的
+三個 executable 用同一個版本、放在同一個 release（`scripts/release-signed.sh`，#239）；0.9.1 只有 `propositions`，
+所以另外兩個 plugin 的 `hooks/cli.lock` 寫著 `version=unreleased`，等下一次發布填入。
+`tschema-check` 這個 executable 做得到 plugin 的全部檢查（#96）。它的 skill 經由 `hooks/run-cli.sh` 呼叫它，沒有這個命令時
+（Linux、Windows、還沒取得）改跑 Python 版，並在報告裡說明。兩版的
 輸出由 `TschemaCheckTests.swift` 逐位元組比對，差異的封閉清單在規格 `tschema-check`。
-`cite-check` 這個 executable（#220）也還沒有發布；它的 skill 在找不到這個命令時靠讀檔檢查，並在報告裡說明。
+`cite-check` 這個 executable（#220）的 skill 也經由 `hooks/run-cli.sh` 呼叫它；沒有這個命令時靠讀檔檢查，並在報告裡說明。
 
 ## 例外：可以不是 Swift 的程式碼
 
@@ -65,16 +68,18 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 
 1. **Swift binary 還不存在、或使用端沒有 binary 時才需要的殼層。** 這一類只有三種：
    - plugin 取得並啟動 binary 的殼層：propositions plugin 的 `hooks/fetch-cli.sh`（SessionStart hook）與
-     `hooks/run-cli.sh`（skill 經由它呼叫 binary），以及 flow plugin 的同一組，做法見本條末段。
+     `hooks/run-cli.sh`（skill 經由它呼叫 binary），以及 flow、tschema-check、cite-check 三個 plugin 的同一組，
+     做法見本條末段。
      **不要照抄 Akashic-Library 把它放進 plugin 的 `bin/`**；
    - 編排 `codesign`、`notarytool` 的 release 腳本，照 Akashic-Library 的 `scripts/release-signed.sh` 寫；
    - 根目錄 `scripts/` 的轉接層，但只限於使用者依〈移植〉第 6 步決定保留它們之後，改寫成只取得並呼叫
      binary 的版本。
 
    **它們只做串接**：檢查 binary 在不在、下載、依序呼叫外部 CLI。裡面一旦出現領域判斷，就把它移進
-   Swift。目前這一類有 5 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
-   `plugins/propositions/hooks/` 的 `fetch-cli.sh` 與 `run-cli.sh`，以及 `plugins/flow/hooks/` 的同名兩支（#184，維護者 2026-12-04 決定；
-   內容和前兩支只差 plugin 的名稱，有測試比對）。用 SessionStart hook 取得 binary 是維護者
+   Swift。目前這一類有 9 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
+   `plugins/propositions/hooks/` 的 `fetch-cli.sh` 與 `run-cli.sh`，`plugins/flow/hooks/` 的同名兩支（#184，維護者 2026-12-04 決定；
+   內容和前兩支只差 plugin 的名稱，有測試比對），以及 `plugins/tschema-check/hooks/`（#239）與 `plugins/cite-check/hooks/`（#220）的
+   同名各兩支（只差 plugin 的名稱、binary 的名稱與網址、一行註解，也有測試比對）。用 SessionStart hook 取得 binary 是維護者
    2026-11-20 定的；細節是實作時取的：`fetch-cli.sh` 在 session 開始時把 `hooks/cli.lock` 鎖定的那一版下載到
    plugin 的資料目錄（`CLAUDE_PLUGIN_DATA` 底下的 `bin/`，檔名帶鎖定的 SHA-256，每一版一個路徑；不是 plugin 目錄的 `bin/`：plugin 的目錄一旦有 `bin/`，
    claude.ai 與 Cowork 就不安裝這個 plugin，裡面的檔還會出現在 Bash 工具的 PATH 上），下載的檔要同時有鎖定的
@@ -246,7 +251,9 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 - `prop-validate` 的 SKILL.md 依有沒有 `_meta.json` 呼叫驗證器的 `if … then … fi`；
 - `prop-audit` 的 SKILL.md 兩行 `( cd … && git … )`。
 
-**tschema-check plugin（1 個）**：`plugins/tschema-check/scripts/validate-tschema.py`
+**tschema-check plugin（1 個）**：`plugins/tschema-check/scripts/validate-tschema.py`。它凍結（只修 bug，Swift 版一起修），
+和 `tests/test_tschema_check.py` 一起留給沒有 binary 的平台，不在 #239 刪除：維護者 2026-12-25 對綱要的決定是沒有 binary 的平台
+繼續用原本的做法（〈例外〉第 4 類），這裡照同一個決定讀。維護者決定不再支援那些平台時才刪。
 
 **根目錄轉接層（7 個）**，都在 `scripts/`：
 `audit-{code-manuscript,theorem-boundaries}.py`、`migrate-{json-to-jsonl,prop-id-to-uuid}.py`、

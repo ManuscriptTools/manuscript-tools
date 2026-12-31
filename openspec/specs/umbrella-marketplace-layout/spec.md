@@ -8,7 +8,7 @@ TBD - created by archiving change 'umbrella-marketplace-migration'. Update Purpo
 
 ### Requirement: Plugins monorepo layout with a single tool implementation
 
-The repository SHALL host all plugin content under `plugins/<name>/` directories, with `plugins/propositions/` as the core plugin (validator scripts, audit chain, and the domain-general manuscript-QA skills). `plugins/flow/` holds the skills, documents and templates for laying out, revising and approving the flow of an article and for reporting its state; it holds no tool script and depends on the core plugin, and judging a flow stays with the core plugin. `plugins/cite-check/` holds the skill, the agents and the record format for checking the citations of a manuscript against the cited works; it holds no tool script and depends on no other plugin, because it needs no ledger. Each tool script SHALL have exactly one implementation, located under `plugins/propositions/scripts/`. Tools written in Swift are the exception to that location: they live in the one Swift package at the repository root (`Package.swift`, `Sources/`, `tests/PropositionsKitTests/`), outside every plugin directory. While the Python validators are not ported, four things the Swift commands need are written in both languages: deciding whether a `retired` block is well formed, reading a `location`, counting the lines of a manuscript file, and reading the `\input` tree. For the first the Swift code follows the ledger validator's `retired_problem`; for the second `parse_location_v16` (one difference is known: a line number too large for a 64-bit integer is refused in Swift); for the third the function `read_tex_lines` of the tool that writes `location`, `refresh-prop-locations.py`. Tests of the Swift package call the first three Python functions themselves, put the same inputs to both languages and compare the answers. Which file a name written in a `location` means is stated in the citation-order specification and follows what that tool writes. The `\input` tree is read by `resolve_input_tree` in Python and by `ReadingOrder` in Swift, by one set of rules with the differences that `multifile-manuscript-support` lists; the tests of both read the cases of `tests/fixtures/input-tree-cases.json`. A change to how that tool counts lines or names files, to `parse_location_v16`, to the validator's `retired_problem`, or to how either reader reads the tree SHALL be made in the other language in the same change. The checks of `tschema-check` are written twice as well, until its plugin calls the binary (specification `tschema-check`). No other logic is written twice. The repository SHALL NOT ship a plugin directory that contains no skills and no scripts.
+The repository SHALL host all plugin content under `plugins/<name>/` directories, with `plugins/propositions/` as the core plugin (validator scripts, audit chain, and the domain-general manuscript-QA skills). `plugins/flow/` holds the skills, documents and templates for laying out, revising and approving the flow of an article and for reporting its state; it holds no tool script and depends on the core plugin, and judging a flow stays with the core plugin. `plugins/cite-check/` holds the skill, the agents and the record format for checking the citations of a manuscript against the cited works; it holds no tool script and depends on no other plugin, because it needs no ledger. Each tool script SHALL have exactly one implementation, located under `plugins/propositions/scripts/`. Tools written in Swift are the exception to that location: they live in the one Swift package at the repository root (`Package.swift`, `Sources/`, `tests/PropositionsKitTests/`), outside every plugin directory. While the Python validators are not ported, four things the Swift commands need are written in both languages: deciding whether a `retired` block is well formed, reading a `location`, counting the lines of a manuscript file, and reading the `\input` tree. For the first the Swift code follows the ledger validator's `retired_problem`; for the second `parse_location_v16` (one difference is known: a line number too large for a 64-bit integer is refused in Swift); for the third the function `read_tex_lines` of the tool that writes `location`, `refresh-prop-locations.py`. Tests of the Swift package call the first three Python functions themselves, put the same inputs to both languages and compare the answers. Which file a name written in a `location` means is stated in the citation-order specification and follows what that tool writes. The `\input` tree is read by `resolve_input_tree` in Python and by `ReadingOrder` in Swift, by one set of rules with the differences that `multifile-manuscript-support` lists; the tests of both read the cases of `tests/fixtures/input-tree-cases.json`. A change to how that tool counts lines or names files, to `parse_location_v16`, to the validator's `retired_problem`, or to how either reader reads the tree SHALL be made in the other language in the same change. The checks of `tschema-check` are written twice as well, for the systems that have no binary (specification `tschema-check`). The hook scripts that fetch and run a binary are copied into each plugin that has a command, because an installed plugin cannot read another; tests compare the copies (specifications `citation-order` and `flow-skills`). No other logic is written twice. The repository SHALL NOT ship a plugin directory that contains no skills and no scripts.
 
 
 #### Scenario: Core plugin owns the toolchain
@@ -62,28 +62,25 @@ The repository SHALL host all plugin content under `plugins/<name>/` directories
 
 
 <!-- @trace
-source: idd-220-cite-check
-updated: 2026-12-25
+source: idd-239-220-executables
+updated: 2027-01-01
 code:
-  - .claude-plugin/marketplace.json
-  - plugins/cite-check/.claude-plugin/plugin.json
-  - plugins/cite-check/README.md
-  - plugins/propositions/docs/SKILLS.md
-  - plugins/propositions/skills/prop-audit/SKILL.md
-tests:
+  - plugins/cite-check/hooks/cli.lock
+  - plugins/cite-check/hooks/fetch-cli.sh
+  - plugins/cite-check/hooks/hooks.json
+  - plugins/cite-check/hooks/run-cli.sh
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/tschema-check/hooks/cli.lock
+  - plugins/tschema-check/hooks/fetch-cli.sh
+  - plugins/tschema-check/hooks/hooks.json
+  - plugins/tschema-check/hooks/run-cli.sh
+  - plugins/tschema-check/skills/tschema-check/SKILL.md
+  - scripts/release-signed.sh
   - tests/PropositionsKitTests/CiteCheckPluginTests.swift
-  - tests/PropositionsKitTests/MarketplaceNameTests.swift
--->
-
-<!-- @trace
-source: idd-46-fix4
-updated: 2026-12-24
-code:
-  - .claude-plugin/marketplace.json
-  - Package.swift
-tests:
-  - tests/PropositionsKitTests/CiteOrderTests.swift
-  - tests/PropositionsKitTests/ParityTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/PluginHookCopiesTests.swift
+  - tests/PropositionsKitTests/ReleaseScriptTests.swift
+  - tests/PropositionsKitTests/TschemaCheckTests.swift
 -->
 
 ---

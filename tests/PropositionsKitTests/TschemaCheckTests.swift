@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import PropositionsKit
 
-/// The port of the tschema-check validator (issue 96). Until the plugin calls the Swift command the
-/// Python validator stays, so these cases are run through both and have to print the same bytes.
+/// The port of the tschema-check validator (issue 96). The Python
+/// validator stays for systems without the command, so these cases are run through both and have to print the same bytes.
 struct TschemaCheckTests {
     static let one = "01920000-0000-7000-8000-000000000001"
     static let two = "01920000-0000-7000-8000-000000000002"

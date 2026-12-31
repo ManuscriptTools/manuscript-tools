@@ -192,7 +192,7 @@ code:
 ---
 ### Requirement: The Swift command and the Python validator answer alike
 
-The checks of this capability are written twice until the plugin calls the published binary: in `plugins/tschema-check/scripts/validate-tschema.py`, which the skill runs, and in the executable `tschema-check` of the Swift package (specification `citation-order`). For the same files the two SHALL print the same bytes on standard output and exit with the same code. A test SHALL run both on the same cases and compare them. The Python validator takes no new feature; a bug fixed in one is fixed in the other in the same change.
+The checks of this capability are written twice: in the executable `tschema-check` of the Swift package (specification `citation-order`), and in `plugins/tschema-check/scripts/validate-tschema.py`, which stays for the systems that have no binary. For the same files the two SHALL print the same bytes on standard output and exit with the same code. A test SHALL run both on the same cases and compare them. The Python validator takes no new feature; a bug fixed in one is fixed in the other in the same change.
 
 These are the differences, and the list is closed:
 
@@ -246,3 +246,64 @@ These are the differences, and the list is closed:
 | `--document "-a b"` | 2 | 0 |
 | `--document=-5` | 0 | 0 |
 | `--document minutes.md --` | 0 | 2 |
+
+
+<!-- @trace
+source: idd-239-220-executables
+updated: 2027-01-01
+code:
+  - plugins/cite-check/hooks/cli.lock
+  - plugins/cite-check/hooks/fetch-cli.sh
+  - plugins/cite-check/hooks/hooks.json
+  - plugins/cite-check/hooks/run-cli.sh
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/tschema-check/hooks/cli.lock
+  - plugins/tschema-check/hooks/fetch-cli.sh
+  - plugins/tschema-check/hooks/hooks.json
+  - plugins/tschema-check/hooks/run-cli.sh
+  - plugins/tschema-check/skills/tschema-check/SKILL.md
+  - scripts/release-signed.sh
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/PluginHookCopiesTests.swift
+  - tests/PropositionsKitTests/ReleaseScriptTests.swift
+  - tests/PropositionsKitTests/TschemaCheckTests.swift
+-->
+
+---
+### Requirement: The skill runs the command and falls back to the Python validator
+
+The skill `tschema-check:tschema-check` SHALL run the command `tschema-check` through `hooks/run-cli.sh` of its plugin and in no other way. When that prints a line that begins `tschema-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed, and the skill SHALL run `scripts/validate-tschema.py` of the plugin with the same arguments. The report SHALL say which of the two ran, and why when it was the Python validator. When neither can run, the report SHALL say that no program checked the records, and SHALL NOT call them passed.
+
+#### Scenario: A system without the command
+
+- **WHEN** the skill checks its records on Linux or Windows, before the download is done, or before a release has the command
+- **THEN** the Python validator checks them, and the report says so with the reason the launcher gave
+
+##### Example: the skill without the command
+
+- **GIVEN** the text of the skill
+- **WHEN** its command blocks are read
+- **THEN** there are two: the call of `run-cli.sh` with `--records tschema.jsonl --document minutes.md`, and after it the call of `validate-tschema.py` with the same arguments
+
+<!-- @trace
+source: idd-239-220-executables
+updated: 2027-01-01
+code:
+  - plugins/cite-check/hooks/cli.lock
+  - plugins/cite-check/hooks/fetch-cli.sh
+  - plugins/cite-check/hooks/hooks.json
+  - plugins/cite-check/hooks/run-cli.sh
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/tschema-check/hooks/cli.lock
+  - plugins/tschema-check/hooks/fetch-cli.sh
+  - plugins/tschema-check/hooks/hooks.json
+  - plugins/tschema-check/hooks/run-cli.sh
+  - plugins/tschema-check/skills/tschema-check/SKILL.md
+  - scripts/release-signed.sh
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/PluginHookCopiesTests.swift
+  - tests/PropositionsKitTests/ReleaseScriptTests.swift
+  - tests/PropositionsKitTests/TschemaCheckTests.swift
+-->

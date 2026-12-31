@@ -79,6 +79,8 @@ Relation values: `causal`, `conditional`, `concessive`, `sequential`, `elaborati
 
 ## Validator
 
+The skill runs the command `tschema-check`, which the plugin fetches on macOS, and the Python version where the command is not there. Both take the same two arguments, make the same checks and print the same:
+
 ```bash
 python3 plugins/tschema-check/scripts/validate-tschema.py --records tschema.jsonl --document minutes.md
 ```
