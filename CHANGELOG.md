@@ -17,16 +17,19 @@ history and the issues they name.
   the four conditions of a version.
 - `propositions audit works` (#50) compares the records of the plugin `cite-check` with an article and its ledger:
   whether each cited work was found (`works:found`), whether a proposition whose support lies outside the paper cites a
-  work that was found (`works:named`), and whether each cited work says what the proposition takes from it
-  (`works:agrees`). It is in no release of the command-line tool yet, and no skill calls it.
-- The records of `cite-check` say which wording they were made for, `entry_sha256` and `paragraph_sha256` (#50).
+  work that was found (`works:named`), whether each cited work says what the proposition takes from it
+  (`works:agrees`), and the same for the citations that stand in no proposition (`works:outside`). It is in no release of the command-line tool yet, and no skill calls it.
+- The records of `cite-check` say which wording they were made for, `entry_sha256` and `paragraph_sha256` (#50); the
+  record of a citation has both.
   `cite-check list --records` fills them in, and `cite-check check` reports a record of another wording as `C7`.
 
 ### Changed
 
-- The obligations table has no gap left (#50): the entries on cited works are decided by `propositions audit works`, and
-  the two on whether a source says what is taken from it are one. The command-line tool 0.9.1 refuses this table, because
-  it does not know the three checks, so the plugin has to be released with a tool that has them.
+- `cite-check check` counts the claims of several citations of one work in a whole paragraph, and no longer on one line
+  (#50).
+- The obligations table has no gap left (#50): the entries on cited works are decided by `propositions audit works`, the
+  two on whether a source says what is taken from it are one, and a new one asks it of the citations outside the ledger. The command-line tool 0.9.1 refuses this table, because
+  it does not know the four checks, so the plugin has to be released with a tool that has them.
 - `flow:flow-status` lists what is open for a version beside its four conditions (#149): the citations that
   were not checked against the full texts or changed after the check, and the figures and tables still to be made or
   redrawn. Neither keeps a version from being complete.

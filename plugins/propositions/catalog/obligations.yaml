@@ -677,6 +677,18 @@ entries:
     on_warning: judge
     external_source: true
 
+  # A caption, or a footnote that was not extracted, cites a work too. The
+  # entry above asks only for what the ledger holds.
+  - id: truth.citations-outside-agree
+    class: obligation
+    group: truth
+    unit: article
+    criterion: "Each work that the manuscript cites outside the propositions of the ledger says what is taken from it there."
+    check: works:outside
+    verified_by: [mechanical]
+    on_warning: judge
+    external_source: true
+
   - id: truth.not-refuted
     class: obligation
     group: truth

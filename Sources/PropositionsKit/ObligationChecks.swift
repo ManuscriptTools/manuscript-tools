@@ -72,6 +72,7 @@ enum ObligationChecks {
         Check(id: "works:found", command: "audit works", rules: ["works:found"]),
         Check(id: "works:named", command: "audit works", rules: ["works:named"]),
         Check(id: "works:agrees", command: "audit works", rules: ["works:agrees"]),
+        Check(id: "works:outside", command: "audit works", rules: ["works:outside"]),
         Check(id: "audit:R3", command: "audit code", rules: ["R3"]),
     ]
     private static let single: [Check] = [

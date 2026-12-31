@@ -14,6 +14,10 @@ struct CitationPlaces {
         /// The SHA-256 of the paragraph around the command as the file has it, comments left out and each run
         /// of white space one space: what a record of the citation was made for (issue 50).
         let paragraph: String
+        /// Which paragraph that is: the index of the file, and its first line. Two paragraphs may read the same.
+        let stretch: [Int]
+        /// The offset of the command in the file.
+        let offset: Int
 
         var at: String { "\(file):L\(line)" }
     }
@@ -70,7 +74,8 @@ struct CitationPlaces {
                     let offset = piece.offsets[command.start]
                     let note = Self.note(source, piece, syntax), line = source.line(of: offset)
                     for key in keys {
-                        found.append((Place(key: key, file: source.shown, line: line, command: command.name, note: note, paragraph: paragraphs.digest(line)),
+                        found.append((Place(key: key, file: source.shown, line: line, command: command.name, note: note, paragraph: paragraphs.digest(line),
+                                            stretch: [index, paragraphs.first[line - 1]], offset: offset),
                                       (manuscript.position(source: index, offset: offset), offset)))
                     }
                 }
@@ -111,28 +116,43 @@ struct CitationPlaces {
     /// The paragraphs of a file, from one blank line to the next, by the digests that a record gives.
     private struct Paragraphs {
         let source: Audit.Source
+        /// For each line, from 0, the first line of its paragraph, and the first line after it. An empty line in a
+        /// `comment` environment ends no paragraph.
+        let first: [Int]
+        private let next: [Int]
         private var known: [Int: String] = [:]
 
-        init(_ source: Audit.Source) { self.source = source }
+        init(_ source: Audit.Source) {
+            self.source = source
+            let count = source.lines.count
+            var hidden = source.code.comments[...]
+            let isBlank = (0..<count).map { index in
+                let start = source.lineStarts[index]
+                while let comment = hidden.first, comment.upperBound <= start { hidden.removeFirst() }
+                return source.lines[index].allSatisfy(\.isWhitespace) && hidden.first.map { $0.lowerBound > start } ?? true
+            }
+            var first = Array(0..<count), next = Array(1..<(count + 1))
+            for index in first.indices.dropFirst() where !isBlank[index - 1] { first[index] = first[index - 1] }
+            for index in next.indices.dropLast().reversed() where !isBlank[index + 1] { next[index] = next[index + 1] }
+            (self.first, self.next) = (first, next)
+        }
 
         /// The digest of the paragraph that holds a line, counted from 1.
         mutating func digest(_ line: Int) -> String {
-            func isBlank(_ index: Int) -> Bool { source.lines[index].allSatisfy(\.isWhitespace) }
-            var first = line - 1, last = line - 1
-            while first > 0, !isBlank(first - 1) { first -= 1 }
+            let first = first[line - 1], next = next[line - 1]
             if let found = known[first] { return found }
-            while last + 1 < source.lines.count, !isBlank(last + 1) { last += 1 }
-            let start = source.lineStarts[first], end = last + 1 < source.lineStarts.count ? source.lineStarts[last + 1] : source.text.count
-            let offsets = source.code.offsets
-            let from = offsets.firstIndex { $0 >= start } ?? offsets.count, to = offsets[from...].firstIndex { $0 >= end } ?? offsets.count
-            let digest = CheckReport.digest(Data(AuditCitations.written(source, source.code, from..<to).utf8))
+            let end = next < source.lineStarts.count ? source.lineStarts[next] : source.text.count
+            let digest = CheckReport.digest(Data(AuditCitations.withoutComments(source, source.lineStarts[first]..<end).utf8))
             known[first] = digest
             return digest
         }
     }
 
-    /// The digest of an entry as the bibliography gives it: its text, each run of white space one space.
-    static func digest(_ entry: AuditCitations.Entry) -> String { CheckReport.digest(Data(entry.text.utf8)) }
+    /// The digest of an entry: of what it prints, each run of white space one space.
+    static func digest(_ entry: AuditCitations.Entry) -> String { CheckReport.digest(Data(entry.printed.utf8)) }
+
+    /// White space, punctuation, `~` or `$`: what may stand between a claim and the citation that belongs to it.
+    static func isBetween(_ ch: Character) -> Bool { ch.isWhitespace || ch.isPunctuation || ch == "~" || ch == "$" }
 
     /// The citations in a text that is not a file of the manuscript, such as that of a proposition.
     struct Cited {
@@ -141,6 +161,9 @@ struct CitationPlaces {
         /// The commands that cite and whose keys cannot be read here: one without a key, or a macro of the
         /// manuscript whose uses are not listed.
         var unread: [String] = []
+        /// Whether the text is its citations and nothing more than punctuation: a ledger made by clauses keeps the
+        /// citation of a claim as a proposition of its own.
+        var isAlone = false
     }
 
     func cited(in text: String) -> Cited {
@@ -148,7 +171,7 @@ struct CitationPlaces {
         let (code, displayed, options) = LatexText.tokenize(chars)
         let source = Audit.Source(shown: "", url: manuscript.mainDirectory, key: nil, lines: [], text: chars, lineStarts: [0],
                                   code: code, displayed: displayed, options: options)
-        var cited = Cited()
+        var cited = Cited(), left = code.chars
         for piece in [code] + options {
             let commands = AuditCitations.commands(citingIn: piece.chars)
             for command in commands where command.name != "nocite" {  // It lists a work and says nothing about it.
@@ -157,9 +180,11 @@ struct CitationPlaces {
                 // Its uses are counted below.
                 guard !unfollowed.contains(command.name) else { continue }
                 cited.citations += keys.map { ($0, Self.note(source, piece, syntax)) }
+                if options.isEmpty { for index in syntax.start..<syntax.end { left[index] = " " } }
             }
             cited.unread += LatexText.commands(piece.chars).filter { unfollowed.contains($0.name) }.map { "\\\($0.name)" }
         }
+        cited.isAlone = !cited.citations.isEmpty && cited.unread.isEmpty && left.allSatisfy(Self.isBetween)
         return cited
     }
 

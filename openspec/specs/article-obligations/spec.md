@@ -249,7 +249,7 @@ tests:
 ---
 ### Requirement: A check is named only when it is implemented
 
-`check` SHALL be either `gap` or one id from the inventory below. The inventory is closed, has 64 ids, and is the normative list; what its members have in common is that each reports findings, or leaves records, about units under an id of its own.
+`check` SHALL be either `gap` or one id from the inventory below. The inventory is closed, has 65 ids, and is the normative list; what its members have in common is that each reports findings, or leaves records, about units under an id of its own.
 
 - `ledger:R1`, `ledger:R1.5`, `ledger:R2`, `ledger:R3`, `ledger:R4`, `ledger:R7`, `ledger:R8`, `ledger:R9`, `ledger:R10`, `ledger:R11`, `ledger:R12`, `ledger:R13`, reported by the ledger validator;
 - `ledger:profile`, the ledger validator's check that a profile declared in the ledger's `_meta.json` is one it accepts under the ledger's schema version; it reports nothing for a ledger that declares none;
@@ -264,7 +264,7 @@ tests:
 - `placement:hypothesis` and `placement:interpretation`, the two findings of the `placement` command of the `propositions` command-line tool: a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`;
 - `placeholder:left`, the `placeholders` command of the `propositions` command-line tool, which lists each `{PENDING: …}` left in the manuscript;
 - `audit:R1`, `audit:R2`, `audit:R3`, the three passes of the cross-artifact audit (`propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`);
-- `works:found`, `works:named` and `works:agrees`, the three rules of the `audit works` command of the `propositions` command-line tool (specification `cited-works`), which compares the records of the plugin `cite-check` with the article: whether each cited work was found, whether a proposition whose support lies outside the paper cites a work that was found, and whether a cited work says what the proposition takes from it;
+- `works:found`, `works:named`, `works:agrees` and `works:outside`, the four rules of the `audit works` command of the `propositions` command-line tool (specification `cited-works`), which compares the records of the plugin `cite-check` with the article: whether each cited work was found, whether a proposition whose support lies outside the paper cites a work that was found, whether a cited work says what the proposition takes from it, and the same for the citations that stand in no proposition;
 - `proofread:L1` to `proofread:L5` and `proofread:E1` to `proofread:E10`, the layers listed in the per-proposition walk of the proofread skill;
 - `proofread:contradiction`, `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` and `proofread:motivation`, the readings that `plugins/propositions/docs/READINGS.md` describes, each of which leaves a verification record for each proposition it asks. The first starts from the groups that the command `comparison-groups` lists; where the pinned binary does not have the command the reading is not made.
 
@@ -409,9 +409,9 @@ tests:
 - An entry whose `check` comes from the proofread source SHALL list `proofread`.
 - Every entry that lists `proofread` SHALL also list `cross_model`: each proofread layer is read by a language model, and a judgment by a language model needs a second reading by another model.
 
-The three kinds of verification that issue 47 names are stated on each entry as follows. A check by a script is `mechanical`. A judgment by a language model is `proofread` together with `cross_model`. A prover, a certificate, a computer-algebra system and a human review are the methods of those names. A check that has to consult a source outside the manuscript's repository is marked with `external_source: true`, whether a script or a reading decides it; the mark is a key of its own for that reason, and an entry keeps it when a gap's check is supplied. Exactly three entries SHALL carry it: `truth.references-exist`, `truth.external-support-found` and `truth.cited-work-agrees`. Each of them SHALL have `verified_by: [mechanical]` and `on_warning: judge`: a script decides them from the records of the plugin `cite-check`, whose readers asked the source.
+The three kinds of verification that issue 47 names are stated on each entry as follows. A check by a script is `mechanical`. A judgment by a language model is `proofread` together with `cross_model`. A prover, a certificate, a computer-algebra system and a human review are the methods of those names. A check that has to consult a source outside the manuscript's repository is marked with `external_source: true`, whether a script or a reading decides it; the mark is a key of its own for that reason, and an entry keeps it when a gap's check is supplied. Exactly four entries SHALL carry it: `truth.references-exist`, `truth.external-support-found`, `truth.cited-work-agrees` and `truth.citations-outside-agree`. Each of them SHALL have `verified_by: [mechanical]` and `on_warning: judge`: a script decides them from the records of the plugin `cite-check`, whose readers asked the source.
 
-`truth.cited-work-agrees` SHALL be an obligation of the group `truth`, decided for each proposition, with no `applies`. It states that each work outside the manuscript that the proposition's text cites says what the proposition takes from it. It has no `applies` because only the empirical profile has an evidence class for support outside the paper, and a proposition of a ledger with the default profile that relies on another work has to be asked too. Its check is `works:agrees`. `truth.external-support-found` SHALL be an obligation of the same group, decided for each proposition, with `applies` holding `profile: [empirical]` and `evidence_class: [external]`; it states that a proposition whose support lies outside the paper cites the work that supports it, and that this work can be found. Its check is `works:named`. A proposition of that class that cites no work is a warning for the author to settle: the text names the work, or a record judges the warning, and `plugins/propositions/docs/OBLIGATIONS.md` SHALL say how. `truth.references-exist` SHALL be decided for the article, with no `applies` and `check: works:found`. The document SHALL say that the records are kept beside the ledger as `cite-check.jsonl` and the full texts never in a repository, and that without the records these three entries are `unverified` and nothing else is affected.
+`truth.cited-work-agrees` SHALL be an obligation of the group `truth`, decided for each proposition, with no `applies`. It states that each work outside the manuscript that the proposition's text cites says what the proposition takes from it. It has no `applies` because only the empirical profile has an evidence class for support outside the paper, and a proposition of a ledger with the default profile that relies on another work has to be asked too. Its check is `works:agrees`. `truth.citations-outside-agree` SHALL be an obligation of the same group, decided for the article, with no `applies` and `check: works:outside`; it states the same of each citation that stands in no proposition of the ledger, such as one in a caption or in a footnote that was not extracted, which the entry on propositions cannot reach. `truth.external-support-found` SHALL be an obligation of the same group, decided for each proposition, with `applies` holding `profile: [empirical]` and `evidence_class: [external]`; it states that a proposition whose support lies outside the paper cites the work that supports it, and that this work can be found. Its check is `works:named`. A proposition of that class that cites no work is a warning for the author to settle: the text names the work, or a record judges the warning, and `plugins/propositions/docs/OBLIGATIONS.md` SHALL say how. `truth.references-exist` SHALL be decided for the article, with no `applies` and `check: works:found`. The document SHALL say that the records are kept beside the ledger as `cite-check.jsonl` and the full texts never in a repository, and that without the records these four entries are `unverified` and nothing else is affected.
 
 `on_warning` SHALL be present on every entry whose `verified_by` is `[mechanical]` and absent from every other entry. Its value SHALL be `judge` or `info`, with no third value:
 
@@ -452,7 +452,7 @@ The criterion of each of the four states the condition that its warning reports,
 #### Scenario: The entries that need an outside source are marked
 
 - **WHEN** the entries that carry `external_source` are listed
-- **THEN** they are exactly `truth.references-exist`, `truth.external-support-found` and `truth.cited-work-agrees`, and the guard fails when one of them loses the mark or another entry gains it
+- **THEN** they are exactly `truth.references-exist`, `truth.external-support-found`, `truth.cited-work-agrees` and `truth.citations-outside-agree`, and the guard fails when one of them loses the mark or another entry gains it
 
 #### Scenario: The entry on cited works reaches a ledger with the default profile
 
@@ -463,18 +463,24 @@ The criterion of each of the four states the condition that its warning reports,
 
 - **GIVEN** an article in order, and a record of `cite-check` that gives `not supported` for the citation of its fourth proposition, with a decision of the author to keep it
 - **WHEN** `audit works` runs and `propositions obligations` is given its report
-- **THEN** `truth.cited-work-agrees` is `failed` for that proposition and `passed` for the fifth, which cites no work
+- **THEN** `truth.cited-work-agrees` is `failed` for that proposition and `passed` for the fifth, which cites no work, and `truth.citations-outside-agree` is `passed`
+
+##### Example: a citation outside the ledger
+
+- **GIVEN** the article of the example "a citation that the work does not support", whose fourth proposition is retired while its text still stands in the manuscript
+- **WHEN** `audit works` runs and `propositions obligations` is given its report
+- **THEN** `truth.citations-outside-agree` is `failed` for the article
 
 #### Scenario: The citations were not checked against the works
 
 - **WHEN** there is no `cite-check.jsonl`
-- **THEN** the three entries are `unverified` for every unit they apply to, and no other entry changes
+- **THEN** the four entries are `unverified` for every unit they apply to, and no other entry changes
 
 ##### Example: an article whose citations were not checked
 
 - **GIVEN** an article in order but for the missing `cite-check.jsonl`, whose fifth proposition has the evidence class `external`
 - **WHEN** the checks run and `propositions obligations` is given their reports
-- **THEN** no entry is `failed`; `truth.references-exist`, `truth.external-support-found` and `truth.cited-work-agrees` are `unverified` and no other entry is; and `truth.external-support-found` is `not_applicable` for the fourth proposition, whose evidence class is `measured`
+- **THEN** no entry is `failed`; `truth.references-exist`, `truth.external-support-found`, `truth.cited-work-agrees` and `truth.citations-outside-agree` are `unverified` and no other entry is; and `truth.external-support-found` is `not_applicable` for the fourth proposition, whose evidence class is `measured`
 
 ##### Example: the entries the maintainer reviewed
 
@@ -623,7 +629,7 @@ code:
 
 Where it defines the word, the document SHALL state what the word does not promise: that the article is interesting, or that its argument persuades. It SHALL say that this explains the definition and is no condition outside the table. It SHALL state that the table does not record how much the argument rests on a proposition and that no entry changes with it, with the reason: passing every entry would then mean something else in every article, and an order of work can be computed from data that exists.
 
-The document SHALL state what an article needs from outside the plugin before it can be sound: the records of the plugin `cite-check`, by which the three entries that need an outside source are decided (issue 50); and `cross_model` records, which `propositions records verdicts` writes from the verdicts of another model (issue 21), so that the reading itself is what is missing. It SHALL say that an entry whose `check` is `gap` keeps every article from being sound, and that its `owner` is the issue that will supply the check; no entry is a gap today. It SHALL say that a check states which units it examined only with `--report` (issue 68, which takes in issue 63), which the Python scripts do not have, and that a verification record says what it covers only when it has the fields of issue 62. It SHALL name the checks that cannot settle their entry for some articles: the check on the profile of a ledger without `_meta.json`; R7, R11 and R12 under a schema version below 1.2; and the reading of contradictions, which cannot settle its entry for a proposition that is in no comparison group.
+The document SHALL state what an article needs from outside the plugin before it can be sound: the records of the plugin `cite-check`, by which the four entries that need an outside source are decided (issue 50); and `cross_model` records, which `propositions records verdicts` writes from the verdicts of another model (issue 21), so that the reading itself is what is missing. It SHALL say that an entry whose `check` is `gap` keeps every article from being sound, and that its `owner` is the issue that will supply the check; no entry is a gap today. It SHALL say that a check states which units it examined only with `--report` (issue 68, which takes in issue 63), which the Python scripts do not have, and that a verification record says what it covers only when it has the fields of issue 62. It SHALL name the checks that cannot settle their entry for some articles: the check on the profile of a ledger without `_meta.json`; R7, R11 and R12 under a schema version below 1.2; and the reading of contradictions, which cannot settle its entry for a proposition that is in no comparison group.
 
 It SHALL also state how the audit's code pass runs on a manuscript that has no analysis code: on an empty directory, as the capability `manuscript-audit` requires. It SHALL state that the pass reads only `.py` files, so that for a manuscript with analysis code in other files the entries that the pass verifies are unverified. The commands of the `propositions` command-line tool are released for macOS only; where the pinned binary is not there, the checks that need it do not run, and the entries they verify are unverified.
 

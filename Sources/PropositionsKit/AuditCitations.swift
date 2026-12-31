@@ -16,6 +16,10 @@ enum AuditCitations {
         var isItem = false
         /// The entry as it is written, each run of white space one space.
         var text = ""
+        /// What the entry prints, from which its digest is taken: the text with the names of `@string` replaced
+        /// by what they stand for and with the entries it inherits from (`BibPrinted`), or the label and the text of a
+        /// `\bibitem` without comments.
+        var printed = ""
     }
 
     struct Bibliography {
@@ -288,7 +292,8 @@ enum AuditCitations {
     }
 
     /// The same. `unread` gets the offset of a record without its end, and of one without a key that can be read.
-    static func entries(in text: [Character], unread: inout [Int]) -> [(key: String, offset: Int)] {
+    /// `directive` gets the type and the body of each `@string`, `@comment` and `@preamble`, where it stands among them.
+    static func entries(in text: [Character], unread: inout [Int], directive: (String, Range<Int>, _ before: Int) -> Void = { _, _, _ in }) -> [(key: String, offset: Int)] {
         var found: [(String, Int)] = []
         var index = 0
         while index < text.count {
@@ -314,6 +319,8 @@ enum AuditCitations {
                 } else {
                     unread.append(index)
                 }
+            } else {
+                directive(type, body.range, found.count)
             }
             index = body.end
         }
@@ -333,6 +340,24 @@ enum AuditCitations {
             let start = piece.offsets[index], next = index + 1 < piece.offsets.count ? piece.offsets[index + 1] : start + 1
             return Array(source.text[start..<max(start + 1, next)])
         })
+    }
+
+    /// The text of a file from one offset to another without its comments: one that `%` begins is the line end that
+    /// it hides, and a `comment` environment is nothing. White space collapsed.
+    static func withoutComments(_ source: Audit.Source, _ range: Range<Int>) -> String {
+        let comments = source.code.comments
+        var low = 0, high = comments.count
+        while low < high { let mid = (low + high) / 2; if comments[mid].upperBound <= range.lowerBound { low = mid + 1 } else { high = mid } }
+        var out: [Character] = [], at = range.lowerBound
+        while low < comments.count, comments[low].lowerBound < range.upperBound {
+            let comment = comments[low]
+            if comment.lowerBound > at { out += source.text[at..<comment.lowerBound] }
+            if source.text[comment.lowerBound] == "%" { out.append("\n") }
+            at = max(at, comment.upperBound)
+            low += 1
+        }
+        if at < range.upperBound { out += source.text[at..<range.upperBound] }
+        return collapsed(out)
     }
 
     /// What stands in the braces of a `\bibitem` whose name ends at `end`, past its label, and the index after them.
@@ -367,9 +392,18 @@ enum AuditCitations {
                     return nil
                 }
                 guard let item = itemKey(argument) else { return nil }
-                let end = commands[(index + 1)...].first { $0.name == "bibitem" || $0.name == "end" }?.start ?? chars.count
+                // An environment that begins in the entry ends in it.
+                var depth = 0
+                let end = commands[(index + 1)...].first { next in
+                    if next.name == "begin" { depth += 1 } else if next.name == "end" { depth -= 1 }
+                    return next.name == "bibitem" || depth < 0
+                }?.start ?? chars.count
+                func offset(_ index: Int) -> Int { index < chars.count ? source.code.offsets[index] : source.text.count }
+                let label = LatexText.skipSpace(chars, from: command.end), isLabelled = chars[label] == "["
+                let after = isLabelled ? LatexText.group(chars, at: label)!.end : label
+                let printed = [withoutComments(source, offset(label)..<offset(after)), withoutComments(source, offset(item.end)..<max(offset(item.end), offset(end)))]
                 return Entry(key: item.key, file: source.shown, line: source.line(of: source.code.offsets[command.start]), isItem: true,
-                             text: item.end < end ? written(source, source.code, item.end..<end) : "")
+                             text: item.end < end ? written(source, source.code, item.end..<end) : "", printed: printed.filter { !$0.isEmpty }.joined(separator: " "))
             }
         }
     }
@@ -393,7 +427,8 @@ enum AuditCitations {
             let fallback = manuscript.root.appendingPathComponent("refs.bib")
             if FileManager.default.fileExists(atPath: fallback.path) { urls = [(fallback.standardizedFileURL, nil)] }
         }
-        var seen = Set<String>()
+        var seen = Set<String>(), printed = BibPrinted()
+        let own = bibliography.entries.count
         for item in urls where seen.insert(item.url.resolvingSymlinksInPath().path).inserted {
             let shown = Audit.shown(item.url, root: manuscript.root, rootShown: manuscript.rootShown)
             guard let content = Audit.text(of: item.url, manuscript.files) else {
@@ -405,9 +440,15 @@ enum AuditCitations {
             let text = Array(LatexLine.splitLines(content).joined(separator: "\n"))
             var starts = [0]
             for (offset, ch) in text.enumerated() where ch == "\n" { starts.append(offset + 1) }
-            func line(of offset: Int) -> Int { starts.lastIndex { $0 <= offset }.map { $0 + 1 } ?? 1 }
+            func line(of offset: Int) -> Int {
+                var low = 0, high = starts.count
+                while low < high { let mid = (low + high) / 2; if starts[mid] <= offset { low = mid + 1 } else { high = mid } }
+                return max(low, 1)
+            }
             var unread: [Int] = []
-            let entries = entries(in: text, unread: &unread)
+            var directives: [(type: String, body: Range<Int>, before: Int)] = []
+            let entries = entries(in: text, unread: &unread) { directives.append(($0, $1, $2)) }
+            printed.take(text, entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) })
             bibliography.unread += unread.map { "the entry at \(shown):\(line(of: $0)), which has no end or no key that can be read" }
             for entry in entries {
                 let line = line(of: entry.offset)
@@ -417,6 +458,7 @@ enum AuditCitations {
                 bibliography.keys.insert(scalars(entry.key))
             }
         }
+        for (index, text) in printed.texts().enumerated() { bibliography.entries[own + index].printed = text }
         return bibliography
     }
 

@@ -48,15 +48,12 @@ struct CiteCheckTests {
         guard let manuscript = try? CitationPlaces(main: main) else { return lines }
         return lines.map { line in
             guard line.hasSuffix("}"), let record = try? JSONValue.parse(line), let key = record["key"]?.string else { return line }
-            var wording: (key: String, digest: String)?
-            if record["kind"]?.string == "entry" {
-                wording = manuscript.entries.first { $0.key == key }.map { (CiteCheck.entryWording, CitationPlaces.digest($0)) }
-            } else if case let .number(number)? = record["line"] {
-                wording = manuscript.places.first { $0.key == key && $0.file == record["file"]?.string && String($0.line) == number.literal }
-                    .map { (CiteCheck.paragraphWording, $0.paragraph) }
+            var wordings: [(key: String, digest: String)] = manuscript.entries.first { $0.key == key }.map { [(CiteCheck.entryWording, CitationPlaces.digest($0))] } ?? []
+            if case let .number(number)? = record["line"] {
+                wordings += manuscript.places.first { $0.key == key && $0.file == record["file"]?.string && String($0.line) == number.literal }
+                    .map { [(CiteCheck.paragraphWording, $0.paragraph)] } ?? []
             }
-            guard let wording, !record.has(wording.key) else { return line }
-            return line.dropLast() + ", \"\(wording.key)\": \"\(wording.digest)\"}"
+            return line.dropLast() + wordings.filter { !record.has($0.key) }.map { ", \"\($0.key)\": \"\($0.digest)\"" }.joined() + "}"
         }
     }
 
@@ -319,7 +316,8 @@ struct CiteCheckTests {
     @Test(arguments: [
         ("nothing that is read", "point \\cite[Lemma~3]{Right2001}.", "point\n  \\cite[Lemma~3]{Right2001}. % so far", []),
         ("the sentence", "Every rule has", "No rule has", (6...10).map { "[C7] L\($0): paragraph_sha256 is that of another wording of the paragraph than the manuscript has now" }),
-        ("the entry", "J. Rules 4 (2001), 1--9", "J. Rules 4 (2001), 1--8", ["[C7] L1: entry_sha256 is that of another wording of the entry than the manuscript has now"]),
+        ("the entry", "J. Rules 4 (2001), 1--9", "J. Rules 4 (2001), 1--8", [1, 6, 9].map { "[C7] L\($0): entry_sha256 is that of another wording of the entry than the manuscript has now" }),
+        ("the label of the entry", "[W2]", "[W3]", [2, 7].map { "[C7] L\($0): entry_sha256 is that of another wording of the entry than the manuscript has now" }),
     ] as [(String, String, String, [String])])
     func `A record of another wording than the manuscript has is named`(what: String, old: String, new: String, expected: [String]) throws {
         let box = try Box(), main = box.url.appendingPathComponent("main.tex")
@@ -340,6 +338,88 @@ struct CiteCheckTests {
         _ = try box.write(records.joined(separator: "\n") + "\n", to: "cite-check.jsonl")
         let result = CiteCheckCLI.run(["check", "--tex", "main.tex", "--records", "cite-check.jsonl"], workingDirectory: box.url)
         #expect(Self.problems(result) == expected, "\(what)")
+    }
+
+    /// The digest of the entry `tide` in some files, and that of the paragraph of its first citation.
+    private static func wording(_ files: [String: String]) throws -> (entry: String, paragraph: String) {
+        let box = try Box()
+        for (name, text) in files { _ = try box.write(text, to: name) }
+        let manuscript = try CitationPlaces(main: box.url.appendingPathComponent("main.tex"))
+        return (CitationPlaces.digest(manuscript.entries.first { $0.key == "tide" }!), manuscript.places[0].paragraph)
+    }
+
+    // spec-example: cite-check / what a comment changes
+    @Test(arguments: [
+        ("a comment right after a word", "Tides \\cite{tide} turn\nat noon.", "Tides \\cite{tide} turn% why\nat noon.", true),
+        ("a comment right after a brace", "\\begin{figure}\nTides \\cite{tide}", "\\begin{figure}%\nTides \\cite{tide}", true),
+        ("a comment on a line of its own", "Tides \\cite{tide} turn\nat noon.", "Tides \\cite{tide} turn\n  % why\nat noon.", true),
+        ("a comment environment", "Tides \\cite{tide} turn\nat noon.", "Tides \\cite{tide} turn\n\\begin{comment}\nwhy\n\nor not\n\\end{comment}\nat noon.", true),
+        ("the text of a comment environment", "Tides \\cite{tide}.\n\\begin{comment}\nold\n\\end{comment}\n", "Tides \\cite{tide}.\n\\begin{comment}\nnew\n\\end{comment}\n", true),
+        ("a percent sign that is printed", "Tides \\cite{tide} turn 5\\% more.", "Tides \\cite{tide} turn 5\\% less.", false),
+        ("text that is printed as it is written", "Tides \\cite{tide} \\verb|a%b|.", "Tides \\cite{tide} \\verb|a%c|.", false),
+        ("the word before", "Tides \\cite{tide} turn\nat noon.", "Tides \\cite{tide} stop\nat noon.", false),
+    ] as [(String, String, String, Bool)])
+    func `A comment is the line end that it hides, and a comment environment nothing`(what: String, old: String, new: String, isSame: Bool) throws {
+        func digest(_ text: String) throws -> String {
+            try Self.wording(["main.tex": text + "\n\n\\bibliography{refs}\n", "refs.bib": "@misc{tide, title = {Tides}}\n"]).paragraph
+        }
+        #expect(try (digest(old) == digest(new)) == isSame, "\(what)")
+    }
+
+    // spec-example: cite-check / what an entry prints
+    @Test(arguments: [
+        ("a string it uses", #"@string{jt = "J. Tides"}"#, #"@string{jt = "J. Waves"}"#, "@article{tide, journal = jt # { A}, month = jan}", false),
+        ("a string of that string", "@string{j = {J.}}\n@STRING(jt = J # { Tides})", "@string{j = {Ann.}}\n@STRING(jt = J # { Tides})", "@article{tide, journal = JT}", false),
+        ("a string it does not use", "@string{jt = {J. Tides}}\n@string{x = {a}}", "@string{jt = {J. Tides}}\n@string{x = {b}}", "@article{tide, journal = jt, note = {x}}", true),
+        ("an entry it does not name", "@article{x, year = 2001}", "@article{x, year = 2002}", "@inproceedings{tide, crossref = {Book}}\n@proceedings{book, year = 2001}", true),
+        ("its parent", "", "", "@inproceedings{tide, crossref = {Book}}\n@proceedings{book, year = 2001}|@inproceedings{tide, crossref = {Book}}\n@proceedings{book, year = 2002}", false),
+        ("the parent of its parent", "", "", "@inbook{tide, xdata = {a, b}}\n@xdata{a, xdata = {b}}\n@xdata{b, year = 2001}|@inbook{tide, xdata = {a, b}}\n@xdata{a, xdata = {b}}\n@xdata{b, year = 2002}", false),
+        ("entries that name each other", "", "", "@book{tide, crossref = {b}}\n@book{b, crossref = {tide}}|@book{tide, crossref = {b}}\n\n@book{b, crossref = {tide}}", true),
+    ] as [(String, String, String, String, Bool)])
+    func `An entry is judged for what it prints`(what: String, old: String, new: String, entries: String, isSame: Bool) throws {
+        let versions = entries.components(separatedBy: "|"), main = "Tides \\cite{tide}.\n\n\\bibliography{refs}\n"
+        let before = try Self.wording(["main.tex": main, "refs.bib": old + "\n" + versions[0] + "\n"])
+        let after = try Self.wording(["main.tex": main, "refs.bib": new + "\n" + versions.last! + "\n"])
+        #expect((before.entry == after.entry) == isSame, "\(what)")
+        #expect(before.paragraph == after.paragraph)
+    }
+
+    /// The label of a `\bibitem` is printed, and an environment inside it does not end it.
+    @Test func `A bibitem is judged for its label and its whole text`() throws {
+        func digest(_ item: String) throws -> String {
+            try Self.wording(["main.tex": "Tides \\cite{tide}.\n\n\\begin{thebibliography}{9}\n\(item)\n\\bibitem{other} Another.\n\\end{thebibliography}\n"]).entry
+        }
+        let item = #"\bibitem[Ebb 2001]{tide} \begin{sloppypar}Tides\end{sloppypar}, J. 3 (2001)."#, digests = try digest(item)
+        #expect(try digest(item.replacingOccurrences(of: "[Ebb 2001]", with: "[Ebb 2002]")) != digests)
+        #expect(try digest(item.replacingOccurrences(of: "J. 3", with: "J. 4")) != digests)
+        #expect(try digest(item.replacingOccurrences(of: ", J. 3", with: ",% ask\n J. 3")) == digests)
+    }
+
+    // spec-example: cite-check / one claim twice in a paragraph
+    @Test func `Citations of one work in one paragraph need as many claims, and two paragraphs may make one claim`() throws {
+        func check(_ tex: String, _ lines: [Int], _ claims: [String]) throws -> [String] {
+            let box = try Box(), main = try box.write(tex + "\n\n\\bibliography{refs}\n", to: "main.tex")
+            _ = try box.write("@misc{tide, title = {Tides}}\n", to: "refs.bib")
+            let records = [#"{"kind": "entry", "key": "tide", "work": "unconfirmed", "reason": "r", "suggestion": "s", "notice": "unconfirmed", "access": "available"}"#]
+                + zip(lines, claims).map { #"{"kind": "citation", "key": "tide", "file": "main.tex", "line": \#($0), "note": "", "claim": "\#($1)", "verdict": "unconfirmed", "reason": "r", "suggestion": "s"}"# }
+            _ = try box.write(Self.bound(records, main: main).joined(separator: "\n"), to: "cite-check.jsonl")
+            return Self.problems(CiteCheckCLI.run(["check", "--tex", "main.tex", "--records", "cite-check.jsonl"], workingDirectory: box.url))
+        }
+        let one = "Tides turn \\cite{tide}.\nThey turn again \\cite{tide}."
+        #expect(try check(one, [1, 2], ["they turn", "they turn"]) == ["[C3] no record for a citation of tide at main.tex:L1; records of one claim count once"])
+        #expect(try check(one, [1, 2], ["they turn", "they turn again"]) == [])
+        #expect(try check(one, [1], ["they turn"]) == ["[C3] no record for a citation of tide at main.tex:L2"])
+        #expect(try check("Tides turn \\cite{tide}.\n\nTides turn \\cite{tide}.", [1, 3], ["they turn", "they turn"]) == [])
+    }
+
+    /// The time grows with the length of the manuscript, not with its square.
+    @Test func `A paragraph is read once, however many citations and lines the file has`() throws {
+        let text = String(repeating: "Tides turn twice a day \\cite{tide}, and boats wait. % so\n\n", count: 4000)
+        let box = try Box(), main = try box.write(text + "\\bibliography{refs}\n", to: "main.tex")
+        _ = try box.write("@misc{tide, title = {Tides}}\n", to: "refs.bib")
+        var places = 0
+        let time = try ContinuousClock().measure { places = try CitationPlaces(main: main).places.count }
+        #expect(places == 4000 && time < .seconds(10), "\(time)")
     }
 
     @Test func `A record that does not say what it was made for is named, and counts`() throws {
@@ -394,10 +474,12 @@ struct CiteCheckTests {
         #expect(result.exitCode == 0)
         let records = CiteCheckCLI.run(["list", "--tex", "paper/main.tex", "--records"], workingDirectory: box.url).stdout
         #expect(records.count == 8)
-        // The digests are those of the entry as it is listed and of the paragraph, each on one line.
+        // The digests are those of what the entry prints and of the paragraph, each on one line.
         func digest(_ text: String) -> String { CheckReport.digest(Data(text.utf8)) }
         let paragraph = digest(#"One \citep[see][p.~3]{B, A} and \nocite{Quiet}. \input{sections/a} Last \cite{A}\verb|\cite{Verbatim}|. \bibliography{refs}"#)
-        #expect(records[4] == #"{"kind": "citation", "key": "B", "file": "main.tex", "line": 1, "note": "[see][p.~3]", "claim": "", "verdict": "", "quote": "", "challenge": "", "paragraph_sha256": "\#(paragraph)"}"#)
+        #expect(records[4] == #"{"kind": "citation", "key": "B", "file": "main.tex", "line": 1, "note": "[see][p.~3]", "claim": "", "verdict": "", "quote": "", "challenge": "", "entry_sha256": "\#(digest("@misc{B,}"))", "paragraph_sha256": "\#(paragraph)"}"#)
+        // A key without an entry has none to be judged against.
+        #expect(records.contains { $0.contains(#""key": "C""#) && $0.contains(#""entry_sha256": """#) })
         #expect(records[1] == #"{"kind": "entry", "key": "A", "work": "", "fulltext": "", "quote": "", "notice": "", "notice_source": "", "access": "", "entry_sha256": "\#(digest("@book{A, title = {First} }"))"}"#)
         // An empty record names its entry or citation, and does not count until it is filled in.
         _ = try box.write(records.joined(separator: "\n"), to: "records.jsonl")

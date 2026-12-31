@@ -53,14 +53,14 @@ import Testing
     /// The plugin cite-check is another one: without it nothing else stops.
     // spec-example: article-obligations / an article whose citations were not checked
     // spectra-scenario: article-obligations / The citations were not checked against the works
-    @Test func `Without the records of cite-check three entries are unverified and no other`() throws {
+    @Test func `Without the records of cite-check four entries are unverified and no other`() throws {
         var article = Case()
         article.works = nil
-        // One proposition whose support lies outside the paper, so that each of the three has something to ask.
+        // One proposition whose support lies outside the paper, so that each of the four has something to ask.
         article.rows[4]["evidence_class"] = "external"
         try article.readEverything()
         let run = try article.write().check(), found = try run.outcomes()
-        #expect(found.count("failed") == 0 && found.entries("unverified") == ["truth.references-exist", "truth.external-support-found", "truth.cited-work-agrees"],
+        #expect(found.count("failed") == 0 && found.entries("unverified") == ["truth.references-exist", "truth.external-support-found", "truth.cited-work-agrees", "truth.citations-outside-agree"],
                 "\(run.command().stdout.joined(separator: "\n"))")
         #expect(found.of("truth.external-support-found", 4) == "not_applicable" && found.of("truth.external-support-found", 5) == "unverified")
     }
@@ -86,7 +86,19 @@ import Testing
         article.works![1]["decision"] = ["words": "keep it", "on": "2026-12-30"]
         let found = try article.write().check(["works"]).outcomes()
         #expect(found.of("truth.cited-work-agrees", 4) == "failed" && found.of("truth.cited-work-agrees", 5) == "passed" && found.of("truth.references-exist") == "passed")
-        #expect(found.why("truth.cited-work-agrees", 4).contains("not supported: the citation of smith for \"practice lowers the threshold\": the work finds no change; the author decided on 2026-12-30: keep it"))
+        #expect(found.why("truth.cited-work-agrees", 4).contains("not supported: the citation of smith for \"practice lowers the threshold\": \"the work finds no change\"; the author decided on 2026-12-30: \"keep it\""))
+        #expect(found.of("truth.citations-outside-agree") == "passed")
+    }
+
+    // spec-example: article-obligations / a citation outside the ledger
+    @Test func `A citation outside the ledger that the work does not support fails the article`() throws {
+        var article = Case()
+        article.works![1]["verdict"] = "not supported"
+        article.works![1]["reason"] = "the work finds no change"
+        // The proposition that held it is retired, and the text stayed.
+        article.rows[3]["retired"] = ["since": "2026-12-30", "mechanism": "removed", "match": "exact", "reason": "cut"] as [String: Any]
+        let found = try article.write().check(["works"]).outcomes()
+        #expect(found.of("truth.citations-outside-agree") == "failed", "\(found.why("truth.citations-outside-agree"))")
     }
 
     /// The two readings of a contradiction, from the records alone, and then one side of it corrected.

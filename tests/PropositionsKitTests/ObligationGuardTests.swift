@@ -278,6 +278,7 @@ import Testing
         .set("motivation asked of every claim", .reviewedEntryChanged, ["'motivation.called-for-by-prefix'", "applies"], "motivation.called-for-by-prefix", "applies",
              #"{"claim_type": ["definition", "example", "result", "claim"]}"#),
         .set("cited works asked of external propositions only", .reviewedEntryChanged, ["'truth.cited-work-agrees'", "applies"], "truth.cited-work-agrees", "applies", #"{"evidence_class": ["external"]}"#),
+        .set("citations outside the ledger asked of each proposition", .reviewedEntryChanged, ["'truth.citations-outside-agree'", "unit"], "truth.citations-outside-agree", "unit", #""proposition""#),
         .set("cited works read by no script", .reviewedEntryChanged, ["'truth.cited-work-agrees'", "verified_by"], "truth.cited-work-agrees", "verified_by", #"["proofread", "cross_model"]"#),
         // spec-example: article-obligations / the entry for E9 pointed at E10
         .set("the entry for E9 pointed at E10", .reviewedEntryChanged, ["'truth.composite-holds-per-component'", "proofread:E9"], "truth.composite-holds-per-component", "check", "\"proofread:E10\""),

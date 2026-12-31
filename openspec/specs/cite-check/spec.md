@@ -65,7 +65,9 @@ tests:
 
 `cite-check list --tex <main file>` SHALL read every file of the main file's input tree and the bibliography by the rules of the citations audit in the capability `manuscript-audit`, with the same code. It SHALL print each entry of the bibliography once, with its file, its line, its key and its text as it is written, and each key of each citation command with its file, its line, the command and its optional arguments as written, in the reading order of the manuscript. `\nocite` lists a work and says nothing about it, so it is no citation to check, but an entry it names is cited. After these come the keys that are cited and not listed, each at its first place, and the entries that are listed and not cited.
 
-With `--records` it SHALL print instead one record for each entry and each citation, with what the manuscript gives filled in and the judgments empty. Among what the manuscript gives is the wording that a judgment is made for: `entry_sha256`, the SHA-256 of the entry as it is listed, and `paragraph_sha256`, that of the paragraph with the citation, from one blank line of the file to the next, with comments left out. In both each run of white space is one space, so a line that moved, a new line end and a comment change neither value.
+With `--records` it SHALL print instead one record for each entry and each citation, with what the manuscript gives filled in and the judgments empty. Among what the manuscript gives is the wording that a judgment is made for: `entry_sha256`, in both kinds of record, the SHA-256 of what the entry prints, and `paragraph_sha256`, in the record of a citation, that of the paragraph with the citation, from one blank line of the file to the next. In both each run of white space is one space, a comment that `%` begins is the line end that it hides, and a `comment` environment is nothing, with the blank lines in it. So a line that moved, a new line end and a comment change neither value.
+
+What an entry prints is its text as it is listed, with each name of `@string` in it replaced by what the bibliography gives for the name, and after it, in the same form, the entries that its fields `crossref` and `xdata` name, and those that they name. For a `\bibitem` it is the optional label and the text up to the next `\bibitem` or the end of the list. The `entry_sha256` of a citation whose key has no entry is empty.
 
 What the manuscript holds and the command does not read, or cannot tell that it has read, SHALL be named with its place, each in a line on standard error that begins `[warn] not read:`:
 
@@ -197,11 +199,11 @@ tests:
 
 - `C1`: the line is no record, the record has another shape, or an object in it has a key twice. Such a record does not count.
 - `C2`: the manuscript has no such entry, or no citation of that key at that file and line with those optional arguments.
-- `C3`: an entry has no record, or a citation has none. Two citations of one work on one line with the same optional arguments need two records whose claims differ, white space apart; records of one claim count once. A citation can have more records than one.
+- `C3`: an entry has no record, or a citation has none. Two citations of one work with the same optional arguments in one paragraph need two records whose claims differ, white space apart; records of one claim count once. Two paragraphs may make the same claim, also when they read the same. A citation can have more records than one.
 - `C4`: a judgment names no full text, one that cannot be read as text, one without letters, the copy that `cite-check pages` prints, or a file of records; or the passage it quotes, which `supported`, `partly supported` and `wrong place` have to do and any verdict may do, is not in the text, or not on the page the record names.
 - `C5`: a judgment lacks what it has to give.
 - `C6`: something of the manuscript was not read: what `list` names as not read.
-- `C7`: the record of an entry has no `entry_sha256`, or that of a citation no `paragraph_sha256`, or the value is not that of the manuscript as it is now. So the record is about an unknown wording, or about another one than the manuscript has. It still counts as the record of its entry or citation.
+- `C7`: a record has no `entry_sha256`, or that of a citation no `paragraph_sha256`, or the value is not that of the manuscript as it is now. So the record is about an unknown wording, or about another one than the manuscript has. It still counts as the record of its entry or citation.
 
 A passage is compared with the text after compatibility forms are resolved and white space is left out. A hyphen right after a letter with a letter as the next character that is no white space is left out in both, because a line of the work can end inside a word; every other hyphen counts. A passage SHALL NOT be found where it cuts a word or a number of the text: beside it stands no letter next to its letter and no digit next to its digit, no point or comma that goes on with its number, and no minus sign or range before its first digit. White space, and a hyphen between two parts of a word on one line, end a word; a hyphen at the end of a line does not. Letters are compared so only in scripts with capital letters, since others part no words by spaces, and a digit after a letter can be the mark of a note.
 
@@ -244,7 +246,38 @@ Exit codes: 0, clear; 1, not clear; 2, an input cannot be read or an argument is
 |---|---|
 | a line end before a citation, and a comment after it | none |
 | `Every rule has` becomes `No rule has` | a `C7` for each of the five citations of that paragraph |
-| the last page in the entry `Right2001` | a `C7` for that entry |
+| the last page in the entry `Right2001` | a `C7` for that entry and one for each of its two citations |
+| the label of the entry `WrongYear2002` | a `C7` for that entry and one for its citation |
+
+##### Example: what a comment changes
+
+- **GIVEN** a paragraph that cites `tide`
+- **WHEN** it is changed as on the left
+- **THEN** its `paragraph_sha256` is as on the right
+
+| Change | `paragraph_sha256` |
+|---|---|
+| a comment right after a word or a brace, or on a line of its own | the same |
+| a `comment` environment, also with a blank line in it, or another text in one | the same |
+| the words after `\%`, the text of a `\verb`, or a word | another |
+
+##### Example: what an entry prints
+
+- **GIVEN** an entry `tide` in a `.bib` file
+- **WHEN** the file is changed as on the left
+- **THEN** its `entry_sha256` is as on the right
+
+| Change | `entry_sha256` |
+|---|---|
+| the value of a `@string` that the entry uses, or of one that this string uses | another |
+| the value of a `@string` that it does not use, or an entry that it does not name | the same |
+| the year of the entry that its `crossref` names, or of one that its `xdata` names through another | another |
+
+##### Example: one claim twice in a paragraph
+
+- **GIVEN** a paragraph that cites `tide` on its first and on its second line
+- **WHEN** the two records give the same claim; and when they give it for two paragraphs that read the same
+- **THEN** the first has `[C3] no record for a citation of tide at main.tex:L1; records of one claim count once`; the second has no problem
 
 #### Scenario: The passage is not where the record says
 

@@ -74,7 +74,7 @@ enum ObligationGuard {
     private static let recordChecks: [String] = numbered("records:V", 1...6)
     private static let otherChecks: [String] = [
         "ledger:profile", "records:not-refuted", "coverage:text", "order:ledger", "order:cites", "order:symbols", "ledger:replaced-by",
-        "placement:hypothesis", "placement:interpretation", "placeholder:left", "works:found", "works:named", "works:agrees",
+        "placement:hypothesis", "placement:interpretation", "placeholder:left", "works:found", "works:named", "works:agrees", "works:outside",
     ]
     private static let auditChecks: [String] = numbered("audit:R", 1...3)
     private static let derivationLayers: [String] = numbered("proofread:L", 1...5)
@@ -98,8 +98,8 @@ enum ObligationGuard {
     ]
 
     /// The entries whose check has to consult a source outside the manuscript's repository. The mark is a key of its
-    /// own, not a value of verified_by: a script decides the three, from the records of a reading that asked the source.
-    static let externalSourceEntries = ["truth.references-exist", "truth.external-support-found", "truth.cited-work-agrees"]
+    /// own, not a value of verified_by: a script decides the four, from the records of a reading that asked the source.
+    static let externalSourceEntries = ["truth.references-exist", "truth.external-support-found", "truth.cited-work-agrees", "truth.citations-outside-agree"]
 
     /// The entries that the specification pins, with the keys that it pins; `null` is a key that the entry does not have.
     static let reviewed: [String: JSONValue] = {
@@ -130,13 +130,14 @@ enum ObligationGuard {
         rows["dependence.symbols-introduced"] = row(obligation("dependence"), #""applies": null, "check": "order:symbols", "#, judge)
         rows["motivation.called-for-by-prefix"] = row(obligation("motivation"), #""applies": {"claim_type": ["definition", "example", "result"]}, "check": "proofread:motivation", "#, read)
         rows["motivation.claims-called-for"] = row(obligation("motivation"), #""applies": {"profile": ["default"], "claim_type": ["claim"]}, "check": "proofread:motivation", "#, read)
-        // The three that need an outside source. The entry on cited works is decided for every proposition: only the
+        // The four that need an outside source. The entry on cited works is decided for every proposition: only the
         // empirical profile has an evidence class for support outside the paper, so `applies` would leave the
         // propositions of a default ledger out.
         let outside: String = #""owner": null, "verified_by": ["mechanical"], "on_warning": "judge", "external_source": true"#
         rows["truth.references-exist"] = row(obligation("truth", "article"), #""applies": null, "check": "works:found", "#, outside)
         rows["truth.external-support-found"] = row(obligation("truth"), #""applies": {"profile": ["empirical"], "evidence_class": ["external"]}, "check": "works:named", "#, outside)
         rows["truth.cited-work-agrees"] = row(obligation("truth"), #""applies": null, "check": "works:agrees", "#, outside)
+        rows["truth.citations-outside-agree"] = row(obligation("truth", "article"), #""applies": null, "check": "works:outside", "#, outside)
         for (id, check) in reviewedForInformation {
             rows[id] = row(#""class": "\#(id.hasPrefix("index.") ? "precondition" : "obligation")", "check": "\#(check)", "on_warning": "info""#)
         }

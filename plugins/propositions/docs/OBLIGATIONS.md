@@ -406,7 +406,7 @@ findings, or leaves records, about units under an id of its own.
 | `placement:hypothesis`, `placement:interpretation` | `propositions placement`, a command of the Swift package at the root of the repository, which reports a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`. Where the plugin's tool is not installed the check does not run, and the entry is unverified. In a ledger with the default profile no claim type says that a sentence interprets a result: the command lists the propositions of method sections as not checked, and an entry of their own names the reading `proofread:interpretation` | The spec `section-placement` |
 | `placeholder:left` | `propositions placeholders`, a command of the Swift package at the root of the repository, which lists each `{PENDING: …}` in the files of the manuscript's input tree; a command that names a file it does not read makes the check incomplete. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `placeholders` |
 | `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`, in that order; `propositions audit code` makes the check of the last. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
-| `works:found`, `works:named`, `works:agrees` | `propositions audit works`, a command of the Swift package at the root of the repository, which compares the records of the plugin `cite-check` with the article: whether each cited work was found, whether a proposition whose support lies outside the paper cites a work that was found, and whether each cited work says what the proposition takes from it. Where the records or the plugin's tool are not there the check does not run, and the entries are unverified | The spec `cited-works`, and `docs/RECORDS.md` of the plugin `cite-check` for the records |
+| `works:found`, `works:named`, `works:agrees`, `works:outside` | `propositions audit works`, a command of the Swift package at the root of the repository, which compares the records of the plugin `cite-check` with the article: whether each cited work was found, whether a proposition whose support lies outside the paper cites a work that was found, whether each cited work says what the proposition takes from it, and the same for each citation that stands in no proposition. Where the records or the plugin's tool are not there the check does not run, and the entries are unverified | The spec `cited-works`, and `docs/RECORDS.md` of the plugin `cite-check` for the records |
 | `proofread:L1` to `L5`, `proofread:E1` to `E10` | The per-proposition walk of the proofread skill | The proofread skill |
 | `proofread:contradiction` | The reading of contradictions of the proofread skill, which leaves a verification record for each proposition, as the five below do. It starts from the groups that `propositions comparison-groups` lists, a command of the plugin's tool; where that is not installed the reading is not made, and the entry is unverified | [`READINGS.md`](READINGS.md) |
 | `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation`, `proofread:motivation` | The other readings of the proofread skill: the sidecars against the text, the manuscript's own data in a ledger of either profile, a method section in a ledger with the default profile, and what nothing before it asked for | The same |
@@ -460,25 +460,31 @@ No entry is a gap today.
 
 ### Entries that need an outside source
 
-Three entries need a source outside the manuscript's repository: that each work
+Four entries need a source outside the manuscript's repository: that each work
 the manuscript cites can be found, that a proposition whose support lies outside
-the paper cites the work that supports it, and that a work says what a proposition
-takes from it. Each carries `external_source: true`. The mark is a key of its own
+the paper cites the work that supports it, that a work says what a proposition
+takes from it, and that it says what is taken from it where no proposition holds
+the citation, as in a caption. Each carries `external_source: true`. The mark is a key of its own
 because it says where the check has to look, not who decides.
 
 The looking and the reading are done by another plugin, `cite-check`. One reader
 judges each citation against the full text of the work and a second one tries to
 overturn the verdict; the records, `cite-check.jsonl`, say what they found.
 `propositions audit works` (issue #50) compares these records with the article and
-its ledger, so a script decides the three entries, from the records of a reading.
+its ledger, so a script decides the four entries, from the records of a reading.
 
 - **Where the records are.** Beside the ledger, as `cite-check.jsonl`. The full
   texts belong to their publishers and are never kept in a repository.
-- **What a record counts for.** The wording it was made for: that of the entry, and
-  that of the paragraph with the citation. When one of them changes, the citation
-  has to be read again. Moved lines, comments and line ends change nothing.
+- **What a record counts for.** The wording it was made for: that of the entry with
+  the strings and the parents it prints, and that of the paragraph with the
+  citation. When one of them changes, the citation has to be read again. Moved
+  lines, comments and line ends change nothing.
+- **Which citations are asked for a proposition.** Those that stand in its text
+  where the manuscript has it, and those of a proposition that is only a citation
+  and follows it directly. A proposition whose text is not found is unverified:
+  bring the ledger into line with the manuscript first.
 - **Without them.** Where the plugin `cite-check` is not installed, or no check was
-  made, there is no file and the command stops. The three entries are then
+  made, there is no file and the command stops. The four entries are then
   `unverified`, and nothing else is affected.
 
 The entry on what a work says has no `applies`. It asks nothing of a proposition
@@ -497,7 +503,7 @@ under `judge`: a record in `verification.jsonl` with the method `human`, the sta
 judgment and no decision of the author in the records of `cite-check` makes the
 entry pass.
 
-Four things the three entries do not say. A key that is cited and has no entry is a
+Four things the four entries do not say. A key that is cited and has no entry is a
 warning here and an error of `audit:R2`. A notice that could not be looked up, and a
 correction, are no warnings of `works:found`: `cite-check check` puts both before
 the author. Whether the passages in the records stand in the full texts is for
@@ -879,7 +885,7 @@ Every entry has its check, and two things keep an article from being sound until
 they are done. An entry whose `check` is `gap` would be a third: it is unverified
 for every unit it applies to. Its `owner` is the issue that will supply the check.
 
-1. **The cited works.** The three entries that need an outside source are
+1. **The cited works.** The four entries that need an outside source are
    unverified until the plugin `cite-check` has made its records.
 2. **The second reading.** Every entry that needs a `cross_model` record is
    unverified until another model has read.
@@ -943,8 +949,8 @@ To add an entry:
    carry it, so both change in the same commit.
 
 The spec and the guard also name the four entries that say `info`, several of
-the entries that have a check, the three that carry `external_source`, and the
-one of them that has no `applies`. Changing one of them changes the spec
+the entries that have a check, the four that carry `external_source`, and which
+of them have no `applies`. Changing one of them changes the spec
 requirement and the guard in the same commit; the guard's message says which entry
 it expected.
 
