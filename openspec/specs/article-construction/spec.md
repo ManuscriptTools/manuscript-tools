@@ -444,14 +444,7 @@ code:
   - plugins/propositions/skills/prop-reorganize/SKILL.md
   - plugins/propositions/skills/prop-write/SKILL.md
 tests:
-  - tests/PropositionsKitTests/DestinationsTests.swift
-  - tests/PropositionsKitTests/OutlineCommitmentsTests.swift
-  - tests/PropositionsKitTests/OutlineLengthTests.swift
-  - tests/PropositionsKitTests/OutlineTests.swift
-  - tests/PropositionsKitTests/OutlineUnreadTests.swift
-  - tests/PropositionsKitTests/PhrasingTests.swift
-  - tests/PropositionsKitTests/WriteFromOutlineTests.swift
-  - tests/PropositionsKitTests/WriteRewriteTests.swift
+  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
 -->
 
 <!-- @trace

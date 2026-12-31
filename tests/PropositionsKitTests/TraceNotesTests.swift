@@ -24,18 +24,28 @@ struct TraceNotesTests {
     @Test func `Every trace note names a file that is there, and none names an editor workspace file`() throws {
         let notes = try Self.notes()
         try #require(!notes.isEmpty, "the trace notes were not found")
+        // A directory, or a file that lies on this disk only, is not a file of the repository.
+        let tracked = try #require(Self.tracked(), "git did not list the files of the repository")
         for (spec, note) in notes {
             let files = note.split(separator: "\n").filter { $0.hasPrefix("  - ") }.map { String($0.dropFirst(4)) }
-            #expect(files.contains { FileManager.default.fileExists(atPath: repositoryRoot.appendingPathComponent($0).path) },
+            #expect(files.contains(where: tracked.contains),
                     "\(spec) has a trace note that names no file of the repository: \(note)")
             #expect(!files.contains { $0.hasSuffix(".code-workspace") }, "\(spec) names a workspace file: \(note)")
         }
+    }
+
+    /// The paths that git tracks.
+    static func tracked() -> Set<String>? {
+        let listed = OutlineActionCommands.run("git ls-files -z | tr '\\0' '\\n'", in: repositoryRoot)
+        return listed.out.count > 100 ? Set(listed.out) : nil
     }
 
     // spectra-scenario: umbrella-marketplace-layout / The specifications are checked
     @Test func `CLAUDE.md says how the files of a change get into its trace notes`() throws {
         let instructions = try Self.text("CLAUDE.md")
         #expect(instructions.contains("`spectra task done --change <change> <task> --file <檔>`"))
+        #expect(instructions.contains("已經打勾的 task 再跑會以「already done」失敗"))
+        #expect(try Self.text("AGENTS.md").contains("`spectra task done --change <change> <task> --file <path>`"))
         #expect(instructions.contains("封存跑完之前不要刪 `.spectra/touched/<change>.json`"))
     }
 }

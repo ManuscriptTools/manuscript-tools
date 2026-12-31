@@ -112,8 +112,8 @@ struct OutlineActionsTests {
         func open() -> Int { (0..<4096).filter { fcntl($0, F_GETFD) != -1 }.count }
         let before = open()
         for _ in 0..<300 { #expect(try OutlinePaths.git(directory, ["version"]) != nil) }
-        // Other tests run at the same time and have files of their own open.
-        #expect(open() < before + 150)
+        // Other tests run at the same time and have files of their own open. Theirs are closed after a while; a leak stays.
+        #expect((0..<100).contains { _ in open() < before + 150 || usleep(100_000) != 0 })
     }
 
     @Test func `A new file is written whole or not at all`() throws {
