@@ -394,12 +394,19 @@ struct OutlineLocatorTests {
 
     /// The passages of `from` and `replaces` can read the same and be two.
     @Test func `Two occurrences of the same words are two passages`() throws {
-        func problems(_ first: String, _ second: String) -> [String] {
+        /// What the tool says, and whether the write check of the shared file agrees.
+        func problems(_ first: String, _ second: String) throws -> [String] {
             let extra = #","from":[{"file":"m.tex","starts":"It repeats.","occurrence":\#(first)}],"replaces":[{"file":"m.tex","starts":"It  repeats.","occurrence":\#(second)}]"#
-            return OutlineCheck.findings(outline(paragraphs: [paragraph("p-1", "s-a", extra: extra)]))
+            let record = paragraph("p-1", "s-a", extra: extra), found = OutlineCheck.findings(outline(paragraphs: [record]))
+            if OutlineActionCommands.available {
+                let place = try Manuscript([Outline.paragraphFile: record + "\n"])
+                let printed = try OutlineActionCommands.writeCheck(Outline.paragraphFile, in: place.root)
+                #expect((printed == ["ok write check: 1 records"]) == found.isEmpty, "\(first) \(second): \(printed)")
+            }
+            return found
         }
-        #expect(problems("[1, 2]", "[2, 2]").isEmpty)
-        #expect(problems("[1, 2]", "[1, 2.0]").contains { $0.contains("a locator is in both from and replaces") })
+        #expect(try problems("[1, 2]", "[2, 2]").isEmpty)
+        #expect(try problems("[1, 2]", "[1, 2.0]").contains { $0.contains("a locator is in both from and replaces") })
     }
 
     // spec-example: article-outline / which of several alike passages

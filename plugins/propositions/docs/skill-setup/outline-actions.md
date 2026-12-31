@@ -826,7 +826,7 @@ F="$SEC"
            | select(.r | has("edits") and ((.edits | type) != "string" or (.edits | length) == 0 or .carry != true))
            | "line \(.l): edits is not a non-empty string on a record that carries carry"),
       (.[] | select($para and (.r | type == "object"))
-           | select(.r | def k: objects | select((.file | type) == "string" and (has("label") or has("starts")) and ((has("label") | not) or (.label | type) == "string") and ((has("starts") | not) or (.starts | type) == "string") and ((has("lines") | not) or has("commit"))) | [.file, (if has("label") then ["label", .label] else ["starts", .starts, .occurrence] end)]; ([.from | arrays | .[] | k]) as $f | any((.replaces | arrays | .[] | k); . as $x | any($f[]; . == $x)))
+           | select(.r | def k: objects | select((.file | type) == "string" and (has("label") or has("starts")) and ((has("label") | not) or (.label | type) == "string") and ((has("starts") | not) or (.starts | type) == "string") and ((has("lines") | not) or has("commit"))) | [.file, (if has("label") then ["label", .label] else ["starts", (.starts | gsub("[ \\t\\r\\n]+"; " ") | sub("^ "; "") | sub(" $"; "")), .occurrence] end)]; ([.from | arrays | .[] | k]) as $f | any((.replaces | arrays | .[] | k); . as $x | any($f[]; . == $x)))
            | "line \(.l): a locator is in both from and replaces"),
       (.[] | select(.r | type == "object")
            | select([.r.id, (if $para then (.r.points[]? | if type == "object" then .id else null end) else empty end)] | any(type != "string" or length == 0))
@@ -848,7 +848,7 @@ a key included, holds a control character; every record has an `id` that is a no
 string, and in the paragraph file every point has one too, and no `id` repeats among the records of the file and, in the paragraph
 file, their points; in the paragraph file, `points`, where a record has it, is a list,
 `edits` is a non-empty string on a record that carries `carry`, and no locator (two locators with the same `file` and the same `label`, or with
-no `label` and the same `starts`, are the same one) is in both the `from` and the
+no `label` and the same `starts` and the same `occurrence`, are the same one) is in both the `from` and the
 `replaces` of a record. In both files, `moved_to` is a non-empty string on a record that carries
 `dropped`; in the section file, `part` is one of `main`, `appendix` and `supplement`, `length`
 is a whole number from 1 to 999999999, and `unread` is a list of one or more objects with a
@@ -969,7 +969,12 @@ of a file as it is on the disk: one written in another letter case is reported, 
 system does not tell the two apart. Version 0.9.0 does not know `occurrence`: when it prints that a
 `starts` occurs as often as the `occurrence` of its locator says, that locator resolves; when every line
 it printed is of that kind, go on as after `ok locators`. When it prints nothing about a locator with
-`occurrence`, its words occur once, and it does not resolve. The list is filled all the same. Without the tool, run the commands that follow.
+`occurrence`, its words occur once, and it does not resolve. The list is filled all the same. That version
+does not look at the form of `occurrence` either, so look at each yourself: a list of two whole numbers, not
+a text, the first not above the second. And when a record has the same words in `from` and in `replaces`
+with different occurrences, its `outline check` and `outline edit` say that a locator is in both, which is
+not so. `outline edit` then writes nothing in that outline: change it by hand, as "Writing a record" says for
+a machine without the tool, and run the `jq` write check. Without the tool, run the commands that follow.
 
 First list the files that the locators name. The names are written to a file in the stage
 directory and printed with a number each; the second command prints which records name each
@@ -1250,8 +1255,8 @@ while a command runs.
      space where the file has the line break, until the words occur once.
    - A passage that has no label of its own and whose whole text, to its end, occurs again in
      the same file gets that whole text as `starts` and `occurrence`, a list of two numbers: which
-     occurrence it is, counted from the top of the file, and how many there are (`[2, 3]`, the second
-     of three). The other one can be another passage that reads the same (two proofs that both read
+     occurrence it is, counted from the top of the file, and how many there are: `[2, 3]`, the second
+     of three, in a file of changes `from[1].occurrence := [2, 3]`, with `:=`. The other one can be another passage that reads the same (two proofs that both read
      "The proof is immediate."), part of a longer one, or a comment: count all of them. Do not take
      words from the passage that follows, and do not write `occurrence` when more words of the passage
      itself make `starts` occur once. The count of the commands confirms the second number only, so

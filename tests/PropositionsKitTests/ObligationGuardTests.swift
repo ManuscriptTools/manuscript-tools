@@ -446,7 +446,8 @@ import Testing
     @Test func `The reading that waits for the tool writes no record yet`() throws {
         let text = LedgerSkill.flat(try Self.text("docs/READINGS.md"))
         let waits = try ObligationTableTests.waiting().contains("proofread:motivation")
-        #expect(text.contains("when it is older than 0.9.1, save the replies, tell the author what was found, and write no record"))
+        #expect(text.contains("when it is older than 0.9.1, or the tool is not installed, save the replies"))
+        #expect(text.contains("tell the author what was found, and write no record"))
         #expect(try Self.text("catalog/obligations.yaml").contains("check: proofread:motivation") == !waits)
     }
 

@@ -1403,7 +1403,7 @@ paragraph file it also confirms that every point has an `id`, that `points`,
 where a record has it, is a list, that `edits` is a non-empty string on a
 record that carries `carry`, and
 that no locator (the same `file` and `label`, or with no `label` the same
-`starts`) is in both the `from` and the `replaces` of
+`starts` and the same `occurrence`) is in both the `from` and the `replaces` of
 a record. The shape of a key that a section record
 carries and this document does not define is not checked, a key named `points`
 included; the control-character test still reads every string and key name.
