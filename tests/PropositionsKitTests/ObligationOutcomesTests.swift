@@ -436,6 +436,40 @@ import Testing
         #expect(other.stdout.contains { $0.contains("NOT COUNTED r/code.json") })
     }
 
+    // spec-example: obligation-outcomes / an article without analysis code
+    @Test func `An article without analysis code has nothing to compare, and one with code in another language is not checked`() throws {
+        let entries = ["consistency.code-references-defined", "consistency.code-symbols-mentioned"]
+        let run = try Case().write()
+        for file in ["code", "manuscript/docs"] { try? FileManager.default.removeItem(at: run.box.root.appendingPathComponent(file)) }
+        try FileManager.default.createDirectory(at: run.box.root.appendingPathComponent("code"), withIntermediateDirectories: true)
+        run.check(["code"])
+        for entry in entries { #expect(try run.outcomes().of(entry) == "passed") }
+        try run.write("code/fit.R", "fit_model <- function(x) x\n")
+        #expect(try (run.outcomes().uncounted("code") ?? "").hasSuffix("/code/fit.R, which is there now"))
+        run.check(["code"])
+        for entry in entries {
+            let found = try run.outcomes()
+            #expect(found.uncounted("code") == nil)
+            #expect(found.of(entry) == "unverified" && found.why(entry).contains("not read: code/fit.R (not a Python file by its name)"), "\(found.why(entry))")
+        }
+    }
+
+    @Test func `A fresh report of the code pass counts, whatever it did not read`() throws {
+        let run = try Case().write(), root = run.box.root
+        for (path, target) in [("code/s.tex", "elsewhere"), ("code/gone.R", "nowhere"), ("manuscript/docs/sub", "elsewhere"), ("manuscript/docs/s.md", "elsewhere")] {
+            try FileManager.default.createDirectory(at: root.appendingPathComponent("elsewhere"), withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: root.appendingPathComponent(path).deletingLastPathComponent(), withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(at: root.appendingPathComponent(path), withDestinationURL: root.appendingPathComponent(target))
+        }
+        try run.write("manuscript/docs/x.Rmd", "x\n")
+        try run.write("manuscript/docs/a.md", "No name.\n")
+        for code in ["code", ".", "manuscript/docs/a.md"] {
+            run.check(["code"], changed: ["code": ["audit", "code", "--manuscript-root", "manuscript", "--code-root", code]])
+            let table = run.cli(["obligations", "--table", Case.table, "--jsonl", ObligationRun.ledger, "--tex", "manuscript/main.tex", "--manuscript-root", "manuscript", "--code-root", code, "--report", "r/code.json"])
+            #expect(table.exitCode == 1 && !table.stdout.contains { $0.contains("NOT COUNTED") }, "\(code): \(table.stderr) \(table.stdout.filter { $0.contains("NOT COUNTED") })")
+        }
+    }
+
     @Test func `Two runs on parts of the text cover it together, and every file has to be covered`() throws {
         var article = Case()
         func coverage(_ file: String, _ lines: String) -> [String] { ["validate", "coverage", "--tex", "manuscript/" + file, "--main", "manuscript/main.tex", "--lines", lines, "--jsonl", ObligationRun.ledger] }

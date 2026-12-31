@@ -9,6 +9,8 @@ history and the issues they name.
 
 ## [Unreleased]
 
+The next version of the command-line tool, 0.9.1, is not published; the skills run 0.9.0 until `cli.lock` names it.
+
 ### Added
 
 - `flow:flow-renumber` puts the position ids of an approved flow back in reading order (#184). It shows the
@@ -19,11 +21,32 @@ history and the issues they name.
   needs no new reading.
 - The `flow` plugin fetches the command-line tool in the background when a session starts, on macOS, as the
   `propositions` plugin does (#184). It keeps its own copy, about 14 MB.
+- `propositions records verdicts` makes verification records from the verdicts of a run of Lean, a certificate, a
+  CAS, another model or a reviewer (#301). It takes a proposition by its full id only, records what was
+  checked with its digest, asks for the model of `cross_model`, and refuses the whole run when one verdict
+  cannot be used. An earlier verdict that would still stand against a proposition is named, not replaced.
+
+### Fixed
+
+- `propositions audit code` says in its report that something was not read only when it is there. An article
+  without analysis code, whose documents name no symbol, therefore passes the two entries of the obligations
+  table on the names of the code; they stayed unverified (#309). Files under the directory of the code that
+  could be programs in another language, and links to directories, are listed as not read, so that an article
+  whose analysis is in R is not passed for having no Python.
+
+- `propositions validate ledger` counts a proposition whose `containing_block` it cannot recognise as not examined
+  by R9, with the reason, also in a manuscript that has theorems (#306). It was counted as having nothing to
+  compare. A block that is a section's title (`open-directions` for `Open directions`) is recognised.
+
+- `/propositions:prop-reorganize` says what to do when a rewrite retires a proposition that replaced an earlier
+  one: `revise repoint` on the staged ledger, before `retire` is run again (#244).
 
 ### Changed
 
 - The sentence check of a flow gives its checker the mapping files as well, so that a decision recorded before
   a renumbering is compared with the right position (#184).
+- `propositions validate coverage` looks for a proposition from its recorded line outwards and is faster on a
+  long file; what it prints and reports is the same (#307).
 
 ## [0.25.0] - 2026-12-31
 

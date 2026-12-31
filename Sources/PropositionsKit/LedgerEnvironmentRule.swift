@@ -45,14 +45,25 @@ extension LedgerValidator {
             }
         }
 
-        // No environment to compare with. The proposition of a section is still one of which R9 asks nothing,
-        // so that an article without theorems is not left unexamined (issue 305). Only what names a section
-        // for certain counts: the article may have an environment without a label, or declare one in a way
-        // that is not read.
+        // R9 asks nothing of a proposition whose block names a section. Only what names one for certain counts:
+        // the article may have an environment without a label, or declare one in a way that is not read
+        // (issues 305 and 306).
+        let labels = Set(files.flatMap { $0.flatMap { TheoremEnvironments.labels(TheoremEnvironments.code($0)) } })
+        let ofSections = files.reduce(into: Set<[UInt8]>()) { $0.formUnion(TheoremEnvironments.sectionLabels($1)) }
+        let titles = files.reduce(into: Set<[UInt8]>()) { $0.formUnion(TheoremEnvironments.sectionTitles($1)) }
+        let theorems = TheoremEnvironments.environmentNames(files)
+        /// A label of the manuscript is a section's when it follows a sectioning command, however it is written.
+        /// A title is taken for the section, unless it begins with the name of an environment (`Theorem 1`).
+        func isSection(_ label: [UInt8]) -> Bool {
+            if labels.contains(label) { return ofSections.contains(label) }
+            return Self.namesSection(String(decoding: label, as: UTF8.self))
+                || titles.contains(label) && !theorems.contains { label.starts(with: $0) && (label.count == $0.count || label[$0.count] == UInt8(ascii: "-")) }
+        }
+
+        // No environment to compare with: the propositions of sections are still told from the others, so that
+        // an article without theorems is not left unexamined.
         guard count > 0 else {
             lines.append("[SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)")
-            let labels = Set(files.flatMap { $0.flatMap(TheoremEnvironments.labels) })
-            let ofSections = files.reduce(into: Set<[UInt8]>()) { $0.formUnion(TheoremEnvironments.sectionLabels($1)) }
             for row in rows {
                 guard let written = row["containing_block"], written.isTrue else {
                     rule.skipped.append(.init(row.unit, "it has no containing_block"))
@@ -64,14 +75,7 @@ extension LedgerValidator {
                     continue
                 }
                 let (label, hasType) = TheoremEnvironments.label(ofBlock: block)
-                let prefix = Array(label.prefix { $0 != UInt8(ascii: ":") })
-                // A label of the manuscript is a section's when it follows a sectioning command, however it is written.
-                let isSection = labels.contains(label) ? ofSections.contains(label) : Self.namesSection(String(decoding: label, as: UTF8.self))
-                if isSection || hasType || label.count > prefix.count && Self.labelPrefixes.contains(where: { $0.utf8.elementsEqual(prefix) }) {
-                    leave(row, block: block, label: label, isTheorem: hasType)
-                } else {
-                    rule.skipped.append(.init(row.unit, "R9 has no environment to compare with, and its containing_block \(PythonText.repr(.string(block))) is not known to name a section"))
-                }
+                leave(row, block: block, label: label, isTheorem: hasType)
             }
             return
         }
@@ -139,7 +143,7 @@ extension LedgerValidator {
         }
 
         /// A proposition whose block no environment is bound to: R9 asks nothing of one in a section, and
-        /// cannot examine one whose block is a theorem.
+        /// cannot examine any other.
         func leave(_ row: LedgerRow, block: String, label: [UInt8], isTheorem: Bool) {
             let prefix = Array(label.prefix { $0 != UInt8(ascii: ":") })
             let quoted = PythonText.repr(.string(block))
@@ -152,8 +156,10 @@ extension LedgerValidator {
                 rule.skipped.append(.init(row.unit, further.contains(label)
                     ? "the environment around the label of its containing_block \(quoted) has another label before it"
                     : "no environment has the label of its containing_block \(quoted)"))
-            } else {
+            } else if isSection(label) {
                 rule.nothingToCompare.append(row.unit)
+            } else {
+                rule.skipped.append(.init(row.unit, "its containing_block \(quoted) names no environment that R9 reads, and is not known to name a section"))
             }
         }
     }
