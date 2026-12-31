@@ -9,6 +9,13 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Added
+
+- `propositions:prop-proofread` has an eighth procedure, the text reading (#142): when the author asks for it, a reader
+  who has seen neither the flow nor the manuscript, the new agent `propositions:flow-text-reader`, reads the finished
+  text from the top and reports where it stops a reader, by the eight kinds of the sequential reading. It is not one of
+  the four conditions of a version.
+
 ### Changed
 
 - `flow:flow-status` lists what is open for a version beside its four conditions (#149): the citations that

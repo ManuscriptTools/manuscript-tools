@@ -17,6 +17,7 @@ flow is at and what the version still lacks, and it changes nothing.
 | which version is this, and what is still missing | `flow:flow-status` |
 | write the article from this flow; the flow changed, update the manuscript | `flow:flow-write` |
 | does the manuscript still say what the flow says | `propositions:prop-proofread` |
+| have someone who has not seen it read the finished text from the top | `propositions:prop-proofread` |
 | list what this article contributes, or its figures and tables, and check the flow against the list | `flow:flow-draft` for a new flow; for one that exists, `flow:flow-revise` to write or change the list, and `flow:flow-status` to check the flow against it |
 | I edited the manuscript; bring the flow into line with it | `flow:flow-sync` |
 | the numbers of the positions jump around; put them in order | `flow:flow-renumber` |

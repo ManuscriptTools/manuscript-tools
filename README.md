@@ -178,7 +178,8 @@ manuscript-tools/
 │   │   │   ├── outline-point-reader.md    # reads a paragraph written from an outline record against its points; its only tool is Read
 │   │   │   ├── flow-reader.md             # the sequential reading of a flow, for prop-proofread; its only tool is Read
 │   │   │   ├── flow-sentence-checker.md   # the sentence check of a flow, for prop-proofread; its only tool is Read
-│   │   │   └── flow-agreement-checker.md  # the agreement check of a manuscript with its flow, for prop-proofread; its only tool is Read
+│   │   │   ├── flow-agreement-checker.md  # the agreement check of a manuscript with its flow, for prop-proofread; its only tool is Read
+│   │   │   └── flow-text-reader.md        # reads the text written from a flow from the top, for prop-proofread; its only tool is Read
 │   │   ├── scripts/         # validator, audit, extraction and structure tooling
 │   │   │   ├── validate-propositions.py
 │   │   │   ├── refresh-prop-locations.py

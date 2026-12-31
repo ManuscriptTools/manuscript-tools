@@ -197,6 +197,7 @@ enum FlowPlugin {
         ["### The sequential reading", "The task message holds the path of `FLOW.md`, the part to examine and, when the field line says that analogy is not accepted, the fixed sentence on support by analogy, and nothing else"],
         ["### The sentence check", "The task message holds the path of `FLOW.md`, the path of `DECISIONS.md`, the paths of the mapping files `RENUMBER_v<integer>.tsv` when the directory of the flow holds any, the range of ideas to examine by its first and last idea id and, when the field line says that analogy is not accepted, the fixed sentence on support by analogy, and nothing else"],
         ["### The agreement check", "The task message holds the path of `FLOW.md`, the paths of the files of the manuscript in the order they are read, and the range of ideas to examine by its first and last idea id, and nothing else"],
+        ["### The text reading", "The task message holds the paths of the files of the manuscript in the order they are read and the two ends of the part, `from the beginning` or `from <position id>` and `to before <position id>` or `to the end`, and nothing else"],
     ]
     /// The fields of an entry of DECISIONS.md, as the format document names them.
     static let decisionFields = ["Author's words:", "Read as:", "Applied:", "Not applied, and why:", "To do in version", "Left for the author:"]
