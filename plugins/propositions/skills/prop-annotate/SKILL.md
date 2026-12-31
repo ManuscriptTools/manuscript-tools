@@ -420,7 +420,7 @@ python3 "$SCRIPTS/structure-batch.py" merge --moves-only --jsonl "$LEDGER/main.j
 Exit 2 names the missing answers, and no sidecar is written. If a subagent left an answer out because no
 value fits, stop and report the position to the user; otherwise fix that batch and rerun.
 
-**Back to A4.** In the lines that begin every call, set `STAGE` to the path of `$TREE/moves`, written out, and continue at A4, so that its commands use
+**Back to A4.** In the lines that begin every call, set `STAGE` to the path of `$TREE/moves`, written out, leave the `TREE=` line out, and continue at A4, so that its commands use
 the merged files. Show the close calls the subagents reported beside A5's list: they are not in `note`
 fields.
 

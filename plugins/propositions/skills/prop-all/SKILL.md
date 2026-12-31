@@ -38,7 +38,7 @@ text from memory or from another skill. In that file "the skill" is this skill.
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 SCRIPTS="$PLUGIN_ROOT/scripts"
-STAGE=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STAGE=$STAGE"
+STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STATE_DIR=$STATE_DIR"
 ```
 
 Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin

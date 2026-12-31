@@ -42,7 +42,7 @@ another skill. In that file "the skill" is this skill.
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
 SCRIPTS="$PLUGIN_ROOT/scripts"
-STAGE=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STAGE=$STAGE"
+STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STATE_DIR=$STATE_DIR"
 ```
 
 Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin
@@ -93,7 +93,7 @@ CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
 ```
 
 The outline's commands make their own stage directory and set their own variables in each call;
-they are not the `STAGE` of this skill's lines above.
+their `STAGE` is not the `STATE_DIR` of this skill's lines above.
 
 There is an outline when the listing of "Resolve paths" (the command that finds `OUTDIR`) prints an
 `outline file` line. When it prints none, the manuscript has no outline: say so, and leave this

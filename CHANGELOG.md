@@ -304,6 +304,10 @@ history and the issues they name.
 
 ### Fixed
 
+- `prop-all` and `prop-status` keep their fingerprints in `STATE_DIR`, no longer in `STAGE`, a name that the skills
+  `prop-all` runs print too; the comparison names a file that could not be read instead of finding two empty
+  fingerprints equal; `prop-extract` says that the printed path is written back between single quotes; and
+  `prop-annotate` leaves `TREE` out once the batches are merged (#303).
 - The report of R9 of `propositions validate ledger` sorts the propositions of a manuscript that has no labelled
   theorem-like environment too, instead of saying that the rule did not run (#305): one that stands in a section has
   nothing to compare, and one whose block may be an environment is skipped with the reason. A label names a section
