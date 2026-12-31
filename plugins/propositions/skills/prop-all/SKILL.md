@@ -7,7 +7,8 @@ description: >-
   nothing itself: every write is confirmed inside the skill it invokes. Use whenever the user wants
   a paper taken through the process as a whole or its next step run for them ("這篇文章跑一遍",
   "go through the whole article", "run the next step", "do whatever comes next", "run it all") —
-  even if they never name this skill. Not for only saying how far it has got
+  even if they never name this skill. Also where to begin when there is only a topic, an outline or a
+  half-written draft ("我要寫一篇，從哪裡開始", "start this paper"). Not for only saying how far it has got
   (/propositions:prop-status), one passage (/propositions:prop-extract), the next sentence
   (/propositions:prop-next), how the sentences of one paragraph relate
   (/propositions:prop-structure), one unclear passage (/propositions:prop-clarify), validating a
@@ -44,8 +45,16 @@ STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STATE_DIR=$STAT
 Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin
 every call" of the shared file says.
 
-Then follow "The ledger and the manuscript" of the shared file: establish `LEDGER` and `MAIN`, and
-fingerprint the files before anything else.
+Then go on with the next section, and after it follow "The ledger and the manuscript" of the shared file:
+establish `LEDGER` and `MAIN`, and fingerprint the files before a skill that writes is invoked.
+
+## When the text is not there yet
+
+Follow "Before there is text" of the shared file. To learn how an outline
+stands, invoke `/propositions:prop-status` once and take what it says about the outline. Then invoke
+the skill of the row that holds, or stop where the section says so, and say what the author has to do. After each paragraph that `/propositions:prop-write` has written, go on with
+the next one that is not written; the author confirms each inside that skill, and one that is declined
+stops the run.
 
 ## Determine the state
 
@@ -101,3 +110,8 @@ one.
 ## Report
 
 End a run that reached `ready` with the items of "Report" in the shared file, in its order.
+
+Then invoke `/propositions:prop-status` with `LEDGER` and `MAIN` already resolved, and add to the report
+what it says under "Is the article sound": the entries of the obligations table that passed, failed
+and are unverified, in its words. It is the only skill that computes this. For the entries that
+failed, name `/propositions:prop-fix`, and let the author say which to fix.

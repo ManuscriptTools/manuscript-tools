@@ -60,3 +60,5 @@ sentences are written, it is `flow:flow-cite`.
 | the whole article | read whether it contradicts itself, whether its ledger is marked as reporting data when it does, or whether a method section interprets results | `propositions:prop-proofread` |
 | the whole article | audit the whole manuscript before submission | `propositions:prop-audit` |
 | the whole article | fix the items of the audit report that I name | `propositions:prop-fix` |
+| the whole article | fix the entries of the obligations table that failed and that I name | `propositions:prop-fix` |
+| the whole article | I have only a topic, an outline or half a draft: where do I begin | `propositions:prop-all` |

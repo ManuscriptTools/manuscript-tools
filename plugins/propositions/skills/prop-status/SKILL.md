@@ -48,8 +48,9 @@ STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STATE_DIR=$STAT
 Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin
 every call" of the shared file says.
 
-Then follow "The ledger and the manuscript" of the shared file: establish `LEDGER` and `MAIN`, and
-fingerprint the files before anything else.
+Then look at "Before there is text" of the shared file. When a row other than its last holds, do "The
+outline" and "The next skill" below and nothing else. Otherwise follow "The ledger and the manuscript"
+of that file: establish `LEDGER` and `MAIN`, and fingerprint the files before anything else.
 
 ## Determine the state
 
@@ -152,12 +153,17 @@ Read the whole of `outcomes.txt` for the report; the last lines are its summary.
 with its units, the reports that did not count with the reason, and the entries that are **unverified**
 in four groups: no check exists yet (with the issue the entry names), a reading or a record is missing,
 a warning that nobody has judged, and every other reason, as the command prints it. Do not call an article sound in other words than the command does,
-and say that no article is sound yet while the table has entries without a check. Exit 2 means that
+and say that no article is sound yet while the table has entries without a check. For the entries that
+failed, name `/propositions:prop-fix`, which takes the ones the author names. Exit 2 means that
 nothing was computed: show what was printed.
 
 ## The next skill
 
-For the current state, say in one sentence which skill does the next thing: the one the Action
+When a row of "Before there is text" of the shared file other than its last holds, the next step is the
+one of that row, with what the author has to do first when the section says that a skill stops there. Leave
+out the read-out, the report and the fingerprints.
+
+Otherwise, for the current state, say in one sentence which skill does the next thing: the one the Action
 column of the shared file's table gives for that state (in state `ready`, item 10 of the report).
 Do not invoke it. The user runs it, or asks `propositions:prop-all` to run the next steps.
 

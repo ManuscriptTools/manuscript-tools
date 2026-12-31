@@ -66,8 +66,16 @@ outline, `write commit` also appends one record to `outline-trace.jsonl` in the 
 
 ### W1 — Preconditions
 
-The same as N1 of `/propositions:prop-next`: the ledger passes the validator and the sidecars pass `--partial`. Then check
-that the tool is there:
+The same as N1 of `/propositions:prop-next`: the ledger passes the validator and the sidecars pass `--partial`.
+
+The first paragraph of an article has no sidecars before it, and no text to annotate. When `main.jsonl`
+holds no proposition and neither sidecar is there, say so, and after the author agrees (AskUserQuestion)
+create the empty pair beside the ledger: `structure.json` with the one line
+`{"structure_version": "2.0", "thesis": [], "sections": [], "paragraphs": []}`, and an empty
+`discourse.jsonl`. The validator then names the lists that are empty; for a ledger without a proposition,
+and only then, failures that say `must be a non-empty list` do not stop this skill. W6 fills them.
+
+Then check that the tool is there:
 
 ```bash
 "${CLI[@]}" write prepare --help > /dev/null

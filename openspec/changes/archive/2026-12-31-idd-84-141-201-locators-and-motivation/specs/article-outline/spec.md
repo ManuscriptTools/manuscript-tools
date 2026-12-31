@@ -212,7 +212,7 @@ No executable check: this requirement is about what the skill does in a conversa
 #### Scenario: Two proofs that read the same
 
 - **WHEN** the derive action reads a file in which two proofs, neither with a label, both consist of the sentence "The proof is immediate."
-- **THEN** the action stops, tells the author that the two proofs cannot be named apart, shows no outline and writes nothing to the repository
+- **THEN** each gets a record whose `starts` is the whole text of the proof and whose `occurrence` is `[1, 2]` or `[2, 2]`, and the author is told which two passages read the same
 
 #### Scenario: An introduction without a heading
 
