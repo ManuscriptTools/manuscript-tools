@@ -326,6 +326,48 @@ struct AuditWorksTests {
         #expect(Self.units(lost.report, "works:agrees")["p1"] == ["skipped: its text is not found in the manuscript; bring the ledger into line with the manuscript first"])
     }
 
+    /// Which proposition a citation is asked for, with one work each: the first proposition of the text to the last,
+    /// `c` for a claim and `r` for a reference.
+    // spec-example: cited-works / which claim a citation belongs to
+    // spectra-scenario: cited-works / A citation begins a sentence
+    @Test(arguments: [
+        ("the next paragraph begins with a citation", "Ferries run at dawn.\n\n\\citet{tide} measured the tides.", ["c:Ferries run at dawn.", "r:\\citet{tide}", "c:measured the tides."], ["", "tide"]),
+        ("the next sentence begins with a citation", "Ferries run at dawn. \\citet{tide} measured the tides.", ["c:Ferries run at dawn.", "r:\\citet{tide}", "c:measured the tides."], ["", "tide"]),
+        ("the same with the claim type claim", "Ferries run at dawn. \\citet{tide} measured the tides.", ["c:Ferries run at dawn.", "c:\\citet{tide}", "c:measured the tides."], ["", "-", "tide"]),
+        ("two citations and a word", "Ferries run \\cite{ferry} and \\cite{tide}.", ["c:Ferries run", "r:\\cite{ferry} and \\cite{tide}."], ["ferry tide"]),
+        ("words around a citation", "Ferries run (see \\cite{tide}).", ["c:Ferries run", "r:(see \\cite{tide})."], ["tide"]),
+        ("a citation in a footnote", "Ferries run\\footnote{\\cite{tide}.}.", ["c:Ferries run", "c:\\footnote{\\cite{tide}.}."], ["tide", "-"]),
+        ("a command between", "Ferries run\\nolinebreak \\cite{tide}", ["c:Ferries run", "c:\\cite{tide}"], ["tide", "-"]),
+        ("a citation at the start of the text", "\\citet{tide} measured the tides, and ferries run.", ["r:\\citet{tide}", "c:measured the tides,", "c:and ferries run."], ["tide", ""]),
+        ("a footnote after the full stop", "Boats wait. Ferries run.\\footnote{\\cite{tide}.} Tides turn.", ["c:Boats wait.", "c:Ferries run.", "r:\\cite{tide}.", "c:Tides turn."], ["", "tide", ""]),
+        ("a footnote with a claim of its own", "Ferries run.\\footnote{Tides turn \\cite{tide}.}", ["c:Ferries run.", "c:Tides turn", "r:\\cite{tide}."], ["", "tide"]),
+        ("two sentences in one paragraph", "Ferries run \\cite{ferry}. Tides turn \\cite{tide}.", ["c:Ferries run", "r:\\cite{ferry}.", "c:Tides turn", "r:\\cite{tide}."], ["ferry", "tide"]),
+        ("two citations in a row", "Ferries run \\cite{ferry} \\cite{tide}.", ["c:Ferries run", "r:\\cite{ferry}", "r:\\cite{tide}."], ["ferry tide"]),
+        ("a citation right after the full stop", "Ferries run.\\cite{tide} Boats wait.", ["c:Ferries run.", "r:\\cite{tide}", "c:Boats wait."], ["tide", ""]),
+        ("a citation that is a sentence of its own", "Ferries run. \\cite{tide}.", ["c:Ferries run.", "r:\\cite{tide}."], [""]),
+        ("a connective between", "Ferries run, however \\cite{tide}.", ["c:Ferries run,", "x:however", "r:\\cite{tide}."], ["tide", ""]),
+        ("an end that is not known", "Ferries run until 5 p.m. \\citet{tide} measured it.", ["c:Ferries run until 5 p.m.", "r:\\citet{tide}", "c:measured it."], ["", "tide"]),
+        ("an item of a list", "\\begin{itemize}\n\\item Ferries run\n\\item Tides turn \\cite{tide}\n\\end{itemize}", ["c:Ferries run", "c:Tides turn", "r:\\cite{tide}"], ["", "tide"]),
+        ("a statement", "\\begin{lemma}\nFerries run.\nTides turn \\cite{tide}.\n\\end{lemma}", ["c:Ferries run.", "c:Tides turn", "r:\\cite{tide}."], ["", "tide"]),
+        ("a caption", "\\begin{figure}\\caption[F]{Ferries run \\cite{tide}.}\\end{figure}", ["c:Ferries run", "r:\\cite{tide}."], ["tide"]),
+        ("a table", "\\begin{tabular}{ll}\nFerries run & \\cite{tide}\n\\end{tabular}", ["c:Ferries run", "r:\\cite{tide}"], ["?"]),
+    ] as [(String, String, [String], [String])])
+    func `A citation is asked for the nearest claim of its sentence`(what: String, text: String, propositions: [String], expected: [String]) throws {
+        let types = ["c": "claim", "r": "reference", "x": "connective"]
+        let rows = propositions.enumerated().map { index, item in
+            Self.row(index + 1, String(item.dropFirst(2)), "L1-L9", #""claim_type": "\#(types[String(item.prefix(1))]!)""# + (item.hasPrefix("r") ? "" : ", " + Self.external))
+        }
+        // No work was found, so each that a proposition is asked for is named.
+        let records = ["ferry", "tide"].map { Self.entry($0, ["work": "unconfirmed", "reason": "r"]) }
+        let named = Self.units(try Self.run(rows, records: records, tex: text + "\n\n\\bibliography{refs}\n", refs: Self.refs).report, "works:named")
+        let found = propositions.indices.filter { !propositions[$0].hasPrefix("r") }.map { index in
+            named["p\(index + 1)"]!.map { message in
+                message.contains("is not known") ? "?" : message.hasSuffix("it cites no work") ? "" : ["ferry", "tide"].first { message.contains("the work \($0) is") }!
+            }.joined(separator: " ")
+        }
+        #expect(zip(found, expected).allSatisfy { $1 == "-" || $0 == $1 } && found.count == expected.count, "\(what): \(named)")
+    }
+
     // spec-example: cited-works / two paragraphs that read the same
     @Test func `Two paragraphs that read the same need one claim each`() throws {
         let tex = "Tides turn \\cite{tide}.\n\nBoats wait.\n\nTides turn \\cite{tide}.\n\n\\bibliography{refs}\n"

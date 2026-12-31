@@ -374,6 +374,8 @@ struct CiteCheckTests {
         ("an entry it does not name", "@article{x, year = 2001}", "@article{x, year = 2002}", "@inproceedings{tide, crossref = {Book}}\n@proceedings{book, year = 2001}", true),
         ("its parent", "", "", "@inproceedings{tide, crossref = {Book}}\n@proceedings{book, year = 2001}|@inproceedings{tide, crossref = {Book}}\n@proceedings{book, year = 2002}", false),
         ("the parent of its parent", "", "", "@inbook{tide, xdata = {a, b}}\n@xdata{a, xdata = {b}}\n@xdata{b, year = 2001}|@inbook{tide, xdata = {a, b}}\n@xdata{a, xdata = {b}}\n@xdata{b, year = 2002}", false),
+        ("a member of a set", "", "", "@set{tide, entryset = {a, b}}\n@article{a, year = 2001}\n@article{b, year = 1}|@set{tide, entryset = {a, b}}\n@article{a, year = 2002}\n@article{b, year = 1}", false),
+        ("a parent named by a string", "@string{_p = {b}}", "@string{_p = {b}}", "@inbook{tide, crossref = _p}\n@book{b, year = 2001}|@inbook{tide, crossref = _p}\n@book{b, year = 2002}", false),
         ("entries that name each other", "", "", "@book{tide, crossref = {b}}\n@book{b, crossref = {tide}}|@book{tide, crossref = {b}}\n\n@book{b, crossref = {tide}}", true),
     ] as [(String, String, String, String, Bool)])
     func `An entry is judged for what it prints`(what: String, old: String, new: String, entries: String, isSame: Bool) throws {

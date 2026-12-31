@@ -2,7 +2,7 @@ import Foundation
 
 /// What the entries of BibTeX files print, as far as the files say it: each entry with the names of `@string`
 /// replaced by what they stand for, followed by the entries it inherits from (`crossref`, and `xdata` of
-/// biblatex). A judgment of an entry was made for this text (issue 50): the same words in the entry can print
+/// biblatex) and by the members of an `@set`. A judgment of an entry was made for this text (issue 50): the same words in the entry can print
 /// another journal or another year.
 struct BibPrinted {
     /// The value of each name, as it is written, delimiters included; the names in it are replaced.
@@ -28,7 +28,9 @@ struct BibPrinted {
             let open = text[item.0.offset...].firstIndex { $0 == "{" || $0 == "(" }!
             let end = AuditCitations.record(text, at: open)?.end ?? text.count
             let written = AuditCitations.collapsed(expanded(text, item.0.offset..<end, from: open + 1))
-            let parents = ["crossref", "xdata"].compactMap { item.1.fields[$0] }.flatMap { $0.split(separator: ",") }
+            // Read from the text with the names replaced, so that `crossref = name` is followed too.
+            let fields = BibFile.records(Array(written)).first?.fields ?? item.1.fields
+            let parents = ["crossref", "xdata", "entryset"].compactMap { fields[$0] }.flatMap { $0.split(separator: ",") }
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
             entries.append((item.0.key, written, parents))
         }
@@ -43,7 +45,7 @@ struct BibPrinted {
             let ch = text[index]
             if depth == 0, !isQuoted {
                 if ch == "=" || ch == "#" { isValue = true } else if ch == "," { isValue = false }
-                if isValue, ch.isLetter {
+                if isValue, !ch.isWhitespace, !ch.isNumber, !"{}()\",#=".contains(ch) {
                     let start = index
                     while index < range.upperBound, !text[index].isWhitespace, !"{}()\",#=".contains(text[index]) { index += 1 }
                     let name = String(text[start..<index])

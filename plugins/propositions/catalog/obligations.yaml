@@ -666,12 +666,13 @@ entries:
   # that reading, and the script decides from its records (issue 50). A ledger
   # with the default profile has no evidence class for support outside the
   # paper, so this entry is not keyed on one: it is decided for every
-  # proposition, and asks nothing of one whose text cites no work.
+  # proposition, and asks nothing of one that no citation belongs to: neither
+  # one in its text nor one that the ledger keeps as a proposition of its own.
   - id: truth.cited-work-agrees
     class: obligation
     group: truth
     unit: proposition
-    criterion: "Each work outside the manuscript that the proposition's text cites says what the proposition takes from it."
+    criterion: "Each work outside the manuscript that is cited for the proposition, in its text or in a citation that the ledger keeps apart from it, says what the proposition takes from it."
     check: works:agrees
     verified_by: [mechanical]
     on_warning: judge

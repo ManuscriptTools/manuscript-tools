@@ -151,8 +151,8 @@ struct CitationPlaces {
     /// The digest of an entry: of what it prints, each run of white space one space.
     static func digest(_ entry: AuditCitations.Entry) -> String { CheckReport.digest(Data(entry.printed.utf8)) }
 
-    /// White space, punctuation, `~` or `$`: what may stand between a claim and the citation that belongs to it.
-    static func isBetween(_ ch: Character) -> Bool { ch.isWhitespace || ch.isPunctuation || ch == "~" || ch == "$" }
+    /// White space, punctuation, `~` or `$`: what stands beside a citation and says nothing.
+    private static func saysNothing(_ ch: Character) -> Bool { ch.isWhitespace || ch.isPunctuation || ch == "~" || ch == "$" }
 
     /// The citations in a text that is not a file of the manuscript, such as that of a proposition.
     struct Cited {
@@ -161,8 +161,7 @@ struct CitationPlaces {
         /// The commands that cite and whose keys cannot be read here: one without a key, or a macro of the
         /// manuscript whose uses are not listed.
         var unread: [String] = []
-        /// Whether the text is its citations and nothing more than punctuation: a ledger made by clauses keeps the
-        /// citation of a claim as a proposition of its own.
+        /// Whether the text is its citations and nothing more than punctuation, in a note or not.
         var isAlone = false
     }
 
@@ -184,7 +183,11 @@ struct CitationPlaces {
             }
             cited.unread += LatexText.commands(piece.chars).filter { unfollowed.contains($0.name) }.map { "\\\($0.name)" }
         }
-        cited.isAlone = !cited.citations.isEmpty && cited.unread.isEmpty && left.allSatisfy(Self.isBetween)
+        for command in LatexText.commands(left) where CommandTable.notes.contains(command.name) || CommandTable.layout.contains(command.name)
+            || CommandTable.withoutText[command.name] == 0 {
+            for index in command.start..<command.end { left[index] = " " }
+        }
+        cited.isAlone = !cited.citations.isEmpty && cited.unread.isEmpty && left.allSatisfy(Self.saysNothing)
         return cited
     }
 

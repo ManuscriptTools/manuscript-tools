@@ -67,7 +67,7 @@ tests:
 
 With `--records` it SHALL print instead one record for each entry and each citation, with what the manuscript gives filled in and the judgments empty. Among what the manuscript gives is the wording that a judgment is made for: `entry_sha256`, in both kinds of record, the SHA-256 of what the entry prints, and `paragraph_sha256`, in the record of a citation, that of the paragraph with the citation, from one blank line of the file to the next. In both each run of white space is one space, a comment that `%` begins is the line end that it hides, and a `comment` environment is nothing, with the blank lines in it. So a line that moved, a new line end and a comment change neither value.
 
-What an entry prints is its text as it is listed, with each name of `@string` in it replaced by what the bibliography gives for the name, and after it, in the same form, the entries that its fields `crossref` and `xdata` name, and those that they name. For a `\bibitem` it is the optional label and the text up to the next `\bibitem` or the end of the list. The `entry_sha256` of a citation whose key has no entry is empty.
+What an entry prints is its text as it is listed, with each name of `@string` in it replaced by what the bibliography gives for the name, and after it, in the same form, the entries that its fields `crossref`, `xdata` and `entryset` name, and those that they name. A value that takes one field from another entry (`xdata=<key>-<field>` in biblatex) is not followed. For a `\bibitem` it is the optional label and the text up to the next `\bibitem` or the end of the list. The `entry_sha256` of a citation whose key has no entry is empty.
 
 What the manuscript holds and the command does not read, or cannot tell that it has read, SHALL be named with its place, each in a line on standard error that begins `[warn] not read:`:
 
@@ -271,7 +271,7 @@ Exit codes: 0, clear; 1, not clear; 2, an input cannot be read or an argument is
 |---|---|
 | the value of a `@string` that the entry uses, or of one that this string uses | another |
 | the value of a `@string` that it does not use, or an entry that it does not name | the same |
-| the year of the entry that its `crossref` names, or of one that its `xdata` names through another | another |
+| the year of the entry that its `crossref` names, or of one that its `xdata` names through another, or of a member of an `@set` | another |
 
 ##### Example: one claim twice in a paragraph
 

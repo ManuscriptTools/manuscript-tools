@@ -101,18 +101,4 @@ struct CitationTexts {
         }
         return .none("its text stands at \(whole.count) places in the manuscript and at none of them where its location says; " + Self.ledgerFirst)
     }
-
-    /// The offset after which only white space, punctuation and comments stand before some words.
-    func beginning(before span: Span) -> Int {
-        let source = citations.manuscript.sources[span.source], comments = source.code.comments
-        var at = span.range.lowerBound
-        var low = 0, high = comments.count
-        while low < high { let mid = (low + high) / 2; if comments[mid].upperBound <= at { low = mid + 1 } else { high = mid } }
-        while at > 0 {
-            if low > 0, comments[low - 1].upperBound == at { low -= 1; at = comments[low].lowerBound; continue }
-            guard CitationPlaces.isBetween(source.text[at - 1]) else { break }
-            at -= 1
-        }
-        return at
-    }
 }

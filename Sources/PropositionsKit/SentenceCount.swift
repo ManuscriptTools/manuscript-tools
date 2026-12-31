@@ -86,6 +86,23 @@ enum SentenceCount {
         }
     }
 
+    /// Whether a sentence may end at the mark `index`: it does, or a word that is sometimes an abbreviation stands
+    /// before a citation, which says neither that a sentence begins nor that one goes on (`until 5 p.m. \citet{…}`).
+    static func mayEnd(at index: Int, in marks: ArraySlice<Mark>) -> Bool {
+        if ends(at: index, in: marks) { return true }
+        guard letter(marks[index].kind) == ".", index + 1 < marks.endIndex, marks[index + 1].kind == .space,
+              marks[(index + 1)...].first(where: { $0.kind != .space })?.kind == .reference else { return false }
+        return doubtful.contains(word(before: index, in: marks).text.lowercased())
+    }
+
+    /// The mark after the sentence that ends at `index`: a citation, the mark of a note and a closing bracket right
+    /// after the stop belong to it.
+    static func afterStop(_ index: Int, in marks: ArraySlice<Mark>) -> Int {
+        var next = index + 1
+        while next < marks.endIndex, marks[next].kind == .reference || (letter(marks[next].kind).map(closers.contains) ?? false) { next += 1 }
+        return next
+    }
+
     /// Whether a sentence ends at a stop of Chinese or Japanese text, which no white space has to
     /// follow. It does not at a decimal point (`３．５`), after the number of a paragraph, or at the
     /// end of a quotation the sentence goes on after (`「碼頭很舊。」他說。`).

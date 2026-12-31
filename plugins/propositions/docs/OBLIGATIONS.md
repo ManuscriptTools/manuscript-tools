@@ -480,15 +480,18 @@ its ledger, so a script decides the four entries, from the records of a reading.
   citation. When one of them changes, the citation has to be read again. Moved
   lines, comments and line ends change nothing.
 - **Which citations are asked for a proposition.** Those that stand in its text
-  where the manuscript has it, and those of a proposition that is only a citation
-  and follows it directly. A proposition whose text is not found is unverified:
-  bring the ledger into line with the manuscript first.
+  where the manuscript has it, and those that the ledger keeps as a proposition of
+  its own (only a citation, or the claim type `reference`) in the same sentence:
+  they are asked for the nearest claim before them there, or else for the nearest
+  after them. No citation is taken over the end of a sentence. A proposition whose
+  text is not found is unverified: bring the ledger into line with the manuscript
+  first.
 - **Without them.** Where the plugin `cite-check` is not installed, or no check was
   made, there is no file and the command stops. The four entries are then
   `unverified`, and nothing else is affected.
 
 The entry on what a work says has no `applies`. It asks nothing of a proposition
-whose text cites no work, and it holds for a ledger of either profile: one with the
+that has no citation in its text and none that belongs to it, and it holds for a ledger of either profile: one with the
 default profile has no evidence class for support outside the paper, and a
 proposition there that relies on a theorem of another paper has to be asked too. The
 entry on naming the support applies by the evidence class `external`, which only the

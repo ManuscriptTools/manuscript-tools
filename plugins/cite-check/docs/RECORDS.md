@@ -54,7 +54,7 @@ A citation that makes two claims has two records with the same place. Two citati
 
 `entry_sha256` and `paragraph_sha256` say which wording was judged, so that a record is not taken for one about a later wording. `cite-check list --records` fills them in. They are SHA-256 digests, in small hexadecimal digits, of a text in UTF-8 with each run of white space as one space.
 
-- `entry_sha256` is taken from what the entry prints: the entry as `cite-check list` prints it, with each name of `@string` in it replaced by what it stands for, and after it, in the same form, the entries that its `crossref` and `xdata` name. For a `\bibitem` it is the label in brackets and the text. A citation has it too, because a verdict is about the work that the entry names; it is empty when the key has no entry.
+- `entry_sha256` is taken from what the entry prints: the entry as `cite-check list` prints it, with each name of `@string` in it replaced by what it stands for, and after it, in the same form, the entries that its `crossref` and `xdata` name, and the members of an `@set`. A change in an entry of which only one field is taken, as `xdata=<key>-<field>` does in biblatex, is not seen. For a `\bibitem` it is the label in brackets and the text. A citation has it too, because a verdict is about the work that the entry names; it is empty when the key has no entry.
 - `paragraph_sha256` is taken from the paragraph of the file that holds the citation, from one blank line to the next.
 
 A comment that `%` begins counts as the line end that it hides, and a `comment` environment as nothing. A line that moved, a comment and a new line end therefore change nothing.

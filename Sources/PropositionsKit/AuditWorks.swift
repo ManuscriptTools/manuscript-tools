@@ -160,9 +160,11 @@ struct AuditWorks {
         var spans: [CitationTexts.Span] = []
         /// Why its text has no place.
         var unplaced: String?
-        /// The citations in its words, and those that follow them as propositions of their own, as indices of `places`.
+        /// The citations in its words, and those that belong to it as propositions of their own, as indices of `places`.
         var places: [Int] = []
         var following: [Int] = []
+        /// Whether it stands where no sentence is read, in a ledger that keeps citations as propositions of their own.
+        var hasNoSentence = false
     }
 
     /// The reading of each live proposition, nil for the others.
@@ -183,29 +185,34 @@ struct AuditWorks {
             }
             return reading
         }
-        let alone = read.indices.filter { read[$0]?.cited.isAlone == true }
-        keepsCitationsApart = !alone.isEmpty
+        // In a ledger made by clauses, a claim and its citation are two propositions: the citation is asked for both.
+        let apart = read.indices.filter { index in
+            guard let cited = read[index]?.cited else { return false }
+            return cited.isAlone || (!(cited.citations.isEmpty && cited.unread.isEmpty) && propositions[index].value["claim_type"]?.string == "reference")
+        }
+        keepsCitationsApart = !apart.isEmpty
         guard keepsCitationsApart else { return read }
 
-        // In a ledger made by clauses, a claim and its citation are two propositions: the citation is asked for both.
-        var ends = [[(end: Int, index: Int, span: CitationTexts.Span)]](repeating: [], count: manuscript.manuscript.sources.count)
-        for (index, reading) in read.enumerated() { for span in reading?.spans ?? [] { ends[span.source].append((span.range.upperBound, index, span)) } }
-        for file in ends.indices { ends[file].sort { ($0.end, $0.index) < ($1.end, $1.index) } }
-        for index in alone {
-            let own = read[index]!
-            for span in own.spans {
-                let places = texts.places(in: span)
-                var waiting = [span], seen: Set<Int> = [span.range.lowerBound]
-                while let next = waiting.popLast() {
-                    let all = ends[next.source], from = texts.beginning(before: next)
-                    var low = 0, high = all.count
-                    while low < high { let mid = (low + high) / 2; if all[mid].end < from { low = mid + 1 } else { high = mid } }
-                    for item in all[low...].prefix(while: { $0.end <= next.range.lowerBound }) {
-                        if read[item.index]!.cited.isAlone {  // Two citations one after the other belong to the claim before them.
-                            if seen.insert(item.span.range.lowerBound).inserted { waiting.append(item.span) }
-                        } else {
-                            read[item.index]!.following += places
-                        }
+        let sentences = CitationSentences(manuscript.manuscript), isApart = Set(apart)
+        var claims: [CitationSentences.Sentence: [(index: Int, words: ClosedRange<Int>)]] = [:]
+        for index in read.indices where !isApart.contains(index) && read[index]?.spans.isEmpty == false {
+            // A connective and a reference to a part of the paper say nothing that a work could support.
+            if ["connective", "reference"].contains(propositions[index].value["claim_type"]?.string) { continue }
+            let words = read[index]!.spans.map(sentences.words)
+            read[index]!.hasNoSentence = words.allSatisfy(\.isEmpty)
+            for (sentence, words) in words.joined() { claims[sentence, default: []].append((index, words)) }
+        }
+        for index in apart {
+            for span in read[index]!.spans {
+                for place in texts.places(in: span) {
+                    for (sentence, at) in sentences.sentences(ofCitationAt: manuscript.places[place].offset, in: span.source) {
+                        let here = claims[sentence] ?? []
+                        let before = here.filter { $0.words.upperBound < at }, after = here.filter { $0.words.lowerBound > at }
+                        // A clause and the sentence that ends with it are equally near.
+                        let last = before.map(\.words.upperBound).max(), first = after.map(\.words.lowerBound).min()
+                        let nearest = before.isEmpty ? after.filter { $0.words.lowerBound == first } : before.filter { $0.words.upperBound == last }
+                        for claim in nearest { read[claim.index]!.following.append(place) }
+                        if !nearest.isEmpty { break }
                     }
                 }
             }
@@ -233,12 +240,13 @@ struct AuditWorks {
             support.examined.append(unit)
             var seen: Set<JSONKey> = []
             let keys = (reading.cited.citations.map(\.key) + following.map(\.key)).filter { seen.insert(JSONKey($0)).inserted }
-            let messages = keys.isEmpty ? ["its support lies outside the paper, and it cites no work"]
+            let messages = keys.isEmpty ? ["its support lies outside the paper, and it cites no work"
+                + (reading.hasNoSentence ? "; which sentence it stands in is not known, so no citation of another proposition was taken for it" : "")]
                 : keys.compactMap { key in notFound(key).map { "its support lies outside the paper, and the work \(key) \($0)" } }
             for message in messages { find(\.support, proposition, unit, "warning", message) }
         }
 
-        // Whether a citation follows a text that cites nothing is not known when the text has no place.
+        // Whether a citation belongs to a text that cites nothing is not known when the text has no place.
         let isOpen = keepsCitationsApart || !reading.cited.citations.isEmpty
 
         if let reason = obstacle ?? (isOpen ? reading.unplaced : nil) {
@@ -365,7 +373,8 @@ struct AuditWorksOptions: ResultCommand {
             with the article. A record counts for the wording it was made for (its keys entry_sha256 and \
             paragraph_sha256), and a citation is found by its key, its optional arguments and its paragraph. The \
             citations of a proposition are those in its text where the manuscript has it, and those of a proposition \
-            that is only a citation and follows it directly. Whether the passages of the records stand in the full \
+            that is only a citation, or has the claim type reference, and stands in the same sentence: they are \
+            asked for the nearest claim before it there, or else for the nearest after it. Whether the passages of the records stand in the full \
             texts is for cite-check check to say.
             works:found, for the article: each cited entry was found; a work that was retracted or withdrawn, and an \
             entry that differs from the work without a decision of the author, are warnings. works:named, for each \

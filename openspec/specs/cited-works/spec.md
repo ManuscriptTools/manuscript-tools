@@ -14,7 +14,14 @@ A record SHALL count only for the wording it was made for: that of an entry when
 
 The citations of a proposition SHALL be those that stand in its text where the manuscript has it, in each paragraph that the text runs over. The text is looked for in the files of the input tree in the form in which the ledger validator compares it (R1). When it stands at one place, that is its place, whatever its `location` says; when it stands at several, its places are those on the lines of its `location`. A place where the citations of the text are not read, such as one in a comment, is none. A proposition that cites a work and whose text has no place SHALL be skipped with the reason, which says to bring the ledger into line with the manuscript first when the text is not found, or is at none of its places where its location says. The same holds under `works:named` for every proposition with the evidence class `external`.
 
-A ledger made by clauses keeps a citation as a proposition of its own. A proposition whose text is only citation commands, white space, punctuation, `~` and `$` SHALL have its citations asked also for each proposition that it follows directly in the manuscript, with only these characters and comments between, under `works:named` and `works:agrees`; when such propositions follow one another, for the claim before the first of them. In a ledger with such a proposition, one that cites nothing and whose text has no place is skipped under `works:agrees`, because a citation may follow it.
+A ledger made by clauses keeps a citation as a proposition of its own. A citation proposition is one that cites a work and either says nothing else, so that its text is only citations, punctuation, the command of a note and commands of layout, or has the claim type `reference`. Each of its citations SHALL be asked also for a claim of the same sentence of the same paragraph, under `works:named` and `works:agrees`: for the nearest one before it, or, when none stands before it there, for the nearest one after it. A claim here is a live proposition that is no citation proposition and has neither the claim type `connective` nor `reference`. What else stands between the two does not matter. Where two claims end, or begin, at the same place, both are asked.
+
+- A citation in a note belongs to the sentence of the note in which it stands, and when no claim stands there, to the sentence that has the mark of the note, also when the mark stands after the full stop. The note of a command that leaves its mark elsewhere, such as `\footnotetext`, has no such sentence.
+- With no claim in the sentence, the citation belongs to its own proposition alone. It SHALL NOT be asked over the end of a sentence or over an empty line. A claim that then cites nothing has the warning of `works:named`, for the author to judge.
+- The sentences are those that the specification `single-sentence-paragraphs` reads from the TeX. A statement, an item of a list, a caption and a note are read too, each as paragraphs of its own. A citation right after a full stop, with no white space between, belongs to the sentence before it. Where an abbreviation that can end a sentence stands before a citation, the end cannot be told and counts as one.
+- Text in which no sentence is read, such as a table, has no sentence, and no citation is asked for a claim there. The warning of `works:named` on such a claim says so.
+
+In a ledger with a citation proposition, a proposition that cites nothing and whose text has no place is skipped under `works:agrees`, because a citation may belong to it.
 
 A retired proposition is skipped under both rules for propositions; one whose `retired` block is not well formed is skipped too, and said. A proposition that has no text, that holds a citation command without a key that can be read, or that uses a macro of the manuscript that cites and whose uses `cite-check list` does not list, is skipped under the rules that apply to it, with the reason.
 
@@ -89,14 +96,38 @@ Exit codes: 0, no finding, and nothing left unchecked but retired propositions; 
 
 #### Scenario: A ledger made by clauses
 
-- **WHEN** a proposition is only a citation and follows a claim directly
+- **WHEN** a proposition is only a citation and stands in the sentence of a claim
 - **THEN** the claim is judged by that citation too
 
 ##### Example: a citation that is a proposition of its own
 
 - **GIVEN** the text `Ferries run at dawn~\cite{ferry} % so`, `\cite{tide}, and boats wait \cite{tide}. We watched one boat.`, with one proposition for each clause and each citation; the clauses have the evidence class `external`; `ferry` is `unconfirmed` and has the verdict `not supported`
 - **WHEN** `audit works` runs
-- **THEN** the first clause has the warning of `works:named` on `ferry` and the error that the citation `ferry` has; the second clause has neither; and the last sentence, which no citation follows, has the warning that it cites no work
+- **THEN** the first clause has the warning of `works:named` on `ferry` and the error that the citation `ferry` has; the second clause has neither; and the last sentence, which has no citation, has the warning that it cites no work
+
+#### Scenario: A citation begins a sentence
+
+- **WHEN** a sentence without a citation is followed by one that begins with a citation
+- **THEN** the citation is asked for the claim after it, and the first sentence has the warning that it cites no work
+
+##### Example: which claim a citation belongs to
+
+- **GIVEN** a ledger that has one proposition for each claim and each citation
+- **WHEN** the text is the one on the left
+- **THEN** the citation is asked for the claim on the right
+
+| Text | Claim |
+|---|---|
+| `Ferries run at dawn. \citet{tide} measured the tides.`, also with an empty line between | `measured the tides.` |
+| `Ferries run (see \cite{tide}).`, `Ferries run\nolinebreak \cite{tide}` or `Ferries run\footnote{\cite{tide}.}.` | `Ferries run` |
+| `Ferries run \cite{ferry} and \cite{tide}.` or `Ferries run \cite{ferry} \cite{tide}.` | both: `Ferries run` |
+| `Ferries run, however \cite{tide}.`, with `however` as a connective | `Ferries run,` |
+| `Boats wait. Ferries run.\footnote{\cite{tide}.} Tides turn.` or `Ferries run.\cite{tide} Boats wait.` | `Ferries run.` |
+| `Ferries run.\footnote{Tides turn \cite{tide}.}` | `Tides turn` |
+| `Ferries run. \cite{tide}.` | none |
+| `Ferries run until 5 p.m. \citet{tide} measured it.` | `measured it.` |
+| two items of a list, two sentences of a statement, or a caption | the claim of the same item or sentence |
+| `Ferries run & \cite{tide}` in a `tabular` | none; the warning says that the sentence is not known |
 
 #### Scenario: No check of the citations was made
 
@@ -124,6 +155,7 @@ code:
   - Sources/PropositionsKit/BibPrinted.swift
   - Sources/PropositionsKit/CLI.swift
   - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CitationSentences.swift
   - Sources/PropositionsKit/CitationTexts.swift
   - Sources/PropositionsKit/CiteCheck.swift
   - Sources/PropositionsKit/CiteCheckCLI.swift
@@ -203,6 +235,7 @@ code:
   - Sources/PropositionsKit/BibPrinted.swift
   - Sources/PropositionsKit/CLI.swift
   - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CitationSentences.swift
   - Sources/PropositionsKit/CitationTexts.swift
   - Sources/PropositionsKit/CiteCheck.swift
   - Sources/PropositionsKit/CiteCheckCLI.swift
@@ -257,6 +290,7 @@ code:
   - Sources/PropositionsKit/BibPrinted.swift
   - Sources/PropositionsKit/CLI.swift
   - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CitationSentences.swift
   - Sources/PropositionsKit/CitationTexts.swift
   - Sources/PropositionsKit/CiteCheck.swift
   - Sources/PropositionsKit/CiteCheckCLI.swift
@@ -350,6 +384,7 @@ code:
   - Sources/PropositionsKit/BibPrinted.swift
   - Sources/PropositionsKit/CLI.swift
   - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CitationSentences.swift
   - Sources/PropositionsKit/CitationTexts.swift
   - Sources/PropositionsKit/CiteCheck.swift
   - Sources/PropositionsKit/CiteCheckCLI.swift
@@ -407,6 +442,7 @@ code:
   - Sources/PropositionsKit/BibPrinted.swift
   - Sources/PropositionsKit/CLI.swift
   - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CitationSentences.swift
   - Sources/PropositionsKit/CitationTexts.swift
   - Sources/PropositionsKit/CiteCheck.swift
   - Sources/PropositionsKit/CiteCheckCLI.swift
