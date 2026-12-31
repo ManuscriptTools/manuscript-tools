@@ -63,6 +63,8 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 ### Changed
 
+- `/propositions:prop-audit` files its issues where the rules of the plugin say (#318): in the outer repository when
+  the manuscript is a submodule of one, and in its own repository otherwise.
 - The README of `flow` says that the sentences are written after the author has approved the flow, as
   `flow:flow-approve` does (#201). It let a flow that was read and not approved go straight to the sentences.
 - The sentence check of a flow gives its checker the mapping files as well, so that a decision recorded before

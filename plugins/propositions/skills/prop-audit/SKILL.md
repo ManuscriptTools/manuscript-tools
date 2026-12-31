@@ -127,7 +127,7 @@ files and file no issue for it.
 
 | Severity | Action |
 |----------|--------|
-| Definite + Likely | file an `audit-finding` issue (`scope:manuscript` label) in the manuscript repo |
+| Definite + Likely | file an `audit-finding` issue (`scope:manuscript` label) in the outer repository when the manuscript is a submodule of one, and in the manuscript's own repository otherwise |
 | Suspicious | audit report only, no issue |
 | FYI | audit report only |
 

@@ -116,7 +116,7 @@ git commit -m "chore: bump manuscript submodule pointer (Refs #19 #22 cluster sc
 
 ## 與 issue 開在哪裡的關係
 
-**issue 的規則**:「所有 issue 都開上層 repo」— 這是 **GitHub issue tracking** 的紀律。
+**issue 的規則**:「所有 issue 都開上層 repo」(稿件沒有上層 repo 時,開在稿件自己的 repo)— 這是 **GitHub issue tracking** 的紀律。
 **本規則**:「所有 implementation 都跨 code + manuscript」— 這是 **PR scope** 的紀律。
 
 兩者互補。同一 issue 可以驅動上層 repo PR + manuscript submodule PR 兩條,只要 cross-link + 同 cluster + 同步 merge。
