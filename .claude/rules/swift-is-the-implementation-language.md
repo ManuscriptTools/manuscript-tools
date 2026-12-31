@@ -9,7 +9,7 @@
 與兩支稽核（`audit symbols`、`citations`，#69）；binary 0.2.0（2026-11-21 發布）有以上這些子命令。改版重抽的四個子命令（`revise relocate`、
 `retire`、`check`、`redirect`，#56）在 binary 0.3.0 裡（2026-11-21 發布），由 `/propositions:prop-sync` 呼叫（帳冊跟上改過的稿件）。寫入一段的
 `write prepare`、`check`、`commit`（#49）在 binary 0.4.0 裡（2026-11-21 發布），由 `/propositions:prop-write` 呼叫。照綱要寫的部分（#51：`write prepare --outline`、
-`outline trace`）在 binary 0.5.0 裡（2026-11-21 發布），也由 `prop-write` 呼叫。整份重寫的 `write prepare --rewrite`（#115）在 binary 0.6.0 裡，由 `prop-reorganize` 呼叫。全文的禁用說法（`phrasing`，#118）、承諾的規劃與比對（#116）、長度（`outline length`，#119）、沒讀的檔（#117）與多份去處（#120）在 binary 0.7.0 裡（2026-11-22 發布），由 `prop-write`、`prop-reorganize` 與 `prop-outline-draft`、`prop-outline-revise` 使用。重組只讀一次暫存位元組、巢狀的重複鍵（#131），以及 `replaced_by` 指到另一份帳冊的命題（`revise retire`、`check`、`redirect` 的 `<帳冊>#<id>` 與 `--ledger-dir`，#133）在 binary 0.8.0 裡（2026-11-23 發布）；0.8.1（同日發布）補上 `redirect` 的 `--ledger-dir`，由 `prop-reorganize` 與 `prop-sync` 使用。flow 的位置 id 重新編號（`flow renumber`、`flow renumber-check`、`flow id`，#185，規格 `flow-renumber`）、flow 的格式檢查（`flow check`，#186，規格 `flow-check`）、稿件標記的檢查（`flow markers`，#191，規格 `flow-markers`）、flow 引用查核的五步（`flow cite-split`、`cite-works`、`cite-quotes`、`cite-apply`、`cite-report`，#145，規格 `flow-citations`；PDF 的文字由外部程式 `pdftotext` 抽）、單句段落的清單（`single-sentence-paragraphs`，#219，規格 `single-sentence-paragraphs`）、討論與方法兩種章節的檢查（`placement`，#60，規格 `section-placement`）與佔位的清單（`placeholders`，#81，規格 `placeholders`）與改已退役命題的取代句（`revise repoint`，#136，規格 `revise`）在 binary 0.9.0 裡（2026-12-31 發布）。flow 的那幾個還沒有 skill 呼叫（#184、#191、#145）；`single-sentence-paragraphs`、`placement`、`placeholders` 由 `prop-validate` 呼叫，`revise repoint` 由 `prop-reorganize` 呼叫。同一版的 `cite-order` 多兩個選項：`--discourse`（#93，預告的引用另外計數）與 `--structure`（#235，摘要裡的引用另外計數，預設讀帳冊旁的 `structure.json`）；`prop-validate` 傳前一個。同一版的 `comparison-groups`（#61，規格 `obligation-readings`）列出值得比對有沒有矛盾的命題組，由 `prop-proofread` 呼叫。同一版的七個檢查多一個選項 `--report`（#68，規格 `check-report`），寫出每條規則檢查過與略過的單位，由 `prop-status` 傳。帳冊驗證器的 Swift 版 `validate ledger`（#68，規格 `ledger-validation`；連同 `view-ordinal`、`--report`
+`outline trace`）在 binary 0.5.0 裡（2026-11-21 發布），也由 `prop-write` 呼叫。整份重寫的 `write prepare --rewrite`（#115）在 binary 0.6.0 裡，由 `prop-reorganize` 呼叫。全文的禁用說法（`phrasing`，#118）、承諾的規劃與比對（#116）、長度（`outline length`，#119）、沒讀的檔（#117）與多份去處（#120）在 binary 0.7.0 裡（2026-11-22 發布），由 `prop-write`、`prop-reorganize` 與 `prop-outline-draft`、`prop-outline-revise` 使用。重組只讀一次暫存位元組、巢狀的重複鍵（#131），以及 `replaced_by` 指到另一份帳冊的命題（`revise retire`、`check`、`redirect` 的 `<帳冊>#<id>` 與 `--ledger-dir`，#133）在 binary 0.8.0 裡（2026-11-23 發布）；0.8.1（同日發布）補上 `redirect` 的 `--ledger-dir`，由 `prop-reorganize` 與 `prop-sync` 使用。flow 的位置 id 重新編號（`flow renumber`、`flow renumber-check`、`flow id`，#185，規格 `flow-renumber`）、flow 的格式檢查（`flow check`，#186，規格 `flow-check`）、稿件標記的檢查（`flow markers`，#191，規格 `flow-markers`）、flow 引用查核的五步（`flow cite-split`、`cite-works`、`cite-quotes`、`cite-apply`、`cite-report`，#145，規格 `flow-citations`；PDF 的文字由外部程式 `pdftotext` 抽）、單句段落的清單（`single-sentence-paragraphs`，#219，規格 `single-sentence-paragraphs`）、討論與方法兩種章節的檢查（`placement`，#60，規格 `section-placement`）與佔位的清單（`placeholders`，#81，規格 `placeholders`）與改已退役命題的取代句（`revise repoint`，#136，規格 `revise`）在 binary 0.9.0 裡（2026-12-31 發布）。flow 的 `check`、`renumber`、`renumber-check` 與 `markers` 由 `flow:flow-renumber` 呼叫（#184），引用查核的五步還沒有 skill 呼叫（#145）；`single-sentence-paragraphs`、`placement`、`placeholders` 由 `prop-validate` 呼叫，`revise repoint` 由 `prop-reorganize` 呼叫。同一版的 `cite-order` 多兩個選項：`--discourse`（#93，預告的引用另外計數）與 `--structure`（#235，摘要裡的引用另外計數，預設讀帳冊旁的 `structure.json`）；`prop-validate` 傳前一個。同一版的 `comparison-groups`（#61，規格 `obligation-readings`）列出值得比對有沒有矛盾的命題組，由 `prop-proofread` 呼叫。同一版的七個檢查多一個選項 `--report`（#68，規格 `check-report`），寫出每條規則檢查過與略過的單位，由 `prop-status` 傳。帳冊驗證器的 Swift 版 `validate ledger`（#68，規格 `ledger-validation`；連同 `view-ordinal`、`--report`
 與 R9 的逐筆清單 #63）也在 0.9.0 裡，由 `prop-validate` 呼叫；Python 版 `validate-propositions.py` 留著，工具沒裝時與其他 skill 的閘門呼叫它，兩版由
 `LedgerValidatorTests.swift` 逐位元組比對。驗證紀錄的兩支 Python 有了 Swift 版：`validate verification`（`validate-verification.py`）與 `records proofread`（`proofread-to-verification.py`），
 #62，規格 `verification-records`，也在 0.9.0 裡，由 `prop-validate` 與 `prop-proofread` 呼叫，工具沒裝時呼叫 Python 版。紀錄的新欄位、判定算不算數的規則與 `--report` 只有 Swift 版有；兩支 Python 留著並且凍結，兩版由 `VerificationParityTests.swift` 比對，差異的封閉清單在同一份規格。propositions plugin 在
@@ -64,15 +64,16 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 
 1. **Swift binary 還不存在、或使用端沒有 binary 時才需要的殼層。** 這一類只有三種：
    - plugin 取得並啟動 binary 的殼層：propositions plugin 的 `hooks/fetch-cli.sh`（SessionStart hook）與
-     `hooks/run-cli.sh`（skill 經由它呼叫 binary），做法見本條末段。
+     `hooks/run-cli.sh`（skill 經由它呼叫 binary），以及 flow plugin 的同一組，做法見本條末段。
      **不要照抄 Akashic-Library 把它放進 plugin 的 `bin/`**；
    - 編排 `codesign`、`notarytool` 的 release 腳本，照 Akashic-Library 的 `scripts/release-signed.sh` 寫；
    - 根目錄 `scripts/` 的轉接層，但只限於使用者依〈移植〉第 6 步決定保留它們之後，改寫成只取得並呼叫
      binary 的版本。
 
    **它們只做串接**：檢查 binary 在不在、下載、依序呼叫外部 CLI。裡面一旦出現領域判斷，就把它移進
-   Swift。目前這一類有 3 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），以及
-   `plugins/propositions/hooks/` 的 `fetch-cli.sh` 與 `run-cli.sh`。用 SessionStart hook 取得 binary 是維護者
+   Swift。目前這一類有 5 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
+   `plugins/propositions/hooks/` 的 `fetch-cli.sh` 與 `run-cli.sh`，以及 `plugins/flow/hooks/` 的同名兩支（#184，維護者 2026-12-04 決定；
+   內容和前兩支只差 plugin 的名稱，有測試比對）。用 SessionStart hook 取得 binary 是維護者
    2026-11-20 定的；細節是實作時取的：`fetch-cli.sh` 在 session 開始時把 `hooks/cli.lock` 鎖定的那一版下載到
    plugin 的資料目錄（`CLAUDE_PLUGIN_DATA` 底下的 `bin/`，檔名帶鎖定的 SHA-256，每一版一個路徑；不是 plugin 目錄的 `bin/`：plugin 的目錄一旦有 `bin/`，
    claude.ai 與 Cowork 就不安裝這個 plugin，裡面的檔還會出現在 Bash 工具的 PATH 上），下載的檔要同時有鎖定的

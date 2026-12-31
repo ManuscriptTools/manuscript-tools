@@ -11,7 +11,8 @@ A flow lives in a directory of its own. The directory holds:
 - `readers/`, one report per reading;
 - `APPROVALS.md`, the author's approvals, one entry per approval;
 - `CONTRIBUTIONS.md` and `DISPLAYS.md`, when the author wants them: two tables the flow is checked against, which are no part of it;
-- `WRITING.md`, once text has been written from the flow: what it was written from, and what was done with each environment.
+- `WRITING.md`, once text has been written from the flow: what it was written from, and what was done with each environment;
+- `RENUMBER_v<integer>.tsv`, one for each time the positions were renumbered: the earlier and the new id of every position.
 
 A manuscript written from the flow is not in the directory of the flow; the section on the manuscript says how its text is linked to the positions.
 
@@ -66,9 +67,9 @@ A continuation line, here the second line of a position whose content holds a li
 
 ## Identifiers
 
-An idea id is one capital letter followed by an integer, optionally followed by one lower-case letter that marks an idea split off from, or inserted after, the idea with the same letter and integer. A position id is formed when the position is created, from the idea it is created in: the id of that idea without its lower-case letter, a period, and an integer, so that the positions of `K3b` are written `K3.<integer>`. The prefix of a position id does not change afterwards: a position that has moved to another idea keeps its id and stands under an idea whose id its own id need not begin with, and that is not a format problem. An id is read as written; leading zeros are not removed.
+An idea id is one capital letter followed by an integer, optionally followed by one lower-case letter that marks an idea split off from, or inserted after, the idea with the same letter and integer. A position id is formed when the position is created, from the idea it is created in: the id of that idea without its lower-case letter, a period, and an integer, so that the positions of `K3b` are written `K3.<integer>`. The prefix of a position id does not change afterwards: a position that has moved to another idea keeps its id and stands under an idea whose id its own id need not begin with, and that is not a format problem. Only a renumbering changes a position id, as the section "Renumbering the positions" says. An id is read as written; leading zeros are not removed.
 
-Within one flow every idea id is unique and every position id is unique. A position keeps its id when it is reworded and when it moves to another idea. A new position takes the next integer that has not been used for that letter and integer in the flow file or in the removed file. An id that has left the flow is not given to another position. An idea id that has left the flow is not given to another idea: a new idea takes an id that `FLOW.md`, `REMOVED.md` and `DECISIONS.md` do not name.
+Within one flow every idea id is unique and every position id is unique. A position keeps its id when it is reworded and when it moves to another idea. A new position takes the next integer that has not been used for that letter and integer in the flow file or in the removed file. An id that has left the flow is not given to another position. Both hold between one renumbering and the next. An idea id that has left the flow is not given to another idea: a new idea takes an id that `FLOW.md`, `REMOVED.md` and `DECISIONS.md` do not name.
 
 When the ids `K3.1` to `K3.6` are in the flow file and `K3.7` is in the removed file, a position added to idea `K3b` is `K3.8`. A reworded `K3.4` still begins `- K3.4 |`.
 
@@ -320,7 +321,7 @@ A position is never deleted. A position that leaves the flow is moved into `REMO
 ## removed from <idea id> in version <integer>: <reason in one sentence>
 ```
 
-Every position id that was in the previous version is in the flow file or in the removed file, in exactly one of them and once. A new flow has an empty `REMOVED.md`.
+Every position id that was in the previous version is in the flow file or in the removed file, in exactly one of them and once; after a renumbering, as the section "Renumbering the positions" says. A new flow has an empty `REMOVED.md`.
 
 ```
 ## removed from K3 in version 4: its content is said by K2.1.
@@ -606,6 +607,48 @@ The author can comment on either side and need not say which one is to be change
 ```
 
 What is done is one of these six: `kept`, the body byte for byte; `moved to <place>`, the body byte for byte in another place; `reworded`; `taken apart`, its content now in positions of its own; `not printed`; and `new`. Each of the last five gives what decided it, unless the flow itself shows it by the place or the content of the position: the heading of the entry of `DECISIONS.md`, or, when the author decided it while the text was written and nothing the flow says changed, the author's words with the date, since `flow:flow-write` writes no entry. For an article without earlier text every row is `new`.
+
+## Renumbering the positions
+
+Positions keep their ids when they move, so after several versions the ids no longer follow the order of the flow. That is a sign that the flow was changed there, and `flow:flow-renumber` lists those places before it removes the sign. It puts the position ids back in reading order: a position takes the id of the idea it stands under without its lower-case letter, a period, and the next number, counted from 1 in the order of `FLOW.md`; ideas that differ only in the lower-case letter are counted as one. Idea ids do not change.
+
+A flow is renumbered only when the author asks for it and the flow stands as approved. Renumbering version `N` makes version `N+1`, which differs from version `N` in its position ids and in the version line, and in nothing else that a reader is given. The renumbering is kept in the directory as `RENUMBER_v<N+1>.tsv`, one line for each position: its id in version `N`, a tab, and its id in version `N+1`. A mapping file is not changed afterwards.
+
+**Which ids a text uses.** A record belongs to a version and names positions by the ids of that version: an entry of `DECISIONS.md` by its heading, a heading of `REMOVED.md` with the lines under it, a report by its name, a tag of a source line by its `v<integer>`, and an entry of `APPROVALS.md`. These records are not rewritten. An id in a record of version `v` is read through every mapping file `RENUMBER_v<M>.tsv` with `M` greater than `v`, in the order of `M`; an id that a mapping file does not hold on the left had left the flow before. Every other text names positions by the ids they have now: `FLOW.md`, the section notes and the sources in `SOURCES.md`, `WRITING.md` outside the author's words, and the markers of a manuscript. The renumbering changes the ids there.
+
+An id of an earlier version can be the id of another position now. So an id is never looked up without the version of the record it stands in.
+
+| Record | What it says | `RENUMBER_v4.tsv` holds | The position now |
+| ------ | ------------ | ----------------------- | ---------------- |
+| an entry headed version 3 | `Applied: K3.9 reworded` | `K3.9`, tab, `K3.2` | `K3.2` |
+| an entry headed version 4 | `Applied: K3.2 reworded` | not read: 4 is not greater than 4 | `K3.2` |
+| `v2-read-main-1.md` | a finding at `K3.2` | `K3.2`, tab, `K4.1` | `K4.1` |
+| `REMOVED.md`, `## removed from K3 in version 3: …` | `K3.5` | no line that begins with `K3.5` | none: it left the flow |
+
+**The next integer after a renumbering.** An id counts as used when `FLOW.md` holds it, or `REMOVED.md` holds it under a heading of the version of the last mapping file or a later one. The ids under earlier headings are ids of another numbering and do not count. That an id of the previous version stands in exactly one of the two files is asked, across a renumbering, of the ids read through its mapping file.
+
+**The entry of a renumbering.** `DECISIONS.md` gets one entry headed version `N+1`. Its `Applied:` names the mapping file, how many ids changed, the result of the check that puts the ids back, and each other place where an id was changed. A version made by renumbering does no item of its own: under `To do in version <N+2>:` the entry repeats, with the new ids, every item that an earlier entry recorded as to do in version `N+1` and that no later entry withdraws, each followed by `from` and the heading of that entry. From then on that is the record of the item, and a tag for it names the earlier entry.
+
+```
+## 2026-12-05 09:00 +08:00, version 4
+
+- Author's words:
+  > Yes, renumber the flow, and the markers too.
+- Read as: put the position ids of version 3 in reading order.
+- Applied: position ids renumbered by RENUMBER_v4.tsv, 6 changed; the check puts the ids back and finds version 3 as approved on 2026-12-02 15:40 +08:00; the ids in one paragraph note of Section 2 and in 7 markers of main.tex changed with them.
+- Not applied, and why: none.
+- To do in version 5: move K2.2 after K2.1 (from 2026-12-02 16:20 +08:00, version 3).
+- Left for the author: none.
+```
+
+**The conditions of such a version.** The four conditions of the last section are read for a version made by renumbering in this way:
+
+1. The renumbering is shown by the mapping file, and no position has a tag for it. The items to do that earlier entries recorded for this version are items of the next one.
+2. The sequential readings of version `N` count as readings of version `N+1`, when the entry of the renumbering says that the check found version `N` as approved: what the readers were given is the same but for the ids.
+3. A change made to `FLOW.md` in version `N+1` after the renumbering is a change after a reading, and its entry carries `Read again in:`.
+4. As for any version.
+
+An approval does not carry over, since both files have changed. The author states it again, with `flow:flow-approve`.
 
 ## A flow in an earlier format
 

@@ -9,6 +9,22 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Added
+
+- `flow:flow-renumber` puts the position ids of an approved flow back in reading order (#184). It shows the
+  places where the ids step back, renumbers on the author's word with `propositions flow renumber`, checks at
+  once that only the ids changed, and changes the ids in the notes, in `WRITING.md` and in the markers of the
+  manuscript with them. The earlier ids stay in `RENUMBER_v<n>.tsv`, and `docs/FLOW.md`, "Renumbering the
+  positions", says how a record of an earlier version is read. The author approves the new version again; it
+  needs no new reading.
+- The `flow` plugin fetches the command-line tool in the background when a session starts, on macOS, as the
+  `propositions` plugin does (#184). It keeps its own copy, about 14 MB.
+
+### Changed
+
+- The sentence check of a flow gives its checker the mapping files as well, so that a decision recorded before
+  a renumbering is compared with the right position (#184).
+
 ## [0.25.0] - 2026-12-31
 
 The command-line tool 0.9.0 was published on the same day (`propositions-cli-v0.9.0`), and this release

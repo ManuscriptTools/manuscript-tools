@@ -528,25 +528,6 @@ The first, second and fourth rows are run for `flow renumber <directory>`, `flow
 | the permission bits of the directory let its files be opened and its names not be listed | `flow <command>: cannot list the directory` | 2 |
 
 ---
-### Requirement: The id rules of the flow format are not changed by these commands
-
-The requirements of the capability `flow-file` on identifiers (an id is not given to another position; the prefix of a position id does not change) SHALL stand as they are while no skill calls these commands, the list of skills of the capability `flow-skills` SHALL hold no skill that calls them, and no file under `plugins/` SHALL name one of the three commands or a mapping file until the change that adds the skill that calls them. The change of those requirements, the meaning of a mapping file for the records of a flow, and the skill that calls `propositions flow renumber` belong to that change.
-
-#### Scenario: The plugin directories are untouched
-
-- **WHEN** this capability is added
-- **THEN** no file under `plugins/` names one of the three commands or a mapping file, and the requirements of `openspec/specs/flow-file/spec.md` on identifiers are unchanged
-
-##### Example: what stands while no skill calls the commands
-
-| Where | What a test of this repository finds there |
-| ----- | ------------------------------------------ |
-| `openspec/specs/flow-file/spec.md` | the sentence `The prefix of a position id SHALL NOT change afterwards` and the sentence `An id that has left the flow SHALL NOT be given to another position.` |
-| `openspec/specs/flow-skills/spec.md` | the words `SHALL ship exactly these six skills, each in` |
-| `plugins/flow/skills/` | the six directories `flow-approve`, `flow-draft`, `flow-revise`, `flow-status`, `flow-sync` and `flow-write`, none of which calls the commands, and no other |
-| every file under `plugins/` | none of `flow renumber`, `renumber-check`, `propositions flow id` and `RENUMBER_v` |
-
----
 ### Requirement: A version is written in one way
 
 A version SHALL be written as one to eighteen digits 0 to 9 of which the first is not 0, so that the smallest version is 1 and the largest is the number written with eighteen nines. This form SHALL hold wherever a command of this capability reads a version: the version line of `SOURCES.md`, the line `- version: ` of an entry of `APPROVALS.md`, and the M of a mapping file `RENUMBER_v<M>.tsv`, where M SHALL also be 2 or more. A first line of `SOURCES.md` that holds anything else after `> version: ` SHALL be reported as a first line that is not the version line. A file whose name holds another M is not a mapping file: no command reads it, and no command takes it for the mapping of a version. The value of `--from-version` is an argument and not a version written in a file: it is read as an integer, so that `03` there is 3.

@@ -23,6 +23,7 @@ This also installs `propositions`, which the plugin depends on.
 | `flow:flow-approve` | record that the author approves a flow | one entry appended to the approval record |
 | `flow:flow-status` | say which version a flow is at and what is missing | nothing |
 | `flow:flow-sync` | bring the flow into line with its manuscript after the text of the manuscript was edited | the changes the author agrees to, and the record of them |
+| `flow:flow-renumber` | put the position ids of an approved flow back in reading order | the ids, a new version, the mapping file from the earlier ids to the new ones, and the record of it |
 | `flow:flow-write` | write the sentences of an article from its flow, or rewrite a manuscript to follow its flow | the text of the manuscript, and the record of the writing |
 
 `docs/SKILLS.md` gives, for each request about a flow, the skill that answers it.
@@ -78,8 +79,9 @@ A flow that was written before this format, with the version and the sources ins
 
 ## Known limits
 
-- No command checks the files of a flow. The skills check the format, the ids and the source lines by reading the files, and each says in its output, check by check, that no command checked it. Commands for these checks are left to a later change.
+- In six of the seven skills no command checks the files of a flow. They check the format, the ids and the source lines by reading the files, and each says in its output, check by check, that no command checked it. `flow:flow-renumber` runs the command that makes these checks, `flow check` of the command-line tool; the others do not call it yet.
 - The plugin declares its dependency on `propositions` in its manifest. What Claude Code does with that declaration when the plugin is installed from this marketplace has not been tried.
-- The markers of a manuscript have a command of their own in the executable of the `propositions` plugin (issue #191). No skill runs it yet: the agreement checker reads the markers.
-- The plugin holds no executable code. The one command its text gives computes the SHA-256 of the two files of a flow, to record an approval and to compare a flow with its last approval.
+- The markers of a manuscript have a command of their own in the executable of the `propositions` plugin (issue #191). `flow:flow-renumber` runs it before and after it changes the ids in the markers; the agreement checker reads the markers.
+- The plugin holds two shell scripts, and no other executable code: `hooks/fetch-cli.sh` downloads the command-line tool `propositions` in the background when a session starts, on macOS only, and `hooks/run-cli.sh` runs it when it is the version and has the SHA-256 that `hooks/cli.lock` names. They are those of the `propositions` plugin; each plugin keeps its own copy of the tool, about 14 MB, because an installed plugin cannot read the files of another. Only `flow:flow-renumber` needs the tool, and where it is not there it changes nothing and says so. The other command in the plugin's text computes the SHA-256 of the two files of a flow.
+- After a renumbering, an id in a file outside the directory of the flow is changed only in the marker lines of a manuscript the author names. Any other file that names a position keeps the earlier id, which the mapping file explains.
 - `flow:flow-write` has not been tried on a real article.

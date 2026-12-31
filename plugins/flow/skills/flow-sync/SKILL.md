@@ -144,7 +144,7 @@ Apply each agreed change to the position it names and to nothing else, with the 
 
 - every tag this skill writes is `v<version>: <what changed> (<the heading of the entry>)`, as the format document gives tags; a source line keeps one tag for each version;
 - a reworded position keeps its id; a moved position keeps its id, and its source line moves with it;
-- a new position takes the letter and integer of the idea it is created in, without its lower-case letter, and the next integer not used for them in `FLOW.md` or in `REMOVED.md`; its source line gives the file and line of the sentence, `new`, and its tag;
+- a new position takes the letter and integer of the idea it is created in, without its lower-case letter, and the next integer not used for them in `FLOW.md` or in `REMOVED.md`, where, after a renumbering, the ids that `REMOVED.md` holds from before it do not count; its source line gives the file and line of the sentence, `new`, and its tag;
 - a dropped position moves, with its continuation lines and its source line, to `REMOVED.md` under the heading line the format document gives, with the current version and its reason in one sentence;
 - when a change alters what the positions of an idea support, rewrite the point so that it adds nothing its positions lack, and record the change as an item of its own, `<idea id> point`;
 - when the field line says that analogy is not accepted, mark each position this run writes or rewords that is supported only by analogy, and take a mark out of a position the change no longer leaves resting only on analogy, as the section "Support by analogy" of the format document says;
@@ -203,5 +203,6 @@ The report gives no verdict on the flow as a whole: it says which checks were ma
 | apply my comments on the flow and give me the next version | `flow:flow-revise` |
 | lay out a new flow | `flow:flow-draft` |
 | record that the author approves the flow | `flow:flow-approve` |
+| put the position ids of an approved flow back in reading order | `flow:flow-renumber` |
 | say which version a flow is at and what is missing | `flow:flow-status` |
 | change the manuscript to follow the flow | `flow:flow-write` |

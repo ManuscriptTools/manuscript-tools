@@ -1,6 +1,6 @@
 # Which skill answers a request about a flow
 
-Each request about a flow goes to one skill. Six are skills of this plugin; the requests to have a
+Each request about a flow goes to one skill. Seven are skills of this plugin; the requests to have a
 flow judged, and to judge whether a manuscript written from it still says what it says, go to
 `propositions:prop-proofread`, a skill of the `propositions` plugin, which this plugin depends on.
 
@@ -19,6 +19,7 @@ flow is at and what the version still lacks, and it changes nothing.
 | does the manuscript still say what the flow says | `propositions:prop-proofread` |
 | list what this article contributes, or its figures and tables, and check the flow against the list | `flow:flow-draft` for a new flow; for one that exists, `flow:flow-revise` to write or change the list, and `flow:flow-status` to check the flow against it |
 | I edited the manuscript; bring the flow into line with it | `flow:flow-sync` |
+| the numbers of the positions jump around; put them in order | `flow:flow-renumber` |
 
 A correction within the current version is also `flow:flow-revise`; the corrections are the correction of an error of fact, of mathematics or of citation, the addition of a unit that a number lacks, the removal of a clause that no source supports, and a change that answers a finding of a reading of this version. `flow:flow-revise` also applies within the current version an item the version still owes and a comment the author says to apply at once. It also records the field of the manuscript, or its conventions, when the author names them, and marks the steps supported only by analogy in a field that does not accept them.
 

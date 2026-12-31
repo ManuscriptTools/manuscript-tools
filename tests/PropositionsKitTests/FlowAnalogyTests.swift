@@ -180,7 +180,8 @@ struct FlowAnalogyDocsTests {
         ],
     ]
 
-    @Test(arguments: FlowPlugin.skills)
+    // flow-renumber changes ids only and does nothing with the marks (#184).
+    @Test(arguments: FlowPlugin.skills.filter { $0 != "flow-renumber" })
     func `Each skill does its part with the marks and names the format document for them`(name: String) throws {
         let text = try Self.skill(name)
         let absent = FlowPlugin.missing(try #require(Self.skillPhrases[name]) + ["one of its five kinds, a field line standing only directly after the version line"], in: text)
