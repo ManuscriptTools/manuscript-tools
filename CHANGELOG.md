@@ -9,6 +9,28 @@ history and the issues they name.
 
 ## [Unreleased]
 
+The next version of the command-line tool, 0.9.1, is not published; the skills run 0.9.0 until `cli.lock` names it.
+
+### Fixed
+
+- `propositions audit code` says in its report that something was not read only when it is there. An article
+  without analysis code, whose documents name no symbol, therefore passes the two entries of the obligations
+  table on the names of the code; they stayed unverified (#309). Files under the directory of the code that
+  could be programs in another language, and links to directories, are listed as not read, so that an article
+  whose analysis is in R is not passed for having no Python.
+
+- `propositions validate ledger` counts a proposition whose `containing_block` it cannot recognise as not examined
+  by R9, with the reason, also in a manuscript that has theorems (#306). It was counted as having nothing to
+  compare. A block that is a section's title (`open-directions` for `Open directions`) is recognised.
+
+- `/propositions:prop-reorganize` says what to do when a rewrite retires a proposition that replaced an earlier
+  one: `revise repoint` on the staged ledger, before `retire` is run again (#244).
+
+### Changed
+
+- `propositions validate coverage` looks for a proposition from its recorded line outwards and is faster on a
+  long file; what it prints and reports is the same (#307).
+
 ## [0.25.0] - 2026-12-31
 
 The command-line tool 0.9.0 was published on the same day (`propositions-cli-v0.9.0`), and this release

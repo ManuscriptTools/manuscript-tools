@@ -95,12 +95,10 @@ enum TheoremEnvironments {
 
     /// The labels that follow a sectioning command: on its line or one of the next three, before a `\begin`.
     static func sectionLabels(_ lines: [Bytes]) -> Set<Bytes> {
-        let commands: [StaticString] = ["\\part", "\\chapter", "\\section", "\\subsection", "\\subsubsection", "\\paragraph", "\\subparagraph"]
         var found: Set<Bytes> = []
         for (index, line) in lines.enumerated() where line.contains(UInt8(ascii: "\\")) {
             let first = code(line)
-            let after = commands.flatMap { places(of: $0, in: first) }.filter { $0 == first.count || !MatchText.isLetter(first[$0]) }.min()
-            guard let after else { continue }
+            guard let after = afterSectioning(first).min() else { continue }
             for part in [Bytes(first[after...])] + lines[(index + 1)..<min(index + 4, lines.count)].map(code) {
                 let begin = places(of: "\\begin", in: part).first
                 found.formUnion(labels(begin.map { Bytes(part[..<$0]) } ?? part))
@@ -110,8 +108,76 @@ enum TheoremEnvironments {
         return found
     }
 
+    /// The offset after each sectioning command of a line.
+    private static func afterSectioning(_ line: Bytes) -> [Int] {
+        let commands: [StaticString] = ["\\part", "\\chapter", "\\section", "\\subsection", "\\subsubsection", "\\paragraph", "\\subparagraph"]
+        return commands.flatMap { command in
+            // `\\section` is a line break and a word.
+            places(of: command, in: line).filter { after in
+                let start = after - command.utf8CodeUnitCount
+                return (after == line.count || !MatchText.isLetter(line[after])) && line[..<start].reversed().prefix { $0 == UInt8(ascii: "\\") }.count % 2 == 0
+            }
+        }
+    }
+
+    /// Words with which the printed name of an environment often begins. A title that begins with one of them can
+    /// name an environment as well as a section (`Hypothesis 1`). The list is closed.
+    private static let environmentWords = fallback + ["assumption", "axiom", "case", "claim", "condition", "criterion", "example", "exercise", "fact",
+                                                      "hypothesis", "notation", "observation", "postulate", "principle", "problem", "property", "question",
+                                                      "result", "step"]
+
+    /// The names that begin an environment or that a declaration on one line gives or prints, and the words above,
+    /// as a title writes them.
+    static func environmentNames(_ files: [[Bytes]]) -> Set<Bytes> {
+        var found = Set(environmentWords.map { Bytes($0.utf8) })
+        for line in files.joined() where line.contains(UInt8(ascii: "\\")) {
+            let line = code(line)
+            var names = places(of: "\\begin", in: line).compactMap { braced(line, MatchText.afterSpace(line, $0)) }
+            for command: StaticString in ["\\newtheorem", "\\spnewtheorem", "\\declaretheorem", "\\newtcbtheorem"] {
+                for at in places(of: command, in: line) {
+                    // Every group up to a section on the line: the name, the text that is printed, and what else is there.
+                    let rest = line[at..<(afterSectioning(line).filter { $0 > at }.min() ?? line.count)]
+                    names += rest.split(separator: UInt8(ascii: "{"), omittingEmptySubsequences: false).dropFirst().map { Bytes($0.prefix { $0 != UInt8(ascii: "}") }) }
+                    names += places(of: "name=", in: Bytes(rest)).map { Bytes(Bytes(rest)[$0...].prefix { $0 != UInt8(ascii: ",") && $0 != UInt8(ascii: "]") }) }
+                }
+            }
+            for name in names { found.formUnion(titleForms(name)) }
+        }
+        return found
+    }
+
+    /// The runs of ASCII letters and digits in small letters, joined by hyphens.
+    private static func hyphened(_ text: ArraySlice<UInt8>) -> Bytes? {
+        let words = text.split { !(MatchText.isLetter($0) || (0x30...0x39).contains($0)) }
+        return words.isEmpty ? nil : Bytes(words.joined(separator: [UInt8(ascii: "-")])).map { (0x41...0x5A).contains($0) ? $0 + 0x20 : $0 }
+    }
+
+    /// The ways to write a title so: an apostrophe ends a word, or is left out.
+    private static func titleForms(_ title: Bytes) -> [Bytes] {
+        [hyphened(title[...]), hyphened(title.filter { $0 != UInt8(ascii: "'") }[...])].compactMap { $0 }
+    }
+
+    /// The titles of the sections as a `containing_block` writes one that has no label (`Open directions` is
+    /// `open-directions`, `Fechner's law` is `fechners-law` or `fechner-s-law`). A title that does not end on the
+    /// line of its command, or holds a command, a formula, a brace or a letter outside ASCII, gives none.
+    static func sectionTitles(_ lines: [Bytes]) -> Set<Bytes> {
+        var found: Set<Bytes> = []
+        for line in lines where line.contains(UInt8(ascii: "\\")) {
+            let line = code(line)
+            for after in afterSectioning(line) {
+                var at = MatchText.afterSpace(line, after)
+                if at < line.count, line[at] == UInt8(ascii: "*") { at = MatchText.afterSpace(line, at + 1) }
+                if at < line.count, line[at] == UInt8(ascii: "["), let close = line[at...].firstIndex(of: UInt8(ascii: "]")) { at = MatchText.afterSpace(line, close + 1) }
+                guard let title = braced(line, at),
+                      !title.contains(where: { $0 >= 0x80 || [UInt8(ascii: "\\"), UInt8(ascii: "$"), UInt8(ascii: "{")].contains($0) }) else { continue }
+                found.formUnion(titleForms(title))
+            }
+        }
+        return found
+    }
+
     /// The line up to its comment.
-    private static func code(_ line: Bytes) -> Bytes {
+    static func code(_ line: Bytes) -> Bytes {
         let percent = UInt8(ascii: "%"), backslash = UInt8(ascii: "\\")
         return Bytes(line[..<(line.indices.first { line[$0] == percent && ($0 == 0 || line[$0 - 1] != backslash) } ?? line.count)])
     }

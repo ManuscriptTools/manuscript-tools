@@ -155,11 +155,11 @@ extension LedgerValidatorCase {
             row(8, ["containing_block": #""theorem:x""#]), row(9, ["containing_block": #""discussion/2""#]), row(10, ["containing_block": #""far""#]), row(11, ["containing_block": #""open""#, "location": nil]),
             row(12, ["containing_block": #""""#]), row(13, ["containing_block": #""it's thm:main""#]),
         ], tex: manuscript + "\\begin{theorem}\n\n\n\\label{far}\n\\end{theorem}\n\\begin{theorem}\\label{open}\n",
-             prints: ["[summary] R9 — checked=0 skipped_non_main_tex=2 skipped_malformed_loc=1", "[summary] R9 — 11 prop(s) not examined"], exit: 1),
+             prints: ["[summary] R9 — checked=0 skipped_non_main_tex=2 skipped_malformed_loc=1", "[summary] R9 — 12 prop(s) not examined"], exit: 1),
         Case(name: "R9 labels that do not name their environment", ledger: [
             row(1, ["containing_block": #""eq:b""#]), row(2, ["containing_block": #""pf:a""#]), row(3, ["containing_block": #""thm:c""#]), row(4),
         ], tex: manuscript + "\\begin{theorem}\\label{thm:a}\n\\begin{equation}\\label{eq:b}\n\\end{equation}\n\\label{thm:c}\n\\end{theorem}\n\\begin{proof}\n\\label{pf:a}\n\\end{proof}\n",
-             prints: ["[summary] R9 — checked=1", "[summary] R9 — 1 prop(s) not examined"]),
+             prints: ["[summary] R9 — checked=1", "[summary] R9 — 3 prop(s) not examined"]),
         Case(name: "R9 no environment", ledger: [
             row(1, ["containing_block": nil]), row(2, ["containing_block": #""sec:one/2""#]), row(3, ["containing_block": #""thm:none""#]),
             row(4, ["containing_block": #""thm:open""#]), row(5, ["containing_block": #""hyp:x""#]), row(6, ["containing_block": #""main""#]),

@@ -129,13 +129,12 @@ struct ObligationReports {
         if report.command == "audit code" {
             // A script or a document that is new changes no file that the report lists.
             guard let codeRoot else { return "whether it read all the code can only be told with --code-root" }
-            func isNamed(_ path: String) -> Bool { path.hasSuffix(".py") || path.hasSuffix(".md") }
             let found = Set(AuditCode.found(manuscript: PythonText.path(manuscriptRoot), code: PythonText.path(codeRoot),
                                             workingDirectory: workingDirectory, read: files).map { ObligationArticle.place(URL(fileURLWithPath: $0)) })
-            let listed = report.rules.filter { $0.id == "R3/files" }.flatMap { $0.examined + $0.nothingToCompare + $0.skipped.map(\.unit) }
-                .filter(isNamed).map { ObligationArticle.place(PythonFiles.url($0, workingDirectory)) }
-            if let new = found.subtracting(listed).sorted().first { return "it did not read \(CiteOrder.visible(new)), which is there now" }
-            if let other = Set(listed).subtracting(found).sorted().first { return "it read \(CiteOrder.visible(other)), which is not under the directories given" }
+            let listed = report.rules.filter { $0.id == "R3/files" }.flatMap { $0.examined + $0.nothingToCompare + $0.skipped.filter { $0.reason != AuditCode.unlistedReason }.map(\.unit) }
+            func place(_ path: String) -> String { ObligationArticle.place(PythonFiles.url(path, workingDirectory)) }
+            if let new = found.subtracting(listed.map(place)).sorted().first { return "it did not read \(CiteOrder.visible(new)), which is there now" }
+            if let other = Set(listed.filter { !$0.hasSuffix(".tex") && !$0.hasSuffix(".bib") }.map(place)).subtracting(found).sorted().first { return "it read \(CiteOrder.visible(other)), which is not under the directories given" }
         }
         return nil
     }

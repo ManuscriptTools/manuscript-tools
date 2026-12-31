@@ -279,7 +279,8 @@ enum CoverageCheck {
         let range = try self.range(spec, lines: source.starts.count)
         let span = source.span(range.lowerBound, range.upperBound)
         let norm = MappedText(Array(tex[span]))
-        func line(_ index: Int) -> Int { source.line(of: span.lowerBound + norm.places[index]) }
+        /// The line of each character. It never decreases along the text.
+        let lines = norm.places.map { source.line(of: span.lowerBound + $0) }
         let (mask, named) = excluded(tex)
         let masked = norm.places.map { mask[span.lowerBound + $0] }
         var covered = [Bool](repeating: false, count: norm.scalars.count)
@@ -300,7 +301,7 @@ enum CoverageCheck {
             outcome.candidates += 1
             placing.examined.append(unit)
             let needle = MappedText(Array(python(row.value["text"], or: "").unicodeScalars)).scalars
-            switch place(needle, in: norm.scalars, near: location.start, line: line) {
+            switch place(needle, in: norm.scalars, near: location.start, lines: lines) {
             case let .at(start): for index in start..<(start + needle.count) { covered[index] = true }
             case let .none(why):
                 outcome.warnings.append(Warning(id: python(row.value["id"], or: "?"), message: why))
@@ -316,14 +317,14 @@ enum CoverageCheck {
             if hasText(norm.scalars[start..<index]) { runs.append(start..<index) }
         }
         outcome.uncovered = runs.map {
-            Run(start: line($0.lowerBound), end: line($0.upperBound - 1), excerpt: PythonText.stripped(norm.scalars[$0].asText))
+            Run(start: lines[$0.lowerBound], end: lines[$0.upperBound - 1], excerpt: PythonText.stripped(norm.scalars[$0].asText))
         }
         outcome.excluded = named.map { item in
             Structure(kind: item.kind, start: source.line(of: item.range.lowerBound), end: source.line(of: item.range.upperBound - 1),
                       text: item.kind == stepHeading ? tex[item.range].asText : nil)
         }
             .filter { $0.start <= range.upperBound && $0.end >= range.lowerBound }
-        outcome.rules = [paragraphs(source, range, shown: shown, norm: norm.scalars, lines: norm.scalars.indices.map(line), masked: masked,
+        outcome.rules = [paragraphs(source, range, shown: shown, norm: norm.scalars, lines: lines, masked: masked,
                                     runs: Array(zip(runs, outcome.uncovered)), excluded: outcome.excluded), placing]
         return outcome
     }
@@ -348,8 +349,8 @@ enum CoverageCheck {
         }
         // The lines never decrease along the text, so each paragraph has one stretch of it.
         func stretch(_ part: ClosedRange<Int>, in whole: Range<Int>) -> Range<Int> {
-            let start = lines[whole].firstIndex { $0 >= part.lowerBound } ?? whole.upperBound
-            return start..<(lines[start..<whole.upperBound].firstIndex { $0 > part.upperBound } ?? whole.upperBound)
+            let start = first(in: lines, whole, atLeast: part.lowerBound)
+            return start..<first(in: lines, start..<whole.upperBound, atLeast: part.upperBound + 1)
         }
         for part in parts {
             let unit = name(part.lowerBound, part.upperBound)
@@ -368,14 +369,34 @@ enum CoverageCheck {
 
     private enum Place { case at(Int), none(String) }
 
-    /// The occurrence whose line is nearest to `near`.
-    private static func place(_ needle: Scalars, in norm: Scalars, near: Int, line: (Int) -> Int) -> Place {
+    /// The first index of the range whose line is not before `line`, or the end of the range.
+    private static func first(in lines: [Int], _ range: Range<Int>, atLeast line: Int) -> Int {
+        var low = range.lowerBound, high = range.upperBound
+        while low < high {
+            let middle = (low + high) / 2
+            if lines[middle] < line { low = middle + 1 } else { high = middle }
+        }
+        return low
+    }
+
+    /// The occurrence whose line is nearest to `near`. It is looked for from that line outwards, so that the
+    /// whole text is searched only for one that is not there (issue 307).
+    private static func place(_ needle: Scalars, in norm: Scalars, near: Int, lines: [Int]) -> Place {
         guard let first = needle.first else { return .none("text is empty after normalization") }
         var best: (distance: Int, starts: [Int]) = (Int.max, [])
-        for index in norm.indices where norm[index] == first && MappedText.holds(norm, needle, at: index) != nil {
-            let distance = abs(line(index) - near)
-            if distance < best.distance { best = (distance, [index]) } else if distance == best.distance { best.starts.append(index) }
+        /// False once the line is farther away than an occurrence that was found.
+        func look(_ index: Int) -> Bool {
+            let distance = abs(lines[index] - near)
+            if distance > best.distance { return false }
+            guard norm[index] == first, MappedText.holds(norm, needle, at: index) != nil else { return true }
+            if distance < best.distance { best = (distance, [index]) } else { best.starts.append(index) }
+            return true
         }
+        let middle = Self.first(in: lines, 0..<norm.count, atLeast: near)
+        var index = middle
+        while index < norm.count, look(index) { index += 1 }
+        index = middle - 1
+        while index >= 0, look(index) { index -= 1 }
         if best.starts.isEmpty { return .none("text not found in the range (paraphrased, or only partly inside the range)") }
         guard best.starts.count == 1 else { return .none("\(best.starts.count) occurrences are equally near L\(near); not guessing") }
         return .at(best.starts[0])
