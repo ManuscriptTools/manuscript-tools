@@ -102,11 +102,11 @@ struct FlowOrderTests {
     /// What a reader of a version would miss is listed and holds nothing up (#149).
     @Test func `The status lists the citations and the displays that are open, beside the four conditions`() throws {
         let rows = try SecondReading.specExample("flow-skills", "what the report says of K3.4 in version 4")
-        #expect(rows.map { String($0[1].prefix { $0 != "," }) } == ["not checked", "not checked", "stands as it was checked", "changed since", "stands as it was checked", "not checked", "not checked"])
+        #expect(rows.map { String($0[1].prefix { $0 != "," }) } == ["not checked", "not checked", "stands as it was checked", "changed since", "stands as it was checked", "not checked", "not checked", "not checked"])
         let status = try SecondReading.skill("flow-status")
         #expect(FlowPlugin.missing(["Neither is one of the four conditions, and neither changes the next skill", "`citations/v<version>-<integer>/`",
                                     "Its entry is the first entry of `DECISIONS.md` that has a line `Applied:` and names the directory in `Read as:`",
-                                    "It covers a position when the id stands in one of its files `sections/<section>.md` and `answers/` holds the answer of that name",
+                                    "It covers a position when a line of one of its files `sections/<section>.md` begins with `- <id> |` and `answers/` holds the answer of that name",
                                     "go by the id and not by the section", "take the one whose entry comes last", "when an entry after that one names it under `Applied:` as changed, and not when it was only moved",
                                     "it is `not checked` when no finished check covers it", "positions with a cited work stand as they were checked; changed since: <ids, or none>; not checked:", "Check of the citations not finished: <the directory, or none>",
                                     "Displays to be made or redrawn: <each with its idea, or none, or no DISPLAYS.md>"], in: status).isEmpty)

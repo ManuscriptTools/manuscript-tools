@@ -866,7 +866,7 @@ tests:
 ---
 ### Requirement: Reporting the state runs nothing and writes nothing
 
-`flow:flow-status` SHALL report the version, which of the four conditions of the version hold and which do not, each condition given in the words of the last section of `plugins/flow/docs/FLOW.md`, the text of its numbered item up to the first colon, followed by the first sentence after the colon, including that a flow with no idea before its first appendix line needs no reading of main sections and that an appendix with no idea needs no reading, the positions whose source line holds `author to decide`, for version 1 the claims with no support given that no later entry settles, whether the flow stands as approved, and the one skill that does the next thing. When more than one thing is missing, it SHALL name the skill for the first of them in this order: a change or an item the version owes, content of version 1 that is not yet settled while version 1 has had no reading, a sequential reading of the whole flow, a reading of the corrections, a format problem, the author's approval. When the directory holds no file of a flow, it SHALL say so and name `flow:flow-draft`; when it holds a file of a flow but no `FLOW.md`, it SHALL say which files it holds and name no skill; in both cases it SHALL read nothing more and report no condition. When the directory holds `FLOW.md` and no `SOURCES.md`, or a `SOURCES.md` whose first line is not its version line, it SHALL say which of the two is lacking, name no skill, read nothing more and report no condition. A report that a line `Read again in:` names and that a line `Releases:` of a later entry names SHALL NOT be reported as missing. The one command it runs SHALL be the one that computes the two SHA-256 values; it lists files with the Glob tool and counts by reading. It SHALL invoke no skill and no agent and SHALL write no file.
+`flow:flow-status` SHALL report the version, which of the four conditions of the version hold and which do not, each condition given in the words of the last section of `plugins/flow/docs/FLOW.md`, the text of its numbered item up to the first colon, followed by the first sentence after the colon, including that a flow with no idea before its first appendix line needs no reading of main sections and that an appendix with no idea needs no reading, the positions whose source line holds `author to decide`, for version 1 the claims with no support given that no later entry settles, whether the flow stands as approved, and the one skill that does the next thing. When more than one thing is missing, it SHALL name the skill for the first of them in this order: a change or an item the version owes, content of version 1 that is not yet settled while version 1 has had no reading, a sequential reading of the whole flow, a reading of the corrections, a format problem, the author's approval. When the directory holds no file of a flow, it SHALL say so and name `flow:flow-draft`; when it holds a file of a flow but no `FLOW.md`, it SHALL say which files it holds and name no skill; in both cases it SHALL read nothing more and report no condition. When the directory holds `FLOW.md` and no `SOURCES.md`, or a `SOURCES.md` whose first line is not its version line, it SHALL say which of the two is lacking, name no skill, read nothing more and report no condition. A report that a line `Read again in:` names and that a line `Releases:` of a later entry names SHALL NOT be reported as missing. It SHALL list, beside the conditions and without a bearing on them or on the next skill: of the positions whose source line names a cited work, those that no finished check covers and those that an entry after the entry of the last finished check that covers them gives as changed; the last check of the current version when it has no entry; and each display that `DISPLAYS.md` gives as to be made or to be redrawn. The entry of a check is the first that has a line `Applied:` and names its directory. A check covers a position when a line of one of its section files begins with the id as the line of a position does and the answer for that file is there; it is found by the id and not by the section. The one command it runs SHALL be the one that computes the two SHA-256 values; it lists files with the Glob tool and counts by reading. It SHALL invoke no skill and no agent and SHALL write no file.
 
 #### Scenario: The next skill is named, not run
 
@@ -985,22 +985,35 @@ tests:
 | ------------------- | ---------- | ---- |
 | `FLOW.md` and no `SOURCES.md` | the version cannot be read; it holds `FLOW.md` and no `SOURCES.md` | no skill |
 
+#### Scenario: What is open beside the conditions
+
+- **WHEN** the four conditions of version 4 hold, the finished check `citations/v3-1/` covers `K3.4`, which cites a work and was changed in version 4, and `DISPLAYS.md` gives Table 1 as to be made
+- **THEN** the report lists `K3.4` as changed since the check and Table 1 as to be made, gives the four conditions as holding, and names `flow:flow-approve` when the flow does not stand as approved
+
+##### Example: what the report says of K3.4 in version 4
+
+| The checks and the entries | `K3.4`, which cites a work |
+| -------------------------- | -------------------------- |
+| no `citations/` | not checked |
+| `citations/v3-1/` with its entry; `K3.4` is in `sections/section-2.md`, and there is no `answers/section-2.json` | not checked |
+| `citations/v3-1/` with its entry; `K3.4` is in `sections/section-2.md`, and `answers/section-2.json` is there; no later entry changes it | stands as it was checked |
+| the same; a later entry names `citations/v3-1/` too and changes `K3.4` | changed since |
+| the same check; a later entry only moves `K3.4` to Section 5 | stands as it was checked |
+| `citations/v3-1/` with its entry; `K3.4` is in `sections/section-3.md`, which has no answer, and was moved to Section 2 later | not checked |
+| `citations/v3-1/` with its entry; `K3.4` was added later | not checked |
+| only `citations/v4-1/`, which no entry names | not checked, and the check is listed as not finished |
+
+
 <!-- @trace
-source: idd-178-179-202-flow-rules
-updated: 2026-12-25
+source: idd-149-open-beside-conditions
+updated: 2026-12-31
 code:
+  - CHANGELOG.md
   - plugins/flow/docs/FLOW.md
   - plugins/flow/skills/flow-status/SKILL.md
-tests:
-
-  - tests/PropositionsKitTests/FlowMainFindingsTests.swift
-  - tests/PropositionsKitTests/FlowPluginTests.swift
-  - tests/PropositionsKitTests/FlowRound4FixFlowTests.swift
-  - tests/PropositionsKitTests/FlowRound5Tests.swift
-  - tests/PropositionsKitTests/FlowRuleQuestionsTests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingFix1Tests.swift
-  - tests/PropositionsKitTests/FlowSecondReadingTests.swift
+  - tests/PropositionsKitTests/FlowOrderTests.swift
 -->
+
 ---
 ### Requirement: The flow documentation describes both orders of writing
 
