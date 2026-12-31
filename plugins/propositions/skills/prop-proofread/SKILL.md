@@ -849,17 +849,17 @@ not one of the four conditions of a version, and no skill runs it by itself.
    not LaTeX, and a manuscript without markers stop this procedure in the same way. For a manuscript
    without markers name the readability sweep, which needs none.
 2. Find the two ends of the part in the markers that name a position, in the order of the text: a
-   marker of an included file stands at the line of the command that includes it, and a line that is
-   not printed, or is printed as it stands, is no marker. An end is written with the first id of its
-   marker. For a range of ideas, or for an appendix, the part begins at the first marker that names one of its
-   positions, and ends before the first marker after the last such marker, or at the end when there
+   marker of an included file stands at the line of the command that includes it, and a line that TeX
+   passes over, or that is printed as it stands, is no marker. An end is written with the first id of
+   its marker. For a range of ideas, or for an appendix, the part begins at the first marker that
+   names one of its positions, whatever else that marker names, and ends before the first marker after the last such marker, or at the end when there
    is none. The main sections begin at the beginning, the abstract included, and end before the
    first marker that names a position of an appendix, or at the end. The whole flow is the main
    sections and each appendix, one reader each, and a range that runs from one part of the flow into
    another is divided as for the sequential reading. When no marker names a position of the part,
    dispatch nothing for it: say that no marker names it, because its text is not written yet or its
    markers are missing or malformed. When only some of its ideas have a marker, run the reading and
-   tell the author which have none. The part has to be in one piece: when a marker between its ends
+   tell the author which have none. The part has to be in one piece: when a marker after its first and before its end
    names a position outside it, or a marker outside them names a position of it, dispatch nothing,
    list those markers, and name the agreement check, which reports the order. Otherwise some text
    would be read as another part's, or by nobody.

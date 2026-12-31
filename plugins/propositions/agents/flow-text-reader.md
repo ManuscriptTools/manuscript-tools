@@ -48,7 +48,7 @@ Each finding has one of three severities:
 Except for the one line `not read | <the reason>` above, write your report in this form, and nothing else:
 
 ```
-<KIND> | <SEVERITY> | <file>:<line> | <the ids of the last marker before that line, or no marker> | <the question a reader would ask there>
+<KIND> | <SEVERITY> | <file>:<line> | <the ids of the last marker before that line, or no marker, also after `% flow: end`> | <the question a reader would ask there>
 FORWARD | HIGH | main.tex:41 | K4.2 | What is the second ferry, which only Section 5 introduces?
 WORDING | MEDIUM | main.tex:58 | K4.6, K4.7 | Does "this" mean the withdrawal or the new timetable?
 Open questions:
