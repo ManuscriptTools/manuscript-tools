@@ -190,9 +190,15 @@ struct LedgerValidatorTests {
             return blocks.enumerated().filter { found.nothingToCompare.contains(Case.id($0.offset + 1)) }.map(\.element)
         }
         #expect(try nothing("\\declaretheorem{hypothesis}\\paragraph{Hypothesis 1}", ["hypothesis-1"]) == [])
-        #expect(try nothing("\\newtheorem{Demand}{X}\\section{Demand 1}", ["demand-1"]) == [])
-        #expect(try nothing("\\newtheorem{main-result}{X}\\section{Main result 1}\\section{Mainly}", ["main-result-1", "mainly"]) == ["mainly"])
-        #expect(try nothing("\\newtheorem{dem}[x]{Demand}\\section{Demand 1}", ["demand-1"]) == [])
+        #expect(try nothing("\\newtheorem{Demand}{X}\n\\section{Demand 1}", ["demand-1"]) == [])
+        #expect(try nothing("\\newtheorem{main-result}{X}\n\\section{Main result 1}\\section{Mainly}", ["main-result-1", "mainly"]) == ["mainly"])
+        #expect(try nothing("\\newtheorem{dem}[x]{Demand}\n\\section{Demand 1}", ["demand-1"]) == [])
+        for declared in ["\\newtheorem*{demand}{X}", "\\newtheorem{dl}{Demand}", "\\spnewtheorem{dl}{Demand}{}{}", "\\declaretheorem[name=Demand, style=x]{dl}", "\\newtcbtheorem{dl}{Demand}{}{x}"] {
+            #expect(try nothing(declared + "\n\\section{Demand 1}", ["demand-1"]) == [], "\(declared)")
+        }
+        #expect(try nothing("\\newtheorem{fl}{Fechner's law}\n\\section{Fechner's law 1}", ["fechners-law-1", "fechner-s-law-1"]) == [])
+        // The declaration does not take the title of a section on its line.
+        #expect(try nothing("\\newtheorem{fl}{X}\\section{Demand 1}", ["demand-1"]) == ["demand-1"])
         #expect(try nothing("\\begin{demand}\\end{demand}\\section{Demand 1}", ["demand-1"]) == [])
         #expect(try nothing("a\\\\section{Break one}", ["break-one"]) == [])
         #expect(try nothing("\\section {Space one}\\section* {Space two}\\section{Study 1}\\section{Fechner's law}\\section{}\\section", ["space-one", "space-two", "study-1", "fechners-law", "fechner-s-law"])

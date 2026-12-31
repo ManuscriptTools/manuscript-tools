@@ -126,18 +126,22 @@ enum TheoremEnvironments {
                                                       "hypothesis", "notation", "observation", "postulate", "principle", "problem", "property", "question",
                                                       "result", "step"]
 
-    /// The names that begin an environment or that `\newtheorem` declares or prints, and the words above, as a
-    /// title writes them.
+    /// The names that begin an environment or that a declaration on one line gives or prints, and the words above,
+    /// as a title writes them.
     static func environmentNames(_ files: [[Bytes]]) -> Set<Bytes> {
         var found = Set(environmentWords.map { Bytes($0.utf8) })
         for line in files.joined() where line.contains(UInt8(ascii: "\\")) {
             let line = code(line)
-            var names = places(of: "\\begin", in: line).compactMap { braced(line, $0) }
-            for at in places(of: "\\newtheorem", in: line) {
-                // Its groups: the name, and the text that is printed.
-                names += line[at...].split(separator: UInt8(ascii: "{")).dropFirst().prefix(2).map { Bytes($0.prefix { $0 != UInt8(ascii: "}") }) }
+            var names = places(of: "\\begin", in: line).compactMap { braced(line, MatchText.afterSpace(line, $0)) }
+            for command: StaticString in ["\\newtheorem", "\\spnewtheorem", "\\declaretheorem", "\\newtcbtheorem"] {
+                for at in places(of: command, in: line) {
+                    // Every group up to the next command: the name, the text that is printed, and what else is there.
+                    let rest = line[at...].prefix { $0 != UInt8(ascii: "\\") }
+                    names += rest.split(separator: UInt8(ascii: "{"), omittingEmptySubsequences: false).dropFirst().map { Bytes($0.prefix { $0 != UInt8(ascii: "}") }) }
+                    names += places(of: "name=", in: Bytes(rest)).map { Bytes(Bytes(rest)[$0...].prefix { $0 != UInt8(ascii: ",") && $0 != UInt8(ascii: "]") }) }
+                }
             }
-            for name in names { if let words = hyphened(name[...]) { found.insert(words) } }
+            for name in names { found.formUnion(titleForms(name)) }
         }
         return found
     }
@@ -146,6 +150,11 @@ enum TheoremEnvironments {
     private static func hyphened(_ text: ArraySlice<UInt8>) -> Bytes? {
         let words = text.split { !(MatchText.isLetter($0) || (0x30...0x39).contains($0)) }
         return words.isEmpty ? nil : Bytes(words.joined(separator: [UInt8(ascii: "-")])).map { (0x41...0x5A).contains($0) ? $0 + 0x20 : $0 }
+    }
+
+    /// The ways to write a title so: an apostrophe ends a word, or is left out.
+    private static func titleForms(_ title: Bytes) -> [Bytes] {
+        [hyphened(title[...]), hyphened(title.filter { $0 != UInt8(ascii: "'") }[...])].compactMap { $0 }
     }
 
     /// The titles of the sections as a `containing_block` writes one that has no label (`Open directions` is
@@ -161,7 +170,7 @@ enum TheoremEnvironments {
                 if at < line.count, line[at] == UInt8(ascii: "["), let close = line[at...].firstIndex(of: UInt8(ascii: "]")) { at = MatchText.afterSpace(line, close + 1) }
                 guard let title = braced(line, at),
                       !title.contains(where: { $0 >= 0x80 || [UInt8(ascii: "\\"), UInt8(ascii: "$"), UInt8(ascii: "{")].contains($0) }) else { continue }
-                found.formUnion([hyphened(title[...]), hyphened(title.filter { $0 != UInt8(ascii: "'") }[...])].compactMap { $0 })
+                found.formUnion(titleForms(title))
             }
         }
         return found
