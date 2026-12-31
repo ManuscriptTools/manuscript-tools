@@ -65,8 +65,8 @@ struct OutlineEditTests {
         #expect(PropositionsCLI.run(["outline", "check", "o"], workingDirectory: box.url).exitCode == 0)
     }
 
-    // spec-example: article-outline / records added, moved and removed
-    @Test(arguments: [
+    /// The type is written out: Swift 6.4.4 gives up on inferring it inside the macro.
+    private static let changesOfRecords: [(changes: String, sections: [String], paragraphs: [String])] = [
         ("@add paragraph p-4 after p-2\n@add point p-4.1 in p-4\ntext = T.", ["s-a", "s-a1", "s-b"], ["p-1 p-1.1 p-1.2", "p-2 p-2.1", "p-4 p-4.1", "p-3 p-3.1"]),
         ("@add paragraph p-4 before p-2\n@add point p-4.1 in p-4\ntext = T.", ["s-a", "s-a1", "s-b"], ["p-1 p-1.1 p-1.2", "p-4 p-4.1", "p-2 p-2.1", "p-3 p-3.1"]),
         ("@add point p-1.3 before p-1.2\ntext = T.", ["s-a", "s-a1", "s-b"], ["p-1 p-1.1 p-1.3 p-1.2", "p-2 p-2.1", "p-3 p-3.1"]),
@@ -81,7 +81,10 @@ struct OutlineEditTests {
          ["s-a", "s-a1", "s-c", "s-b"], ["p-1 p-1.1 p-1.2", "p-2 p-2.1", "p-4 p-4.1", "p-3 p-3.1"]),
         ("@add section s-c\nheading = C\nsays = C.", ["s-a", "s-a1", "s-b", "s-c"], ["p-1 p-1.1 p-1.2", "p-2 p-2.1", "p-3 p-3.1"]),
         ("@remove point p-1.1\n@remove paragraph p-3\n@remove section s-b", ["s-a", "s-a1"], ["p-1 p-1.2", "p-2 p-2.1"]),
-    ])
+    ]
+
+    // spec-example: article-outline / records added, moved and removed
+    @Test(arguments: OutlineEditTests.changesOfRecords)
     func `Records added, moved and removed`(changes: String, sections: [String], paragraphs: [String]) throws {
         let box = try Self.box()
         let before = Self.files(box)
