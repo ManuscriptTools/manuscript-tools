@@ -33,7 +33,7 @@ struct FlowOrderTests {
         #expect(FlowPlugin.missing(["gives the core claim of the idea", "in about one line: some 30 words", "The other claims of the idea stay in its positions, and need no recorded reason",
                                     "uses no term that no line before it has introduced", "In every other case the point is narrowed", "can have that one question as its point", "the statement that defines its main object",
                                     "a candidate to split when later ideas use each of the two by itself", "the author decides"], in: part).isEmpty)
-        #expect(FlowPlugin.missing(["narrow the point to the core claim", "Only when later ideas use each of the two claims by itself, list the idea", "The author decides splits."],
+        #expect(FlowPlugin.missing(["narrow the point to the core claim", "Only when later ideas use each of the two claims by itself, list the idea", "claims left out of a point beside its core claim", "The author decides splits."],
                                    in: try SecondReading.skill("flow-draft")).isEmpty)
         // The sentence check takes a question for a point, which is no proposition.
         let checker = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/agents/flow-sentence-checker.md"), encoding: .utf8)
