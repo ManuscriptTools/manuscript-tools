@@ -831,7 +831,7 @@ code:
   - plugins/propositions/docs/skill-setup/outline-actions.md
   - plugins/propositions/skills/prop-approve/SKILL.md
 tests:
-  - tests/PropositionsKitTests/OutlineTests.swift
+  - tests/PropositionsKitTests/OutlineSkillsTests.swift
 -->
 
 ---
@@ -917,7 +917,7 @@ code:
   - plugins/propositions/skills/prop-approve/SKILL.md
   - plugins/propositions/skills/prop-proofread/SKILL.md
 tests:
-  - tests/PropositionsKitTests/OutlineTests.swift
+  - tests/PropositionsKitTests/OutlineSkillsTests.swift
 -->
 
 ---
@@ -1075,7 +1075,7 @@ code:
   - plugins/propositions/docs/skill-setup/outline-actions.md
   - plugins/propositions/skills/prop-outline-draft/SKILL.md
 tests:
-  - tests/PropositionsKitTests/OutlineTests.swift
+  - tests/PropositionsKitTests/OutlineSkillsTests.swift
 -->
 
 <!-- @trace
@@ -1085,14 +1085,7 @@ code:
   - plugins/propositions/docs/skill-setup/outline-actions.md
   - plugins/propositions/skills/prop-outline-draft/SKILL.md
 tests:
-  - tests/PropositionsKitTests/DestinationsTests.swift
-  - tests/PropositionsKitTests/OutlineCommitmentsTests.swift
-  - tests/PropositionsKitTests/OutlineLengthTests.swift
-  - tests/PropositionsKitTests/OutlineTests.swift
-  - tests/PropositionsKitTests/OutlineUnreadTests.swift
-  - tests/PropositionsKitTests/PhrasingTests.swift
-  - tests/PropositionsKitTests/WriteFromOutlineTests.swift
-  - tests/PropositionsKitTests/WriteRewriteTests.swift
+  - tests/PropositionsKitTests/OutlineSkillsTests.swift
 -->
 
 ---
@@ -1176,7 +1169,7 @@ code:
   - plugins/propositions/docs/skill-setup/outline-actions.md
   - plugins/propositions/skills/prop-outline-revise/SKILL.md
 tests:
-  - tests/PropositionsKitTests/OutlineTests.swift
+  - tests/PropositionsKitTests/OutlineSkillsTests.swift
 -->
 
 ---
@@ -1201,7 +1194,7 @@ updated: 2026-12-24
 code:
   - plugins/propositions/docs/OUTLINE.md
 tests:
-  - tests/PropositionsKitTests/OutlineTests.swift
+  - tests/PropositionsKitTests/OutlineSkillsTests.swift
 -->
 
 <!-- @trace
@@ -1210,14 +1203,7 @@ updated: 2026-12-24
 code:
   - plugins/propositions/docs/OUTLINE.md
 tests:
-  - tests/PropositionsKitTests/DestinationsTests.swift
-  - tests/PropositionsKitTests/OutlineCommitmentsTests.swift
-  - tests/PropositionsKitTests/OutlineLengthTests.swift
-  - tests/PropositionsKitTests/OutlineTests.swift
-  - tests/PropositionsKitTests/OutlineUnreadTests.swift
-  - tests/PropositionsKitTests/PhrasingTests.swift
-  - tests/PropositionsKitTests/WriteFromOutlineTests.swift
-  - tests/PropositionsKitTests/WriteRewriteTests.swift
+  - tests/PropositionsKitTests/OutlineSkillsTests.swift
 -->
 
 ---
@@ -1274,7 +1260,7 @@ updated: 2026-12-24
 code:
   - plugins/propositions/docs/skill-setup/outline-actions.md
 tests:
-  - tests/PropositionsKitTests/OutlineTests.swift
+  - tests/PropositionsKitTests/OutlineSkillsTests.swift
 -->
 
 ---

@@ -26,3 +26,7 @@ discuss? → propose → apply ⇄ ingest → archive
 Changes can be parked（暫存）— temporarily moved out of `openspec/changes/`. Parked changes won't appear in `spectra list` but can be found with `spectra list --parked`. To restore: `spectra unpark <name>`. The `$spectra-apply` and `$spectra-ingest` skills handle parked changes automatically.
 
 <!-- SPECTRA:END -->
+
+## Archiving a change
+
+Do this before `$spectra-archive`, and do not follow its step that deletes `.spectra/touched/<change>.json` until the archive has run: record the files of each task with `spectra task done --change <change> <task> --file <path>`, one `--file` for each path. Without that record the trace notes list what `git status` shows at that moment. The rest of the rule is in `CLAUDE.md`, under the hard rules for contributors.
