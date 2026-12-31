@@ -7,7 +7,8 @@ import Foundation
 /// repositories are asked, the one that holds the file (asked in the file's directory) and the
 /// repository at the root (asked whether it ignores the path). The file is then read, and the
 /// label and the opening words are counted with every run of spaces, tabs and line breaks as
-/// one space, from every position, so that two occurrences that overlap count as two.
+/// one space, from every position, so that two occurrences that overlap count as two. Opening words
+/// occur once, or, with `occurrence`, as often as it says.
 public enum OutlineLocators {
     /// Runs git and gives its exit status, or nil when git could not be started.
     public typealias Git = @Sendable (_ directory: URL, _ arguments: [String]) -> Int32?
@@ -102,7 +103,11 @@ public enum OutlineLocators {
                 if let starts = locator["starts"]?.string {
                     let wanted = squeezed(Array(starts.utf8), trim: true)
                     let count = wanted.isEmpty ? 0 : occurrences(of: wanted, in: text)
-                    if count != 1 { out.append("\(owner): starts occurs \(count) times, not once") }
+                    if let said = OutlineCheck.occurrence(locator) {
+                        if count != said.total { out.append("\(owner): starts occurs \(count) times, not \(said.total) as its occurrence says") }
+                    } else if count != 1 {
+                        out.append("\(owner): starts occurs \(count) times, not once")
+                    }
                 }
                 if let label = locator["label"]?.string {
                     let wanted = Array("\\label{".utf8) + squeezed(Array(label.utf8), trim: false) + Array("}".utf8)

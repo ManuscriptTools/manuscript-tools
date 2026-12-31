@@ -551,7 +551,8 @@ A locator names a passage. `from`, `replaces` and the locator entries of `basis`
 |---|---|---|
 | `file` | yes | The path of a file inside the repository, relative to its root, not inside a `.git` directory in any letter case, and not ignored by git |
 | `label` | one of `label` and `starts` | A LaTeX label whose text `\label{…}` occurs exactly once in that file. It names the section or the environment the label is attached to |
-| `starts` | one of `label` and `starts` | The opening words of the passage, copied from the file, enough of them to occur exactly once in it |
+| `starts` | one of `label` and `starts` | The opening words of the passage, copied from the file, enough of them to occur exactly once in it, or as often as `occurrence` says |
+| `occurrence` | when `starts` occurs more than once | A list of two whole numbers: which occurrence of `starts` is meant, counted from the top of the file, and how many there are. `[2, 3]` is the second of three. The second number is 2 or more |
 | `lines` | no | A list of two line numbers, the first and the last line of the passage |
 | `commit` | when `lines` is present | The commit at which those line numbers hold |
 
@@ -559,8 +560,9 @@ A locator carries `label`, `starts` or both. Line numbers stop being right as
 soon as the file is edited, so they locate nothing by themselves: `lines` is
 allowed only together with `commit`, as a record of where the passage was. When
 `label` and `starts` are both present and name different passages, `label`
-decides. When both are present, each is counted and each has to occur exactly
-once.
+decides. When both are present, each is counted; the label has to occur exactly
+once, and `starts` once or as often as `occurrence` says. `occurrence` stands
+only beside `starts`.
 
 **How `starts` is counted.** Occurrences are counted in the text of the file,
 not in its lines: words that occur twice on one line occur twice, and two
@@ -575,7 +577,8 @@ line. White space at either end of `starts` is ignored.
   `\begin{proof} Let $y$ be` occur once, with the line break counted as one
   space, and name the second proof.
 - The words "It repeats." occur twice on one line of a file and nowhere else. A
-  `starts` of "It repeats." does not name a passage: it occurs twice.
+  `starts` of "It repeats." does not name a passage by itself: it occurs twice.
+  With `occurrence` `[2, 2]` it names the second.
 
 **How `label` is counted.** The text `\label{` followed by the value of `label`
 and `}` is counted in the text of the file the way `starts` is: every run of
@@ -588,13 +591,23 @@ name the passage: a paragraph of prose that contains a labelled equation is
 named by `starts`.
 
 **A passage whose text occurs twice.** A passage that has no label of its own
-and whose whole text, to its end, occurs a second time in the file cannot be
-named: its opening words occur twice however many of them are taken. The
+and whose whole text, to its end, occurs a second time in the file is not
+named by its opening words, however many of them are taken. The
 second occurrence can be another passage that reads the same, or part of a
-longer one. This format has no locator for such a passage. Derive stops when
-it meets one (see "The six
-actions of the skill"); whether the format should be able to name them is open
-(issue #84).
+longer one. Its locator has the whole text, to its end, as `starts`, and
+`occurrence` (issue #84). `occurrence` is used for no other passage: when more
+words make `starts` occur once, those words are written.
+
+- Two proofs of a file read "The proof is immediate." and a comment above them
+  holds the same words. The second proof is
+  `{"file": "paper/main.tex", "starts": "The proof is immediate.", "occurrence": [3, 3]}`:
+  an occurrence in a comment counts, and so does one inside a longer passage.
+
+The total is there so that a change of the file is noticed. When a passage with
+the same words is added or removed, the count is no longer the total and the
+locator does not resolve; somebody then has to look which one is meant. One case
+is not noticed: one such passage added and another one removed, which leaves
+the total as it was.
 
 **The file is inside the repository, and git lists it.** It can be outside the
 manuscript, such as a note in the same repository. Git has to list it: git
@@ -901,7 +914,7 @@ and no others.
    outside the repository, is inside a `.git` directory in any letter case, is
    not a file git lists, or has a name the locator rules do not allow, whose `label` text
    does not occur exactly once in the file, or whose `starts` does not occur
-   exactly once in the file. An object in `from` or `basis` that is not a
+   exactly once in the file, or as often as its `occurrence` says. An object in `from` or `basis` that is not a
    locator, and a `from` or a `basis` that is not a list of one or more
    locators, are reported as this kind too.
 7. **Not called for**: a point that gives an example, a definition or a result
@@ -1133,13 +1146,12 @@ and every point states only what that passage states. A
 theorem-like statement, a figure or a table is named by its own label; the
 label of a section names the whole section and is not used for a record. It
 writes no `lines` and no `commit`. Before it shows the outline, it confirms
-that every locator it wrote resolves. When a passage that has no label of its
-own has a text that, to its end, occurs a second time in the same file, no
-locator names it. Derive then stops: it tells the author which passages they
-are, shows no outline and writes nothing to the repository. It does not take
-opening words from the passage that follows. The author can change one of the
-two places, or give the passage a label when it is a block that can carry one.
-It stops the same way when a file it read is not accepted as a locator's file. A
+that every locator it wrote resolves. A passage that has no label of its
+own, and whose text, to its end, occurs a second time in the same file, gets
+`occurrence` beside its `starts` ("Locators"); opening words are not taken from
+the passage that follows. When a file derive read is not accepted as a
+locator's file, it stops: it tells the author which file it is, shows no outline
+and writes nothing to the repository. A
 manuscript that has paragraphs never gives an empty paragraph file.
 
 **draft** asks the author, once and together with its other questions, what the
@@ -1432,9 +1444,10 @@ runs, the skill resolves every locator: the file exists inside the repository
 and not inside a `.git` directory in any letter case, git lists it, its name
 holds none of the characters the locator rules exclude, the text of the `label`
 occurs exactly once,
-the `starts` occurs exactly once. It reports an object that is not a locator:
+the `starts` occurs exactly once, or as often as its `occurrence` says. It reports an object that is not a locator:
 one without a `file`, one with neither `label` nor `starts`, one whose `label`
-or `starts` is not a string, one with `lines` and no `commit`. It reports a
+or `starts` is not a string, one whose `occurrence` is not of the form above or
+stands without `starts`, one with `lines` and no `commit`. It reports a
 `from` or a `basis` that is not a list of one or more locators.
 
 Status reports every paragraph record whose `section` names no section record,
@@ -1632,7 +1645,5 @@ answered by it.
 - **Whether the points of one paragraph are related to each other.** A
   paragraph's points are an ordered list and nothing more. `uses` says that a
   record relies on an earlier record or point; it does not say how.
-- **How two passages that read the same are told apart.** A locator names a
-  passage by a label or by opening words that occur once. Two passages of one
-  file that are the same to their end have neither, and derive stops on them
-  (issue #84).
+- **How two passages that read the same are told apart.** Answered: the locator
+  says which occurrence it means and how many there are (`occurrence`, issue #84).

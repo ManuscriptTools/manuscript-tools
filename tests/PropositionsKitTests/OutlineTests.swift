@@ -117,7 +117,21 @@ private let locatorCases: [(String, String?)] = [
         (#"{"file":"secret.env","starts":"API_KEY"}"#, #""p-1": "secret.env" is not a file of the repository that git lists"#),
         (#"{"file":"paper","label":"thm:a"}"#, #""p-1": "paper" is not a file of the repository that git lists"#),
         (#"{"file":"paper/main.tex"}"#, #""p-1": a locator has neither label nor starts"#),
-    ]
+    ] + occurrenceCases
+
+private let occurrenceForm = "occurrence is not a list of two whole numbers, which occurrence it is and how many there are, two or more"
+/// Which of several passages that read the same (issue 84).
+let occurrenceCases: [(String, String?)] = [
+        ("It repeats.", "[1, 2]", nil), ("It repeats.", "[2, 2]", nil), ("a  a", "[2, 2.0]", nil),
+        ("It repeats.", "[2, 3]", "starts occurs 2 times, not 3 as its occurrence says"),
+        ("Let $x$ be small.", "[1, 2]", "starts occurs 1 times, not 2 as its occurrence says"),
+        ("no such words", "[1, 2]", "starts occurs 0 times, not 2 as its occurrence says"),
+    ].map { (#"{"file":"paper/main.tex","starts":"\#($0.0)","occurrence":\#($0.1)}"#, $0.2.map { #""p-1": \#($0)"# }) }
+    + ["[3, 2]", "[1, 1]", "[0, 2]", "[1.5, 2]", "[-1, 2]", "[2]", "[1, 2, 3]", "2", #"["1", 2]"#, "null", "[1, 1e30]"].map {
+        (#"{"file":"paper/main.tex","starts":"It repeats.","occurrence":\#($0)}"#, #""p-1": \#(occurrenceForm)"#)
+    }
+    + [(#"{"file":"paper/main.tex","label":"thm:a","occurrence":[1, 2]}"#, #""p-1": a locator has occurrence without starts"#),
+       (#"{"file":"paper/main.tex","label":"thm:a","starts":"It repeats.","occurrence":[2, 2]}"#, nil)]
 
 struct JSONValueTests {
     // spec-example: article-outline / a section compared as a JSON value
@@ -376,6 +390,29 @@ struct OutlineLocatorTests {
     func `Locators that name one place and locators that do not`(locator: String, finding: String?) throws {
         let repository = try Repository(["paper/main.tex": text, "secret.env": "API_KEY=1\n"], ignore: "*.env\n")
         #expect(repository.findings(#","from":[\#(locator)]"#) == (finding.map { [$0] } ?? []))
+    }
+
+    /// The passages of `from` and `replaces` can read the same and be two.
+    @Test func `Two occurrences of the same words are two passages`() throws {
+        func problems(_ first: String, _ second: String) -> [String] {
+            let extra = #","from":[{"file":"m.tex","starts":"It repeats.","occurrence":\#(first)}],"replaces":[{"file":"m.tex","starts":"It  repeats.","occurrence":\#(second)}]"#
+            return OutlineCheck.findings(outline(paragraphs: [paragraph("p-1", "s-a", extra: extra)]))
+        }
+        #expect(problems("[1, 2]", "[2, 2]").isEmpty)
+        #expect(problems("[1, 2]", "[1, 2.0]").contains { $0.contains("a locator is in both from and replaces") })
+    }
+
+    // spec-example: article-outline / which of several alike passages
+    @Test(.enabled(if: OutlineActionCommands.available, "no jq 1.7 or later"))
+    func `The commands without the tool judge an occurrence alike`() throws {
+        let box = try Repository(["paper/main.tex": text])
+        let records = occurrenceCases.enumerated().map { paragraph("p-\($0.offset + 1)", "s-a", extra: #","from":[\#($0.element.0)]"#) }
+        let directory = box.root.appendingPathComponent("o"), stage = box.root.appendingPathComponent("stage")
+        for one in [directory, stage] { try FileManager.default.createDirectory(at: one, withIntermediateDirectories: true) }
+        try (records.joined(separator: "\n") + "\n").write(to: directory.appendingPathComponent(Outline.paragraphFile), atomically: true, encoding: .utf8)
+        try (#"{"id":"s-a","heading":"A","says":"S."}"# + "\n").write(to: directory.appendingPathComponent(Outline.sectionFile), atomically: true, encoding: .utf8)
+        let named = try OutlineActionCommands.locators(in: directory, root: box.root, stage: stage).records
+        #expect(named == Set(occurrenceCases.indices.filter { occurrenceCases[$0].1 != nil }.map { "p-\($0 + 1)" }))
     }
 
     @Test func `Every list of locators is read, and a reference to another outline is not`() throws {

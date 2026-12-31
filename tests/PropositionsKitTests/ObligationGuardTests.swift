@@ -433,12 +433,21 @@ import Testing
         let text = try Self.text("docs/READINGS.md")
         for check in Reading.ofTheTable { #expect(text.contains("| `\(check)` |"), "\(check)") }
         let sections = text.components(separatedBy: "\n## ").dropFirst().filter { $0.contains("\n**Task**") }
-        #expect(sections.count == 4, "\(sections.map { $0.prefix { $0 != "\n" } })")
+        #expect(sections.count == 5, "\(sections.map { $0.prefix { $0 != "\n" } })")
         for section in sections {
             for part in ["**The reader is given**", "**The reader is not told**", "\n> ", "**`inputs`**", "`supported`", "`partial`", "`refuted`", "`unresolved`"] {
                 #expect(section.contains(part), "\(section.prefix { $0 != "\n" }): \(part)")
             }
         }
+    }
+
+    /// The tool that the plugin runs takes the check of this reading for a mistake (issue 141), so until it is
+    /// changed the document says that no record is written, and the obligations table does not name the check.
+    @Test func `The reading that waits for the tool writes no record yet`() throws {
+        let text = LedgerSkill.flat(try Self.text("docs/READINGS.md"))
+        let waits = try ObligationTableTests.waiting().contains("proofread:motivation")
+        #expect(text.contains("when it is older than 0.9.1, save the replies, tell the author what was found, and write no record"))
+        #expect(try Self.text("catalog/obligations.yaml").contains("check: proofread:motivation") == !waits)
     }
 
     /// The released tools do not know the fields; a record that has them is valid all the same.

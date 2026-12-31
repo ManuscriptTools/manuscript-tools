@@ -112,6 +112,7 @@ enum ObligationChecks {
         "proofread:profile": ToName(files: [.meta, .tree]),
         "proofread:data-class": ToName(files: [.tree]),
         "proofread:interpretation": ToName(files: [.structure, .tree]),
+        "proofread:motivation": ToName(files: [.tree]),
     ]
 
     static func toName(_ check: String) -> ToName {

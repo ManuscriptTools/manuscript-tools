@@ -239,7 +239,7 @@ enum Reading: String, CaseIterable {
     }
 
     /// The readings for the obligations table (docs/READINGS.md), each a check of its own: a record covers one.
-    static let ofTheTable = ["contradiction", "structure", "interpretation", "profile", "data-class"].map { "proofread:\($0)" }
+    static let ofTheTable = ["contradiction", "structure", "interpretation", "profile", "data-class", "motivation"].map { "proofread:\($0)" }
 
     /// Every check that a reading of the proofread skill can cover.
     static let everyLayer: Set<String> = Set(Reading.derivation.checks).union(Reading.empirical.checks).union(Reading.ofTheTable)

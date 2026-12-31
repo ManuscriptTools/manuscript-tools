@@ -689,7 +689,7 @@ import Testing
         let dataClass = "proofread:data-class", interpretation = "proofread:interpretation"
         let entries = [contradiction: "consistency.no-contradiction", structure: "index.structure-faithful", profile: "index.profile-fits-manuscript",
                        dataClass: "index.data-claims-carry-data-class", interpretation: "placement.method-does-not-interpret-default"]
-        #expect(Set(entries.keys) == Set(Reading.ofTheTable))
+        #expect(Set(entries.keys).union(try ObligationTableTests.waiting().filter { $0.hasPrefix("proofread:") }) == Set(Reading.ofTheTable))
         /// The outcome with both records, and the reason when the first one leaves out one input.
         func check(_ check: String, on n: Int, without ref: String? = nil, _ edit: (inout Case) throws -> Void = { _ in }) throws -> (String?, String) {
             let found = try outcomes([]) { article in
