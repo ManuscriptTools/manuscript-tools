@@ -145,8 +145,8 @@ extension LedgerValidator {
         var missing = 0
         checkVocabulary("R11", "evidence-class-enum", field: "evidence_class", passed: {
             $0.name == "default"
-                ? "all props use a canonical evidence_class (\($0.evidenceClasses.joined(separator: "/")))"
-                : "all props use an evidence_class of profile '\($0.name)'"
+                ? "no evidence_class outside the canonical set (\($0.evidenceClasses.joined(separator: "/")))"
+                : "no evidence_class outside profile '\($0.name)'"
         }, values: \.evidenceClasses) { check, rule, row in
             if let type = row["claim_type"]?.string, LedgerVocabulary.typesWithoutEvidence.contains(type) {
                 rule.nothingToCompare.append(row.unit)
@@ -165,8 +165,8 @@ extension LedgerValidator {
         let isRequired = schema(isAtLeast: LedgerValidator.requiredFieldsSchema)
         var missing = 0
         checkVocabulary("R12", "claim-type-enum", field: "claim_type", passed: {
-            $0.name == "default" ? "all props use a canonical claim_type (12-element enum per SCHEMA.md)"
-                : "all props use a claim_type of profile '\($0.name)'"
+            $0.name == "default" ? "no claim_type outside the canonical set (12-element enum per SCHEMA.md)"
+                : "no claim_type outside profile '\($0.name)'"
         }, values: \.claimTypes) { check, rule, row in
             if isRequired {
                 missing += 1

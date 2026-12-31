@@ -304,6 +304,11 @@ history and the issues they name.
 
 ### Fixed
 
+- The pass lines of R9, R11 and R12 no longer say "all props" (#68). R11 and R12 pass over a proposition
+  without the field, and R9 one whose environment it does not find, so the lines now say what was not found:
+  for example `no claim_type outside the canonical set`. Both validators print the same words. What passes and
+  the exit codes are as before.
+- "File layout" in `docs/SCHEMA.md` lists `outline-choices.jsonl`, `outline-trace.jsonl` and `article.json` (#76).
 - The rules `code-and-manuscript-sync.md` and `manuscript-consistency-audit.md` no longer link to
   `issue-routing.md`, a file that was never in this repository (#294). What the two passages say about where an
   issue is opened stays. The test of the links in the plugin now reads the rules and

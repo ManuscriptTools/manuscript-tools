@@ -1643,7 +1643,7 @@ def main():
         )
     else:
         print(
-            f"[PASS] R9 env-consistency — all props within their declared "
+            f"[PASS] R9 env-consistency — no prop found outside its declared "
             f"theorem-like env boundaries ({r9_env_count} envs checked)"
         )
     # #116: surface props R9 skipped instead of leaving them silently bypassed.
@@ -1690,13 +1690,13 @@ def main():
         print("[SKIP] R11 evidence-class-enum — schema_version < 1.2 (backward compat)")
     elif profile == "default":
         print(
-            "[PASS] R11 evidence-class-enum — all props use a canonical "
-            "evidence_class (verified/derived/hypothesized/conventional/open)"
+            "[PASS] R11 evidence-class-enum — no evidence_class outside the "
+            "canonical set (verified/derived/hypothesized/conventional/open)"
         )
     else:
         print(
-            f"[PASS] R11 evidence-class-enum — all props use an evidence_class "
-            f"of profile {profile!r}"
+            f"[PASS] R11 evidence-class-enum — no evidence_class outside "
+            f"profile {profile!r}"
         )
 
     # R12 claim_type enum membership (#124)
@@ -1717,13 +1717,13 @@ def main():
         print("[SKIP] R12 claim-type-enum — schema_version < 1.2 (backward compat)")
     elif profile == "default":
         print(
-            "[PASS] R12 claim-type-enum — all props use a canonical claim_type "
+            "[PASS] R12 claim-type-enum — no claim_type outside the canonical set "
             "(12-element enum per SCHEMA.md)"
         )
     else:
         print(
-            f"[PASS] R12 claim-type-enum — all props use a claim_type "
-            f"of profile {profile!r}"
+            f"[PASS] R12 claim-type-enum — no claim_type outside "
+            f"profile {profile!r}"
         )
 
     # R13 location line-anchoring (verify-tex-prop-correspondence)

@@ -209,6 +209,20 @@ def test_prop_without_evidence_class_is_not_checked_under_empirical(tmp_path):
 # ---------- Requirement: Undeclared ledgers see unchanged validator output ----------
 
 
+@pytest.mark.parametrize("profile", [None, "empirical"])
+def test_pass_lines_do_not_speak_of_a_proposition_they_passed_over(tmp_path, profile):
+    """#68: R11 and R12 pass over a proposition without the field, so their pass lines name what was not found."""
+    jsonl, meta, tex = make_ledger(tmp_path, evidence_class=None, profile=profile)
+    prop = json.loads(jsonl.read_text())
+    del prop["claim_type"]
+    jsonl.write_text(json.dumps(prop) + "\n")
+    out = run(jsonl, meta, tex).stdout
+    where = "the canonical set (" if profile is None else f"profile '{profile}'"
+    assert f"[PASS] R11 evidence-class-enum — no evidence_class outside {where}" in out
+    assert f"[PASS] R12 claim-type-enum — no claim_type outside {where}" in out
+    assert "all props" not in out
+
+
 def test_declared_profile_is_announced(tmp_path):
     result = run(*make_ledger(tmp_path, profile="empirical"))
     assert "[INFO] profile: empirical" in result.stdout.splitlines()
@@ -231,7 +245,7 @@ GOLDEN_CASES = [
 @pytest.mark.parametrize("name,jsonl,meta,tex", GOLDEN_CASES, ids=[c[0] for c in GOLDEN_CASES])
 def test_undeclared_ledger_output_matches_pre_profile_golden(name, jsonl, meta, tex):
     """Byte-identical stdout and equal exit status versus the output captured
-    before profiles existed. Paths are passed relative to the repo root, as
+    before profiles existed, with the pass lines of R9, R11 and R12 reworded since (#68). Paths are passed relative to the repo root, as
     when the golden files were recorded."""
     rel = lambda p: p.relative_to(REPO_ROOT)
     result = run(rel(jsonl), rel(meta), rel(tex), cwd=REPO_ROOT)

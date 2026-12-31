@@ -10,11 +10,11 @@ Props: 4
 [PASS] R3 DAG — no cycles
 [PASS] R4 mechanical-contradiction — no known pattern violations
 [PASS] R8 unique-ids — every prop.id is unique within file
-[PASS] R9 env-consistency — all props within their declared theorem-like env boundaries (1 envs checked)
+[PASS] R9 env-consistency — no prop found outside its declared theorem-like env boundaries (1 envs checked)
 [summary] R9 — checked=0 skipped_non_main_tex=3 skipped_malformed_loc=0
 [PASS] R10 claim-type-asserts — connective/reference props all have empty asserts (scope_qualifier exempt)
 [FAIL] R11 evidence-class-enum — 1 prop(s) carry a non-canonical evidence_class value
-[PASS] R12 claim-type-enum — all props use a canonical claim_type (12-element enum per SCHEMA.md)
+[PASS] R12 claim-type-enum — no claim_type outside the canonical set (12-element enum per SCHEMA.md)
 [FAIL] R13 location-anchoring — 4 prop(s) with invalid file-qualified location (schema < 1.6 with prefix, or file not in input tree)
 [PASS] R13 location-anchoring — no location drift detected
 

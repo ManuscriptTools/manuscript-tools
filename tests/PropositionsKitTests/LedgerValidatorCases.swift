@@ -220,7 +220,7 @@ extension LedgerValidatorCase {
              prints: ["[PASS] R11", "[PASS] R12"]),
         Case(name: "the empirical profile", ledger: [row(1, ["claim_type": #""result""#, "evidence_class": #""measured""#]), row(2, ["claim_type": #""finding""#, "evidence_class": #""strong""#])],
              meta: meta("1.7", #""profile": "empirical""#), prints: ["[INFO] profile: empirical", "enum of profile 'empirical'"], exit: 1),
-        Case(name: "the empirical profile holds", ledger: four, meta: meta("1.7", #""profile": "empirical""#), prints: ["claim_type of profile 'empirical'"]),
+        Case(name: "the empirical profile holds", ledger: four, meta: meta("1.7", #""profile": "empirical""#), prints: ["no claim_type outside profile 'empirical'"]),
         Case(name: "the default profile declared", ledger: four, meta: meta("1.7", #""profile": "default""#), prints: ["[INFO] profile: default"]),
         Case(name: "a profile that is none", ledger: four, meta: meta("1.7", #""profile": "psychology""#), prints: ["[FAIL] profile", "[SKIP] R11 evidence-class-enum — ledger profile is invalid"], exit: 1),
         Case(name: "a profile that is no string", ledger: four, meta: meta("1.7", #""profile": ["empirical"]"#), prints: ["profile=['empirical']"], exit: 1),

@@ -173,6 +173,9 @@ manuscript/propositions/
 ├── outline-sections.jsonl   # optional — the outline, article layer: 1 section per line (plugin docs/OUTLINE.md)
 ├── outline-paragraphs.jsonl # optional — the outline, paragraph layer: 1 paragraph per line
 ├── outline-approvals.jsonl  # optional — 1 approval of the outline per line
+├── outline-choices.jsonl    # optional — 1 group per line of paragraphs of which only some will stay
+├── outline-trace.jsonl      # optional — 1 line per outline paragraph that was written, with its first proposition
+├── article.json             # optional — what holds for the whole article, such as banned phrasings and the limit on its length
 ├── _smoke_tests/
 │   ├── rollback_60.tex
 │   ├── rollback_60_meta.json

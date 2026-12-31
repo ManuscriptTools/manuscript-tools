@@ -91,7 +91,7 @@ extension LedgerValidator {
             }
         }
         lines.append(outside > 0 ? "[WARN] R9 env-consistency — \(outside) prop(s) outside env boundaries (see #114 known drift)"
-            : "[PASS] R9 env-consistency — all props within their declared theorem-like env boundaries (\(count) envs checked)")
+            : "[PASS] R9 env-consistency — no prop found outside its declared theorem-like env boundaries (\(count) envs checked)")
         lines.append("[summary] R9 — checked=\(checked) skipped_non_main_tex=\(otherFile) skipped_malformed_loc=\(malformed)")
         // The Python version gives the counts alone (issue 63).
         if !rule.skipped.isEmpty {

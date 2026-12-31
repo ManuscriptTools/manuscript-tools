@@ -11,8 +11,8 @@ Props: 4
 [PASS] R8 unique-ids — every prop.id is unique within file
 [SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)
 [PASS] R10 claim-type-asserts — connective/reference props all have empty asserts (scope_qualifier exempt)
-[PASS] R11 evidence-class-enum — all props use a canonical evidence_class (verified/derived/hypothesized/conventional/open)
-[PASS] R12 claim-type-enum — all props use a canonical claim_type (12-element enum per SCHEMA.md)
+[PASS] R11 evidence-class-enum — no evidence_class outside the canonical set (verified/derived/hypothesized/conventional/open)
+[PASS] R12 claim-type-enum — no claim_type outside the canonical set (12-element enum per SCHEMA.md)
 [FAIL] R13 location-anchoring — 4 prop(s) with invalid file-qualified location (schema < 1.6 with prefix, or file not in input tree)
 [PASS] R13 location-anchoring — no location drift detected
 
