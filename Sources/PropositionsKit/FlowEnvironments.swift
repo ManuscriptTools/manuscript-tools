@@ -20,6 +20,8 @@ enum FlowEnvironments {
         /// The label of the statement a proof is of: named in its title, or else that of the
         /// statement before it.
         var proves: String?
+        /// Whether `proves` is only a word after `of`, which can be no label at all (`[proof of necessity]`).
+        var isLoose = false
         /// The body without the title and the label of the environment, and without the white space
         /// around it.
         let body: String
@@ -65,11 +67,11 @@ enum FlowEnvironments {
         var prefix: String?
     }
 
-    /// A file as TeX reads it: its source without the text that `\iffalse` or `\if0` switches off and
-    /// without what follows `\endinput` or `\end{document}`. A command inside a definition is not carried
-    /// out there, and an `\iffalse` that nothing closes hides nothing.
-    static func visible(_ source: Audit.Source) -> Audit.Piece {
-        let code = source.code.chars
+    /// The text as TeX reads it: without what `\iffalse` or `\if0` switches off and without what follows
+    /// `\endinput` or `\end{document}`. A command inside a definition is not carried out there, and an
+    /// `\iffalse` that nothing closes hides nothing.
+    static func visible(_ source: Audit.Piece) -> Audit.Piece {
+        let code = source.chars
         var hidden: [Range<Int>] = []
         var from = 0
         for command in LatexText.commands(code) where command.start >= from {
@@ -98,10 +100,34 @@ enum FlowEnvironments {
         var at = 0
         for range in hidden + [code.count..<code.count] {
             piece.chars += code[at..<range.lowerBound]
-            piece.offsets += source.code.offsets[at..<range.lowerBound]
+            piece.offsets += source.offsets[at..<range.lowerBound]
             at = range.upperBound
         }
         return piece
+    }
+
+    /// The commands that bring in a file.
+    private static let inclusions: Set<String> = ["input", "include", "InputIfFileExists", "import", "subimport", "inputfrom", "subinputfrom",
+                                                  "includefrom", "subincludefrom", "subfile", "subfileinclude", "includestandalone"]
+
+    /// Each file of a manuscript as TeX reads it, and the lines of it on which a file is brought in. A file that is
+    /// brought in only where TeX passes over the command is empty here.
+    static func visible(_ manuscript: Audit.Manuscript) -> [(piece: Audit.Piece, inclusions: Set<Int>)] {
+        var found: [(piece: Audit.Piece, inclusions: Set<Int>)] = []
+        var files: [[Int]: Int] = [:]   // the prefix of the positions in a file, and its index
+        for (index, source) in manuscript.sources.enumerated() {
+            let prefix = Array(manuscript.order.position(ofFileAt: index, line: 1).dropLast())
+            files[prefix] = index
+            // The prefix is that of the including file, then the line and the number of the command there.
+            if prefix.count >= 2, let parent = files[Array(prefix.dropLast(2))], !found[parent].inclusions.contains(prefix[prefix.count - 2]) {
+                found.append((Audit.Piece(), []))
+                continue
+            }
+            let piece = visible(source.code)
+            let lines = LatexText.commands(piece.chars).filter { inclusions.contains($0.name) }.map { source.line(of: piece.offsets[$0.start]) }
+            found.append((piece, Set(lines)))
+        }
+        return found
     }
 
     /// Where the definition that begins with the command ends; nil when the command makes none.
@@ -122,6 +148,23 @@ enum FlowEnvironments {
         return end > start ? end : nil
     }
 
+    /// Where the `\end` of the environment whose content starts at `start` is, and the index after it. One inside a
+    /// definition ends nothing.
+    private static func endOfEnvironment(_ code: Chars, _ name: String, from start: Int) -> (start: Int, after: Int)? {
+        var depth = 1, from = start
+        for command in LatexText.commands(Chars(code[start...])).map({ (start: $0.start + start, name: $0.name, end: $0.end + start) }) where command.start >= from {
+            if let end = endOfDefinition(code, command) {
+                from = end
+                continue
+            }
+            guard command.name == "begin" || command.name == "end",
+                  let (found, after) = LatexText.environmentName(code, from: command.end), found == name else { continue }
+            depth += command.name == "begin" ? 1 : -1
+            if depth == 0 { return (command.start, after) }
+        }
+        return nil
+    }
+
     /// The environments that the manuscript declares, by the name after `\begin`.
     static func declared(_ codes: [Chars]) -> [String: Declaration] {
         var found: [String: Declaration] = [:]
@@ -130,7 +173,7 @@ enum FlowEnvironments {
                 guard let first = LatexReading.firstBraced(code, from: command.end) else { continue }
                 var printed: String?, prefix: String?
                 if command.name == "declaretheorem" {
-                    printed = keys(String(code[command.end..<first.range.lowerBound]))["name"]
+                    printed = LatexText.group(code, at: LatexText.skipSpace(code, from: command.end)).flatMap { keys(LatexText.content(code, $0.range))["name"] }
                 } else if let second = LatexReading.firstBraced(code, from: first.end) {
                     printed = LatexText.content(code, second.range)
                     if command.name == "newtcbtheorem", let options = LatexReading.firstBraced(code, from: second.end) {
@@ -147,23 +190,45 @@ enum FlowEnvironments {
     }
 
     /// The keys `name` (also written `title`), `label` and `label*` of an option such as `[name=Fares, label=lem:a]`.
+    /// A key begins the option or follows a comma outside braces.
     static func keys(_ option: String) -> [String: String] {
+        var parts: [String] = [""]
+        var braces = 0
+        for character in option {
+            if character == "{" { braces += 1 }
+            if character == "}" { braces -= 1 }
+            if character == ",", braces == 0 { parts.append("") } else { parts[parts.count - 1].append(character) }
+        }
         var found: [String: String] = [:]
-        for match in option.matches(of: #/(?:^|[\[,\s])(name|title|label\*?)\s*=\s*(?:\{([^{}]*)\}|([^,\]]*))/#) {
-            let key = match.output.1 == "title" ? "name" : match.output.1.hasPrefix("label") ? "label" : String(match.output.1)
-            found[key] = squeezed(String(match.output.2 ?? match.output.3 ?? ""))
+        for part in parts {
+            guard let match = part.wholeMatch(of: #/\s*(name|title|label\*?)\s*=([\s\S]*)/#) else { continue }
+            let key = match.output.1 == "title" ? "name" : match.output.1.hasPrefix("label") ? "label" : "name"
+            found[key] = title(String(match.output.2))
         }
         return found
     }
 
+    /// A title with one space for each run of white space, without the braces around the whole of it, which only
+    /// keep a bracket in it from ending it.
+    static func title(_ text: String) -> String {
+        let text = squeezed(text), chars = Chars(text)
+        guard chars.first == "{", let group = LatexText.group(chars, at: 0), group.end == chars.count else { return text }
+        return squeezed(LatexText.content(chars, group.range))
+    }
+
+    /// The usual short forms of names, and what they stand for.
+    static let short = ["thm": "theorem", "lem": "lemma", "prop": "proposition", "cor": "corollary", "coro": "corollary", "def": "definition",
+                        "defn": "definition", "defi": "definition", "rem": "remark", "rmk": "remark", "conj": "conjecture", "asm": "assumption",
+                        "assum": "assumption", "ex": "example", "exm": "example", "exam": "example"]
+
     /// The names that count without a declaration, since a class or a package can declare them: the common
     /// ones and their usual short forms.
     static let known = Set(TheoremEnvironments.fallback + TheoremEnvironments.environmentWords
-                           + ["thm", "lem", "prop", "cor", "coro", "defn", "defi", "rem", "rmk", "conj", "asm", "assum", "ex", "exm", "exam"])
+                           + short.keys)
 
     /// The environments that LaTeX and the packages in common use have for other things. The list only says which
     /// names are not worth a line when they are passed over.
-    private static let ordinary = Set("""
+    static let ordinary = Set("""
         document abstract equation align gather multline flalign alignat eqnarray displaymath math split aligned gathered alignedat cases \
         dcases rcases array matrix pmatrix bmatrix vmatrix smallmatrix subequations itemize enumerate description list trivlist quote quotation \
         verse center flushleft flushright minipage tabular tabularx tabulary threeparttable tablenotes subfigure subtable tikzpicture scope axis \
@@ -171,6 +236,49 @@ enum FlowEnvironments {
         landscape spacing doublespace onehalfspace singlespace algorithmic adjustbox small footnotesize scriptsize tiny large savenotes \
         acknowledgments acknowledgements frontmatter highlights graphicalabstract
         """.split(whereSeparator: \.isWhitespace).map(String.init))
+
+    /// What the opening of an environment says, and where its body starts.
+    private struct Opening {
+        var type: String
+        var title: String?
+        var label: String?
+        var start: Int
+        var isFloat = false
+    }
+
+    /// Reads what follows `\begin{name}` at `after`.
+    private static func opening(_ code: Chars, _ name: String, from after: Int, declared: [String: Declaration]) -> Opening? {
+        var found = Opening(type: name, start: after)
+        // \begin{restatable}[title]{theorem}{again}
+        if kind(name) == "restatable" {
+            if let option = option(code, at: found.start) { found.title = option.text; found.start = option.end }
+            guard let first = LatexReading.firstBraced(code, from: found.start), let second = LatexReading.firstBraced(code, from: first.end) else { return nil }
+            found.type = LatexText.content(code, first.range).trimmingCharacters(in: .whitespaces)
+            found.start = second.end
+        }
+        let base = kind(found.type), declaration = declared[found.type]
+        found.isFloat = declaration == nil && floats[base] != nil
+        if found.isFloat {
+            found.start = endOfPlacement(code, base, from: found.start)
+        } else if let prefix = declaration?.prefix {
+            if let option = option(code, at: found.start) { found.start = option.end }
+            if let first = LatexReading.firstBraced(code, from: found.start), let second = LatexReading.firstBraced(code, from: first.end) {
+                found.title = LatexText.content(code, first.range)
+                let given = LatexText.content(code, second.range).trimmingCharacters(in: .whitespaces)
+                if !given.isEmpty { found.label = prefix.isEmpty ? given : "\(prefix):\(given)" }
+                found.start = second.end
+            }
+        } else if found.title == nil, let option = option(code, at: found.start) {
+            found.title = option.text
+            found.start = option.end
+        }
+        if let given = found.title.map(keys), !given.isEmpty {
+            found.title = given["name"]
+            found.label = found.label ?? given["label"]
+        }
+        found.title = found.title.map(title).flatMap { $0.isEmpty ? nil : $0 }
+        return found
+    }
 
     /// The environments of a file, those without an end, and the names that were passed over.
     static func read(_ source: Audit.Source, _ piece: Audit.Piece, shown: String, declared: [String: Declaration], used: Set<String>)
@@ -185,52 +293,24 @@ enum FlowEnvironments {
                 from = end
                 continue
             }
-            guard command.name == "begin", let (name, after) = LatexText.environmentName(code, from: command.end) else { continue }
+            guard command.name == "begin", let (name, after) = LatexText.environmentName(code, from: command.end),
+                  let opening = opening(code, name, from: after, declared: declared) else { continue }
             let line = source.line(of: offsets[command.start])
-            var type = name, start = after
-            // \begin{restatable}[title]{theorem}{again}
-            var title: String?, label: String?
-            if kind(name) == "restatable" {
-                if let option = option(code, at: start) { title = option.text; start = option.end }
-                guard let first = LatexReading.firstBraced(code, from: start), let second = LatexReading.firstBraced(code, from: first.end) else { continue }
-                type = LatexText.content(code, first.range).trimmingCharacters(in: .whitespaces)
-                start = second.end
-            }
-            let base = kind(type), declaration = declared[type]
-            guard declaration != nil || known.contains(base) || floats[base] != nil || used.contains(type) else {
-                if !ordinary.contains(base) { others.append(name) }
+            let base = kind(opening.type), declaration = declared[opening.type]
+            guard declaration != nil || known.contains(base) || floats[base] != nil || used.contains(opening.type) else {
+                if !ordinary.contains(base) { others.append(opening.type) }
                 continue
             }
-            guard let close = LatexReading.endOfEnvironment(code, name, from: start) else {
+            guard let close = endOfEnvironment(code, name, from: opening.start) else {
                 unclosed.append((name, line))
                 continue
             }
-            let isFloat = declaration == nil && floats[base] != nil
-            if isFloat {
-                start = endOfPlacement(code, base, from: start)
-            } else if let prefix = declaration?.prefix {
-                if let option = option(code, at: start) { start = option.end }
-                if let first = LatexReading.firstBraced(code, from: start), first.end <= close.start,
-                   let second = LatexReading.firstBraced(code, from: first.end), second.end <= close.start {
-                    title = LatexText.content(code, first.range)
-                    let given = LatexText.content(code, second.range).trimmingCharacters(in: .whitespaces)
-                    if !given.isEmpty { label = prefix.isEmpty ? given : "\(prefix):\(given)" }
-                    start = second.end
-                }
-            } else if title == nil, let option = option(code, at: start) {
-                title = option.text
-                start = option.end
-            }
-            if let given = title.map(keys), !given.isEmpty {
-                title = given["name"]
-                label = label ?? given["label"]
-            }
             // The text as written, comments included: from the character after the opening to the \end.
-            let raw = String(source.text[(offsets[start - 1] + 1)..<offsets[close.start]])
-            let found = cleaned(raw, base == "proof" ? .proof : isFloat ? .float : .statement)
-            items.append(Item(kind: isFloat ? floats[base]! : base, printed: declaration?.printed, label: label ?? found.label,
-                              name: title.map(squeezed).flatMap { $0.isEmpty ? nil : $0 }, proves: base == "proof" ? title.flatMap(target) : nil,
-                              body: found.body, isStatement: !isFloat && base != "proof",
+            let raw = String(source.text[(offsets[opening.start - 1] + 1)..<offsets[close.start]])
+            let found = cleaned(raw, base == "proof" ? .proof : opening.isFloat ? .float : .statement, given: opening.label)
+            items.append(Item(kind: opening.isFloat ? floats[base]! : base, printed: declaration?.printed ?? short[base],
+                              label: opening.label ?? found.label, name: opening.title, proves: base == "proof" ? opening.title.flatMap(target) : nil,
+                              body: found.body, isStatement: !opening.isFloat && base != "proof",
                               place: "\(shown):\(line)-\(source.line(of: offsets[close.start]))", line: line))
         }
         return (items, unclosed, others)
@@ -250,46 +330,53 @@ enum FlowEnvironments {
         return option(code, at: start)?.end ?? start
     }
 
-    /// The label of the statement that the title of a proof names: `Proof of Lemma~\ref{lem:fare}`, with at most
-    /// three words before the reference, or `of lem:fare`, `of lemma lem:fare`. A title that mentions a statement in
-    /// another way (`Proof, using Lemma~\ref{lem:day}`) names none.
+    /// The label of the statement that the title of a proof names by a reference: `Proof of Lemma~\ref{lem:fare}`. A
+    /// title that mentions a statement in another way (`Proof, using Lemma~\ref{lem:day}`, `Proof of the claim by
+    /// \cref{lem:day}`) names none, and one without a reference (`Proof of necessity`) does not either.
     static func target(_ title: String) -> String? {
-        guard let match = squeezed(title).wholeMatch(of: #/(?:[Tt]he )?(?:[Pp]roof )?of[ ~](.+)/#) else { return nil }
-        let rest = String(match.output.1)
-        if let reference = rest.firstMatch(of: #/^([^\\]*)\\[A-Za-z]*ref\*? ?\{ ?([^{},]*[^{}, ]) ?\}/#) {
-            let words = reference.output.1.split { $0 == " " || $0 == "~" || $0 == "(" }.map { $0.lowercased() }
-            let others: Set = ["by", "from", "using", "via", "with", "assuming", "given", "that", "when", "if"]
-            return words.count <= 3 && others.isDisjoint(with: words) ? String(reference.output.2) : nil
-        }
-        guard !rest.contains("\\") else { return nil }
-        let words = rest.split(separator: " ").map { $0.trimmingCharacters(in: ["`"]) }
-        if words.count == 1 { return words[0] }
-        return words.count == 2 && (known.contains(words[0].lowercased()) || words[1].contains(":")) ? words[1] : nil
+        guard let match = squeezed(title).firstMatch(of: #/^(?:[Tt]he )?(?:[Pp]roof )?of[ ~]([^\\]*)\\[A-Za-z]*ref\*? ?\{ ?([^{},]*[^{}, ]) ?\}/#) else { return nil }
+        let words = match.output.1.split { $0 == " " || $0 == "~" || $0 == "(" }.map { $0.lowercased() }
+        return Set(["by", "from", "using", "via", "with", "assuming", "given", "that", "when", "if"]).isDisjoint(with: words) ? String(match.output.2) : nil
+    }
+
+    /// The label after `of` in the bracket of a position: `of lem:fare`, `of lemma lem:fare`.
+    static func looseTarget(_ words: String) -> String? {
+        let words = words.split(separator: " ").map { $0.trimmingCharacters(in: ["`"]) }
+        guard words.first == "of", (2...3).contains(words.count) else { return nil }
+        return words.count == 2 || known.contains(words[1].lowercased()) || words[2].contains(":") ? words[words.count - 1] : nil
     }
 
     // MARK: the flow
 
     /// The bracket that begins the content of a position, without its brackets, and what follows it. A bracket in a
-    /// formula or in braces is no part of the count, so that a title can hold `$[0,1)$`.
+    /// formula or in braces is no part of the count, so that a title can hold `$[0,1)$`. Where that finds no end, as
+    /// with a single `$` in the title, every bracket counts.
     private static func bracket(_ content: String) -> (head: String, rest: Chars)? {
         let text = Chars(content)
         guard text.first == "[" else { return nil }
-        var brackets = 0, braces = 0, isMath = false, index = 0
-        while index < text.count {
-            switch text[index] {
-            case "\\": index += 1
-            case "$": isMath.toggle()
-            case "{": braces += 1
-            case "}": braces -= 1
-            case "[" where !isMath && braces <= 0: brackets += 1
-            case "]" where !isMath && braces <= 0:
-                brackets -= 1
-                if brackets == 0 { return (String(text[1..<index]), Chars(text[(index + 1)...])) }
-            default: break
+        func end(plain: Bool) -> Int? {
+            var brackets = 0, braces = 0, isMath = false, index = 0
+            while index < text.count {
+                switch text[index] {
+                case "\\":
+                    index += 1
+                    if index < text.count, text[index] == "(" { isMath = !plain }
+                    if index < text.count, text[index] == ")" { isMath = false }
+                case "$" where !plain: isMath.toggle()
+                case "{" where !plain: braces += 1
+                case "}" where !plain: braces -= 1
+                case "[" where !isMath && braces <= 0: brackets += 1
+                case "]" where !isMath && braces <= 0:
+                    brackets -= 1
+                    if brackets == 0 { return index }
+                default: break
+                }
+                index += 1
             }
-            index += 1
+            return nil
         }
-        return nil
+        guard let close = end(plain: false) ?? end(plain: true) else { return nil }
+        return (String(text[1..<close]), Chars(text[(close + 1)...]))
     }
 
     /// The first word of the bracket that begins the content of a position.
@@ -309,34 +396,42 @@ enum FlowEnvironments {
            small.dropFirst(long.count).first.map({ $0 == ":" || $0.isWhitespace }) ?? true {
             word = String(head.prefix(long.count))
         }
-        let base = kind(word), printed = declared[word]?.printed
+        let base = kind(word), printed = declared[word]?.printed ?? short[base]
         guard printed != nil || known.contains(base) || floats[base] != nil || printedNames.contains(base) || used.contains(word) else { return nil }
         var rest = String(head.dropFirst(word.count))
         var label: String?, name: String?
         // A label can hold a colon, so the name begins after a colon and a space.
         if let colon = rest.firstRange(of: ": ") {
-            name = squeezed(String(rest[colon.upperBound...]))
+            name = title(String(rest[colon.upperBound...]))
             rest = String(rest[..<colon.lowerBound])
         }
         let between = rest.trimmingCharacters(in: .whitespaces)
         let isFloat = printed == nil && floats[base] != nil && !printedNames.contains(base)
-        var proves: String?
+        var proves: String?, isLoose = false
         if base == "proof", let target = target(between) ?? name.flatMap(target) {
             proves = target
+        } else if base == "proof", let target = looseTarget(between) {
+            proves = target
+            isLoose = true
         } else if !between.isEmpty {
             label = between.trimmingCharacters(in: ["`"])
         }
         var body = after
         // A body given with its \begin and \end is compared without them.
-        let start = LatexText.skipSpace(body, from: 0)
-        if let command = LatexText.commands(body).first, command.start == start, command.name == "begin",
-           let (name, after) = LatexText.environmentName(body, from: command.end), let end = LatexReading.endOfEnvironment(body, name, from: after),
-           LatexText.skipSpace(body, from: end.after) == body.count {
-            body = Chars(body[(isFloat ? endOfPlacement(body, base, from: after) : option(body, at: after)?.end ?? after)..<end.start])
+        let piece = visible(LatexText.tokenize(after).code), code = piece.chars
+        let start = LatexText.skipSpace(code, from: 0)
+        if let command = LatexText.commands(code).first, command.start == start, command.name == "begin",
+           after[..<piece.offsets[start]].allSatisfy(\.isWhitespace), let (begun, next) = LatexText.environmentName(code, from: command.end),
+           let opening = opening(code, begun, from: next, declared: declared), let end = endOfEnvironment(code, begun, from: opening.start),
+           LatexText.skipSpace(code, from: end.after) == code.count {
+            body = Chars(after[(piece.offsets[opening.start - 1] + 1)..<piece.offsets[end.start]])
+            label = label ?? opening.label
+        } else if isFloat, let place = String(after).prefixMatch(of: #/\s*\[[htbpH!]+\]/#) {
+            body = Chars(after[place.output.count...])
         }
         let found = cleaned(String(body), base == "proof" ? .proof : isFloat ? .float : .statement, given: label)
         return Item(kind: isFloat ? floats[base]! : base, printed: printed, label: label ?? found.label, name: name?.isEmpty == true ? nil : name,
-                    proves: proves, body: found.body, isStatement: !isFloat && base != "proof", place: id)
+                    proves: proves, isLoose: isLoose, body: found.body, isStatement: !isFloat && base != "proof", place: id)
     }
 
     // MARK: bodies
@@ -349,19 +444,20 @@ enum FlowEnvironments {
     static func cleaned(_ raw: String, _ role: Role, given: String? = nil) -> (body: String, label: String?) {
         var text = Chars(raw)
         // A comment is part of the text but holds no label.
-        let piece = LatexText.tokenize(text).code
+        let piece = visible(LatexText.tokenize(text).code)
         let code = piece.chars
         typealias Label = (name: String, range: Range<Int>)
         var all: [Label] = [], outside: [Label] = []
-        var environments = 0, braces = 0, isDisplayed = false, at = 0
+        var environments = 0, braces = 0, isDisplayed = false, isInline = false, at = 0
         while at < code.count {
             let next = at + 1 < code.count ? code[at + 1] : " "
             switch code[at] {
             case "{": braces += 1
             case "}": braces -= 1
-            case "$" where next == "$":
+            case "$" where !isInline && next == "$":
                 isDisplayed.toggle()
                 at += 1
+            case "$" where !isDisplayed: isInline.toggle()
             case "\\" where next.isLetter:
                 var end = at + 1
                 while end < code.count, code[end].isLetter { end += 1 }
@@ -403,13 +499,17 @@ enum FlowEnvironments {
 
     static func isEqual(_ a: String, _ b: String) -> Bool { a.utf8.elementsEqual(b.utf8) }
 
-    /// What differs besides white space: the kind, the titles when both sides give one and it is no proof, the body
+    /// What differs besides white space: the kind, the titles when both sides give one and it is no proof, the
+    /// statement a proof is of, the body
     /// from shortly before the first place. Empty when nothing does.
     static func differences(_ manuscript: Item, _ flow: Item) -> [String] {
         var found: [String] = []
         if !manuscript.isOfKind(of: flow) { found.append("the flow calls it \(flow.printed ?? flow.kind)") }
         if manuscript.kind != "proof", let one = manuscript.name, let two = flow.name, !isEqual(one, two) {
             found.append("the title is \"\(shortened(one))\", in the flow \"\(shortened(two))\"")
+        }
+        if manuscript.kind == "proof", let one = manuscript.proves, let two = flow.proves, one != two {
+            found.append("it is the proof of \(one), in the flow that of \(two)")
         }
         let one = Array(squeezed(manuscript.body).unicodeScalars), two = Array(squeezed(flow.body).unicodeScalars)
         guard one != two else { return found }
@@ -446,9 +546,10 @@ enum FlowEnvironments {
             }
         }
         func canBe(_ a: Item, _ b: Item) -> Bool { a.isOfKind(of: b) && (a.label == nil || b.label == nil) }
+        func isOfOne(_ a: Item, _ b: Item) -> Bool { a.proves == nil || b.proves == nil || a.proves == b.proves }
         step { $0.label != nil && $0.label == $1.label }
         step { canBe($0, $1) && $0.kind == "proof" && $0.proves != nil && $0.proves == $1.proves }
-        step { canBe($0, $1) && $0.name != nil && $0.name == $1.name }
+        step { canBe($0, $1) && isOfOne($0, $1) && $0.name != nil && $0.name == $1.name }
         for index in manuscript.indices where pairs[index] == nil {
             guard let other = flow.indices.first(where: { !used.contains($0) && canBe(manuscript[index], flow[$0]) && isEqual(ours[index], theirs[$0]) }) else { continue }
             pairs[index] = other
@@ -457,12 +558,14 @@ enum FlowEnvironments {
         return pairs
     }
 
-    /// The items with each proof that names no statement given the label of the statement before it.
-    static func withStatements(_ items: [Item]) -> [Item] {
+    /// The items with each proof that names no statement given the label of the statement before it. A word after `of`
+    /// names one only when it is one of the `labels`.
+    static func withStatements(_ items: [Item], labels: Set<String>) -> [Item] {
         var last: String?
         return items.map { item in
             var item = item
             if item.kind == "proof" {
+                if item.isLoose, let word = item.proves, !labels.contains(word) { item.proves = nil }
                 if item.proves == nil { item.proves = last }
             } else if item.isStatement {
                 last = item.label
@@ -499,11 +602,9 @@ enum FlowEnvironments {
     static func macros(_ codes: [Chars]) -> [String: [String]] {
         var found: [String: [String]] = [:]
         for code in codes {
-            var from = 0
-            for command in LatexText.commands(code) where command.start >= from {
-                guard let end = endOfDefinition(code, command) else { continue }
-                from = end
-                guard !command.name.lowercased().hasSuffix("environment") else { continue }
+            // A definition inside another counts by itself too.
+            for command in LatexText.commands(code) {
+                guard let end = endOfDefinition(code, command), !command.name.lowercased().hasSuffix("environment") else { continue }
                 let text = squeezed(String(code[command.start..<end])).replacing(#/ ?([{}\[\]]) ?/#) { "\($0.output.1)" }
                 let names = commandNames(text, inDefinition: true)
                 guard names.count > 1 else { continue }
@@ -549,19 +650,18 @@ extension FlowRun {
         }
 
         // The manuscript, in reading order.
-        let passed = FlowMarkers.passedOver(now)
-        let pieces = zip(now.sources, passed).map { $1.contains(0) ? Audit.Piece() : FlowEnvironments.visible($0) }
-        let codes = pieces.map(\.chars)
+        let files = FlowEnvironments.visible(now)
+        let codes = files.map(\.piece.chars)
         let declared = FlowEnvironments.declared(codes)
         let names = now.order.files.map { CiteOrder.visible($0) }
         let contents = FlowEnvironments.contents(read)
         // A name that begins both a position and an environment is one although nothing declares it.
-        let used = Set(contents.compactMap { FlowEnvironments.firstWord($0.text) }).intersection(FlowEnvironments.begun(codes))
+        let used = Set(contents.compactMap { FlowEnvironments.firstWord($0.text) }).intersection(FlowEnvironments.begun(codes)).filter { !FlowEnvironments.ordinary.contains(FlowEnvironments.kind($0)) }
         var placed: [(position: [Int], offset: Int, item: FlowEnvironments.Item)] = []
-        let unread = filesNotRead(now, passed)
+        let unread = filesNotRead(now, files.map(\.inclusions))
         var notRead: [String] = [], others: [String] = []
         for (index, source) in now.sources.enumerated() {
-            let found = FlowEnvironments.read(source, pieces[index], shown: names[index], declared: declared, used: used)
+            let found = FlowEnvironments.read(source, files[index].piece, shown: names[index], declared: declared, used: used)
             others += found.others
             for (offset, item) in found.items.enumerated() {
                 placed.append((now.order.position(ofFileAt: index, line: item.line), offset, item))
@@ -569,15 +669,20 @@ extension FlowRun {
             notRead += unread[index].map { "not read | \($0)" }
             notRead += found.unclosed.map { "not read | \(names[index]):\($0.line) | \(CiteOrder.visible($0.name)) begins here and has no end in its file" }
         }
-        let texts = FlowEnvironments.withStatements(placed.sorted {
+        let inOrder = placed.sorted {
             $0.position == $1.position ? $0.offset < $1.offset : ReadingOrder.precedes($0.position, $1.position)
-        }.map(\.item))
+        }.map(\.item)
 
         // The flow.
-        let held = FlowEnvironments.withStatements(contents.compactMap { FlowEnvironments.item(position: $0.id, content: $0.text, declared: declared, used: used) })
+        let positions = contents.map { ($0, FlowEnvironments.item(position: $0.id, content: $0.text, declared: declared, used: used)) }
+        let labels = Set((inOrder + positions.compactMap(\.1)).filter(\.isStatement).compactMap(\.label))
+        let texts = FlowEnvironments.withStatements(inOrder, labels: labels)
+        let held = FlowEnvironments.withStatements(positions.compactMap(\.1), labels: labels)
+        let brackets = positions.filter { $0.1 == nil }.compactMap { position, _ in FlowEnvironments.firstWord(position.text).map { "\(position.id) [\($0) …]" } }
         // Names that nothing says are of this kind: they are named, so that one is not missed in silence.
         let counts = others.reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
-        let passedOver = counts.isEmpty ? [] : ["other environments, not compared | " + counts.sorted { $0.key < $1.key }.map { "\(CiteOrder.visible($0.key)) (\($0.value))" }.joined(separator: ", ")]
+        let passedOver = (counts.isEmpty ? [] : ["other environments, not compared | " + counts.sorted { $0.key < $1.key }.map { "\(CiteOrder.visible($0.key)) (\($0.value))" }.joined(separator: ", ")])
+            + (brackets.isEmpty ? [] : ["other brackets, not compared | " + CiteOrder.visible(brackets.joined(separator: ", "))])
         guard !texts.isEmpty || !held.isEmpty else {
             return CommandResult(stdout: passedOver + notRead + ["flow environments: version \(read.version), neither the manuscript nor the flow holds an environment"],
                                  exitCode: notRead.isEmpty ? 0 : 1)
@@ -612,10 +717,9 @@ extension FlowRun {
         report += onlyFlow.map { "only in the flow | \(CiteOrder.visible(held[$0].shown)) | \(held[$0].place)" }
         var macros = 0
         if let earlier {
-            let earlierPassed = FlowMarkers.passedOver(earlier)
-            let before = zip(earlier.sources, earlierPassed).map { $1.contains(0) ? [] : FlowEnvironments.visible($0).chars }
-            let changed = FlowEnvironments.changed(FlowEnvironments.macros(before), FlowEnvironments.macros(codes))
-            notRead += filesNotRead(earlier, earlierPassed).joined().map { "not read | the earlier manuscript, \($0)" }
+            let before = FlowEnvironments.visible(earlier)
+            let changed = FlowEnvironments.changed(FlowEnvironments.macros(before.map(\.piece.chars)), FlowEnvironments.macros(codes))
+            notRead += filesNotRead(earlier, before.map(\.inclusions)).joined().map { "not read | the earlier manuscript, \($0)" }
             for item in texts {
                 let uses = Set(FlowEnvironments.commandNames(String(LatexText.tokenize(Array(item.body)).code.chars), inDefinition: false)).intersection(changed).sorted()
                 guard !uses.isEmpty else { continue }
@@ -634,10 +738,11 @@ extension FlowRun {
 }
 
 extension FlowRun {
-    /// For each file, the place and the reason of each command in it that names a file the input tree lacks.
-    static func filesNotRead(_ manuscript: Audit.Manuscript, _ passed: [IndexSet]) -> [[String]] {
+    /// For each file, the place and the reason of each command in it that names a file the input tree lacks, on the
+    /// lines on which TeX brings one in.
+    static func filesNotRead(_ manuscript: Audit.Manuscript, _ inclusions: [Set<Int>]) -> [[String]] {
         Placeholders.unread(manuscript, manuscript.sources.map { Placeholders.Reading($0.lines) }).enumerated().map { index, found in
-            found.filter { !passed[index].contains($0.line) }.map {
+            found.filter { inclusions[index].contains($0.line) }.map {
                 "\(CiteOrder.visible(manuscript.order.files[index])):\($0.line) | \(CiteOrder.visible($0.command)) names a file that this command does not read"
             }
         }
