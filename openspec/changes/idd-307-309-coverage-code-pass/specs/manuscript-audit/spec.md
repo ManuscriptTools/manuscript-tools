@@ -6,14 +6,22 @@ With `--report <file>`, `propositions audit code` SHALL write the report of the 
 
 | Rule | Unit | Examined | Nothing to compare | Skipped |
 | ---- | ---- | -------- | ------------------ | ------- |
-| `R3` | the article | a name of either side was compared, or a file was not read | neither side has a name to compare | (none) |
+| `R3` | the article | a name of either side was compared, or a script or a document is not a file or has a syntax error, or a directory cannot be listed | neither side has a name to compare | (none) |
 | `R3/references` | each name in backticks in a document that was read | the code defines it, or it looks like a name of code | (none) | it is not defined and is shorter than 3 characters, a common word, or has neither `_` nor a capital letter after its first |
 | `R3/definitions` | each name the code defines | a document mentions it, or it is listed | (none) | no document mentions it, and it begins with `_`, is `main`, `args` or `parser`, or is shorter than `--fyi-min-length` |
-| `R3/files` | each `.py`, `.md`, `.tex` and `.bib` file under the directories, each program in another language under the directory of the code, and each directory that cannot be listed | it was read and gave a name | it was read and gave none | its name begins with `test_`, it is a program in another language, it is a frozen record, it is not a file, it has a syntax error, or it cannot be read |
+| `R3/files` | each `.py`, `.md`, `.tex` and `.bib` file under the directories, each of the kinds 1 to 4 below, and each directory that cannot be listed | it was read and gave a name | it was read and gave none | its name begins with `test_`, it is of the kinds 1 to 4 below, it is a frozen record, it is not a file, it has a syntax error, or it cannot be read |
 
-A `definite` finding has the severity `error` and an `FYI` one `info`, under the rule of its side and under `R3`. A script or a document that gave no name because it is not a file or has a syntax error, and a directory that cannot be listed, SHALL also be a `warning` of `R3`. A program in another language is a file whose name ends in one of these, in capital or small letters: `.r`, `.rmd`, `.qmd`, `.ipynb`, `.jl`, `.m`, `.do`, `.ado`, `.sas`, `.sps`, `.stan`, `.sh`, `.swift`, `.c`, `.cpp`, `.h`, `.hpp`, `.java`, `.js`, `.ts`, `.rs`, `.go`, `.lean`, `.f90`, `.pl`, `.rb`, `.scala`, `.nb`, `.wl`. The list is closed.
+A `definite` finding has the severity `error` and an `FYI` one `info`, under the rule of its side and under `R3`. A script or a document that gave no name because it is not a file or has a syntax error, and a directory that cannot be listed, SHALL also be a `warning` of `R3`. What is there and is not read is one of these, and the list is closed:
 
-The `scope` of `R3/references` and of `R3` SHALL have one phrase that begins with `not read` for each of these that is there, and none when there is none: a program in another language, a script whose name begins with `test_`, a frozen record, and a document with a fenced code block. What the pass leaves out by rule, whether it is there or not, SHALL be named in another phrase, which does not begin with `not read`: a reader of the report takes `not read` to mean that something is there which could hold a name.
+1. a file under the directory of the code whose name does not end in `.py`, unless it stands under `.git`, is named `LICENSE` or `README`, or ends in one of these, in capital or small letters: `.aux`, `.bbl`, `.bib`, `.cfg`, `.css`, `.csv`, `.docx`, `.ds_store`, `.dta`, `.eps`, `.gif`, `.gitattributes`, `.gitignore`, `.gitkeep`, `.gz`, `.htm`, `.html`, `.ini`, `.jpeg`, `.jpg`, `.json`, `.jsonl`, `.keep`, `.lock`, `.log`, `.md`, `.npy`, `.npz`, `.parquet`, `.pdf`, `.pkl`, `.png`, `.pptx`, `.pyc`, `.rdata`, `.rds`, `.rproj`, `.sav`, `.svg`, `.tex`, `.toml`, `.tsv`, `.txt`, `.xls`, `.xlsx`, `.xml`, `.yaml`, `.yml`, `.zip`;
+2. a file under `docs` whose name ends in `.md` in other letters than small ones, or in `.markdown`, `.rmd` or `.qmd`;
+3. a link to a directory in either of the two, which is not entered;
+4. the path of the code, or `docs`, when it is no directory;
+5. a script whose name begins with `test_`;
+6. a frozen record;
+7. the fenced code blocks of a document.
+
+The `scope` of `R3/references` and of `R3` SHALL have one phrase for each kind that is there, which begins with `not read:`, names the first one with the number of the others, and says why; and no such phrase when none is there. What the pass leaves out by rule, whether it is there or not, SHALL be named in a phrase that does not begin with `not read`: a reader of the report takes these words to mean that something is there which could hold a name. A name of one side that was compared settles the article all the same: the phrases decide only where nothing was compared.
 
 Where the manuscript directory has no `docs`, `R3/references` SHALL have `not_run` with that reason. For a run that stops with exit code 2 each rule SHALL have `not_run` with the reason.
 
@@ -30,9 +38,9 @@ Where the manuscript directory has no `docs`, `R3/references` SHALL have `not_ru
 
 ##### Example: a code pass with nothing to compare
 
-- **GIVEN** a script that defines one name of five characters and a document without names; and the same with one more file: a text file under the directory of the code, `fit.R`, `test_a.py`, a document under `docs/legacy`, or a document with a fenced code block
+- **GIVEN** a script that defines one name of five characters and a document without names; the same with files that hold no program (`notes.txt`, `LICENSE`, one under `.git`); and the same with one more thing: `fit.R`, `FIT.PY`, `fit.pyx`, `model.inp`, a file `fit`, `test_a.py`, a document under `docs/legacy`, a document with a fenced code block, `docs/B.MD`, a link to a directory with a script or a document, a link to nothing named `fit.R`, or a script given as the directory of the code
 - **WHEN** the command runs with `--report` on each
-- **THEN** `R3` has the article under `nothing_to_compare` in all of them; its `scope` has no phrase that begins with `not read` in the first two, and one that names the file in each of the others
+- **THEN** `R3` has the article under `nothing_to_compare` in all of them; its `scope` has no phrase that begins with `not read` in the first two, and one that names the thing in each of the others
 
 ##### Example: a code pass with no documents, and one that stops
 

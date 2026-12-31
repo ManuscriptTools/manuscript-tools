@@ -33,11 +33,18 @@ enum AuditCode {
         var rules: [CheckReport.Rule] = []
     }
 
+    static let unlistedReason = "the directory cannot be listed"
     /// Directories under `docs` that hold a frozen record.
     static let frozen = ["rounds", "legacy", "audit", "archive", "archived"]
-    /// The endings of programs in other languages, which this rule does not read. The list is closed.
-    static let otherLanguages = [".r", ".rmd", ".qmd", ".ipynb", ".jl", ".m", ".do", ".ado", ".sas", ".sps", ".stan", ".sh", ".swift", ".c", ".cpp",
-                                 ".h", ".hpp", ".java", ".js", ".ts", ".rs", ".go", ".lean", ".f90", ".pl", ".rb", ".scala", ".nb", ".wl"]
+    /// The endings of files that hold no program. Any other file under the directory of the code could be one.
+    /// The list is closed.
+    static let noProgram = [".aux", ".bbl", ".bib", ".cfg", ".css", ".csv", ".docx", ".ds_store", ".dta", ".eps", ".gif", ".gitattributes", ".gitignore",
+                            ".gitkeep", ".gz", ".htm", ".html", ".ini", ".jpeg", ".jpg", ".json", ".jsonl", ".keep", ".lock", ".log", ".md", ".npy", ".npz", ".parquet",
+                            ".pdf", ".pkl", ".png", ".pptx", ".pyc", ".rdata", ".rds", ".rproj", ".sav", ".svg", ".tex", ".toml", ".tsv", ".txt", ".xls",
+                            ".xlsx", ".xml", ".yaml", ".yml", ".zip"]
+    private static let noProgramNames: Set<String> = ["license", "readme"]
+    /// The endings under which a Markdown document can stand besides `.md` as it is written here.
+    private static let otherDocuments = [".md", ".markdown", ".rmd", ".qmd"]
     private static let words: Set<String> = ["and", "the", "for", "not", "but"]
     private static let unremarkable: Set<String> = ["main", "args", "parser", "__name__"]
 
@@ -86,17 +93,32 @@ enum AuditCode {
         }.map(\.0), unlisted)
     }
 
-    /// The programs under the directory of the code that are in another language.
-    private static func programs(_ request: Request) -> [Found] {
-        files(request, under: request.code, "").found.filter { item in isOther(item.parts.last!) && PythonFiles.kind(item.path) == .file }
+    /// What is there and is not read: under the directory of the code, whatever could be a program; under `docs`,
+    /// what could be a document; a link to a directory in either; and one of the two that is no directory. With why.
+    private static func passedOver(_ request: Request) -> [(item: Found, why: String)] {
+        func inside(_ root: String, _ read: String, _ why: String, _ couldBe: (String) -> Bool) -> [(Found, String)] {
+            let base = PythonFiles.url(root, request.workingDirectory).path
+            guard let kind = PythonFiles.kind(base) else { return [] }
+            guard kind == .directory else { return [(Found(shown: root, path: base, parts: [root]), "not a directory")] }
+            return files(request, under: root, "").found.compactMap { item in
+                let name = item.parts.last!
+                if name.hasSuffix(read) || item.parts.contains(".git") { return nil }
+                if PythonFiles.kind(item.path) == .directory {
+                    var info = stat()
+                    return lstat(item.path, &info) == 0 && info.st_mode & S_IFMT == S_IFLNK ? (item, "a link to a directory, which is not entered") : nil
+                }
+                return couldBe(name.lowercased()) ? (item, why) : nil
+            }
+        }
+        return inside(request.code, ".py", "not a Python file by its name") { name in !noProgram.contains { name.hasSuffix($0) } && !noProgramNames.contains(name) }
+            + inside(joined(request.manuscript, "docs"), ".md", "not a Markdown file by its name") { name in otherDocuments.contains { name.hasSuffix($0) } }
     }
 
-    static func isOther(_ name: String) -> Bool { otherLanguages.contains { name.lowercased().hasSuffix($0) } }
-
-    /// The scripts, the programs in other languages and the documents that a run on these directories finds, as paths.
+    /// Everything that the list of files has on these directories apart from the LaTeX sources: the scripts, the
+    /// documents, and what is there and is not read, as paths.
     static func found(manuscript: String, code: String, workingDirectory: URL, read: FilesRead) -> [String] {
         let request = Request(manuscript: manuscript, code: code, latex: [], shortest: 0, workingDirectory: workingDirectory, read: read)
-        return (files(request, under: code, ".py").found + programs(request) + files(request, under: joined(manuscript, "docs"), ".md").found).map(\.path)
+        return (files(request, under: code, ".py").found + files(request, under: joined(manuscript, "docs"), ".md").found + passedOver(request).map(\.item)).map(\.path)
     }
 
     /// Whether a script or a document is a file; false for a directory and a link to nothing.
@@ -186,10 +208,13 @@ enum AuditCode {
 
         // What is there and gave no name because this rule does not read it. Where nothing was compared, a name
         // could stand in it, so the report says so of what is there, and not of what could be (issue 309).
-        var passed: [String] = []
-        for item in Self.programs(request) {
-            skip(item.shown, "it is a program in a language other than Python")
-            passed.append("not read: \(item.shown), which is not Python")
+        var passed: [(why: String, paths: [String])] = []
+        func pass(_ path: String, _ why: String) {
+            if let known = passed.firstIndex(where: { $0.why == why }) { passed[known].paths.append(path) } else { passed.append((why, [path])) }
+        }
+        for (item, why) in passedOver(request) {
+            skip(item.shown, "it is \(why)")
+            pass(item.shown, why)
         }
 
         // The scripts. A name counts for the first of them that defines it.
@@ -198,7 +223,7 @@ enum AuditCode {
         for item in scripts.found {
             if item.parts.last!.hasPrefix("test_") {
                 skip(item.shown, "its name begins with test_")
-                passed.append("not read: \(item.shown), whose name begins with test_")
+                pass(item.shown, "its name begins with test_")
                 continue
             }
             guard try isFile(item, outcome.notes) else {
@@ -254,7 +279,7 @@ enum AuditCode {
         for item in documents.found {
             if frozen.contains(item.parts[0]) {
                 skip(item.shown, "it is under \(docs)/\(item.parts[0]), a frozen record")
-                passed.append("not read: \(item.shown), a frozen record")
+                pass(item.shown, "a frozen record")
                 continue
             }
             guard try isFile(item, outcome.notes) else {
@@ -268,7 +293,7 @@ enum AuditCode {
                 text = try PythonFiles.text(data)
             } catch { throw Stop(message: "cannot read \(item.shown): \(error.reason)", notes: outcome.notes) }
             let found = references(text.asText)
-            if hasFence(text.asText) { passed.append("not read: the fenced code blocks of \(item.shown)") }
+            if hasFence(text.asText) { pass(item.shown, "its fenced code blocks") }
             for (name, line) in found {
                 if places[name] == nil { mentioned.append(name) }
                 places[name, default: []].append((item.shown, line))
@@ -276,13 +301,14 @@ enum AuditCode {
             note(item.shown, !found.isEmpty, data)
         }
         for directory in unlisted + documents.unlisted where !files.skipped.contains(where: { $0.unit == directory }) {
-            skip(directory, "the directory cannot be listed")
+            skip(directory, unlistedReason)
             unread.append("not read: the directory \(directory) cannot be listed")
         }
 
         var references = CheckReport.Rule("R3/references", unit: .name)
         references.scope = ["the names in backticks of the Markdown files under \(docs)",
-                            "left out: fenced code blocks, and the directories \(frozen.joined(separator: ", ")) under \(docs)"] + passed
+                            "left out: fenced code blocks, and the directories \(frozen.joined(separator: ", ")) under \(docs)"]
+            + passed.map { "not read: \($0.paths[0])\($0.paths.count == 1 ? "" : " and \($0.paths.count - 1) more") (\($0.why))" }
         if !hasDocs { references.notRun = "there is no \(docs)" }
         for name in mentioned {
             if defined[JSONKey(name)] != nil { references.examined.append(name); continue }

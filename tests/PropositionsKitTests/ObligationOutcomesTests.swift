@@ -449,7 +449,8 @@ import Testing
         run.check(["code"])
         for entry in entries {
             let found = try run.outcomes()
-            #expect(found.of(entry) == "unverified" && found.why(entry).contains("not read: code/fit.R, which is not Python"), "\(found.why(entry))")
+            #expect(found.uncounted("code") == nil)
+            #expect(found.of(entry) == "unverified" && found.why(entry).contains("not read: code/fit.R (not a Python file by its name)"), "\(found.why(entry))")
         }
     }
 

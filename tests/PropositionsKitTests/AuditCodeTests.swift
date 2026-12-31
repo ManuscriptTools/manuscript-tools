@@ -241,19 +241,31 @@ struct AuditCodeTests {
 
     // spec-example: manuscript-audit / a code pass with nothing to compare
     @Test func `The report says of nothing to compare what was there and not read`() throws {
-        func unread(_ files: [String: String]) throws -> [String] {
+        func unread(_ files: [String: String], links: [String: String] = [:], roots: [String] = Self.roots) throws -> [String] {
             let box = try Self.box(["code/a.py": "short = 1\n", "m/docs/a.md": "No name.\n"].merging(files) { $1 })
-            _ = Self.swift(box, Self.roots + ["--report", "r.json"])
+            for (link, target) in links {
+                try FileManager.default.createSymbolicLink(at: box.root.appendingPathComponent(link), withDestinationURL: box.root.appendingPathComponent(target))
+            }
+            _ = Self.swift(box, roots + ["--report", "r.json"])
             let rule = try Runs.rule(Runs.report(box.root.appendingPathComponent("r.json")), "R3")
             #expect(Runs.units(rule, "nothing_to_compare") == ["article"])
             return try #require(rule["scope"]?.array).compactMap(\.string).filter { $0.hasPrefix("not read") }
         }
         #expect(try unread([:]) == [])
-        #expect(try unread(["code/notes.txt": "x", "m/main.tex": "x"]) == [])
-        #expect(try unread(["code/fit.R": "fit_model <- 1\n"]) == ["not read: code/fit.R, which is not Python"])
-        #expect(try unread(["code/test_a.py": "fit_model = 1\n"]) == ["not read: code/test_a.py, whose name begins with test_"])
-        #expect(try unread(["m/docs/legacy/b.md": "`old_name`\n"]) == ["not read: m/docs/legacy/b.md, a frozen record"])
-        #expect(try unread(["m/docs/b.md": "  ~~~\n`fit_model`\n~~~\n"]) == ["not read: the fenced code blocks of m/docs/b.md"])
+        #expect(try unread(["code/notes.txt": "x", "code/LICENSE": "x", "code/.git/hook.sh": "x", "m/docs/b.txt": "x", "m/main.tex": "x"]) == [])
+        let program = "(not a Python file by its name)"
+        for name in ["fit.R", "FIT.PY", "fit.pyx", "model.inp", "fit", "sub/fit.f"] { #expect(try unread(["code/\(name)": "x"]) == ["not read: code/\(name) \(program)"]) }
+        #expect(try unread(["code/b.R": "x", "code/a.sas": "x", "code/c.jl": "x"]) == ["not read: code/a.sas and 2 more \(program)"])
+        #expect(try unread(["code/test_a.py": "fit_model = 1\n"]) == ["not read: code/test_a.py (its name begins with test_)"])
+        #expect(try unread(["m/docs/legacy/b.md": "`old_name`\n"]) == ["not read: m/docs/legacy/b.md (a frozen record)"])
+        #expect(try unread(["m/docs/b.md": "  ~~~\n`fit_model`\n~~~\n"]) == ["not read: m/docs/b.md (its fenced code blocks)"])
+        #expect(try unread(["m/docs/B.MD": "`fit_model`\n"]) == ["not read: m/docs/B.MD (not a Markdown file by its name)"])
+        // Links, and a root that is no directory.
+        let link = "(a link to a directory, which is not entered)"
+        #expect(try unread(["other/fit.py": "fit_model = 1\n"], links: ["code/src": "other"]) == ["not read: code/src \(link)"])
+        #expect(try unread(["other/n.md": "`fit_model`\n"], links: ["m/docs/sub": "other"]) == ["not read: m/docs/sub \(link)"])
+        #expect(try unread([:], links: ["code/fit.R": "nowhere"]) == ["not read: code/fit.R \(program)"])
+        #expect(try unread([:], roots: ["--manuscript-root", "m", "--code-root", "code/a.py"]) == ["not read: code/a.py (not a directory)"])
     }
 
     // spec-example: manuscript-audit / a code pass with no documents, and one that stops

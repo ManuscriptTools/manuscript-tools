@@ -868,15 +868,19 @@ artifact with another one.
 On a manuscript that has no analysis code the audit's code pass runs on an
 empty directory. With documents that name no code symbol it then has nothing to
 compare. From the tool 0.9.1 on, its two entries are then passed, unless
-something is there that it does not read: a program in another language, a
-script named `test_…`, a document in a frozen directory, or a fenced code block.
+something is there that it does not read: a file under the directory of the code
+that is not Python and could be a program, a link to a directory, a script named
+`test_…`, a document in a frozen directory, or a fenced code block.
 With 0.9.0 they stay unverified, because its report always says that it does not
 read those (issue 309). A name that a document gives in backticks is reported
 as missing from the code. The pass knows a code
 symbol by its form: a name alone in backticks, with an underscore or a capital
 letter after the first character. A clean result does not say that the
 documents refer to no code. The pass reads only `.py` files: for a manuscript
-with analysis code in other files those entries are unverified.
+with analysis code in other files those entries are unverified, unless it also
+has a Python script with a name that was compared. They can then be passed
+although the other files were not read; the `scope` of the report names them (from
+0.9.1 on).
 
 The commands of the `propositions` command-line tool are released for macOS
 only; where the pinned binary is not there, the checks that need it do not run,

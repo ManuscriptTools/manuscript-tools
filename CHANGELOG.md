@@ -15,9 +15,9 @@ The next version of the command-line tool, 0.9.1, is not published; the skills r
 
 - `propositions audit code` says in its report that something was not read only when it is there. An article
   without analysis code, whose documents name no symbol, therefore passes the two entries of the obligations
-  table on the names of the code; they stayed unverified (#309). Programs in other languages under the
-  directory of the code are listed as files that were not read, so that an article whose analysis is in R is
-  not passed for having no Python.
+  table on the names of the code; they stayed unverified (#309). Files under the directory of the code that
+  could be programs in another language, and links to directories, are listed as not read, so that an article
+  whose analysis is in R is not passed for having no Python.
 
 ### Changed
 
