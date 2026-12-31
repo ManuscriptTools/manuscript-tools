@@ -974,7 +974,9 @@ does not look at the form of `occurrence` either, so look at each yourself: a li
 a text, the first not above the second. And when a record has the same words in `from` and in `replaces`
 with different occurrences, its `outline check` and `outline edit` say that a locator is in both, which is
 not so. `outline edit` then writes nothing in that outline: change it by hand, as "Writing a record" says for
-a machine without the tool, and run the `jq` write check. Without the tool, run the commands that follow.
+a machine without the tool, and run the `jq` write check. `propositions:prop-validate` reports the same
+false line, and `propositions:prop-write` and `propositions:prop-reorganize` may refuse such an outline until the
+plugin runs 0.9.1: tell the author. Without the tool, run the commands that follow.
 
 First list the files that the locators name. The names are written to a file in the stage
 directory and printed with a number each; the second command prints which records name each
