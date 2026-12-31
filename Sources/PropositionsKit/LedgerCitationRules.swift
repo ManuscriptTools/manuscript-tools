@@ -19,7 +19,7 @@ extension LedgerValidator {
             if cites.isEmpty { rule.nothingToCompare.append(row.unit) } else { rule.examined.append(row.unit) }
             for cite in cites where position[cite.key] == nil { fail(&rule, row.unit, Finding(row, "cites undefined \(cite.text)")) }
         }
-        if rule.findings.isEmpty { lines.append("[PASS] R2 cite-resolve — all cites resolve") }
+        if rule.findings.isEmpty { lines.append("[PASS] R2 cite-resolve — no dangling cite found") }
         rules.append(rule)
     }
 
@@ -69,7 +69,7 @@ extension LedgerValidator {
                 rule.findings.append(.init(kept[member].unit, "error", "on a cycle of citations among: \(self.named(group.map { kept[$0] }))"))
             }
         }
-        if named.isEmpty { lines.append("[PASS] R3 DAG — no cycles") }
+        if named.isEmpty { lines.append("[PASS] R3 DAG — no cycle found") }
 
         for row in kept where !cited.contains(row.key) {
             let type = row["claim_type"] ?? .string("claim")

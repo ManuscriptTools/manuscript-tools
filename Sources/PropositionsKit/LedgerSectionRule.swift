@@ -138,7 +138,7 @@ extension LedgerValidator {
         if !unused.isEmpty {
             rule.scope.append("\(unused.count) proposition(s) cover nothing, because their location is missing, cannot be read, or names no line of the manuscript: \(named(unused))")
         }
-        lines.append(found.isEmpty ? "[PASS] R1.5 surjective coverage — every top-level section has ≥1 prop"
+        lines.append(found.isEmpty ? "[PASS] R1.5 surjective coverage — no section found without a prop"
             : "[WARN] R1.5 surjective coverage — \(found.count) section(s) without prop coverage")
         rules.append(rule)
     }

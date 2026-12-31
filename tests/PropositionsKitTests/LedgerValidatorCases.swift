@@ -160,7 +160,15 @@ extension LedgerValidatorCase {
             row(1, ["containing_block": #""eq:b""#]), row(2, ["containing_block": #""pf:a""#]), row(3, ["containing_block": #""thm:c""#]), row(4),
         ], tex: manuscript + "\\begin{theorem}\\label{thm:a}\n\\begin{equation}\\label{eq:b}\n\\end{equation}\n\\label{thm:c}\n\\end{theorem}\n\\begin{proof}\n\\label{pf:a}\n\\end{proof}\n",
              prints: ["[summary] R9 — checked=1", "[summary] R9 — 1 prop(s) not examined"]),
-        Case(name: "R9 no environment", ledger: [row(1)], tex: "\\section{One}\nThe first claim holds.\n", prints: ["[SKIP] R9"], exit: 1),
+        Case(name: "R9 no environment", ledger: [
+            row(1, ["containing_block": nil]), row(2, ["containing_block": #""sec:one/2""#]), row(3, ["containing_block": #""thm:none""#]),
+            row(4, ["containing_block": #""thm:open""#]), row(5, ["containing_block": #""hyp:x""#]), row(6, ["containing_block": #""main""#]),
+            row(7, ["containing_block": #""discussion/2""#]), row(8, ["containing_block": #""app:a""#]),
+            row(9, ["containing_block": #""hypothesis-1""#]), row(10, ["containing_block": #""intro""#]), row(11, ["containing_block": #""app:h""#]),
+            row(12, ["containing_block": #""footnote-3""#]), row(13, ["containing_block": #""footnote-x""#]), row(14, ["containing_block": #""s:two/1""#]), row(15, ["containing_block": #""thm""#]),
+        ], tex: "\\declaretheorem{hypothesis}\n\\section{One}\\label{intro}\nThe first claim holds.\n\\section{Two}\n% \\label{hyp:x}\n\\label{s:two}\n\\begin{hypothesis}\\label{main}\n\\label{app:h}\n\\end{hypothesis}\n\\begin{theorem}\\label{thm:open}\n", prints: ["[SKIP] R9"], exit: 1),
+        Case(name: "R9 no environment and a block that is no string", ledger: [row(1, ["containing_block": "7"])],
+             tex: "\\section{One}\nThe first claim holds.\n", prints: ["[SKIP] R9"], exit: 1),
         Case(name: "R9 an empty manuscript", ledger: [row(1)], tex: "", prints: ["[SKIP] R9", "[PASS] R1.5"], exit: 1),
         Case(name: "R9 environments under other names", ledger: [row(1, ["containing_block": #""ass:a""#, "location": #""L6""#]), row(2, ["containing_block": #""ass:b""#]), row(3, ["containing_block": #""cla:b""#])], tex: """
             % \\newtheorem{gone}{Gone}
@@ -220,7 +228,7 @@ extension LedgerValidatorCase {
              prints: ["[PASS] R11", "[PASS] R12"]),
         Case(name: "the empirical profile", ledger: [row(1, ["claim_type": #""result""#, "evidence_class": #""measured""#]), row(2, ["claim_type": #""finding""#, "evidence_class": #""strong""#])],
              meta: meta("1.7", #""profile": "empirical""#), prints: ["[INFO] profile: empirical", "enum of profile 'empirical'"], exit: 1),
-        Case(name: "the empirical profile holds", ledger: four, meta: meta("1.7", #""profile": "empirical""#), prints: ["claim_type of profile 'empirical'"]),
+        Case(name: "the empirical profile holds", ledger: four, meta: meta("1.7", #""profile": "empirical""#), prints: ["no claim_type outside profile 'empirical'"]),
         Case(name: "the default profile declared", ledger: four, meta: meta("1.7", #""profile": "default""#), prints: ["[INFO] profile: default"]),
         Case(name: "a profile that is none", ledger: four, meta: meta("1.7", #""profile": "psychology""#), prints: ["[FAIL] profile", "[SKIP] R11 evidence-class-enum — ledger profile is invalid"], exit: 1),
         Case(name: "a profile that is no string", ledger: four, meta: meta("1.7", #""profile": ["empirical"]"#), prints: ["profile=['empirical']"], exit: 1),

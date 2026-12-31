@@ -304,6 +304,20 @@ history and the issues they name.
 
 ### Fixed
 
+- The report of R9 of `propositions validate ledger` sorts the propositions of a manuscript that has no labelled
+  theorem-like environment too, instead of saying that the rule did not run (#305): one that stands in a section has
+  nothing to compare, and one whose block may be an environment is skipped with the reason. A label names a section
+  when it follows a sectioning command; a block that is no label of the manuscript names one when it is written as
+  `sec:…`, `app:…`, `abstract`, `footnote-3` or another form of the closed list in the specification
+  `ledger-validation`, so that `hypothesis-1`, or a prefix alone such as `thm`, is skipped. `propositions obligations`
+  left every proposition of such an article unverified, so that no article without theorems could be sound. What the
+  validator prints is as before.
+- The pass lines of R1.5, R2, R3, R9, R11 and R12 say what was not found and no longer speak of all propositions,
+  sections or citations (#68): for example `no claim_type outside the canonical set`. Each of these rules can pass
+  over something, such as a proposition without the field, a `\section` that does not begin its line, or an entry
+  whose id a later one has too. Both validators print the same words. What passes and the exit codes are as before.
+- "File layout" in `docs/SCHEMA.md` lists the files that `/propositions:prop-onboard` writes, `outline-choices.jsonl`,
+  `outline-trace.jsonl` and `article.json` (#76).
 - The rules `code-and-manuscript-sync.md` and `manuscript-consistency-audit.md` no longer link to
   `issue-routing.md`, a file that was never in this repository (#294). What the two passages say about where an
   issue is opened stays. The test of the links in the plugin now reads the rules and

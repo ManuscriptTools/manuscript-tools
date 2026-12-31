@@ -62,7 +62,7 @@ These are the differences, and the list is closed:
 
 - **GIVEN** 3,000 propositions, each of which cites the next one
 - **WHEN** the Swift command runs
-- **THEN** it prints `[PASS] R3 DAG — no cycles` and exits with 0
+- **THEN** it prints `[PASS] R3 DAG — no cycle found` and exits with 0
 
 ##### Example: the default files
 
@@ -70,6 +70,7 @@ These are the differences, and the list is closed:
 - **WHEN** the Swift command runs there without options
 - **THEN** it checks these three files
 
+---
 ### Requirement: The ledger validator reports what each rule looked at
 
 With `--report <file>` the Swift command SHALL write the report of the specification `check-report`. The report SHALL have one entry for each rule, in the order in which the validator runs them: `PROFILE`, `R1`, `R1.5`, `R2`, `R3`, `R4`, `R7`, `R8`, `R9`, `R10`, `R11`, `R12`, `R13`, `source.parts`. `mode` SHALL have the option `--strict` when it was given, and `scope`, for a rule that reads the manuscript or depends on the schema version, what it read.
@@ -90,7 +91,7 @@ A unit is sorted as follows.
 | R12 | — | no `claim_type`, under a schema below 1.10 |
 | R13 | retired as `line_comment` or `removed`, and the text is gone | no words in the text; the text is in no file; the location cannot be read; the text cannot be anchored; another entry with the `id` is retired |
 
-R7, R11 and R12 do not run under a schema version below 1.2, R11 and R12 do not run when the profile is not valid, and R9 does not run when no theorem-like environment has a label. A retired proposition whose absence R1 confirmed has a finding of the severity `info`. On a circle of citations every proposition SHALL have a finding of R3, also those that the printed line does not name; one that nobody cites and whose `claim_type` need not be cited has a finding of the severity `info`. A proposition with the `id` of one whose absence R1 confirmed covers no section, in both validators. The scope of R1.5 SHALL name those propositions, and the ones whose location covers no line; that of R4 what each of its two patterns found, that both are written in the words of one manuscript, and the propositions that introduce `H` after the first, which pattern C does not read.
+R7, R11 and R12 do not run under a schema version below 1.2, and R11 and R12 do not run when the profile is not valid. When no theorem-like environment has a label, R9 has nothing in `examined`. A proposition has nothing to compare then only when its `containing_block`, without the part after a slash, is known to name a section. A label of the manuscript is one when it stands after `\part`, `\chapter`, `\section`, `\subsection`, `\subsubsection`, `\paragraph` or `\subparagraph`, on that line or one of the next three, outside a comment and before a `\begin`. A block that is no label of the manuscript is one when it begins with `sec:`, `ssec:`, `subsec:`, `subsubsec:`, `app:` or `section:`, or is `title`, `abstract`, `introduction`, `background`, `method`, `methods`, `results`, `discussion`, `conclusion`, `conclusions`, `appendix`, `acknowledgments`, `acknowledgements` or `footnote-` with a number; this list is closed. Every other proposition is skipped, since the manuscript can have an environment without a label or one declared in a way that R9 does not read. A retired proposition whose absence R1 confirmed has a finding of the severity `info`. On a circle of citations every proposition SHALL have a finding of R3, also those that the printed line does not name; one that nobody cites and whose `claim_type` need not be cited has a finding of the severity `info`. A proposition with the `id` of one whose absence R1 confirmed covers no section, in both validators. The scope of R1.5 SHALL name those propositions, and the ones whose location covers no line; that of R4 what each of its two patterns found, that both are written in the words of one manuscript, and the propositions that introduce `H` after the first, which pattern C does not read.
 
 In the report of a check that exits with 2 because it could not be done, every rule SHALL have `not_run` with the reason.
 
@@ -123,9 +124,20 @@ In the report of a check that exits with 2 because it could not be done, every r
 - **WHEN** the command runs with `--report link`
 - **THEN** it exits with 2 and the ledger is unchanged
 
+
+<!-- @trace
+source: idd-305-r9-no-environments
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/LedgerEnvironmentRule.swift
+  - tests/PropositionsKitTests/LedgerValidatorCases.swift
+  - tests/PropositionsKitTests/LedgerValidatorTests.swift
+-->
+
+---
 ### Requirement: R9 names the propositions it did not examine
 
-When R9 runs, the Swift command SHALL print, below the line with its counts, the number of propositions it did not examine and one line for each, with its `id`, or as `line <n>` or `entry <n>` where another proposition has the same `id`, and the reason, in the manner of the list of R13; when there is none, it prints no such line. These are the reasons: no `containing_block`; no `location`; a `location` that cannot be read; a `location` that names a file outside the input tree, or names a file under a schema version below 1.6; a `containing_block` whose label is that of an environment that has no `\end`; one whose label stands more than two lines after the `\begin` of an environment with no label on its first three lines; and one that names a theorem-like environment whose label no environment has, or whose label stands in an environment after the label that names it. A label in a proof names no environment. A `containing_block` names a theorem-like environment when it has a type in front (`theorem:thm:x`), or when its label begins with `thm:`, `lem:`, `prop:`, `cor:`, `def:`, `rem:`, `conj:` or the name of an environment that the manuscript declares with `\newtheorem`. A proposition with any other `containing_block` is not in the list: R9 asks nothing of it.
+When a theorem-like environment has a label, the Swift command SHALL print, below the line with its counts, the number of propositions it did not examine and one line for each, with its `id`, or as `line <n>` or `entry <n>` where another proposition has the same `id`, and the reason, in the manner of the list of R13; when there is none, it prints no such line. These are the reasons: no `containing_block`; no `location`; a `location` that cannot be read; a `location` that names a file outside the input tree, or names a file under a schema version below 1.6; a `containing_block` whose label is that of an environment that has no `\end`; one whose label stands more than two lines after the `\begin` of an environment with no label on its first three lines; and one that names a theorem-like environment whose label no environment has, or whose label stands in an environment after the label that names it. A label in a proof names no environment. A `containing_block` names a theorem-like environment when it has a type in front (`theorem:thm:x`), or when its label begins with `thm:`, `lem:`, `prop:`, `cor:`, `def:`, `rem:`, `conj:` or the name of an environment that the manuscript declares with `\newtheorem`. A proposition with any other `containing_block` is not in the list: R9 asks nothing of it.
 
 #### Scenario: A block that no environment has
 
@@ -144,6 +156,28 @@ When R9 runs, the Swift command SHALL print, below the line with its counts, the
 - **WHEN** the command runs
 - **THEN** the list has the one with `thm:c`, with the reason that its environment has another label before it, and not the two others
 
+#### Scenario: A manuscript without theorems
+
+- **WHEN** no theorem-like environment of the manuscript has a label
+- **THEN** both validators print `[SKIP] R9 env-consistency — no theorem-like envs in tex (or empty)` and no list, and the report of R9 has no `not_run`
+
+##### Example: the propositions of an article without theorems
+
+- **GIVEN** a manuscript with `\section{One}\label{intro}`, a second section with `\label{s:two}` two lines below, a `\declaretheorem{hypothesis}`, a `hypothesis` with the labels `main` and `app:h`, and a theorem labelled `thm:open` without `\end`; and a proposition with each of these: no `containing_block`, `sec:one/2`, `thm:none`, `thm:open`, `hyp:x`, `main`, `discussion/2`, `app:a`, `hypothesis-1`, `intro`, `app:h`, `footnote-3`, `footnote-x`, `s:two/1`, `thm`
+- **WHEN** the command writes its report
+- **THEN** those with `sec:one/2`, `discussion/2`, `app:a`, `intro`, `footnote-3` and `s:two/1` are in `nothing_to_compare`, and the nine others are in `skipped`, each with its reason
+
+
+<!-- @trace
+source: idd-305-r9-no-environments
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/LedgerEnvironmentRule.swift
+  - tests/PropositionsKitTests/LedgerValidatorCases.swift
+  - tests/PropositionsKitTests/LedgerValidatorTests.swift
+-->
+
+---
 ### Requirement: A ledger of schema 1.10 classifies every proposition
 
 For a ledger whose `schema_version` is 1.10 or later, the Swift command SHALL report a proposition without the field `claim_type` as an error of R12, and one without the field `evidence_class` as a warning of R11, unless its `claim_type` is `connective`, `reference`, `scope_qualifier` or `commentary`, which assert nothing. For a ledger of an older version it SHALL report neither, so that a ledger in use keeps its result until its author raises the version. A field that is there and holds `null` is not missing: R11 and R12 report its value.
@@ -162,3 +196,43 @@ For a ledger whose `schema_version` is 1.10 or later, the Swift command SHALL re
 | 1.10 | missing | `derived` | error of R12 |
 | 1.10 | missing | missing | error of R12, warning of R11 |
 | 1.9 | missing | missing | none |
+
+---
+### Requirement: A pass line says no more than the rule looked at
+
+These rules can pass over a part of what they are about: R1.5 a `\section` that does not begin its line, R2 and R3 an entry whose `id` a later entry has too, R9 a proposition whose environment it does not find, R11 and R12 one without the field. Their pass lines SHALL say what was not found and SHALL NOT say that every section, citation or proposition has the property, in both ledger validators.
+
+#### Scenario: A proposition without a claim type or an evidence class
+
+- **WHEN** a ledger of a schema version from 1.2 to 1.9 has a proposition without `claim_type` and without `evidence_class`, and every other proposition has values of the profile
+- **THEN** the lines of R11 and R12 begin with `[PASS]`, and neither says "all props"
+
+#### Scenario: A section that is not looked at, and an entry behind another
+
+- **WHEN** a manuscript has a `\section` after spaces that no proposition covers, or an `id` stands twice and only the first entry cites an id that does not exist
+- **THEN** the line of R1.5 or R2 says what was not found, and does not say that every section has a proposition or that all citations resolve
+
+##### Example: the pass lines
+
+| Rule | Profile | Words after the name of the rule |
+|---|---|---|
+| R1.5 | any | `no section found without a prop` |
+| R2 | any | `no dangling cite found` |
+| R3 | any | `no cycle found` |
+| R9 | any | `no prop found outside its declared theorem-like env boundaries (<n> envs checked)` |
+| R11 | default | `no evidence_class outside the canonical set (verified/derived/hypothesized/conventional/open)` |
+| R11 | another | `no evidence_class outside profile '<name>'` |
+| R12 | default | `no claim_type outside the canonical set (12-element enum per SCHEMA.md)` |
+| R12 | another | `no claim_type outside profile '<name>'` |
+
+<!-- @trace
+source: idd-68-pass-lines
+updated: 2026-12-31
+code:
+  - Sources/PropositionsKit/LedgerEnvironmentRule.swift
+  - Sources/PropositionsKit/LedgerFieldRules.swift
+  - plugins/propositions/scripts/validate-propositions.py
+  - tests/PropositionsKitTests/LedgerValidatorCases.swift
+tests:
+  - tests/test_ledger_profiles.py
+-->

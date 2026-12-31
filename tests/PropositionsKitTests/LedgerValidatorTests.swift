@@ -130,7 +130,7 @@ struct LedgerValidatorTests {
         let count = 3000
         let ledger = (1...count).map { Case.row($0 + 10, ["cites": $0 == count ? "[]" : "[\"\(Case.id($0 + 11))\"]", "text": #""The first claim holds.""#]) }
         let output = Case.swift(["--jsonl", "main.jsonl", "--tex", "main.tex"], in: try Case(name: "", ledger: ledger).box())
-        #expect(output.stdout.contains("[PASS] R3 DAG — no cycles") && output.exit == 0)
+        #expect(output.stdout.contains("[PASS] R3 DAG — no cycle found") && output.exit == 0)
     }
 
     // spec-example: ledger-validation / the default files
@@ -289,7 +289,16 @@ struct LedgerValidatorTests {
         let blocks = try rule("R9", of: "R9 every way past it")
         #expect(blocks.skipped.count == 11, "\(blocks.skipped)")
         #expect(blocks.nothingToCompare == [Case.id(9), Case.id(13)])
-        #expect(try rule("R9", of: "R9 no environment").notRun == "no theorem-like environment with a label in the files of the manuscript")
+        let without = try rule("R9", of: "R9 no environment")
+        #expect(without.notRun == nil && without.examined.isEmpty)
+        #expect(without.nothingToCompare == [2, 7, 8, 10, 12, 14].map { Case.id($0) })
+        #expect(without.skipped.map(\.unit) == [1, 3, 4, 5, 6, 9, 11, 13, 15].map { Case.id($0) })
+        #expect(without.skipped.prefix(3).map(\.reason) == ["it has no containing_block", "no environment has the label of its containing_block 'thm:none'",
+                                                            "the environment with the label of its containing_block 'thm:open' has no \\end"])
+        #expect(without.skipped.dropFirst(3).map(\.reason) == ["hyp:x", "main", "hypothesis-1", "app:h", "footnote-x", "thm"].map {
+            "R9 has no environment to compare with, and its containing_block '\($0)' is not known to name a section"
+        })
+        #expect(try rule("R9", of: "R9 no environment and a block that is no string").skipped.map(\.reason) == ["its containing_block is not a string"])
 
         #expect(try rule("R4", of: "a ledger that holds").nothingToCompare == ["article"])
         let pattern = try rule("R4", of: "R4 pattern C")

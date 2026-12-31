@@ -93,6 +93,29 @@ enum TheoremEnvironments {
         places(of: "\\label", in: line).compactMap { braced(line, $0) }
     }
 
+    /// The labels that follow a sectioning command: on its line or one of the next three, before a `\begin`.
+    static func sectionLabels(_ lines: [Bytes]) -> Set<Bytes> {
+        let commands: [StaticString] = ["\\part", "\\chapter", "\\section", "\\subsection", "\\subsubsection", "\\paragraph", "\\subparagraph"]
+        var found: Set<Bytes> = []
+        for (index, line) in lines.enumerated() where line.contains(UInt8(ascii: "\\")) {
+            let first = code(line)
+            let after = commands.flatMap { places(of: $0, in: first) }.filter { $0 == first.count || !MatchText.isLetter(first[$0]) }.min()
+            guard let after else { continue }
+            for part in [Bytes(first[after...])] + lines[(index + 1)..<min(index + 4, lines.count)].map(code) {
+                let begin = places(of: "\\begin", in: part).first
+                found.formUnion(labels(begin.map { Bytes(part[..<$0]) } ?? part))
+                if begin != nil { break }
+            }
+        }
+        return found
+    }
+
+    /// The line up to its comment.
+    private static func code(_ line: Bytes) -> Bytes {
+        let percent = UInt8(ascii: "%"), backslash = UInt8(ascii: "\\")
+        return Bytes(line[..<(line.indices.first { line[$0] == percent && ($0 == 0 || line[$0 - 1] != backslash) } ?? line.count)])
+    }
+
     /// A `containing_block` as the label it names: without a type in front and without the part after a slash.
     static func label(ofBlock block: String) -> (label: Bytes, hasType: Bool) {
         var bytes = Bytes(block.utf8)[...]

@@ -163,8 +163,13 @@ proposition ordering 改用 JSONL 檔案行序;**v1.4** = `retired` 欄位新增
 
 ## File layout
 
+The files and directories of a ledger. Those marked optional are there only when they are used; `_stage2/` and `_migration/`, which other sections name, are of ledgers that began under an older schema.
+
 ```
 manuscript/propositions/
+├── README.md              # what the files here are (written by /propositions:prop-onboard, as are the next two)
+├── SCHEMA.md              # the copy of this document that the ledger follows
+├── EXTRACTION-PROMPT.md   # the copy of the extraction rules
 ├── _meta.json             # schema_version + source + coverage + axioms
 ├── main.jsonl             # 1 prop per line, in main.tex reading order
 ├── structure.json         # optional sidecar — thesis, section and paragraph plans (see §Structure sidecars)
@@ -173,7 +178,11 @@ manuscript/propositions/
 ├── outline-sections.jsonl   # optional — the outline, article layer: 1 section per line (plugin docs/OUTLINE.md)
 ├── outline-paragraphs.jsonl # optional — the outline, paragraph layer: 1 paragraph per line
 ├── outline-approvals.jsonl  # optional — 1 approval of the outline per line
-├── _smoke_tests/
+├── outline-choices.jsonl    # optional — 1 group per line of paragraphs of which only some will stay
+├── outline-trace.jsonl      # optional — 1 line per outline paragraph that was written, with its first proposition
+├── article.json             # optional — what holds for the whole article, such as banned phrasings and the limit on its length
+├── _smoke_tests/          # examples of one manuscript
+│   ├── README.md
 │   ├── rollback_60.tex
 │   ├── rollback_60_meta.json
 │   ├── rollback_60.jsonl
