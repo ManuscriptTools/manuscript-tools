@@ -306,7 +306,10 @@ history and the issues they name.
 
 - The report of R9 of `propositions validate ledger` sorts the propositions of a manuscript that has no labelled
   theorem-like environment too, instead of saying that the rule did not run (#305): one that stands in a section has
-  nothing to compare, and one whose block may be an environment is skipped with the reason. `propositions obligations`
+  nothing to compare, and one whose block may be an environment is skipped with the reason. A label names a section
+  when it follows a sectioning command; a block that is no label of the manuscript names one when it is written as
+  `sec:…`, `app:…`, `abstract`, `footnote-3` or another form of the closed list in the specification
+  `ledger-validation`. `propositions obligations`
   left every proposition of such an article unverified, so that no article without theorems could be sound. What the
   validator prints is as before.
 - The pass lines of R1.5, R2, R3, R9, R11 and R12 say what was not found and no longer speak of all propositions,
