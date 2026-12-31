@@ -856,18 +856,23 @@ Two things keep every article from being sound today, and each has an owner.
 2. **No second reading.** No tool writes `cross_model` records, so every entry
    that needs one is unverified. Issue #21.
 
-Three checks cannot settle their entry for some articles, whatever the article
+Two checks cannot settle their entry for some articles, whatever the article
 is like, and the entry then stays unverified. The check on the profile does not
 run when the ledger has no `_meta.json`; `propositions:prop-onboard`
 writes one. The rules R7, R11 and R12 do not run under a schema version below
-1.2. The two rules of the code pass have nothing to compare when there is no analysis code or no
-document that names a code symbol. A reading cannot settle one either: that of contradictions, for a proposition
-that shares no object, no citation and no artifact with another one.
+1.2. With the tool 0.9.0 there is a third, the code pass, where it has nothing to
+compare (the next paragraph). A reading cannot settle one either: that of
+contradictions, for a proposition that shares no object, no citation and no
+artifact with another one.
 
 On a manuscript that has no analysis code the audit's code pass runs on an
 empty directory. With documents that name no code symbol it then has nothing to
-compare, and its two entries stay unverified; a name that a document gives in
-backticks is reported as missing from the code. The pass knows a code
+compare. From the tool 0.9.1 on, its two entries are then passed, unless
+something is there that it does not read: a program in another language, a
+script named `test_…`, a document in a frozen directory, or a fenced code block.
+With 0.9.0 they stay unverified, because its report always says that it does not
+read those (issue 309). A name that a document gives in backticks is reported
+as missing from the code. The pass knows a code
 symbol by its form: a name alone in backticks, with an underscore or a capital
 letter after the first character. A clean result does not say that the
 documents refer to no code. The pass reads only `.py` files: for a manuscript

@@ -239,6 +239,23 @@ struct AuditCodeTests {
                                                                "warning article: no name taken from code/bad.py: syntax error at line 1"]])
     }
 
+    // spec-example: manuscript-audit / a code pass with nothing to compare
+    @Test func `The report says of nothing to compare what was there and not read`() throws {
+        func unread(_ files: [String: String]) throws -> [String] {
+            let box = try Self.box(["code/a.py": "short = 1\n", "m/docs/a.md": "No name.\n"].merging(files) { $1 })
+            _ = Self.swift(box, Self.roots + ["--report", "r.json"])
+            let rule = try Runs.rule(Runs.report(box.root.appendingPathComponent("r.json")), "R3")
+            #expect(Runs.units(rule, "nothing_to_compare") == ["article"])
+            return try #require(rule["scope"]?.array).compactMap(\.string).filter { $0.hasPrefix("not read") }
+        }
+        #expect(try unread([:]) == [])
+        #expect(try unread(["code/notes.txt": "x", "m/main.tex": "x"]) == [])
+        #expect(try unread(["code/fit.R": "fit_model <- 1\n"]) == ["not read: code/fit.R, which is not Python"])
+        #expect(try unread(["code/test_a.py": "fit_model = 1\n"]) == ["not read: code/test_a.py, whose name begins with test_"])
+        #expect(try unread(["m/docs/legacy/b.md": "`old_name`\n"]) == ["not read: m/docs/legacy/b.md, a frozen record"])
+        #expect(try unread(["m/docs/b.md": "  ~~~\n`fit_model`\n~~~\n"]) == ["not read: the fenced code blocks of m/docs/b.md"])
+    }
+
     // spec-example: manuscript-audit / a code pass with no documents, and one that stops
     @Test func `A rule that had no document to read says so, and a run that stops judges nothing`() throws {
         let box = try Self.box(["code/a.py": "short = 1\n"])

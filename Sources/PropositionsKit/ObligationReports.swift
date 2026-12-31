@@ -129,7 +129,7 @@ struct ObligationReports {
         if report.command == "audit code" {
             // A script or a document that is new changes no file that the report lists.
             guard let codeRoot else { return "whether it read all the code can only be told with --code-root" }
-            func isNamed(_ path: String) -> Bool { path.hasSuffix(".py") || path.hasSuffix(".md") }
+            func isNamed(_ path: String) -> Bool { path.hasSuffix(".py") || path.hasSuffix(".md") || AuditCode.isOther(path) }
             let found = Set(AuditCode.found(manuscript: PythonText.path(manuscriptRoot), code: PythonText.path(codeRoot),
                                             workingDirectory: workingDirectory, read: files).map { ObligationArticle.place(URL(fileURLWithPath: $0)) })
             let listed = report.rules.filter { $0.id == "R3/files" }.flatMap { $0.examined + $0.nothingToCompare + $0.skipped.map(\.unit) }

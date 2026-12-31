@@ -1,0 +1,41 @@
+## MODIFIED Requirements
+
+### Requirement: The code pass reports what it compared
+
+With `--report <file>`, `propositions audit code` SHALL write the report of the specification `check-report`, with four rules. `mode` SHALL have `fyi-min-length` and `latex-source-root` when they are not the default.
+
+| Rule | Unit | Examined | Nothing to compare | Skipped |
+| ---- | ---- | -------- | ------------------ | ------- |
+| `R3` | the article | a name of either side was compared, or a file was not read | neither side has a name to compare | (none) |
+| `R3/references` | each name in backticks in a document that was read | the code defines it, or it looks like a name of code | (none) | it is not defined and is shorter than 3 characters, a common word, or has neither `_` nor a capital letter after its first |
+| `R3/definitions` | each name the code defines | a document mentions it, or it is listed | (none) | no document mentions it, and it begins with `_`, is `main`, `args` or `parser`, or is shorter than `--fyi-min-length` |
+| `R3/files` | each `.py`, `.md`, `.tex` and `.bib` file under the directories, each program in another language under the directory of the code, and each directory that cannot be listed | it was read and gave a name | it was read and gave none | its name begins with `test_`, it is a program in another language, it is a frozen record, it is not a file, it has a syntax error, or it cannot be read |
+
+A `definite` finding has the severity `error` and an `FYI` one `info`, under the rule of its side and under `R3`. A script or a document that gave no name because it is not a file or has a syntax error, and a directory that cannot be listed, SHALL also be a `warning` of `R3`. A program in another language is a file whose name ends in one of these, in capital or small letters: `.r`, `.rmd`, `.qmd`, `.ipynb`, `.jl`, `.m`, `.do`, `.ado`, `.sas`, `.sps`, `.stan`, `.sh`, `.swift`, `.c`, `.cpp`, `.h`, `.hpp`, `.java`, `.js`, `.ts`, `.rs`, `.go`, `.lean`, `.f90`, `.pl`, `.rb`, `.scala`, `.nb`, `.wl`. The list is closed.
+
+The `scope` of `R3/references` and of `R3` SHALL have one phrase that begins with `not read` for each of these that is there, and none when there is none: a program in another language, a script whose name begins with `test_`, a frozen record, and a document with a fenced code block. What the pass leaves out by rule, whether it is there or not, SHALL be named in another phrase, which does not begin with `not read`: a reader of the report takes `not read` to mean that something is there which could hold a name.
+
+Where the manuscript directory has no `docs`, `R3/references` SHALL have `not_run` with that reason. For a run that stops with exit code 2 each rule SHALL have `not_run` with the reason.
+
+#### Scenario: The code pass finds nothing
+
+- **WHEN** the code pass exits with 0 and a report was asked for
+- **THEN** the report tells a pass that compared names from one that had no document, no script or no name to compare
+
+##### Example: the report of the code pass
+
+- **GIVEN** a script that defines `fit_model`, `_hidden`, `mse` and `unused_name`, one that is not Python, an empty one and one named `test_a.py`; a document that names `fit_model`, `no_such`, `word`, `ab` and the label `thm_one`, one without names, and one under `legacy`; and a LaTeX file with the label
+- **WHEN** `propositions audit code` runs with `--report`
+- **THEN** `R3/references` examined `fit_model`, `no_such` and `thm_one` and skipped `word` and `ab`; `R3/definitions` examined `fit_model` and `unused_name` and skipped `_hidden` and `mse`; `R3/files` skipped the script that is not Python, the one named `test_a.py` and the one under `legacy`, and found no name in two; and `R3` has one error, two notes and one warning
+
+##### Example: a code pass with nothing to compare
+
+- **GIVEN** a script that defines one name of five characters and a document without names; and the same with one more file: a text file under the directory of the code, `fit.R`, `test_a.py`, a document under `docs/legacy`, or a document with a fenced code block
+- **WHEN** the command runs with `--report` on each
+- **THEN** `R3` has the article under `nothing_to_compare` in all of them; its `scope` has no phrase that begins with `not read` in the first two, and one that names the file in each of the others
+
+##### Example: a code pass with no documents, and one that stops
+
+- **GIVEN** a manuscript directory without `docs`, and a script that defines one name of five characters; and then a second script that is not UTF-8
+- **WHEN** the command runs with `--report` on the first, and again with the second
+- **THEN** the first report has `not_run` for `R3/references` and the article under `nothing_to_compare` of `R3`; the second run exits with 2, and in its report each rule has `not_run` with the reason that names the file

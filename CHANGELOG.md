@@ -9,6 +9,21 @@ history and the issues they name.
 
 ## [Unreleased]
 
+The next version of the command-line tool, 0.9.1, is not published; the skills run 0.9.0 until `cli.lock` names it.
+
+### Fixed
+
+- `propositions audit code` says in its report that something was not read only when it is there. An article
+  without analysis code, whose documents name no symbol, therefore passes the two entries of the obligations
+  table on the names of the code; they stayed unverified (#309). Programs in other languages under the
+  directory of the code are listed as files that were not read, so that an article whose analysis is in R is
+  not passed for having no Python.
+
+### Changed
+
+- `propositions validate coverage` looks for a proposition from its recorded line outwards and is faster on a
+  long file; what it prints and reports is the same (#307).
+
 ## [0.25.0] - 2026-12-31
 
 The command-line tool 0.9.0 was published on the same day (`propositions-cli-v0.9.0`), and this release
