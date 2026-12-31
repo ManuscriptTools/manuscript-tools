@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import PropositionsKit
 
 /// The entry points after the division (#165): `prop-status` says how far a manuscript has got and
 /// invokes no skill, and `prop-all` runs the next steps through the other skills. The procedure
@@ -333,10 +334,34 @@ struct AllSkillTests {
     @Test func `An article without text begins at its outline`() throws {
         let section = try LedgerSkill.section(try CompositionSkill.sharedText(), from: "\n## Before there is text\n", to: "\n## ")
         let rows = SkillDivision.tableRows(section).filter { $0.count == 2 && $0[0] != "What there is" && !$0[0].hasPrefix("---") }
-        #expect(rows.count == 4, "\(rows)")
-        for (row, skill) in zip(rows, ["prop-outline-draft", "prop-approve", "prop-write", "the states below"]) { #expect(row[1].contains(skill), "\(row)") }
+        #expect(rows.count == 5, "\(rows)")
+        for (row, skill) in zip(rows, ["prop-outline-draft", "prop-approve", "prop-reorganize", "prop-write", "the states below"]) { #expect(row[1].contains(skill), "\(row)") }
         #expect(LedgerSkill.flat(section).contains("Only the author's own words approve"))
         for skill in CompositionSkill.skills { #expect(LedgerSkill.flat(try LedgerSkill.text(skill)).contains("\"Before there is text\" of the shared file"), "\(skill)") }
+    }
+
+    // spectra-scenario: article-analysis / The author has a topic only
+    /// Found by the review of issues 53 and 54: nothing is asked for that a new article does not have.
+    @Test(arguments: CompositionSkill.skills)
+    func `The look at what there is comes before the ledger is asked for`(name: String) throws {
+        let text = LedgerSkill.flat(try LedgerSkill.text(name))
+        let look = try #require(text.range(of: name == "prop-all" ? "Then go on with the next section, and after it follow" : "Then look at \"Before there is text\""))
+        let ledger = try #require(text.range(of: "\"The ledger and the manuscript\""))
+        #expect(look.lowerBound < ledger.lowerBound)
+    }
+
+    /// The pair of sidecars that prop-write makes for a new article is one that `write prepare` takes.
+    @Test func `The first paragraph of an article can be prepared`() throws {
+        let line = try #require(try LedgerSkill.text("prop-write").firstMatch(of: /`(\{"structure_version"[^`]*\})`/)?.1)
+        let box = try LedgerOrderTests.Box()
+        _ = try box.write("\\documentclass{article}\n\\begin{document}\n\\end{document}\n", to: "paper/main.tex")
+        _ = try box.write(#"{"schema_version": "1.10", "profile": "default"}"# + "\n", to: "paper/propositions/_meta.json")
+        for name in ["main.jsonl", "discourse.jsonl"] { _ = try box.write("", to: "paper/propositions/\(name)") }
+        _ = try box.write(String(line) + "\n", to: "paper/propositions/structure.json")
+        #expect(PropositionsCLI.run(["write"] + WriteParagraphTests.prepare, workingDirectory: box.url).exitCode == 0)
+        let check = PropositionsCLI.run(["validate", "structure", "--jsonl", "paper/propositions/main.jsonl", "--partial"], workingDirectory: box.url)
+        let failures = check.stdout.filter { $0.hasPrefix("  [S") && !$0.hasSuffix("(warning)") }
+        #expect(check.exitCode == 1 && !failures.isEmpty && failures.allSatisfy { $0.hasSuffix("must be a non-empty list") }, "\(check)")
     }
 
     @Test func `The report ends with what the obligations table says`() throws {

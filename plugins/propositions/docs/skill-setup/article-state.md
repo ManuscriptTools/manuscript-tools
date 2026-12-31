@@ -45,22 +45,37 @@ cat "$STATE_DIR/before.err"
 
 ## Before there is text
 
-An article can begin before there is text to read. Look at this first, and ask for `LEDGER` only when a
-row needs it. The body has text when a sentence stands between `\begin{document}` and `\end{document}`,
-in the main file or in a file it includes. The outline is the three `outline-*.jsonl` files. The first row
-that holds decides:
+An article can begin before there is text to read. Go through this section before "The ledger and the
+manuscript" above: a new article has neither, and the author is not asked for files that do not exist.
+The body has text when a sentence stands between `\begin{document}` and `\end{document}`, in the main
+file or in a file it includes. The outline is the three `outline-*.jsonl` files. The first row that holds
+decides:
 
 | What there is | What comes next |
 |---|---|
 | a topic, no outline, and no body with text | `/propositions:prop-outline-draft` |
 | an outline with a section that does not stand as approved, and no body with text | the author reads the outline and says that it is approved: `/propositions:prop-approve`. Only the author's own words approve, so the skill stops here |
-| an outline whose sections stand as approved, and a paragraph of it that is not written | without `$LEDGER/_meta.json`, `/propositions:prop-onboard`; then `/propositions:prop-write`, one paragraph of the outline at a time |
+| an approved outline derived from this manuscript, with a paragraph that is not written | the outline was changed after it was derived, and a paragraph added at the end would not follow it: `/propositions:prop-reorganize` rewrites the manuscript from it. The skill stops here and says so |
+| any other outline whose sections stand as approved, with a paragraph that is not written | `/propositions:prop-write`, one paragraph of the outline at a time, after the two steps below |
 | a body with text, and none of the above | the states below |
 
-A paragraph of the outline is not written when its record has no `from`, does not carry `dropped`, and no
-record of `outline-trace.jsonl` names it; `/propositions:prop-write` settles which one is next. Which sections stand as approved is what the outline's "status" says,
-in `outline-actions.md` of this directory. When the ledger or a sidecar is invalid, the third row does not
-hold: the states below come first.
+An outline is derived from this manuscript when the `from` of a record names a file of the manuscript.
+A paragraph of the outline is not written when no record of `outline-trace.jsonl` names it, its record has
+no such `from` and does not carry `dropped`, and it is not in an option of `outline-choices.jsonl` that was
+not chosen; `/propositions:prop-write` settles which one is next. When the only ones left wait for a
+choice, stop and name the group: the choice is made with `/propositions:prop-outline-revise`. Which sections
+stand as approved is what the outline's "status" says, in `outline-actions.md` of this directory.
+
+Before the first paragraph is written:
+
+1. The article needs a main file. When there is none, stop and ask the author to make one with the class
+   of the venue and nothing between `\begin{document}` and `\end{document}`: no skill makes it.
+2. It needs a ledger: without `$LEDGER/_meta.json`, `/propositions:prop-onboard`.
+
+When the ledger or a sidecar is invalid, the fourth row does not hold: the states below come first. When the
+last row holds and there is an outline, say which of its sections do not stand as approved, and, when it was
+derived from this manuscript, that a change of the order, a merge or a drop made since then is carried over
+with `/propositions:prop-reorganize`: no file shows whether there was one. Then go on with the states.
 
 ## Determine the state
 

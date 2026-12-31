@@ -380,8 +380,13 @@ Before they determine a state, `propositions:prop-status` and `propositions:prop
 
 1. a topic, no outline and no text: `propositions:prop-outline-draft`;
 2. an outline with a section that does not stand as approved, and no text: the author reads it and approves it with `propositions:prop-approve`. `propositions:prop-all` SHALL stop here, because only the author's own words approve;
-3. an outline whose sections stand as approved, with a paragraph that is not written: `propositions:prop-onboard` when there is no ledger, and then `propositions:prop-write`, one paragraph at a time, each confirmed inside that skill. A paragraph is written when its record has `from` or a record of `outline-trace.jsonl` names it. This does not hold while the ledger or a sidecar is invalid;
-4. otherwise the states.
+3. an approved outline derived from this manuscript, with a paragraph that is not written: `propositions:prop-reorganize`. `propositions:prop-all` SHALL stop here, because it rewrites the whole manuscript;
+4. any other outline whose sections stand as approved, with a paragraph that is not written: `propositions:prop-write`, one paragraph at a time, each confirmed inside that skill. Without a main file the skill SHALL stop and ask the author to make one; without a ledger `propositions:prop-onboard` comes first. This does not hold while the ledger or a sidecar is invalid;
+5. otherwise the states.
+
+An outline is derived from this manuscript when the `from` of a record names a file of the manuscript. A paragraph is written when a record of `outline-trace.jsonl` names it or its record has such a `from`; one that carries `dropped`, or stands in an option that was not chosen, is not to be written. When the only paragraphs left wait for a choice, the skill SHALL stop and name `propositions:prop-outline-revise`. This look comes before the ledger and the main file are asked for. When the last case holds and there is an outline, the skill SHALL name the sections that do not stand as approved.
+
+For the first paragraph of an article, whose ledger holds no proposition, `propositions:prop-write` SHALL create the two sidecars with empty lists after the author agrees, and SHALL NOT stop because these lists are empty.
 
 `propositions:prop-status` SHALL name the skill of the row, and `propositions:prop-all` SHALL invoke it. Neither SHALL restate the procedure of that skill or keep a file of the progress.
 
@@ -401,7 +406,10 @@ Before they determine a state, `propositions:prop-status` and `propositions:prop
 | ------- | ---------------- | ------ | ---------------------------------- |
 | none | none | none | invokes `propositions:prop-outline-draft` |
 | one section not approved | none | none | stops and names `propositions:prop-approve` |
-| approved, no paragraph written | none | none | invokes `propositions:prop-onboard`, then `propositions:prop-write` |
+| approved, no paragraph written | a main file with an empty body | none | invokes `propositions:prop-onboard`, then `propositions:prop-write` |
+| approved, no paragraph written | no main file | none | stops and asks the author to make one |
+| derived from the text, one paragraph added, approved | a finished article | valid | stops and names `propositions:prop-reorganize` |
+| approved, all written but one group that waits for a choice | eight paragraphs | valid | stops and names `propositions:prop-outline-revise` |
 | approved, two of nine paragraphs written | two paragraphs | valid | invokes `propositions:prop-write` for the third |
 | none | a finished article | none | state `no-ledger` |
 | derived from the text, every record with `from` | a finished article | valid | the states |

@@ -130,9 +130,9 @@ entry at a time, and its units one at a time:
 | `ledger:R1.5`, `coverage:text` | `/propositions:prop-extract` for the section or the lines named |
 | `ledger:R2`, `ledger:R3`, `ledger:R7` to `ledger:R12`, `ledger:profile` | the field of the ledger that the message names, then re-validate. Which proposition a citation should name, and which citation of a circle goes, is the author's decision |
 | `ledger:R4` | the route of two propositions that contradict each other, above |
-| `ledger:replaced-by` | `/propositions:prop-sync`, whose steps for a revision change `replaced_by` |
-| `structure:S1` to `structure:S9` | a commitment that is never kept, or is kept before it is made, is a fault of the text: the author chooses between keeping it and not making it. Any other is a fault of the sidecar: `/propositions:prop-annotate` |
-| `records:V1` to `records:V6` | `/propositions:prop-proofread` makes the record anew; a record is not edited |
+| `ledger:replaced-by` | the author says which live proposition takes the place of the retired one; then the command below |
+| `structure:S1` to `structure:S9` | a commitment that is never kept, or is kept before it is made, and an article that states no thesis, are faults of the text: the author chooses between keeping the commitment and not making it, and says what the thesis is. Any other is a fault of the sidecar: `/propositions:prop-annotate` |
+| `records:V1` to `records:V6` | a line of `verification.jsonl` is not in its form, or names what is not there. Appending a good record does not mend it: show the line and what is wrong, and correct or remove it once the author agrees. A judgment that is lost with it is made anew with `/propositions:prop-proofread` |
 | `records:not-refuted`, `proofread:L1` to `proofread:L5`, `proofread:E1` to `proofread:E10` | the routes of the per-proposition walk, above, for the finding behind the verdict |
 | `order:cites` | the author chooses: move the proposition or the citation, or let the sentence announce what comes later |
 | `placement:hypothesis`, `placement:interpretation` | move or reword the sentence in main.tex, then sync the ledger |
@@ -140,8 +140,22 @@ entry at a time, and its units one at a time:
 | `audit:R1` to `audit:R3` | the route of an item of an audit report, below |
 | `proofread:contradiction`, `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` | the routes of the readings, above |
 
+For `ledger:replaced-by`, the first call shows the change and writes nothing, and ends with 1 when there is one; the second writes it after
+the author confirms:
+
+```bash
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+"${CLI[@]}" revise repoint --jsonl="<ledger directory>/main.jsonl" --repoint "<retired id>=<new id>"
+"${CLI[@]}" revise repoint --jsonl="<ledger directory>/main.jsonl" --repoint "<retired id>=<new id>" --write
+```
+
+Exit 3 (`NOT RUN`) means that the tool is not installed: say so, and leave the entry.
+
 What changes what the paper claims belongs to the author, here as in the walk: show the evidence and the
-options, and do not decide. When the entries the author named are done, say that
+options, and do not decide. An entry that rests on a reading (`proofread:` and `records:not-refuted`) is not
+passed by the correction: the proposition is read again with `/propositions:prop-proofread`, whose record
+names the earlier one it takes the place of. When the entries the author named are done, say that
 `/propositions:prop-status` computes the table again; a fixed entry is not reported as passed before.
 
 ### Findings of the premise check of an outline

@@ -45,15 +45,14 @@ STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STATE_DIR=$STAT
 Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin
 every call" of the shared file says.
 
-Then follow "The ledger and the manuscript" of the shared file: establish `LEDGER` and `MAIN`, and
-fingerprint the files before anything else.
+Then go on with the next section, and after it follow "The ledger and the manuscript" of the shared file:
+establish `LEDGER` and `MAIN`, and fingerprint the files before a skill that writes is invoked.
 
 ## When the text is not there yet
 
-Follow "Before there is text" of the shared file before anything is asked for. To learn how an outline
+Follow "Before there is text" of the shared file. To learn how an outline
 stands, invoke `/propositions:prop-status` once and take what it says about the outline. Then invoke
-the skill of the row that holds, or, in the row of `/propositions:prop-approve`, stop and say what
-the author has to read. After each paragraph that `/propositions:prop-write` has written, go on with
+the skill of the row that holds, or stop where the section says so, and say what the author has to do. After each paragraph that `/propositions:prop-write` has written, go on with
 the next one that is not written; the author confirms each inside that skill, and one that is declined
 stops the run.
 
