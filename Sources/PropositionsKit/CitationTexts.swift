@@ -88,7 +88,7 @@ struct CitationTexts {
             return lost == nil
         }
         guard !whole.isEmpty else {
-            return .none("the citation of \(missing!.key)\(missing!.note.isEmpty ? "" : " \(missing!.note)") is not read where its text stands")
+            return .none("the citation of \(CitationPlaces.named(missing!.key, missing!.note)) is not read where its text stands")
         }
         guard whole.count > 1 else { return .at(whole) }
         let order = citations.manuscript.order

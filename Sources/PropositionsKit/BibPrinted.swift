@@ -15,7 +15,7 @@ struct BibPrinted {
         var string = 100_000
         /// One entry with the entries it takes in.
         var entry = 1_000_000
-        /// Every string and every entry of all files.
+        /// The values of all strings and what all entries print, each once, with the keys of the entries they take in.
         var all = 100_000_000
     }
 
@@ -36,7 +36,8 @@ struct BibPrinted {
         /// Nil when it is not built, for the reason in `tooLong`.
         var text: String?
         var tooLong = ""
-        var parents: [String] = []
+        /// The fields that name other entries, as the file has them: for a text that cannot be read as an entry again.
+        var inherited: [String] = []
     }
 
     private var strings: [String: Value] = [:]
@@ -47,7 +48,7 @@ struct BibPrinted {
     /// The strings that are too long themselves, with their places, in order.
     private var longStrings: [String] = []
     private var isNamed: Set<String> = []
-    /// The bytes built so far. Over the limit nothing more is built, and no entry has a text.
+    /// The bytes counted for `limits.all` so far. Over the limit nothing more is built, and no entry has a text.
     private var built = 0
 
     private var isFull: Bool { built > limits.all }
@@ -58,9 +59,12 @@ struct BibPrinted {
         files.append(file)
         var left = bodies[...]
         // An entry is read with the names that are defined before it; one defined later is better than none.
-        let before = strings
+        let before = strings, counted = built
         for item in bodies { define(text, item.body, place) }
         (later, strings) = (strings, before)
+        // The same strings are defined again below, each where it stands, and count there.
+        if !isFull { built = counted }
+        defer { later = [:] }
         for (index, item) in zip(found, BibFile.records(text)).enumerated() {
             while let next = left.first, next.before <= index { define(text, next.body, place); left.removeFirst() }
             var entry = Entry(key: item.0.key, place: place(item.0.offset))
@@ -71,15 +75,13 @@ struct BibPrinted {
             let pieces = pieces(text, item.0.offset..<end, from: open + 1)
             if let string = pieces.lazy.compactMap(\.tooLong).first { entry.tooLong = "which uses the string \(string)"; continue }
             guard count(pieces, upTo: limits.entry) else { entry.tooLong = tooLong; continue }
-            let written = Self.built(pieces)
-            // Read from the text with the names replaced, so that `crossref = name` is followed too.
-            let fields = BibFile.records(Array(written)).first?.fields ?? item.1.fields
-            entry.text = written
-            entry.parents = ["crossref", "xdata", "entryset"].compactMap { fields[$0] }.flatMap { $0.split(separator: ",") }
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            entry.text = Self.built(pieces)
+            entry.inherited = Self.inherited(item.1.fields)
         }
         for item in left { define(text, item.body, place) }
     }
+
+    private static func inherited(_ fields: [String: String]) -> [String] { ["crossref", "xdata", "entryset"].compactMap { fields[$0] } }
 
     private var tooLong: String { "which prints more than \(limits.entry) bytes with what it takes in" }
 
@@ -90,9 +92,11 @@ struct BibPrinted {
         if let string = pieces.lazy.compactMap(\.tooLong).first {
             strings[name.lowercased()] = .tooLong(string)
         } else if count(pieces, upTo: limits.string) {
-            strings[name.lowercased()] = .text(Self.built(pieces))
+            let value = Self.built(pieces)
+            // Mostly the value found before, which is not kept twice.
+            if case let .text(known)? = later[name.lowercased()], known == value { strings[name.lowercased()] = .text(known) } else { strings[name.lowercased()] = .text(value) }
         } else if !isFull {
-            let string = "\(name) at \(place(body.lowerBound))"
+            let string = "\(CiteOrder.short(name)) at \(place(body.lowerBound))"
             strings[name.lowercased()] = .tooLong(string)
             if isNamed.insert(string).inserted { longStrings.append(string) }
         }
@@ -163,7 +167,23 @@ struct BibPrinted {
             // BibTeX does not tell capitals in a `crossref` apart, biber does.
             if folded[entry.key.lowercased()] == nil { folded[entry.key.lowercased()] = index }
         }
-        var printed: [String?] = [], notRead = longStrings.map { "the string \($0), which is longer than \(limits.string) bytes" }, built = built
+        var notRead = NotRead(), built = built
+        for string in longStrings { notRead.add("string", "strings", string, "which is longer than \(limits.string) bytes") }
+        // The entries each one takes in, read from the text with the names of strings replaced, so that
+        // `crossref = name` is followed too. An entry that is named twice, or that is not there, is not kept.
+        var parents = [[Int32]](repeating: [], count: entries.count)
+        for (index, entry) in entries.enumerated() {
+            guard built <= limits.all, let text = entry.text else { continue }
+            var seen: Set<Int> = [index]
+            for value in BibFile.records(Array(text)).first.map({ Self.inherited($0.fields) }) ?? entry.inherited {
+                for name in value.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) }) where !name.isEmpty {
+                    guard let parent = exact[JSONKey(name)] ?? folded[name.lowercased()], seen.insert(parent).inserted else { continue }
+                    parents[index].append(Int32(parent))
+                    built += entries[parent].key.utf8.count
+                }
+            }
+        }
+        var printed: [String?] = []
         for index in entries.indices {
             guard built <= limits.all else { break }
             var order = [index], seen: Set<Int> = [index], next = 0, size = 0, reason: String?
@@ -172,19 +192,20 @@ struct BibPrinted {
                 if let text = entry.text {
                     size += text.utf8.count
                     if size > limits.entry { reason = tooLong }
-                    order += entry.parents.compactMap { exact[JSONKey($0)] ?? folded[$0.lowercased()] }.filter { seen.insert($0).inserted }
+                    order += parents[order[next]].map(Int.init).filter { seen.insert($0).inserted }
                 } else {
-                    reason = next == 0 ? entry.tooLong : "which takes in the entry \(entry.key) at \(entry.place)"
+                    reason = next == 0 ? entry.tooLong : "which takes in the entry \(CiteOrder.short(entry.key)) at \(entry.place)"
                 }
                 next += 1
             }
-            if order.count > 1 { built += size }
-            if let reason { notRead.append("the entry \(entries[index].key) at \(entries[index].place), \(reason)") }
+            // Its own text is counted already.
+            if order.count > 1 { built += size - entries[index].text!.utf8.count }
+            if let reason { notRead.addEntry("\(CiteOrder.short(entries[index].key)) at \(entries[index].place)", reason) }
             printed.append(reason == nil ? order.map { entries[$0].text! }.joined(separator: " ") : nil)
         }
         guard built <= limits.all else {
-            return (entries.map { _ in nil }, ["the bibliography \(files.joined(separator: ", ")), whose strings and entries print more than \(limits.all) bytes together"])
+            return (entries.map { _ in nil }, ["the bibliography \(files.joined(separator: ", ")), whose strings and entries come to more than \(limits.all) bytes together, each with what it takes in"])
         }
-        return (printed, notRead)
+        return (printed, notRead.lines)
     }
 }

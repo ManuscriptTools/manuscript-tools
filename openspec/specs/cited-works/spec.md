@@ -189,7 +189,7 @@ code:
 - a work that was retracted or withdrawn, whatever the author decided; a decision is named in the message;
 - an entry that differs from the work, unless its record holds a decision of the author;
 - a key that is cited and has no entry;
-- what `cite-check list` names as not read, and a line of the records that is no record, each in a message that begins with `not read: `.
+- what `cite-check list` names as not read, and a line of the records that is no record, each in a message that begins with `not read: `. In every message a key, an optional argument, and the name of a command, a string or a file is cut after 80 characters, as in the specification `cite-check`; what a record says is whole.
 
 An article that cites nothing, and of which nothing was left unread, has nothing to compare. A notice that could not be looked up, and a correction, give no warning here: `cite-check check` puts them before the author.
 
@@ -231,6 +231,12 @@ An article that cites nothing, and of which nothing was left unread, has nothing
 - **GIVEN** the article of the example "an article whose citations hold", in which the entry `tide` uses a string that is over the limit of the specification `cite-check`
 - **WHEN** `audit works` runs
 - **THEN** the article has a warning that begins with `not read: ` for the string and one for the entry, and the warning `tide has an entry that was not read, because what it prints is too long`; every proposition that cites `tide` is not checked under `works:agrees`, and one with its support outside the paper has the warning under `works:named`
+
+##### Example: an entry without its end
+
+- **GIVEN** the article of the example "an article whose citations hold", with `@misc{open, title = {Open}` as the last line of the bibliography
+- **WHEN** `audit works` runs
+- **THEN** the article has the warning `not read: the entry at refs.bib, which has no end or no key that can be read`, and nothing else changes
 
 
 <!-- @trace

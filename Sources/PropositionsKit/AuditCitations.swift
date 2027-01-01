@@ -28,8 +28,8 @@ enum AuditCitations {
         var files: [String] = []
         /// Those files with the bytes they were read with.
         var inputs: [CheckReport.Input] = []
-        /// Entries that could not be read: for the report file (issue 68).
-        var unread: [String] = []
+        /// The entries without their end or without a key (issue 333).
+        var unread = NotRead()
         /// The strings and the entries whose text is over a limit of `BibPrinted`, with their places.
         var tooLong: [String] = []
         /// The places of `\bibitem` without a key after it, as in a `\let`.
@@ -252,8 +252,8 @@ enum AuditCitations {
                     let flat = String(options.filter { !$0.isWhitespace && $0 != "{" && $0 != "}" })
                     if flat.split(separator: ",").contains("location=remote") {
                         declared.remote += 1
-                        declared.unread.append("the remote bibliography \(name) at \(place)")
-                        declared.notes.append("[warn] remote bibliography \(CiteOrder.visible(name)) at \(CiteOrder.visible(place)) is not read")
+                        declared.unread.append("the remote bibliography \(CiteOrder.short(name)) at \(place)")
+                        declared.notes.append("[warn] remote bibliography \(CiteOrder.visible(CiteOrder.short(name))) at \(CiteOrder.visible(place)) is not read")
                     } else if !name.isEmpty {
                         declared.names.append((name, place))
                     }
@@ -285,13 +285,70 @@ enum AuditCitations {
         return nil
     }
 
-    /// For each `{` that is closed, the index of its `}`.
-    private static func closingBraces(_ text: [Character]) -> [Int: Int] {
-        var open: [Int] = [], closing: [Int: Int] = [:]
-        for (index, ch) in text.enumerated() {
-            if ch == "{" { open.append(index) } else if ch == "}", let start = open.popLast() { closing[start] = index }
+    /// The ends of all records of a text, found in one pass.
+    struct Ends {
+        /// For each `{` that is closed, the index of its `}`.
+        private var closing: [Int: Int] = [:]
+        /// For each index, that of the `)` that ends a record in parentheses whose own level is read from there on.
+        private var parentheses: [Int] = []
+        private let text: [Character]
+        private static let none = -1
+
+        init(_ text: [Character]) {
+            self.text = text
+            var open: [Int] = []
+            for (index, ch) in text.enumerated() {
+                if ch == "{" { open.append(index) } else if ch == "}", let start = open.popLast() { closing[start] = index }
+            }
         }
-        return closing
+
+        /// What `record` gives.
+        mutating func record(at open: Int) -> (range: Range<Int>, end: Int)? {
+            if text[open] == "(", parentheses.isEmpty { readParentheses() }
+            let end = text[open] == "{" ? closing[open] ?? Self.none : parentheses[open + 1]
+            return end == Self.none ? nil : ((open + 1)..<end, end + 1)
+        }
+
+        /// From the last character to the first: what stands in braces is passed over, and a `"` changes between the
+        /// record's own level and a quoted value.
+        private mutating func readParentheses() {
+            var own = [Int](repeating: Self.none, count: text.count + 1), quoted = own
+            for index in text.indices.reversed() {
+                switch text[index] {
+                case "{":
+                    guard let end = closing[index] else { continue }
+                    (own[index], quoted[index]) = (own[end + 1], quoted[end + 1])
+                case "\"": (own[index], quoted[index]) = (quoted[index + 1], own[index + 1])
+                case ")": (own[index], quoted[index]) = (index, quoted[index + 1])
+                default: (own[index], quoted[index]) = (own[index + 1], quoted[index + 1])
+                }
+            }
+            parentheses = own
+        }
+    }
+
+    /// Why an entry is not read.
+    static let withoutKey = "which has no end or no key that can be read"
+
+    /// The line, counted from 1, of an offset of a text whose lines end with a line feed.
+    static func lines(of text: [Character]) -> (Int) -> Int {
+        var starts = [0]
+        for (offset, ch) in text.enumerated() where ch == "\n" { starts.append(offset + 1) }
+        return { [starts] offset in
+            var low = 0, high = starts.count
+            while low < high { let mid = (low + high) / 2; if starts[mid] <= offset { low = mid + 1 } else { high = mid } }
+            return max(low, 1)
+        }
+    }
+
+    /// The entries of a BibTeX file that are not read, as `bibliography` names them.
+    static func unreadEntries(in text: [Character], file: String) -> [String] {
+        var unread: [Int] = [], notRead = NotRead()
+        _ = entries(in: text, unread: &unread)
+        guard !unread.isEmpty else { return [] }
+        let line = lines(of: text)
+        for offset in unread { notRead.addEntry("at \(file):\(line(offset))", withoutKey) }
+        return notRead.lines
     }
 
     /// The entries of a BibTeX file: each `@type{key, …}` or `@type(key, …)` read as a whole, so
@@ -307,15 +364,13 @@ enum AuditCitations {
     static func entries(in text: [Character], unread: inout [Int], directive: (String, Range<Int>, _ before: Int) -> Void = { _, _, _ in }) -> [(key: String, offset: Int)] {
         var found: [(String, Int)] = []
         var index = 0
-        // The end of a record that has none is looked for in the whole rest of the file, so not again for each: after
-        // the first, all braces are matched at once, and after 100 no record in parentheses is taken to end.
-        var closing: [Int: Int]?, withoutEnd = 0
+        // The end of a record that has none is looked for in the whole rest of the file, so after the first the ends
+        // of all are found at once.
+        var ends: Ends?
         func body(_ open: Int) -> (range: Range<Int>, end: Int)? {
-            let isBrace = text[open] == "{"
-            if isBrace, let closing { return closing[open].map { ((open + 1)..<$0, $0 + 1) } }
-            guard isBrace || withoutEnd < 100 else { return nil }
+            if ends != nil { return ends!.record(at: open) }
             if let found = record(text, at: open) { return found }
-            if isBrace { closing = closingBraces(text) } else { withoutEnd += 1 }
+            ends = Ends(text)
             return nil
         }
         while index < text.count {
@@ -455,28 +510,21 @@ enum AuditCitations {
             let shown = Audit.shown(item.url, root: manuscript.root, rootShown: manuscript.rootShown)
             guard let content = Audit.text(of: item.url, manuscript.files) else {
                 let declaredAt = item.place.map { ", declared at \(CiteOrder.visible($0))" } ?? ""
-                throw Audit.Failure(message: "cannot read the bibliography file \(CiteOrder.visible(shown))\(declaredAt)")
+                throw Audit.Failure(message: "cannot read the bibliography file \(CiteOrder.visible(CiteOrder.short(shown)))\(declaredAt)")
             }
             bibliography.files.append(shown)
             bibliography.inputs += manuscript.files.inputs([(shown, item.url)])
             let text = Array(LatexLine.splitLines(content).joined(separator: "\n"))
-            var starts = [0]
-            for (offset, ch) in text.enumerated() where ch == "\n" { starts.append(offset + 1) }
-            func line(of offset: Int) -> Int {
-                var low = 0, high = starts.count
-                while low < high { let mid = (low + high) / 2; if starts[mid] <= offset { low = mid + 1 } else { high = mid } }
-                return max(low, 1)
-            }
+            let line = lines(of: text)
             var unread: [Int] = []
             var directives: [(type: String, body: Range<Int>, before: Int)] = []
             let entries = entries(in: text, unread: &unread) { directives.append(($0, $1, $2)) }
-            printed.take(text, file: shown, entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) }) { "\(shown):\(line(of: $0))" }
-            bibliography.unread += unread.map { "the entry at \(shown):\(line(of: $0)), which has no end or no key that can be read" }
+            printed.take(text, file: shown, entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) }) { "\(shown):\(line($0))" }
+            for offset in unread { bibliography.unread.addEntry("at \(shown):\(line(offset))", withoutKey) }
             for entry in entries {
-                let line = line(of: entry.offset)
                 let open = text[entry.offset...].firstIndex { $0 == "{" || $0 == "(" }!
                 let end = record(text, at: open)?.end ?? text.count
-                bibliography.entries.append(Entry(key: entry.key, file: shown, line: line, text: collapsed(text[entry.offset..<end])))
+                bibliography.entries.append(Entry(key: entry.key, file: shown, line: line(entry.offset), text: collapsed(text[entry.offset..<end])))
                 bibliography.keys.insert(scalars(entry.key))
             }
         }
@@ -535,7 +583,7 @@ enum AuditCitations {
                 for command in commands(citingIn: chars) {
                     let offset = piece.offsets[command.start]
                     let line = source.line(of: offset)
-                    let place = "\\\(command.name) at \(source.shown):\(line)"
+                    let place = "\\\(CiteOrder.short(command.name)) at \(source.shown):\(line)"
                     guard let syntax = command.syntax else {
                         looked.keyless.append(place)
                         continue
@@ -582,7 +630,7 @@ enum AuditCitations {
         for key in sortedKeys(first.values.map(\.key)) where !bibliography.keys.contains(scalars(key)) {
             let citation = first[scalars(key)]!.citation
             let source = manuscript.sources[citation.source]
-            let shown = CiteOrder.visible(key)
+            let shown = CiteOrder.visible(CiteOrder.short(key))
             findings.append(Audit.Finding(
                 rule: "R2-bis", severity: "definite", file: source.shown, line: source.line(of: citation.offset), match: key,
                 context: "\\cite*{\(shown)} but \(shown) not in \(bibNames)",
@@ -591,7 +639,7 @@ enum AuditCitations {
         if !everything {
             let orphans = bibliography.entries.filter { first[scalars($0.key)] == nil }
             for entry in orphans.sorted(by: { scalars($0.key).lexicographicallyPrecedes(scalars($1.key)) }) {
-                let shown = CiteOrder.visible(entry.key)
+                let shown = CiteOrder.visible(CiteOrder.short(entry.key))
                 findings.append(Audit.Finding(
                     rule: "R2-bis", severity: "FYI", file: entry.file, line: entry.line, match: entry.key,
                     context: (entry.isItem ? "\\bibitem{\(shown)}" : "@type{\(shown), ...}") + " in \(entry.file) but never cited",
@@ -614,7 +662,7 @@ enum AuditCitations {
         var keys = CheckReport.Rule("R2-bis", unit: .article)
         keys.scope = ["\(looked.keys) cited key(s) against \(bibliography.entries.count) entr\(bibliography.entries.count == 1 ? "y" : "ies") of the bibliography, and each entry against the cited keys"]
         if !looked.everything.isEmpty { keys.scope.append("every entry counts as cited: \(looked.everything.joined(separator: ", "))") }
-        let unread = looked.parameters.map { "the keys given to a macro that holds \($0)" } + (declared.unread + bibliography.unread)
+        let unread = looked.parameters.map { "the keys given to a macro that holds \($0)" } + (declared.unread + bibliography.unread.lines)
         let findings = unread.map { CheckReport.Finding(article, "warning", "not read: \($0)") }
         if looked.keys == 0, bibliography.entries.isEmpty, findings.isEmpty {
             keys.nothingToCompare = [article]

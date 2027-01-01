@@ -38,12 +38,17 @@ tests:
 ---
 ### Requirement: A full text is matched by its bytes and never by a key
 
-`propositions flow cite-works --library <file> --bib <file> --fulltext <directory> [--out <file>]` SHALL match each PDF of the directory with the entry of the library whose `akashic.sources` holds `sha256:` and the SHA-256 of the file. The library is read as the command line of the bibliography prints it, the JSON of `akashic get-entry --json`: a list, one object, or one object on each line, each with a `citekey`; this command reads no store of a library itself. An entry SHALL be matched with the one of the BibTeX file that has the same DOI, compared without its address and in lower case; when none has, with the one whose title has the same letters and digits and whose year does not differ. Two entries that both have a DOI, and not the same, SHALL NOT be matched, whatever their titles say; the command SHALL name them. A key SHALL NOT be compared, since one key can stand for another work. Where several fit, none SHALL be chosen. The command SHALL print the table and one line `not matched` for each full text and entry without a match, and SHALL list each entry of the BibTeX file without a full text. Braces of the BibTeX file SHALL be matched character by character.
+`propositions flow cite-works --library <file> --bib <file> --fulltext <directory> [--out <file>]` SHALL match each PDF of the directory with the entry of the library whose `akashic.sources` holds `sha256:` and the SHA-256 of the file. The library is read as the command line of the bibliography prints it, the JSON of `akashic get-entry --json`: a list, one object, or one object on each line, each with a `citekey`; this command reads no store of a library itself. An entry SHALL be matched with the one of the BibTeX file that has the same DOI, compared without its address and in lower case; when none has, with the one whose title has the same letters and digits and whose year does not differ. Two entries that both have a DOI, and not the same, SHALL NOT be matched, whatever their titles say; the command SHALL name them. A key SHALL NOT be compared, since one key can stand for another work. Where several fit, none SHALL be chosen. The command SHALL print the table and one line `not matched` for each full text and entry without a match, and SHALL list each entry of the BibTeX file without a full text. An entry of the BibTeX file that has no end or no key SHALL be named with its line, in a line that begins `not read | `, and the exit code is then 1. Braces of the BibTeX file SHALL be matched character by character.
 
 #### Scenario: A title with braces inside braces
 
 - **WHEN** an entry has the title `{The {M}ost {Crossings of a {Ferry}} in a Day}`
 - **THEN** its fields end where its braces end, and the entry after it keeps its own
+
+#### Scenario: An entry of the BibTeX file that cannot be read
+
+- **WHEN** the BibTeX file ends with `@book{open2002, title = {Open Ferries}`, without the brace that closes the entry
+- **THEN** the table is that of the entries before it, a line `not read | the entry at refs.bib:` with the line of the entry follows it, and the command exits with 1
 
 ##### Example: how a full text finds its entries
 

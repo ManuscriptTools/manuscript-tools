@@ -20,7 +20,11 @@ struct CitationPlaces {
         let offset: Int
 
         var at: String { "\(file):L\(line)" }
+        var named: String { CitationPlaces.named(key, note) }
     }
+
+    /// A citation as a message names it: its key and its optional arguments.
+    static func named(_ key: String, _ note: String) -> String { CiteOrder.short(key) + (note.isEmpty ? "" : " \(CiteOrder.short(note))") }
 
     /// The places in the reading order of the manuscript.
     let places: [Place]
@@ -94,13 +98,13 @@ struct CitationPlaces {
         let commands = manuscript.sources.map(Self.unreadCommands)
         unfollowed = commands.reduce(into: []) { $0.formUnion($1.macros) }
         var unread = Self.unreadFiles(manuscript) + declared.notes.map(Self.bare) + commands.flatMap(\.notes)
-            + bibliography.tooLong.map { CiteOrder.visible($0) }
+            + (bibliography.unread.lines + bibliography.tooLong).map { CiteOrder.visible($0) }
         // LaTeX prints each `\bibitem`, and the entries the manuscript writes itself come first.
         var first: [JSONKey: AuditCitations.Entry] = [:]
         for entry in bibliography.entries {
             guard let earlier = first[JSONKey(entry.key)] else { first[JSONKey(entry.key)] = entry; continue }
             if earlier.isItem {
-                unread.append("a second entry \(CiteOrder.visible("\(entry.key) at \(entry.file):\(entry.line); the first is at \(earlier.file):\(earlier.line)"))")
+                unread.append("a second entry \(CiteOrder.visible("\(CiteOrder.short(entry.key)) at \(entry.file):\(entry.line); the first is at \(earlier.file):\(earlier.line)"))")
             }
         }
         if unread.isEmpty, entries.isEmpty, places.isEmpty { unread = ["the manuscript, in which no entry and no citation was found"] }
@@ -203,7 +207,7 @@ struct CitationPlaces {
             let source = manuscript.sources[index]
             for item in named[index] {
                 let command = AuditCitations.collapsed(item.command.filter { $0 != LatexText.opaque })
-                notes.append(CiteOrder.visible("\(command) at \(source.shown):\(item.line)"))
+                notes.append(CiteOrder.visible("\(CiteOrder.short(command)) at \(source.shown):\(item.line)"))
                 places.insert("\(name):\(item.line)")
             }
         }
@@ -222,7 +226,7 @@ struct CitationPlaces {
             let chars = piece.chars, macros = definitions(chars), commands = LatexText.commands(chars)
             seen.formUnion(commands.map { piece.offsets[$0.start] })
             func report(_ name: String, _ start: Int, _ what: String) {
-                notes.append(CiteOrder.visible("\\\(name) at \(source.shown):\(source.line(of: piece.offsets[start]))\(what)"))
+                notes.append(CiteOrder.visible("\\\(CiteOrder.short(name)) at \(source.shown):\(source.line(of: piece.offsets[start]))\(what)"))
             }
             for command in AuditCitations.commands(citingIn: chars) {
                 let macro = macros.filter { $0.body.contains(command.start) }.max { $0.body.lowerBound < $1.body.lowerBound }
@@ -233,7 +237,7 @@ struct CitationPlaces {
                     let follows = command.syntax == nil || macro?.keys.map { keys == ["#\($0)"] } == true
                     if !AuditCitations.isCitation(name) || !follows {
                         unfollowed.insert(name)
-                        report(command.name, command.start, ", in the definition of \\\(name), whose uses are not listed")
+                        report(command.name, command.start, ", in the definition of \\\(CiteOrder.short(name)), whose uses are not listed")
                     }
                 } else if keys.isEmpty || keys.contains(where: { $0.contains("#") }) {
                     report(command.name, command.start, ", which has no key that can be read")
@@ -254,7 +258,7 @@ struct CitationPlaces {
         for command in LatexText.commands(reading.masked) where !seen.contains(command.start) {
             guard AuditCitations.citing(reading.masked, command) != nil || command.name == "bibitem" || declaring.contains(command.name),
                   !LatexReading.isDefined(reading.masked, at: command.start) else { continue }
-            notes.append(CiteOrder.visible("\\\(command.name) at \(source.shown):\(reading.line(of: command.start))")
+            notes.append(CiteOrder.visible("\\\(CiteOrder.short(command.name)) at \(source.shown):\(reading.line(of: command.start))")
                 + ", which may stand in a comment or in text that is printed as it is written")
         }
         return (notes, unfollowed)

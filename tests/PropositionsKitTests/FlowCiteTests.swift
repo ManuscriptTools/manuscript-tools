@@ -121,6 +121,18 @@ struct FlowCiteTests {
         #expect(box.run(["cite-works", "--library", "library.json", "--bib", "refs.bib", "--fulltext", "pdf", "--out", "works.json"]).exitCode == 2)
     }
 
+    // spectra-scenario: flow-citations / An entry of the BibTeX file that cannot be read
+    @Test func `An entry of the BibTeX file without its end is named`() throws {
+        let box = try Self.box(), works = ["cite-works", "--library", "library.json", "--bib", "refs.bib", "--fulltext", "pdf"]
+        let before = box.run(works)
+        try box.write(Self.bib + "\n@book{open2002, title = {Open Ferries}\n", to: "refs.bib")
+        let result = box.run(works)
+        let line = Self.bib.split(separator: "\n", omittingEmptySubsequences: false).count + 1
+        #expect(result.stdout == before.stdout.dropLast() + ["not read | the entry at refs.bib:\(line), which has no end or no key that can be read",
+                                                            before.stdout.last! + ", and not every entry of the bibliography was read"])
+        #expect(before.exitCode == 0 && result.exitCode == 1)
+    }
+
     @Test(arguments: [
         ("Doe, John and Roe, A.", "Doe"), ("John Doe", "Doe"), ("Ann van der Berg", "van der Berg"), ("{World Health Organization}", "World Health Organization"),
         ("M{\\\"u}ller, K.", "Muller"), ("{\\O}rsted, H. C.", "Orsted"),

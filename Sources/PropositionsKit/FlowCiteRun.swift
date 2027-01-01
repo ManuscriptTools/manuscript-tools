@@ -64,10 +64,12 @@ extension FlowRun {
         guard let entries = FlowCite.library(text) else {
             return refuse("cite-works", ["\(CiteOrder.visible(library)) holds no entries: a list, one object, or one object on each line, each with a citekey"])
         }
-        var records: [BibFile.Record] = []
+        var records: [BibFile.Record] = [], unread: [String] = []
         for name in bib {
             guard let text = Audit.text(of: resolve(name, workingDirectory)) else { return refuse("cite-works", ["cannot read \(CiteOrder.visible(name))"]) }
-            records += BibFile.records(Array(LatexLine.splitLines(text).joined(separator: "\n")))
+            let chars = Array(LatexLine.splitLines(text).joined(separator: "\n"))
+            records += BibFile.records(chars)
+            unread += AuditCitations.unreadEntries(in: chars, file: name)
         }
         let folder = resolve(fulltext, workingDirectory)
         guard let names = try? FileManager.default.contentsOfDirectory(atPath: folder.path).sorted() else {
@@ -85,6 +87,7 @@ extension FlowRun {
         report += table.works.map { work in
             [work.file, work.citekey, work.bibkey, work.author, work.year, work.title].map { CiteOrder.visible($0 ?? "-") }.joined(separator: "\t")
         }
+        report += unread.map { "not read | \(CiteOrder.visible($0))" }
         report += table.problems.map { "not matched | \(CiteOrder.visible($0))" }
         if let out {
             let value = FlowCite.object([("works", .array(table.works.map(\.json)))])
@@ -93,8 +96,8 @@ extension FlowRun {
             }
         }
         let without = table.works.filter { $0.file == nil }.count
-        report.append("flow cite-works: \(pdfs.count) full texts, \(records.count) entries in the bibliography, \(without) of them without a full text, \(table.problems.count) not matched")
-        return CommandResult(stdout: report, exitCode: table.problems.isEmpty ? 0 : 1)
+        report.append("flow cite-works: \(pdfs.count) full texts, \(records.count) entries in the bibliography, \(without) of them without a full text, \(table.problems.count) not matched" + (unread.isEmpty ? "" : ", and not every entry of the bibliography was read"))
+        return CommandResult(stdout: report, exitCode: table.problems.isEmpty && unread.isEmpty ? 0 : 1)
     }
 
     static func works(at path: String, _ workingDirectory: URL) -> Result<[FlowCite.Work], FlowDirectory.Failure> {

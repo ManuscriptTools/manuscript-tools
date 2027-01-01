@@ -131,18 +131,18 @@ struct AuditWorks {
         var messages = notRead
         for problem in unreadable { messages.append("not read: line \(problem.line!) of the records: \(problem.message)") }
         for entry in cited {
-            if let reason = notFound(entry.key) { messages.append("\(entry.key) \(reason)"); continue }
+            if let reason = notFound(entry.key) { messages.append("\(CiteOrder.short(entry.key)) \(reason)"); continue }
             guard case let .record(record) = known(entry) else { continue }
             if let notice = record["notice"]?.string, ["retracted", "withdrawn"].contains(notice) {
                 let source = record.has("notice_source") ? ", as \(Self.quoted(record, "notice_source")) says" : ""
-                messages.append("\(entry.key) was \(notice)\(source)" + Self.decision(record))
+                messages.append("\(CiteOrder.short(entry.key)) was \(notice)\(source)" + Self.decision(record))
             }
             if record["work"]!.string == "different", !record.has("decision") {
                 let differences = (record["differences"]?.array ?? []).map { "\(Self.quoted($0, "field")) is \(Self.quoted($0, "listed")), and the work prints \(Self.quoted($0, "printed"))" }
-                messages.append("the entry \(entry.key) differs from the work" + (differences.isEmpty ? "" : ": " + differences.joined(separator: "; ")))
+                messages.append("the entry \(CiteOrder.short(entry.key)) differs from the work" + (differences.isEmpty ? "" : ": " + differences.joined(separator: "; ")))
             }
         }
-        messages += manuscript.unlisted.map { "\($0.key) has no entry in the bibliography" }
+        messages += manuscript.unlisted.map { "\(CiteOrder.short($0.key)) has no entry in the bibliography" }
         works.scope = ["\(cited.count) cited entr\(cited.count == 1 ? "y" : "ies") of the bibliography"]
         guard !messages.isEmpty || !cited.isEmpty else { works.nothingToCompare = [CheckReport.article]; return }
         works.examined = [CheckReport.article]
@@ -231,7 +231,7 @@ struct AuditWorks {
         }
         // What keeps the whole proposition from being checked: a citation that is there and cannot be told.
         let obstacle = reading.text == nil ? "it has no text"
-            : reading.cited.unread.first.map { "the keys that \($0) cites are not listed" }
+            : reading.cited.unread.first.map { "the keys that \(CiteOrder.short($0)) cites are not listed" }
         let following = reading.following.map { manuscript.places[$0] }
         if proposition.value["evidence_class"]?.string != "external" {
             support.nothingToCompare.append(unit)
@@ -243,7 +243,7 @@ struct AuditWorks {
             let keys = (reading.cited.citations.map(\.key) + following.map(\.key)).filter { seen.insert(JSONKey($0)).inserted }
             let messages = keys.isEmpty ? ["its support lies outside the paper, and it cites no work"
                 + (reading.hasNoSentence ? "; which sentence it stands in is not known, so no citation of another proposition was taken for it" : "")]
-                : keys.compactMap { key in notFound(key).map { "its support lies outside the paper, and the work \(key) \($0)" } }
+                : keys.compactMap { key in notFound(key).map { "its support lies outside the paper, and the work \(CiteOrder.short(key)) \($0)" } }
             for message in messages { find(\.support, proposition, unit, "warning", message) }
         }
 
@@ -282,7 +282,7 @@ struct AuditWorks {
         for place in places { most[Citation(place), default: [:]][place.paragraph] = max(most[Citation(place)]?[place.paragraph] ?? 0, counts[Group(place)]!) }
         for place in places {
             // A verdict on a work that was not found, or on another entry, says nothing about this one.
-            if works.insert(JSONKey(place.key)).inserted, let reason = notFound(place.key) { judged.open.append("the work \(place.key) \(reason)") }
+            if works.insert(JSONKey(place.key)).inserted, let reason = notFound(place.key) { judged.open.append("the work \(CiteOrder.short(place.key)) \(reason)") }
             guard seen[Citation(place), default: []].insert(place.paragraph).inserted else { continue }
             let one = judge(place, count: most[Citation(place)]![place.paragraph]!)
             judged.findings += one.findings
@@ -294,7 +294,7 @@ struct AuditWorks {
     /// What the records say of the citations of one work with the same optional arguments in one paragraph, of
     /// which there are `count`.
     private func judge(_ place: CitationPlaces.Place, count: Int) -> Judged {
-        let citation = Citation(place), shown = "\(place.key)\(place.note.isEmpty ? "" : " \(place.note)")"
+        let citation = Citation(place), shown = place.named
         // A key without an entry, or whose entry was not read, was told, and no record can be about its entry.
         guard let entry = digests[citation.key] else { return ([], []) }
         let all = citationRecords[citation] ?? [], here = all.filter { $0[CiteCheck.paragraphWording]?.string == place.paragraph }

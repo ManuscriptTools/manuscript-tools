@@ -196,6 +196,14 @@ public enum CiteOrder {
         return out
     }
 
+    /// A name, a key or another text of a file as a message names it: cut after 80 characters. One message may stand
+    /// for each of many places that share a name, and a name can be as long as a file.
+    static func short(_ text: String) -> String {
+        let scalars = text.unicodeScalars
+        guard let end = scalars.index(scalars.startIndex, offsetBy: 80, limitedBy: scalars.endIndex), end < scalars.endIndex else { return text }
+        return String(scalars[..<end]) + "…"
+    }
+
     /// The object the command prints with `--json`.
     public static func renderJSON(_ report: CiteOrderReport) throws -> String {
         func rows(_ citations: [ForwardCitation]) -> [[String: String]] {
