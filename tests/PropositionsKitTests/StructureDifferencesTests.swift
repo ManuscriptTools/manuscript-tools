@@ -124,6 +124,7 @@ struct StructureDifferencesTests {
             (10, test.files, [:], list + ["main.jsonl", "--vocabulary", StructureCase.shippedVocabulary], "main.jsonl"),
             (10, test.files.merging(["notes": "mine"]) { $1 }, [:], list + ["notes", "--vocabulary", StructureCase.shippedVocabulary], "notes"),
             (10, test.files, ["soft.csv": "gone.csv"], list + ["soft.csv", "--vocabulary", StructureCase.shippedVocabulary], "gone.csv"),
+            (10, test.files, [:], list + ["/dev/null", "--vocabulary", StructureCase.shippedVocabulary], nil),
             (11, Self.old().merging(["out/x": ""]) { $1 }, ["out/structure.json": "../gone.json"], Self.migrate, "gone.json"),
             (12, version, [:], ["metrics"] + Self.ledger, nil),
         ]
