@@ -24,8 +24,7 @@ extension LedgerValidator {
         var rule = CheckReport.Rule("R9", unit: .proposition)
         defer { rules.append(rule) }
         let files = input.files.map { TheoremEnvironments.lines($0.text) }
-        let declared = Set(files.flatMap(TheoremEnvironments.declared)).subtracting([Array("proof".utf8)])
-        let types = declared.isEmpty ? Set(TheoremEnvironments.fallback.map { Array($0.utf8) }) : declared.union([Array("proof".utf8)])
+        let types = TheoremEnvironments.types(files)
         let environments = files.map { TheoremEnvironments.read($0, types: types) }
         let byLabel = environments.map { TheoremEnvironments.byLabel($0.closed) }
         let count = byLabel.reduce(0) { $0 + $1.count }

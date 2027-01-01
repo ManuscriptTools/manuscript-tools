@@ -471,6 +471,8 @@ struct AuditCodeOptions: ResultCommand {
             document cannot be read, or an argument is wrong.
             """)
 
+    static let shortestName = 6
+
     enum Format: String, ExpressibleByArgument, CaseIterable { case json, md }
 
     @Option(help: "The manuscript directory.")
@@ -486,7 +488,7 @@ struct AuditCodeOptions: ResultCommand {
     var reportFormat = Format.md
 
     @Option(help: "The shortest name of the code that is listed when no document mentions it.")
-    var fyiMinLength = 6
+    var fyiMinLength = Self.shortestName
 
     @OptionGroup var report: ReportFileOption
 

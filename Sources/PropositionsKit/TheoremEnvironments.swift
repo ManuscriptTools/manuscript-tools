@@ -42,6 +42,13 @@ enum TheoremEnvironments {
         return names
     }
 
+    /// The names that begin an environment in a manuscript of these files: the declared ones and `proof`, or
+    /// the fallback when no file declares one.
+    static func types(_ files: [[Bytes]]) -> Set<Bytes> {
+        let proof = Bytes("proof".utf8), declared = Set(files.flatMap(declared)).subtracting([proof])
+        return declared.isEmpty ? Set(fallback.map { Bytes($0.utf8) }) : declared.union([proof])
+    }
+
     /// The environments of a file in the order of their first lines, and those whose `\end` is not there.
     static func read(_ lines: [Bytes], types: Set<Bytes>) -> (closed: [TheoremEnvironment], unclosed: [TheoremEnvironment]) {
         var open: [TheoremEnvironment] = []

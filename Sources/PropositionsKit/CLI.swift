@@ -692,7 +692,7 @@ struct AuditOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "audit",
         abstract: "Cross-artifact audits of a manuscript: paths of working files, citations, the works that are cited, and names of the code.",
-        subcommands: [AuditSymbolsOptions.self, AuditCitationsOptions.self, AuditWorksOptions.self, AuditCodeOptions.self])
+        subcommands: [AuditSymbolsOptions.self, AuditCitationsOptions.self, AuditWorksOptions.self, AuditCodeOptions.self, AuditTheoremsOptions.self, AuditAllOptions.self])
 }
 
 struct AuditCommonOptions: ParsableArguments {
