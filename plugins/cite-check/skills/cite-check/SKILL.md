@@ -46,7 +46,7 @@ Make a directory for the full texts and the records, outside every git repositor
 mktemp -d "${TMPDIR:-/tmp}/cite-check.XXXXXX"
 ```
 
-List the manuscript with the command `cite-check`. The plugin fetches it in the background when a session starts, on macOS only, and `run-cli.sh` runs the pinned version of it or, where that is not there, the one that the author built:
+List the manuscript with the command `cite-check`. The plugin fetches it in the background when a session starts, on macOS and on Linux with an x86-64 or ARM64 processor, and `run-cli.sh` runs the pinned version of it or, where that is not there, the one that the author built:
 
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" list --tex '<main file>'

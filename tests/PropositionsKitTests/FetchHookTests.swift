@@ -4,7 +4,7 @@ import Testing
 
 /// plugins/propositions/hooks/fetch-cli.sh and run-cli.sh, run by /bin/bash with stand-ins for
 /// curl, codesign and uname. Nothing is downloaded: the stand-in curl writes a fixed payload
-/// where the hook asks. The stand-in codesign checks the arguments it is given, not a signature:
+/// where the hook asks, compressed when the address ends in `.gz`. The stand-in codesign checks the arguments it is given, not a signature:
 /// that Apple's tool accepts the requirement is checked by hand against a release
 /// (docs/RELEASE-FLOW.md).
 struct FetchHookTests {
@@ -16,9 +16,20 @@ struct FetchHookTests {
     static let hash = sha256(payload)
     static let goodLock = lock(team: team)
 
-    static func lock(version: String = "9.9.9", hash: String = hash, team: String) -> String {
-        "version=\(version)\nsha256=\(hash)\nteam=\(team)\n"
+    /// The systems for which a release has a binary, as the two words that `uname` prints for each, with the line
+    /// of the lock that names its hash and the end of its address.
+    static let systems: [(uname: String, key: String, address: String)] = [
+                          ("Darwin arm64", "sha256", ""), ("Darwin x86_64", "sha256", ""),
+                          ("Linux x86_64", "linux-x86_64", "-linux-x86_64.gz"), ("Linux aarch64", "linux-aarch64", "-linux-aarch64.gz"),
+                          ("Linux arm64", "linux-aarch64", "-linux-aarch64.gz")]
+
+    /// The stand-in file is the binary of every system, unless `only` says for which line of the lock it is.
+    static func lock(version: String = "9.9.9", hash: String = hash, team: String, only: String? = nil) -> String {
+        let of = { (key: String) in only == nil || only == key ? hash : sha256(key) }
+        return "version=\(version)\nsha256=\(of("sha256"))\nteam=\(team)\n" + linux(of("linux-x86_64"), of("linux-aarch64"))
     }
+
+    static func linux(_ x86: String = hash, _ arm: String = hash) -> String { "linux-x86_64=\(x86)\nlinux-aarch64=\(arm)\n" }
 
     /// The requirement the hook has to hand to codesign for a team, character for character.
     static func requirement(team: String) -> String {
@@ -109,6 +120,7 @@ struct FetchHookTests {
                 out=""; while [ $# -gt 0 ]; do [ "$1" = "-o" ] && out="$2"; shift; done
                 printf '%s' "$out" > "\(box.path)/downloaded-to"
                 if [ -n "${STUB_PAYLOAD+set}" ]; then printf '%s' "$STUB_PAYLOAD" > "$out"; else /bin/cat "\(box.path)/payload" > "$out"; fi
+                case "$out" in *.gz) [ -n "$STUB_NOT_PACKED" ] || { gzip -c "$out" > "$out.packed" && mv "$out.packed" "$out"; } ;; esac
                 """,
             // Accepts exactly: --verify --strict -R=<the requirement for the signer's team> <the file curl wrote>.
             "codesign": """
@@ -116,7 +128,7 @@ struct FetchHookTests {
                 [ -z "$STUB_BAD_SIGNATURE" ] || { echo "stand-in: invalid signature" >&2; exit 1; }
                 [ "$#" = 4 ] && [ "$1" = "--verify" ] && [ "$2" = "--strict" ] && [ "$3" = "-R=$STUB_REQUIREMENT" ] && [ -f "$4" ] && [ "$4" = "$(/bin/cat "\(box.path)/downloaded-to")" ]
                 """,
-            "uname": "echo \"${STUB_UNAME-Darwin}\"",
+            "uname": "set -- \"$1\" ${STUB_UNAME-Darwin arm64}; [ \"$1\" = -s ] && echo \"$2\" || echo \"$3\"",
         ]
         for (stub, body) in stubs {
             let url = tools.appendingPathComponent(stub)
@@ -157,6 +169,7 @@ struct FetchHookTests {
             }
         }
         environment.merge(extra) { _, new in new }
+        if let first = extra["STUB_BIN"] { environment["PATH"] = "\(first):" + environment["PATH"]! }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/bash")
         process.arguments = [script.path] + (name == "run-cli.sh" ? [dataName == nil ? "" : data.path] : []) + arguments
@@ -206,6 +219,45 @@ struct FetchHookTests {
         #expect(downloads[0].wholeMatch(of: expected) != nil, "\(downloads[0])")
         #expect(!outcome.ran)
         #expect(outcome.calls.contains("codesign 4 --verify --strict"))
+    }
+
+    // spec-example: citation-order / each system gets its own binary
+    @Test(arguments: systems.indices) func `Each system gets the binary of its own line of the lock`(index: Int) throws {
+        let (uname, key, address) = Self.systems[index]
+        let outcome = try run(lock: Self.lock(team: Self.team, only: key), environment: ["STUB_UNAME": uname])
+        #expect(outcome.exitCode == 0 && outcome.others.isEmpty && !outcome.ran)
+        #expect(outcome.binary == .file(content: Self.payload, executable: true))
+        #expect(try Self.told(outcome.output) == "propositions: installed the command-line tool v9.9.9")
+        let downloads = outcome.calls.filter { $0.hasPrefix("curl") }
+        #expect(downloads.count == 1 && downloads[0].hasSuffix("/propositions-cli-v9.9.9/propositions\(address)]"), "\(downloads)")
+        #expect(outcome.calls.contains { $0.hasPrefix("codesign") } == uname.hasPrefix("Darwin"))
+        let ran = try run(script: "run-cli.sh", arguments: ["locations"], lock: Self.lock(team: Self.team, only: key),
+                          existing: .file(Self.payload, mode: 0o755), environment: ["STUB_UNAME": uname])
+        #expect(ran.exitCode == 0 && ran.ran)
+        // The same file is not the binary of another system.
+        for other in Set(Self.systems.map(\.key)) where other != key {
+            let wrong = try run(lock: Self.lock(team: Self.team, only: other), environment: ["STUB_UNAME": uname])
+            #expect(wrong.binary == .nothing && wrong.others.isEmpty)
+            #expect(try Self.told(wrong.output).contains("pinned SHA-256"))
+        }
+    }
+
+    // spec-example: citation-order / a Linux download that is not good
+    @Test(arguments: [(["STUB_NOT_PACKED": "1"], "could not unpack"), (["STUB_PAYLOAD": "other\n"], "pinned SHA-256"), (["STUB_CURL_FAIL": "1"], "could not download")] as [([String: String], String)])
+    func `On Linux nothing is installed when the download is not good`(environment: [String: String], message: String) throws {
+        let outcome = try run(existing: .file("cut off", mode: 0o755), environment: environment.merging(["STUB_UNAME": "Linux x86_64"]) { $1 })
+        #expect(outcome.exitCode == 0 && outcome.binary == .nothing && outcome.others.isEmpty)
+        #expect(try Self.told(outcome.output).contains(message))
+    }
+
+    /// Alpine and other small systems have `sha256sum` and no `shasum`.
+    @Test func `A system without shasum compares with sha256sum`() throws {
+        let box = try Manuscript(["bin/shasum": "#!/bin/sh\nexit 127\n", "bin/sha256sum": "#!/bin/sh\n/usr/bin/shasum -a 256 \"$1\"\n"])
+        for name in ["shasum", "sha256sum"] { try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: box.root.appending(path: "bin/\(name)").path) }
+        let tools = ["STUB_UNAME": "Linux x86_64", "STUB_BIN": box.root.appending(path: "bin").path]
+        let fetched = try run(environment: tools)
+        #expect(fetched.binary == .file(content: Self.payload, executable: true), "\(fetched.output)")
+        #expect(try run(script: "run-cli.sh", arguments: ["locations"], existing: .file(Self.payload, mode: 0o755), environment: tools).ran)
     }
 
     // spectra-scenario: citation-order / A slow download delays no session
@@ -276,7 +328,8 @@ struct FetchHookTests {
 
     // spec-example: citation-order / the hook does nothing outside its own data directory
     @Test(arguments: [
-        ("propositions-test", ["STUB_UNAME": "Linux"]),
+        ("propositions-test", ["STUB_UNAME": "FreeBSD amd64"]),
+        ("propositions-test", ["STUB_UNAME": "Linux riscv64"]),
         ("codex-openai-codex", [:]),
         ("my-propositions", [:]),
     ])
@@ -318,7 +371,37 @@ struct FetchHookTests {
         #expect(outcome.others == ["bin/propositions-\(Self.hash)/inside"])
     }
 
+    // spec-example: citation-order / the hook says what it needs
+    @Test(arguments: ["curl", "gzip"]) func `Says which of the two programs it needs is missing`(program: String) throws {
+        // A PATH with links to what the script calls, and without that one.
+        let box = try Manuscript(["hooks/cli.lock": Self.goodLock]), manager = FileManager.default
+        defer { withExtendedLifetime(box) {} }
+        let tools = box.root.appending(path: "tools"), script = box.root.appending(path: "hooks/fetch-cli.sh")
+        try manager.createDirectory(at: tools, withIntermediateDirectories: true)
+        for name in ["dirname", "basename", "uname", "tr", "wc", "cut", "rm", "mkdir", "find", "mktemp", "curl", "gzip"] where name != program {
+            let found = try #require(["/usr/bin/", "/bin/"].map { $0 + name }.first { manager.isExecutableFile(atPath: $0) }, "\(name)")
+            try manager.createSymbolicLink(atPath: tools.appending(path: name).path, withDestinationPath: found)
+        }
+        try manager.copyItem(at: repositoryRoot.appending(path: "plugins/propositions/hooks/fetch-cli.sh"), to: script)
+        let process = Process(), pipe = Pipe(), data = box.root.appending(path: "propositions-test")
+        process.executableURL = URL(filePath: "/bin/bash")
+        process.arguments = [script.path]
+        process.environment = ["PATH": tools.path, "CLAUDE_PLUGIN_DATA": data.path]
+        (process.standardOutput, process.standardError) = (pipe, pipe)
+        try process.run()
+        let output = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0 && Self.lines(output).count == 1)
+        #expect(try Self.told(output).contains("\(program) is not installed, so the command-line tool was not fetched"), "\(output)")
+        #expect(!manager.fileExists(atPath: data.path))
+    }
+
     static let unusableLocks: [(String?, Int, String)] = [
+        ("version=9.9.9\nsha256=\(hash)\nteam=\(team)\n", 0o644, "linux-x86_64"),
+        ("version=9.9.9\nsha256=\(hash)\nteam=\(team)\nlinux-x86_64=\(hash)\n", 0o644, "linux-aarch64"),
+        ("version=9.9.9\nsha256=\(hash)\nteam=\(team)\nlinux-aarch64=\(hash)\nlinux-x86_64=\(hash)\n", 0o644, "linux-x86_64"),
+        ("version=9.9.9\nsha256=\(hash)\nteam=\(team)\n\(linux("abc"))", 0o644, "linux-x86_64"),
+        ("version=9.9.9\nsha256=\(hash)\nteam=\(team)\n\(linux(hash, hash.uppercased()))", 0o644, "linux-aarch64"),
         ("version=1.0;rm\nsha256=\(hash)\nteam=\(team)\n", 0o644, "version"),
         ("version=1.0\nsha256=\(hash)\nteam=\(team)\n", 0o644, "version"),
         ("version=1..0\nsha256=\(hash)\nteam=\(team)\n", 0o644, "version"),
@@ -327,7 +410,7 @@ struct FetchHookTests {
         ("version=1.0.0\nsha256=\(hash.uppercased())\nteam=\(team)\n", 0o644, "sha256"),
         ("version=9.9.9\nsha256=\(hash)\nteam=\n", 0o644, "team"),
         ("version=9.9.9\nsha256=\(hash)\nteam=short\n", 0o644, "team"),
-        ("version=9.9.9\nversion=2.0.0\nsha256=\(hash)\nteam=\(team)\n", 0o644, "form"),
+        ("version=9.9.9\nversion=2.0.0\nsha256=\(hash)\nteam=\(team)\n\(linux())", 0o644, "form"),
         (goodLock + "extra=1\n", 0o644, "form"),
         (goodLock + "\n", 0o644, "form"),
         (goodLock + "\0", 0o644, "form"),
@@ -355,17 +438,19 @@ struct FetchHookTests {
         #expect(outcome.binary == .file(content: Self.payload, executable: true))
     }
 
-    // spec-example: citation-order / the repository's lock file has the three fields
-    @Test func `The lock file has a version, a hash and the signing team`() throws {
+    // spec-example: citation-order / the repository's lock file has the five fields
+    @Test func `The lock file has a version, a hash for each system and the signing team`() throws {
         let lock = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/hooks/cli.lock"),
                               encoding: .utf8)
-        // Three lines, with or without the newline after the third, and nothing after it.
+        // Five lines, with or without the newline after the fifth, and nothing after it.
         var lines = lock.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-        if lines.count == 4, lines[3].isEmpty { lines.removeLast() }
-        try #require(lines.count == 3)
+        if lines.count == 6, lines[5].isEmpty { lines.removeLast() }
+        try #require(lines.count == 5)
         #expect(lines[0].wholeMatch(of: /version=[0-9]+\.[0-9]+\.[0-9]+/) != nil)
         #expect(lines[1].wholeMatch(of: /sha256=[0-9a-f]{64}/) != nil)
         #expect(lines[2] == "team=6W377FS7BS")
+        #expect(lines[3].wholeMatch(of: /linux-x86_64=[0-9a-f]{64}/) != nil && lines[4].wholeMatch(of: /linux-aarch64=[0-9a-f]{64}/) != nil)
+        #expect(Set([lines[1], lines[3], lines[4]].map { $0.suffix(64) }).count == 3)
     }
 
     // MARK: run-cli.sh

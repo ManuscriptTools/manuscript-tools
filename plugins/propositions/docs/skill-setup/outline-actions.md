@@ -235,7 +235,7 @@ locators are resolved, because the words no longer occur in the file.
 
 The plugin's `propositions` tool does the work of the commands of this file. Its answers are the same;
 it looks at more of the format, and it writes the JSON of the records itself (issues 102, 281 and 282).
-It is a macOS program, and an older one does not know every key of the format or every command. So ask
+It is released for macOS, and for Linux on x86-64 and ARM64, and an older one does not know every key of the format or every command. So ask
 once in a session, before the first command below; the skill's own text sets `CLI`, the call of the
 launcher:
 

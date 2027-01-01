@@ -1321,7 +1321,7 @@ line of it.
 ## What is checked today
 
 The plugin's command-line tool, `propositions`, does the work of this section
-where it is installed (on macOS, version 0.9.0 or later). It checks the format
+where it is installed (version 0.9.0 or later). It checks the format
 (`outline check`), the locators (`outline locators`), the references to another
 outline (`outline references`) and what stands as approved (`outline status`); it
 finds the repository and the ledgers, keeps the copies an approval is shown from

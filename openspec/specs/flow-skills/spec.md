@@ -1449,7 +1449,7 @@ tests:
 ---
 ### Requirement: The flow plugin runs one pinned tool and no other program
 
-The only source files under `plugins/flow/` (`.py`, `.sh`, `.swift`, or a file with a shebang) SHALL be `hooks/fetch-cli.sh` and `hooks/run-cli.sh`. They SHALL be those of `plugins/propositions/hooks/` with the name of the plugin changed and nothing else: the first fetches the binary that `hooks/cli.lock` names, in the background when a session starts, on macOS only, into the data directory of the `flow` plugin and no other; the second runs that binary only when it has the pinned SHA-256, or, when it is not there, a build that the user put in the plugin's data directory (the capability `citation-order`), and otherwise prints one line that begins `flow: NOT RUN` and exits with 3. `hooks/cli.lock` and `hooks/hooks.json` SHALL be byte for byte those of the `propositions` plugin.
+The only source files under `plugins/flow/` (`.py`, `.sh`, `.swift`, or a file with a shebang) SHALL be `hooks/fetch-cli.sh` and `hooks/run-cli.sh`. They SHALL be those of `plugins/propositions/hooks/` with the name of the plugin changed and nothing else: the first fetches the binary that `hooks/cli.lock` names, in the background when a session starts, on macOS and on Linux with an x86-64 or ARM64 processor, into the data directory of the `flow` plugin and no other; the second runs that binary only when it has the pinned SHA-256, or, when it is not there, a build that the user put in the plugin's data directory (the capability `citation-order`), and otherwise prints one line that begins `flow: NOT RUN` and exits with 3. `hooks/cli.lock` and `hooks/hooks.json` SHALL be byte for byte those of the `propositions` plugin.
 
 No `SKILL.md` or document of the plugin SHALL hold a program handed to an interpreter. The only command lines in the text of the plugin SHALL be `shasum -a 256 FLOW.md SOURCES.md`, run in the directory of the flow, and in `flow-renumber` the five that call `run-cli.sh` with `flow check`, `flow renumber`, `flow renumber` with `--write`, `flow renumber-check` and `flow markers`, in `flow-write` the two that call it with `flow environments`, without and with `--before`, and in `flow-cite` those that call it with `flow check`, `flow cite-split`, `flow cite-works`, `flow cite-quotes`, `flow cite-apply` and `flow cite-report`, `mkdir -p` for the directories of the check, and the two that prepare the full texts, `shasum -a 256` of a PDF and `pdftotext -layout`. `docs/COMMAND-LINE-TOOL.md` SHALL also hold the seven lines that build the tool on a system for which the release has no binary, and SHALL say that they are run only when the author asks for it.
 
@@ -1475,15 +1475,48 @@ No `SKILL.md` or document of the plugin SHALL hold a program handed to an interp
 
 
 <!-- @trace
-source: idd-145-flow-cite-skill
-updated: 2026-12-31
+source: idd-337-linux-plugins
+updated: 2027-01-01
 code:
-  - plugins/flow/agents/citation-reader.md
-  - plugins/flow/agents/citation-second-reader.md
-  - plugins/flow/docs/FLOW.md
-  - plugins/flow/skills/flow-cite/SKILL.md
-  - tests/PropositionsKitTests/FlowCiteSkillTests.swift
-  - tests/PropositionsKitTests/FlowPluginCase.swift
+  - .claude-plugin/marketplace.json
+  - CHANGELOG.md
+  - CLAUDE.md
+  - README.md
+  - docs/RELEASE-FLOW.md
+  - plugins/cite-check/.claude-plugin/plugin.json
+  - plugins/cite-check/README.md
+  - plugins/cite-check/hooks/cli.lock
+  - plugins/cite-check/hooks/fetch-cli.sh
+  - plugins/cite-check/hooks/run-cli.sh
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/flow/.claude-plugin/plugin.json
+  - plugins/flow/README.md
+  - plugins/flow/docs/COMMAND-LINE-TOOL.md
+  - plugins/flow/hooks/cli.lock
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/propositions/.claude-plugin/plugin.json
+  - plugins/propositions/README.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/docs/skill-setup/scripts-and-paths.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/tschema-check/.claude-plugin/plugin.json
+  - plugins/tschema-check/README.md
+  - plugins/tschema-check/hooks/cli.lock
+  - plugins/tschema-check/hooks/fetch-cli.sh
+  - plugins/tschema-check/hooks/run-cli.sh
+  - plugins/tschema-check/skills/tschema-check/SKILL.md
+  - scripts/run-tool.sh
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/OwnBuildTests.swift
+  - tests/PropositionsKitTests/PluginHookCopiesTests.swift
+  - tests/PropositionsKitTests/RootEntriesTests.swift
 -->
 
 ---

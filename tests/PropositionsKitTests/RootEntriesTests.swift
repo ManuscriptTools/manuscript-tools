@@ -79,7 +79,7 @@ struct RootEntriesTests {
         let lock = try String(contentsOf: repositoryRoot.appending(path: "plugins/propositions/hooks/cli.lock"), encoding: .utf8)
         let version = String(try #require(lock.split(separator: "\n").first).dropFirst("version=".count))
         for (answer, status, out) in [(version, 5, "[validate][a b]"), ("0.0.1", 2, ""), ("", 2, "")] as [(String, Int32, String)] {
-            let box = try Self.box(["propositions": "[ \"$1\" = --version ] && { echo '\(answer)'; exit 0; }\nprintf '[%s]' \"$@\"\nexit 5", "uname": "echo Linux"])
+            let box = try Self.box(["propositions": "[ \"$1\" = --version ] && { echo '\(answer)'; exit 0; }\nprintf '[%s]' \"$@\"\nexit 5", "uname": "[ \"$1\" = -s ] && echo Linux || echo riscv64"])
             for name in ["dirname", "grep"] {
                 try FileManager.default.createSymbolicLink(at: box.root.appending(path: name), withDestinationURL: URL(filePath: "/usr/bin/" + name))
             }
@@ -87,6 +87,12 @@ struct RootEntriesTests {
             #expect(run.status == status && run.out == out, "\(answer): \(run)")
             #expect(run.err.contains("is not the version") == (status == 2) && run.err.contains("no Swift toolchain") == (status == 2), "\(run.err)")
         }
+    }
+
+    @Test func `Without a place for the tool nothing is fetched, and that is said`() throws {
+        let box = try Self.box(["tool": "exit 0"])
+        let run = try withExtendedLifetime(box) { try Self.run("run-tool.sh", ["validate"], box, ["HOME": ""]) }
+        #expect(run.status == 2 && run.out == "" && run.err.contains("neither HOME nor XDG_CACHE_HOME is set"), "\(run)")
     }
 
     @Test func `The directory holds the entries, what they run and the release script, and nothing else`() throws {

@@ -40,30 +40,42 @@ case "$(basename "$DATA")" in
   *) not_run "the plugin's data directory is not known here" ;;
 esac
 
-L1=""; L2=""; L3=""; L4=""; MORE=""
-[ -f "$LOCK" ] && LC_ALL=C tr -d '\000' 2>/dev/null < "$LOCK" | cmp -s - "$LOCK" 2>/dev/null \
+L1=""; L2=""; L3=""; L4=""; L5=""; L6=""; MORE=""
+[ -f "$LOCK" ] && [ "$(LC_ALL=C tr -d '\000' 2>/dev/null < "$LOCK" | wc -c)" -eq "$(wc -c 2>/dev/null < "$LOCK")" ] 2>/dev/null \
   || not_run "cli.lock is unusable"
-{ IFS= read -r L1; IFS= read -r L2; IFS= read -r L3; if IFS= read -r L4 || [ -n "$L4" ]; then MORE=1; fi; } 2>/dev/null < "$LOCK"
+{ IFS= read -r L1; IFS= read -r L2; IFS= read -r L3; IFS= read -r L4; IFS= read -r L5; if IFS= read -r L6 || [ -n "$L6" ]; then MORE=1; fi; } 2>/dev/null < "$LOCK"
 [ -z "$MORE" ] || not_run "cli.lock is unusable"
 [[ "$L1" =~ ^version=([0-9]+\.[0-9]+\.[0-9]+)$ ]] || not_run "cli.lock is unusable"
 VERSION="${BASH_REMATCH[1]}"
 [[ "$L2" =~ ^sha256=([0-9a-f]{64})$ ]] || not_run "cli.lock is unusable"
 WANT="${BASH_REMATCH[1]}"
 [[ "$L3" =~ ^team=([0-9A-Z]{10})$ ]] || not_run "cli.lock is unusable"
+[[ "$L4" =~ ^linux-x86_64=([0-9a-f]{64})$ ]] || not_run "cli.lock is unusable"
+X86_64="${BASH_REMATCH[1]}"
+[[ "$L5" =~ ^linux-aarch64=([0-9a-f]{64})$ ]] || not_run "cli.lock is unusable"
+# On a system without a released binary the name is one that no SHA-256 has, so nothing is ever there.
+case "$(uname -s) $(uname -m)" in
+  "Darwin "*) ;;
+  "Linux x86_64") WANT="$X86_64" ;;
+  "Linux aarch64"|"Linux arm64") WANT="${BASH_REMATCH[1]}" ;;
+  *) WANT=of-no-release ;;
+esac
 
 BIN="$DATA/bin/tschema-check-$WANT"
 OWN="$DATA/own/tschema-check"
 if [ ! -L "$DATA/bin" ] && [ ! -e "$BIN" ] && [ ! -L "$BIN" ] && { [ -e "$OWN" ] || [ -L "$OWN" ]; }; then
   [ ! -L "$DATA/own" ] && [ -f "$OWN" ] && [ ! -L "$OWN" ] && [ -x "$OWN" ] \
     || not_run "$OWN is not a file of your own that can be run"
-  [ "$("$OWN" --version 2>/dev/null)" = "$VERSION" ] \
-    || not_run "$OWN is not the command-line tool v$VERSION, which this version of the plugin needs; build it again"
+  if [ "$("$OWN" --version 2>/dev/null)" != "$VERSION" ]; then
+    [ "$WANT" = of-no-release ] || not_run "the command-line tool v$VERSION is not installed yet; it is fetched in the background after a session starts; $OWN is of another version and is not used"
+    not_run "$OWN is not the command-line tool v$VERSION, which this version of the plugin needs; build it again"
+  fi
   echo "tschema-check: YOUR OWN BUILD of v$VERSION runs ($OWN); it has no pinned SHA-256" >&2
   exec "$OWN" "$@"
 fi
 [ ! -L "$DATA/bin" ] && [ -f "$BIN" ] && [ ! -L "$BIN" ] && [ -x "$BIN" ] \
-  || not_run "the command-line tool v$VERSION is not installed; on macOS it is fetched in the background after a session starts, on Linux build it and put it at $OWN"
-[ "$(shasum -a 256 "$BIN" 2>/dev/null | cut -d' ' -f1)" = "$WANT" ] \
+  || not_run "the command-line tool v$VERSION is not installed; on macOS, and on Linux with an x86-64 or ARM64 processor, it is fetched in the background after a session starts; on any other system build it and put it at $OWN"
+[ "$({ shasum -a 256 "$BIN" 2>/dev/null || sha256sum "$BIN" 2>/dev/null; } | cut -d' ' -f1)" = "$WANT" ] \
   || not_run "the file in the place of the command-line tool v$VERSION does not have the pinned SHA-256"
 
 exec "$BIN" "$@"

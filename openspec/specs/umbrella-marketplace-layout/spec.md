@@ -88,7 +88,7 @@ code:
 
 The CI of a manuscript repository may check out this repository and call an entry of the root-level `scripts/` directory by its path. The repository SHALL keep these nine names there: `audit-citations.py`, `audit-code-manuscript.py`, `audit-symbols.py`, `audit-theorem-boundaries.py`, `migrate-json-to-jsonl.py`, `migrate-prop-id-to-uuid.py`, `refresh-prop-locations.py`, `validate-propositions.py` and `run-audit.sh`. Each SHALL hand its arguments, unchanged and after the words of its command, to `scripts/run-tool.sh`, and SHALL do nothing else. An entry whose name ends in `.py` SHALL be valid Python, because its callers start it with `python3`.
 
-`scripts/run-tool.sh` SHALL run the first of these, and exit with its code: the file that the variable `PROPOSITIONS_CLI` names; the tool in the data directory of the plugin that `PROPOSITIONS_PLUGIN_DATA` names, through `plugins/propositions/hooks/run-cli.sh`; a `propositions` on the path whose `--version` is the version in `plugins/propositions/hooks/cli.lock`; on macOS, the binary that `plugins/propositions/hooks/cli.lock` pins, fetched into `$XDG_CACHE_HOME`, or `~/.cache`, by `fetch-cli.sh` and run by `run-cli.sh`, which exits with 3 when there is none; on another system, a release build of the checkout. Without a Swift toolchain there it SHALL say so on standard error and exit with 2. When `PROPOSITIONS_CLI` names no file that can be run, it SHALL say so on standard error and exit with 2. A `propositions` on the path with another version SHALL be named on standard error and passed over.
+`scripts/run-tool.sh` SHALL run the first of these, and exit with its code: the file that the variable `PROPOSITIONS_CLI` names; the tool in the data directory of the plugin that `PROPOSITIONS_PLUGIN_DATA` names, through `plugins/propositions/hooks/run-cli.sh`; a `propositions` on the path whose `--version` is the version in `plugins/propositions/hooks/cli.lock`; on macOS, and on Linux with an x86-64 or ARM64 processor, the binary that `plugins/propositions/hooks/cli.lock` pins, fetched into `$XDG_CACHE_HOME`, or `~/.cache`, by `fetch-cli.sh` and run by `run-cli.sh`, which exits with 3 when there is none; on another system, a release build of the checkout. Without a Swift toolchain there it SHALL say so on standard error and exit with 2. When `PROPOSITIONS_CLI` names no file that can be run, it SHALL say so on standard error and exit with 2. A `propositions` on the path with another version SHALL be named on standard error and passed over.
 
 What the command prints and the options it takes are those of the command, not of the script it replaced: `migrate-json-to-jsonl.py` and `migrate-prop-id-to-uuid.py` write only with `--write`. A checkout of a tag before this change keeps the scripts as they were.
 
@@ -101,7 +101,7 @@ The directory also holds `release-signed.sh`, the maintainer's script for releas
 
 #### Scenario: A system without a released binary and without Swift
 
-- **WHEN** an entry is called on Linux, `PROPOSITIONS_CLI` is not set and there is no `swift` on the path
+- **WHEN** an entry is called on a system for which the release has no binary, `PROPOSITIONS_CLI` is not set and there is no `swift` on the path
 - **THEN** it exits with 2, and its log says to install a Swift toolchain or to name a built tool
 
 ##### Example: each root-level entry runs its command
@@ -120,19 +120,48 @@ The directory also holds `release-signed.sh`, the maintainer's script for releas
 
 
 <!-- @trace
-source: idd-46-fix1-links
-updated: 2026-12-24
+source: idd-337-linux-plugins
+updated: 2027-01-01
 code:
-  - scripts/audit-citations.py
-  - scripts/audit-code-manuscript.py
-  - scripts/audit-symbols.py
-  - scripts/audit-theorem-boundaries.py
-  - scripts/migrate-json-to-jsonl.py
-  - scripts/migrate-prop-id-to-uuid.py
-  - scripts/refresh-prop-locations.py
-  - scripts/run-audit.sh
+  - .claude-plugin/marketplace.json
+  - CHANGELOG.md
+  - CLAUDE.md
+  - README.md
+  - docs/RELEASE-FLOW.md
+  - plugins/cite-check/.claude-plugin/plugin.json
+  - plugins/cite-check/README.md
+  - plugins/cite-check/hooks/cli.lock
+  - plugins/cite-check/hooks/fetch-cli.sh
+  - plugins/cite-check/hooks/run-cli.sh
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/flow/.claude-plugin/plugin.json
+  - plugins/flow/README.md
+  - plugins/flow/docs/COMMAND-LINE-TOOL.md
+  - plugins/flow/hooks/cli.lock
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/propositions/.claude-plugin/plugin.json
+  - plugins/propositions/README.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/docs/skill-setup/scripts-and-paths.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/tschema-check/.claude-plugin/plugin.json
+  - plugins/tschema-check/README.md
+  - plugins/tschema-check/hooks/cli.lock
+  - plugins/tschema-check/hooks/fetch-cli.sh
+  - plugins/tschema-check/hooks/run-cli.sh
+  - plugins/tschema-check/skills/tschema-check/SKILL.md
   - scripts/run-tool.sh
-  - scripts/validate-propositions.py
+  - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/OwnBuildTests.swift
+  - tests/PropositionsKitTests/PluginHookCopiesTests.swift
+  - tests/PropositionsKitTests/RootEntriesTests.swift
 -->
 
 ---

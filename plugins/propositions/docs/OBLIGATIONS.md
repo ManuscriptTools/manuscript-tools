@@ -408,7 +408,7 @@ findings, or leaves records, about units under an id of its own.
 | `coverage:text` | `propositions validate coverage` | The extract skill |
 | `order:ledger` | The dry run of `propositions ledger-order` | The batched path of the annotate skill (`propositions:prop-annotate`) |
 | `ledger:replaced-by` | `propositions revise check`, a command of the Swift package at the root of the repository, which reports each `retired.replaced_by` (schema v1.8) that does not name a live proposition, of the ledger or, for an item `{"ledger", "id"}` (v1.9), of the ledger it names | `docs/SCHEMA.md`, `retired` |
-| `order:cites` | `propositions cite-order`, a command of the Swift package at the root of the repository, which warns about each citation of a proposition that comes later, except those it lists apart (see [An entry](#an-entry)). A plugin session fetches the binary on macOS; where the pinned binary is not there the check does not run, and the entry is unverified | The spec `citation-order` |
+| `order:cites` | `propositions cite-order`, a command of the Swift package at the root of the repository, which warns about each citation of a proposition that comes later, except those it lists apart (see [An entry](#an-entry)). A plugin session fetches the binary on macOS, and on Linux with an x86-64 or ARM64 processor; where the pinned binary is not there the check does not run, and the entry is unverified | The spec `citation-order` |
 | `order:symbols` | `propositions symbol-order`, a command of the Swift package at the root of the repository, which warns once about each symbol that a proposition uses and that neither it nor an earlier one introduces. It compares the names in `mathematical_objects` and `introduces` as they are written, leaves out the abstract, and lists as not checked a proposition whose text holds mathematics and that has no `mathematical_objects`. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `symbol-order` |
 | `placement:hypothesis`, `placement:interpretation` | `propositions placement`, a command of the Swift package at the root of the repository, which reports a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`. Where the plugin's tool is not installed the check does not run, and the entry is unverified. In a ledger with the default profile no claim type says that a sentence interprets a result: the command lists the propositions of method sections as not checked, and an entry of their own names the reading `proofread:interpretation` | The spec `section-placement` |
 | `placeholder:left` | `propositions placeholders`, a command of the Swift package at the root of the repository, which lists each `{PENDING: …}` in the files of the manuscript's input tree; a command that names a file it does not read makes the check incomplete. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `placeholders` |
@@ -922,8 +922,8 @@ with analysis code in other files those entries are unverified, unless it also
 has a Python script with a name that was compared. They can then be passed
 although the other files were not read; the `scope` of the report names them.
 
-The `propositions` command-line tool is released for macOS only; elsewhere the
-user can build it. Where it is not there, no mechanical check runs, and the
+The `propositions` command-line tool is released for macOS, and for Linux on
+x86-64 and ARM64; elsewhere the user can build it. Where it is not there, no mechanical check runs, and the
 entries they verify are unverified.
 
 One limit is about what the table reaches. Numbers are compared with artifacts

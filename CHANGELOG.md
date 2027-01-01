@@ -9,16 +9,37 @@ history and the issues they name.
 
 ## [Unreleased]
 
+## [0.29.0] - 2027-01-01
+
+The command-line tools 0.12.0 were published on the same day (`propositions-cli-v0.12.0`), and this release pins them.
+No skill is added, removed or renamed.
+
+The `flow` plugin (`plugins/flow/`) is 0.6.0 with this release, and pins the same tool. The `tschema-check`
+plugin (`plugins/tschema-check/`) is 0.3.0 with this release. The `cite-check` plugin (`plugins/cite-check/`) is 0.3.0
+with this release.
+
+Pinned entry-point contract changed: on Linux with an x86-64 or ARM64 processor, an entry under the root `scripts/`
+fetches the released tool, as on macOS, and builds nothing (#337). A workflow there needs the network, `curl` and `gzip`,
+and no Swift toolchain. When the tool cannot be fetched, the entry prints `propositions: NOT RUN` and exits with 3, as on
+macOS; it does not go back to a build, which exited with 2 when it failed. `PROPOSITIONS_CLI` goes first as before, and
+paths, arguments, output and the exit codes of the tool itself are the same.
+
 ### Added
 
+- On Linux with an x86-64 or ARM64 processor, WSL included, the four plugins fetch their command-line tool when a session
+  starts, as on macOS (#337). Nobody there has to install Swift and build it any more; `curl` and `gzip` are needed, which
+  a small system can lack, and the plugin says so. The file is checked against the
+  SHA-256 that the plugin holds; there is no signature, which exists on macOS only. It takes about 60 MB for each plugin.
+  A build of your own (`own/<tool>` in the plugin's data directory) is for any other system: where the plugin has fetched
+  the tool, that one runs.
 - A release of the command-line tools holds them for Linux too (#337), on x86-64 and on ARM64, each as
   `<tool>-linux-<architecture>.gz` with the SHA-256 of the unpacked file. They are linked statically and run on every
   distribution and in WSL. `scripts/release-signed.sh` builds them on the Mac with the Static Linux SDK of swift.org,
   which the new variable `LINUX_SWIFT` names the version of, and runs each once in Linux before anything is published.
-  They come with 0.12.0. The plugins do not fetch them yet.
 
 ### Changed
 
+- `hooks/cli.lock` has five lines: the two new ones are the SHA-256 of the two Linux binaries (#337).
 - `propositions outline approve` writes the time in a way that does not end the process on a Linux system that has no
   time zone data while `TZ` names a zone (#337), as in many containers. What it writes is the same.
 

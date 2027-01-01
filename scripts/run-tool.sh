@@ -10,8 +10,8 @@
 #   2. the tool in the plugin's data directory that PROPOSITIONS_PLUGIN_DATA names, which the plugin's
 #      launcher checks and runs;
 #   3. a `propositions` on the PATH, when it has the version the plugin is pinned to;
-#   4. on macOS, the released binary that the plugin is pinned to, fetched and checked by the plugin's
-#      own two scripts;
+#   4. on macOS, and on Linux with an x86-64 or ARM64 processor, the released binary that the plugin is
+#      pinned to, fetched and checked by the plugin's own two scripts; nothing is built there;
 #   5. elsewhere, a build of this checkout, which needs a Swift toolchain. It takes some minutes the
 #      first time; a workflow can keep `.build` in a cache.
 # The exit code is that of the tool, 3 when the released binary could not be had, and 2 when nothing
@@ -38,8 +38,11 @@ if FOUND="$(command -v propositions)"; then
   echo "scripts/run-tool.sh: $FOUND is not the version that plugins/propositions/hooks/cli.lock names, and is not used" >&2
 fi
 
-if [ "$(uname -s)" = "Darwin" ]; then
-  DATA="${XDG_CACHE_HOME:-$HOME/.cache}/manuscript-tools/propositions"
+case "$(uname -s) $(uname -m)" in "Darwin "*|"Linux x86_64"|"Linux aarch64"|"Linux arm64") RELEASED=1 ;; *) RELEASED="" ;; esac
+if [ -n "$RELEASED" ]; then
+  CACHE="${XDG_CACHE_HOME:-${HOME:+$HOME/.cache}}"
+  [ -n "$CACHE" ] || { echo "scripts/run-tool.sh: neither HOME nor XDG_CACHE_HOME is set, so there is no place for the tool; set one, or name the tool in PROPOSITIONS_CLI" >&2; exit 2; }
+  DATA="$CACHE/manuscript-tools/propositions"
   mkdir -p "$DATA" || exit 2
   CLAUDE_PLUGIN_DATA="$DATA" bash "$ROOT/plugins/propositions/hooks/fetch-cli.sh" >&2
   exec bash "$ROOT/plugins/propositions/hooks/run-cli.sh" "$DATA" "$@"

@@ -63,9 +63,9 @@ pytest 守衛、退役提示、`validate-propositions.py` 的一條檢查），�
    同名各兩支（只差 plugin 的名稱、binary 的名稱與網址、一行註解，也有測試比對），再加上根目錄 `scripts/` 的 10 個。用 SessionStart hook 取得 binary 是維護者
    2026-11-20 定的；細節是實作時取的：`fetch-cli.sh` 在 session 開始時把 `hooks/cli.lock` 鎖定的那一版下載到
    plugin 的資料目錄（`CLAUDE_PLUGIN_DATA` 底下的 `bin/`，檔名帶鎖定的 SHA-256，每一版一個路徑；不是 plugin 目錄的 `bin/`：plugin 的目錄一旦有 `bin/`，
-   claude.ai 與 Cowork 就不安裝這個 plugin，裡面的檔還會出現在 Bash 工具的 PATH 上），下載的檔要同時有鎖定的
-   SHA-256 與鎖定那個 Team 的 Developer ID 簽章才安裝。`run-cli.sh` 每次執行前再比對一次 SHA-256。鎖定的那一份不在時，
-   它執行使用者自己建置、放在資料目錄 `own/` 底下的那一份（#328，給沒有 binary 的 Linux）：版本要和 lock 相同，每次都說明它沒有鎖定的雜湊；
+   claude.ai 與 Cowork 就不安裝這個 plugin，裡面的檔還會出現在 Bash 工具的 PATH 上），下載的檔要有鎖定的
+   SHA-256，在 macOS 上還要有鎖定那個 Team 的 Developer ID 簽章，才安裝；Linux（x86-64 與 ARM64，#337）沒有簽章，只比對 SHA-256。`run-cli.sh` 每次執行前再比對一次 SHA-256。鎖定的那一份不在時，
+   它執行使用者自己建置、放在資料目錄 `own/` 底下的那一份（#328，給沒有 binary 的系統）：版本要和 lock 相同，每次都說明它沒有鎖定的雜湊；
    plugin 裡沒有任何東西會寫進 `own/`，放不放是使用者的選擇。鎖定的路徑上有東西而雜湊不對時一律拒絕，不會改用 `own/`。
    其他情形印出 `propositions: NOT RUN` 並以 3 結束，skill 停下或把那一項回報成沒有檢查。skill 裡因此只有一行
    呼叫 `run-cli.sh` 的指令列（〈不適用〉第 1 類）。
@@ -87,7 +87,7 @@ pytest 守衛、退役提示、`validate-propositions.py` 的一條檢查），�
    **退場條件**：`propositions` CLI 的子命令涵蓋上面列的每一項工作之後，把這份檔的指令區塊換成
    呼叫子命令，然後刪掉這一條例外。17 項裡的 16 項有子命令
    （#78、#281、#282；收回一次修改只是把副本蓋回去的 `cp`，工具裝了也用它）。工具裝了而且是 0.9.0 以上時，由子命令做；
-   那份檔的表寫明哪一段換成哪一個呼叫。原本的指令區塊仍然留著：發布的 binary 只有 macOS 版，維護者 2026-12-25 決定沒有 binary 的平台
+   那份檔的表寫明哪一段換成哪一個呼叫。原本的指令區塊仍然留著：發布的 binary 當時只有 macOS 版，維護者 2026-12-25 決定沒有 binary 的平台
    繼續用 `jq`（其餘的 skill 從 #328 起沒有工具就停下或略過）。所以退場還要
    另一個條件：維護者決定綱要的動作不再支援沒有 binary 的平台。
 ## 不適用

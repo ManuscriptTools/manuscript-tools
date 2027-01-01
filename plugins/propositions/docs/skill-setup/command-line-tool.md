@@ -2,8 +2,8 @@
 
 Every check and computation of these skills is a command of the plugin's `propositions` command-line
 tool (`validate`, `structure`, `cite-order`, `revise`, `write` and the others). The plugin's session-start hook
-fetches it in the background on macOS (a signed release, checked against the SHA-256 and the signing team pinned in
-`hooks/cli.lock`). A skill runs it through the launcher `hooks/run-cli.sh`, which runs that binary
+fetches it in the background on macOS, and on Linux with an x86-64 or ARM64 processor (a release, checked against the
+SHA-256 pinned in `hooks/cli.lock`, and on macOS against the signing team too). A skill runs it through the launcher `hooks/run-cli.sh`, which runs that binary
 only when it is the pinned one. Where there is none, it runs the file that the user built and put in
 place, and says so; otherwise it prints `propositions: NOT RUN` with the reason and exits 3. The pinned binary can be missing on another system, while the first session after an
 update is still fetching it, when that session started without a network, or when the plugin was loaded without its hooks; once it is
