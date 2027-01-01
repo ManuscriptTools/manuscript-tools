@@ -11,6 +11,10 @@ history and the issues they name.
 
 ### Added
 
+- The plugins `tschema-check` and `cite-check` fetch their command themselves (#239, #220): a hook downloads it in the
+  background when a session starts, on macOS only, and installs it only when it has the pinned SHA-256 and signature,
+  as the plugins `propositions` and `flow` do. No release has the two commands yet. Until one does, the lock of each
+  plugin says `version=unreleased`, and the hook downloads nothing and says so.
 - `propositions:prop-proofread` has an eighth procedure, the text reading (#142): when the author asks for it, a reader
   who has seen neither the flow nor the manuscript, the new agent `propositions:flow-text-reader`, reads the finished
   text from the top and reports where it stops a reader, by the eight kinds of the sequential reading. It is not one of
@@ -22,6 +26,13 @@ history and the issues they name.
 
 ### Changed
 
+- One release of the command-line tools carries three binaries, `propositions`, `tschema-check` and `cite-check`
+  (#239, #220). `scripts/release-signed.sh` publishes nothing unless each of the three was built, reports the version
+  and was accepted by the notarization. The address of `propositions` stays as it was.
+- `tschema-check:tschema-check` runs the command `tschema-check` where the plugin has fetched it, and the Python
+  version where it has not (#239): on Linux and Windows, and before the first release. The report says which one ran.
+- `cite-check:cite-check` runs its command through the plugin's launcher and no longer looks for one on the `PATH`
+  (#220). Without it the skill checks by reading, as before.
 - `flow:flow-status` lists what is open for a version beside its four conditions (#149): the citations that
   were not checked against the full texts or changed after the check, and the figures and tables still to be made or
   redrawn. Neither keeps a version from being complete.

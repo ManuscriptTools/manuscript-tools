@@ -54,9 +54,10 @@ struct CiteCheckPluginTests {
         _ = try box.write("", to: "cite-check.jsonl")
         _ = try box.write("One.\n", to: "work.txt")
         let blocks = SkillShellTests.blocks(try Self.skill()).map(\.code)
-        let lines = blocks.flatMap { $0.split(separator: "\n") }.map { $0.trimmingCharacters(in: .whitespaces) }.filter { $0.hasPrefix("cite-check ") }
-        #expect(lines.count == 4)
-        for line in lines {
+        let launcher = #"bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" "#
+        let lines = blocks.flatMap { $0.split(separator: "\n") }.map { $0.trimmingCharacters(in: .whitespaces) }.filter { $0.contains("run-cli.sh") || $0.hasPrefix("cite-check") }
+        #expect(lines.count == 4 && lines.allSatisfy { $0.hasPrefix(launcher) }, "\(lines)")
+        for line in lines.map({ $0.replacingOccurrences(of: launcher, with: "cite-check ") }) {
             let filled = line.replacingOccurrences(of: "<main file>", with: "main.tex").replacingOccurrences(of: "<directory>/", with: "")
                 .replacingOccurrences(of: "<name>.<json or txt>", with: "work.txt").replacingOccurrences(of: "<name>", with: "work")
             let words = filled.components(separatedBy: " > ")[0].split(separator: " ").dropFirst().map { $0.trimmingCharacters(in: ["'"]) }
@@ -85,13 +86,16 @@ struct CiteCheckPluginTests {
         #expect(Self.flat(try Self.text(Self.root + "README.md")).contains("`propositions:prop-audit` compares the keys and labels of citations with the bibliography (rule R2) and does not read the cited works."))
     }
 
-    @Test func `The plugin depends on no other and holds no program`() throws {
+    @Test func `The plugin depends on no other and holds no program but its two hook scripts`() throws {
         let manifest = try JSONValue.parse(Self.text(Self.root + ".claude-plugin/plugin.json"))
         #expect(!manifest.has("dependencies"))
         let entries = try #require(JSONValue.parse(Self.text(".claude-plugin/marketplace.json"))["plugins"]?.array)
         let entry = try #require(entries.first { $0["name"]?.string == "cite-check" })
         #expect(entry["version"]?.string == manifest["version"]?.string)
         let files = MarketplaceNameTests.pluginFiles().filter { $0.hasPrefix(Self.root) }
-        #expect(files.count == 6 && files.allSatisfy { $0.hasSuffix(".md") || $0.hasSuffix(".json") }, "\(files)")
+        let hooks = files.filter { $0.hasPrefix(Self.root + "hooks/") }.map { String($0.dropFirst(Self.root.count + 6)) }
+        #expect(hooks.sorted() == ["cli.lock", "fetch-cli.sh", "hooks.json", "run-cli.sh"])
+        let others = files.filter { !$0.hasPrefix(Self.root + "hooks/") }
+        #expect(others.count == 6 && others.allSatisfy { $0.hasSuffix(".md") || $0.hasSuffix(".json") }, "\(files)")
     }
 }

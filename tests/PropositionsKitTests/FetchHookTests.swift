@@ -78,8 +78,8 @@ struct FetchHookTests {
 
     /// Runs one of the two scripts from a copy of the hooks directory. `dataName` nil leaves
     /// CLAUDE_PLUGIN_DATA unset (and gives run-cli.sh an empty first argument). `lock` nil leaves
-    /// no lock file; `lockMode` is its permission.
-    func run(script name: String = "fetch-cli.sh", arguments: [String] = [], dataName: String? = "propositions-test",
+    /// no lock file; `lockMode` is its permission. `plugin` is the one whose scripts are run.
+    func run(plugin: String = "propositions", script name: String = "fetch-cli.sh", arguments: [String] = [], dataName: String? = "propositions-test",
              lock: String? = goodLock, lockMode: Int = 0o644, signer: String = team, existing: Existing? = nil,
              binIsLink: Bool = false, partial: [String: TimeInterval] = [:], environment extra: [String: String] = [:]) throws -> Outcome {
         let fm = FileManager.default
@@ -96,7 +96,7 @@ struct FetchHookTests {
         }
         let log = box.appendingPathComponent("calls.log").path
         let script = hooks.appendingPathComponent(name)
-        try fm.copyItem(at: repositoryRoot.appendingPathComponent("plugins/propositions/hooks/\(name)"), to: script)
+        try fm.copyItem(at: repositoryRoot.appendingPathComponent("plugins/\(plugin)/hooks/\(name)"), to: script)
         if let lock {
             let url = hooks.appendingPathComponent("cli.lock")
             try lock.write(to: url, atomically: true, encoding: .utf8)
@@ -129,7 +129,8 @@ struct FetchHookTests {
                            "STUB_MARKER": box.appendingPathComponent("ran").path]
         let data = box.appendingPathComponent(dataName ?? "unused")
         let bin = data.appendingPathComponent("bin")
-        let pinned = bin.appendingPathComponent("propositions-\(Self.hash)")
+        let binary = plugin == "flow" ? "propositions" : plugin
+        let pinned = bin.appendingPathComponent("\(binary)-\(Self.hash)")
         if dataName != nil {
             environment["CLAUDE_PLUGIN_DATA"] = data.path
             try fm.createDirectory(at: data, withIntermediateDirectories: true)
@@ -167,7 +168,7 @@ struct FetchHookTests {
         try process.run()
         let output = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        let skipped: Set<String> = binIsLink ? ["bin"] : ["bin", "bin/propositions-\(Self.hash)"]
+        let skipped: Set<String> = binIsLink ? ["bin"] : ["bin", "bin/\(binary)-\(Self.hash)"]
         let others = Self.listing(of: data).filter { !skipped.contains($0) }
             + Self.listing(of: elsewhere, prefix: "elsewhere/")
         let calls = ((try? String(contentsOfFile: log, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)

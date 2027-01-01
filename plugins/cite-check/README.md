@@ -17,12 +17,15 @@ A work whose full text was not read whole is `unconfirmed`. It is never judged f
 - **Skill** (`skills/cite-check/`): the procedure, one task for each step.
 - **Agents** (`agents/`): two, each with Read and Grep as its only tools and dispatched only from the skill. `source-reader` judges the citations of one work against its full text. `verdict-challenger` tries to overturn each of those verdicts, in both directions.
 - **Format** (`docs/RECORDS.md`): the records of a check, `cite-check.jsonl`, and what the command checks in them.
+- **Hook** (`hooks/`): `fetch-cli.sh` fetches the command when a session starts, and `run-cli.sh` runs it for the skill.
 
 ## The command
 
 The mechanical part is the executable `cite-check` of the Swift package at the root of this repository. `cite-check list` lists every entry and every citation. `cite-check pages` prints a full text with the number of each page, for the readers. `cite-check check` says whether the records cover the manuscript, whether every passage they quote is on the page they name, and what waits for the author. It ends with a line that begins `cite-check: CLEAR` or `cite-check: STOP`. A file, a citation or an entry of the manuscript that the command cannot read is named, and the result is then always `STOP`.
 
-The command is in no release yet. Until it is, install it from a checkout of this repository, on macOS with Swift 6.2 or later: `swift build -c release --product cite-check`, then put `.build/release/cite-check` in a directory on your `PATH`. Without it the skill makes the same checks by reading, and says in its report that no command made them.
+The plugin fetches the command itself: when a session starts, on macOS only, `hooks/fetch-cli.sh` downloads the release that `hooks/cli.lock` names into the plugin's data directory, in the background, and installs it only when it has the SHA-256 and the signing team in the lock. The skill runs it through `hooks/run-cli.sh`, which runs that file and no other. Where it is not there (on Linux and Windows, or while the download is not done), the skill makes the same checks by reading, and says in its report that no command made them.
+
+The command is in no release yet. Until it is, `hooks/cli.lock` says `version=unreleased`: the hook downloads nothing and says so in one line, and the skill works without the command.
 
 ## What it uses
 

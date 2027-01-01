@@ -240,8 +240,22 @@ description: >-
 **寫完紀錄一定要跑 validator**，不要用人工比對取代：
 
 ```bash
-python3 scripts/validate-tschema.py --records tschema.jsonl --document minutes.md
+bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" --records tschema.jsonl --document minutes.md
 ```
+
+這個指令 `tschema-check` 由 plugin 在 session 開始時於背景下載，只有 macOS 有；`run-cli.sh` 只執行鎖定的那一版。
+
+- **結束碼 0 或 1**：查核的結果。0 是沒有錯誤，1 是有錯誤。
+- **結束碼 2**：參數寫錯，或有檔案讀不到，什麼都沒有查核。照訊息改正後再跑一次；改不了就把訊息寫進報告，並寫明紀錄沒有經過機械查核。
+- **印出以 `tschema-check: NOT RUN` 開頭的一行，或結束碼是其他數字**：這台機器沒有裝好這個指令（Linux、Windows、還沒下載完，或還沒有發布），查核沒有執行。那一行的原因是 `cli.lock is unusable` 時，表示這個指令還沒有發布，不是安裝壞了。
+
+最後一種情形改跑 plugin 裡的 Python 版，檢查的內容相同，結束碼的意思也相同，需要 Python 3.10 以上：
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate-tschema.py" --records tschema.jsonl --document minutes.md
+```
+
+報告裡寫明是哪一個跑的；改跑 Python 版時，附上 `NOT RUN` 那一行說的原因。兩個都跑不起來時，寫明紀錄沒有經過機械查核，不要寫成通過。
 
 validator 只讀 UTF-8 純文字，`.docx`／`.pdf` 的待查文件先轉成 `.md` 或 `.txt` 再跑。它機械地檢查人工最容易安靜出錯的兩件事：陳述是否真的在被檢文件裡（T2／T3），引用的來源原文是否真的在來源檔裡（T4，逐字稿的 `.srt` 會先去掉時間碼）。原 repo 的實跑兩次出錯，其中一次正是工具靜默漏匹配、看起來像通過。來源不在本機（沒有 `path`）或根本沒標來源的陳述不會被算成通過，而是在摘要中按來源類型列為「未機械查核」。少於 4 個字的引文、指向紀錄目錄以外的 `path` 一律不接受。
 
