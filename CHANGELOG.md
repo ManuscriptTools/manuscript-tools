@@ -9,6 +9,34 @@ history and the issues they name.
 
 ## [Unreleased]
 
+Pinned entry-point contract changed: the nine paths under the root `scripts/` stay, and each now runs a command of the
+`propositions` command-line tool (#328). Each point names what a pinned workflow has to change before it moves its pin.
+
+- **What a run needs.** On macOS an entry fetches the released tool into `~/.cache/manuscript-tools` (or
+  `$XDG_CACHE_HOME`), so the runner needs the network the first time. On every other system it builds the tool from the
+  checkout, which takes some minutes: install Swift 6.2 or later in the workflow before the entry is called, and keep
+  the `.build` directory of the checkout in a cache. To do neither, build or fetch the tool once and name it in
+  `PROPOSITIONS_CLI`. The entries ending in `.py` still need a `python3` to start them, and nothing else of Python.
+- **`PROPOSITIONS_CLI`, `PROPOSITIONS_PLUGIN_DATA` and a `propositions` on the PATH** now count for every entry, not only
+  for `run-audit.sh`. A `propositions` on the PATH that is not the version in `plugins/propositions/hooks/cli.lock` is
+  passed over: install that version, or name the file in `PROPOSITIONS_CLI`.
+- **Exit codes.** 3 is new: the released tool could not be had, and nothing was checked. Input that cannot be used ends
+  with 2, also where a script ended in a traceback with 1. A workflow has to take 2 and 3 as "not checked", never as
+  findings or as passed.
+- **Arguments.** An option can no longer be shortened (`--dry` for `--dry-run`): write it in full. A value that begins
+  with `-` has to be joined to its option with `=`. Without `--jsonl`, `--json` or `--tex`, the validator and
+  `refresh-prop-locations.py` look in `manuscript/` of the working directory: run them in the manuscript's repository, or
+  name the files.
+- **`audit-symbols.py` and `audit-citations.py`** run the audit again. They only said what to use instead, and exited with
+  2. A step that calls `propositions audit symbols` or `audit citations` itself can stay as it is.
+- **`migrate-json-to-jsonl.py` and `migrate-prop-id-to-uuid.py`** only say what they would write. Add `--write`, and
+  `--replace` where a file that is there has to be replaced.
+- **Report of `run-audit.sh`.** The line `**Tool versions**` names `propositions audit symbols / citations / code` and
+  `propositions validate ledger` with one version, and the heading of R4 names the same command. A workflow that looks for
+  the names or versions of the Python files has to look for these.
+- **`plugins/propositions/scripts/` is gone.** A workflow that calls a script there has to call the entry of the same
+  name under the root `scripts/`, or the command.
+
 ### Added
 
 - `propositions structure state`, `explain`, `links sentence`, `links catalog`, `metrics`, `catalog` and `migrate` are the
@@ -42,7 +70,10 @@ history and the issues they name.
 - The root-level `scripts/` entries, which the CI of a manuscript repository may call at a tag of this repository, run
   the command that took their place (#328): `validate-propositions.py` runs `propositions validate ledger`, `run-audit.sh`
   runs `propositions audit all`, and so on. On macOS they fetch the pinned binary; elsewhere they build the checkout,
-  which needs a Swift toolchain, or run the file that `PROPOSITIONS_CLI` names. The output and the options are those of
+  which needs a Swift toolchain. Before both they take, in this order, the file that `PROPOSITIONS_CLI` names, the
+  tool in the directory that `PROPOSITIONS_PLUGIN_DATA` names, and a `propositions` on the PATH; `run-audit.sh` looked in
+  these three places before. The one on the PATH is now used only when it has the version in
+  `plugins/propositions/hooks/cli.lock`. A `PROPOSITIONS_CLI` that names no file to run ends with exit code 2. The output and the options are those of
   the command: `migrate json-to-jsonl` and `migrate ids` write only with `--write`. A checkout of an earlier tag keeps
   the scripts as they were.
 
