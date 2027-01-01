@@ -129,6 +129,9 @@ public enum PropositionsCLI {
             if let markers = command as? FlowMarkersOptions {
                 return FlowRun.markers(directory: markers.directory, tex: markers.tex, ideas: markers.ideas, workingDirectory: workingDirectory)
             }
+            if let environments = command as? FlowEnvironmentsOptions {
+                return FlowRun.environments(directory: environments.directory, tex: environments.tex, before: environments.before, workingDirectory: workingDirectory)
+            }
             if let id = command as? FlowIDOptions {
                 return FlowRun.id(directory: id.directory, id: id.id, fromVersion: id.fromVersion, workingDirectory: workingDirectory)
             }
@@ -940,7 +943,7 @@ struct FlowOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "flow",
         abstract: "Check the format of a flow, the markers of its manuscript and its citations, renumber its position ids, and find a position under an earlier id.",
-        subcommands: [FlowCheckOptions.self, FlowRenumberOptions.self, FlowRenumberCheckOptions.self, FlowIDOptions.self, FlowMarkersOptions.self,
+        subcommands: [FlowCheckOptions.self, FlowRenumberOptions.self, FlowRenumberCheckOptions.self, FlowIDOptions.self, FlowMarkersOptions.self, FlowEnvironmentsOptions.self,
                       FlowCiteSplitOptions.self, FlowCiteWorksOptions.self, FlowCiteQuotesOptions.self, FlowCiteApplyOptions.self, FlowCiteReportOptions.self])
 }
 
@@ -1101,6 +1104,47 @@ struct FlowMarkersOptions: ParsableCommand {
 
     @Option(help: "The ideas whose positions must each have a marker: one idea id, or the first and the last, such as K1-K9.")
     var ideas: String?
+}
+
+struct FlowEnvironmentsOptions: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "environments",
+        abstract: "Compare the theorem-like environments, proofs, algorithms, figures and tables of a manuscript with those its flow holds.",
+        discussion: """
+            Reads FLOW.md of the directory and the manuscript from its main file on, with every file \
+            it names by \\input or \\include. In the flow, an environment is a position whose content \
+            begins with its name in brackets, such as [lemma lem:fare: Fares]. The two are paired by \
+            label, a proof by the statement it is of, and those without a label by title or by an equal \
+            body; nothing else makes a pair, and where two that differ would fit none is made. The body is compared \
+            without the title and the label of the environment and without the white space around it. \
+            Prints one line for each:
+            same: the bodies are equal byte for byte;
+            white space: they are equal but for white space and line ends;
+            differs: they are not, with the first place where they differ, or the kind, the title \
+            or the statement of a proof is another;
+            only in the manuscript, only in the flow: the other side has none;
+            macro: with --before, an environment that uses a macro whose definition is another than in \
+            the earlier manuscript, or that uses such a macro through another one;
+            other environments: the names of those that nothing says are of this kind. One that the \
+            manuscript does not declare is compared when its name is a common one, such as assumption \
+            or lem, or begins the bracket of a position;
+            other brackets: the positions whose content begins with a bracket that names none;
+            not read: a command that names a file this command does not read, or an environment that \
+            has no end in its file.
+            It does not say which body is right, and it writes nothing.
+            Exit codes: 0 nothing but environments that are the same, and the two lines on others; 1 any other \
+            line; 2 a file or \
+            the directory cannot be read, FLOW.md or SOURCES.md is not in the format, or an argument is wrong.
+            """)
+
+    @Argument(help: "The directory that holds the flow.")
+    var directory: String
+
+    @Option(help: "The main LaTeX file of the manuscript.")
+    var tex: String
+
+    @Option(help: "The main LaTeX file of an earlier manuscript, whose macro definitions are compared.")
+    var before: String?
 }
 
 private let flowCiteExits = """

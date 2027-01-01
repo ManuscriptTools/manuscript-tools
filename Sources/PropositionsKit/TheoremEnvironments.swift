@@ -122,7 +122,7 @@ enum TheoremEnvironments {
 
     /// Words with which the printed name of an environment often begins. A title that begins with one of them can
     /// name an environment as well as a section (`Hypothesis 1`). The list is closed.
-    private static let environmentWords = fallback + ["assumption", "axiom", "case", "claim", "condition", "criterion", "example", "exercise", "fact",
+    static let environmentWords = fallback + ["assumption", "axiom", "case", "claim", "condition", "criterion", "example", "exercise", "fact",
                                                       "hypothesis", "notation", "observation", "postulate", "principle", "problem", "property", "question",
                                                       "result", "step"]
 
