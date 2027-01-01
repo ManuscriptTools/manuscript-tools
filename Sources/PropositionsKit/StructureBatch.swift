@@ -338,8 +338,9 @@ struct StructureBatch {
 struct StructureOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "structure",
-        abstract: "Annotate the article-structure sidecars of a long ledger in batches.",
-        subcommands: [StructureSplitOptions.self, StructureMergeOptions.self])
+        abstract: "Read the article-structure sidecars, annotate them in batches, or migrate those of version 1.0.",
+        subcommands: [StructureStateOptions.self, StructureExplainOptions.self, StructureLinksOptions.self, StructureMetricsOptions.self,
+                      StructureCatalogOptions.self, StructureMigrateOptions.self, StructureSplitOptions.self, StructureMergeOptions.self])
 }
 
 /// The files both commands read.
