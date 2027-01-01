@@ -317,3 +317,49 @@ code:
   - tests/PropositionsKitTests/StructureSummaryTests.swift
   - tests/PropositionsKitTests/PortedTool.swift
 -->
+
+---
+### Requirement: The commands on moves and links answer as the Python scripts
+
+`propositions structure explain`, `propositions structure links sentence` and `links catalog`, `propositions structure metrics` and `propositions structure catalog` SHALL answer and write as `structure-explain.py`, `structure-links.py`, `structure-metrics.py` and `build-link-catalog.py` do, apart from the differences listed in the requirement "The commands that read the sidecars answer as the Python scripts" of the specification `article-structure`. `links` and `catalog` SHALL take the links of an article from one place, so that the links of a sentence and the rows of the catalog have the same kinds and directions.
+
+#### Scenario: The catalog is made by either version
+
+- **WHEN** the catalog was written by `build-link-catalog.py`, and `propositions structure catalog --check` runs with the same sidecars and vocabulary
+- **THEN** it says that the file is current and exits with 0
+
+##### Example: the list of links in both languages
+
+- **GIVEN** 25 times three annotated articles made from fixed seeds, two of them with one label
+- **WHEN** both versions write the catalog, check it, check it with one article left out, and answer questions about it
+- **THEN** the files and the answers are the same, and the check with one article left out exits with 1 in both
+
+##### Example: the list of one article
+
+- **GIVEN** the article of seven sentences of `tests/link_case.py`, in which the seventh has no move and the third paragraph no type
+- **WHEN** `propositions structure catalog` writes its links under the label `default`
+- **THEN** the file has these rows or not, and three links are left out
+
+| Row | In the file |
+| --- | ----------- |
+| next,goal-summary,START,preview,ROOT,paragraph,default,1 | yes |
+| head,goal-summary,state-goal,preview,specification,paragraph,default,1 | yes |
+| cites,,state-result,define,,article,default,1 | yes |
+| discharge,,state-result,preview,announcement,article,default,1 | yes |
+| paragraph,,gap,goal-summary,contrast,section,default,1 | yes |
+| next,,START,state-result,ROOT,paragraph,default,1 | yes |
+| next,,state-result,END,,paragraph,default,1 | no |
+
+<!-- @trace
+source: idd-328-structure-commands
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/LinkCatalog.swift
+  - Sources/PropositionsKit/MoveVocabulary.swift
+  - Sources/PropositionsKit/StructureCatalog.swift
+  - Sources/PropositionsKit/StructureExplain.swift
+  - Sources/PropositionsKit/StructureLinks.swift
+tests:
+  - tests/PropositionsKitTests/StructureCatalogTests.swift
+  - tests/PropositionsKitTests/StructureReadingTests.swift
+-->
