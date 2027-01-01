@@ -9,6 +9,26 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Fixed
+
+- A bibliography whose strings use one another can no longer take all memory (#330). What an entry prints, from which
+  `cite-check` and `propositions audit works` take `entry_sha256`, was written out without a limit, and strings that
+  each use the one before twice double it at each step. Its length is now counted before it is built: 100,000 bytes for
+  a string, 1,000,000 for an entry with the entries it takes in, 100,000,000 for the whole bibliography. Over a limit
+  the string and the entry are named as not read (`C6`), nothing counts as a record of the entry, and `audit works`
+  leaves what depends on it unchecked. Every other digest stays as 0.10.0 computes it.
+- An entry of a `.bib` file without its closing brace or without a key is named as not read, with its file and line
+  (#333). `cite-check` passed over it, could say `CLEAR`, and now ends with `STOP`. `propositions audit citations`,
+  `audit works` and `audit code` name it too, and `flow cite-works`, which then exits with 1. What is read of the
+  bibliography stays the same.
+- The messages of `cite-check`, `audit citations` and `audit works` cut a key or another name of a file after 80
+  characters, and name 100 strings or entries with one reason and count the rest (#330).
+- Three kinds of file no longer take a time that grows with the square of their length (#330): a bibliography with many
+  records without an end, a manuscript with many `comment` environments that each stand on a line of their own, and, in
+  `single-sentence-paragraphs` and `audit works`, one with many parts between `\iffalse` and `\fi`. For other files the
+  time still grows so, such as many commands without their closing brace or many environments on one line (#334). A
+  macro that begins an environment with a name of more than 1000 bytes is no longer written out at each use.
+
 ## [0.27.0] - 2027-01-01
 
 The command-line tools 0.10.0 were published on the same day (`propositions-cli-v0.10.0`), and this release pins them.
@@ -63,26 +83,6 @@ Pinned entry-point contract unchanged
   about one line. An idea is a candidate to split only when later ideas use each of its claims by itself. An idea
   that raises a question which its positions do not answer can have the question as its point. The sentence check asks
   for a recorded reason only for a claim that stands beside the core claim.
-
-### Fixed
-
-- A bibliography whose strings use one another can no longer take all memory (#330). What an entry prints, from which
-  `cite-check` and `propositions audit works` take `entry_sha256`, was written out without a limit, and strings that
-  each use the one before twice double it at each step. Its length is now counted before it is built: 100,000 bytes for
-  a string, 1,000,000 for an entry with the entries it takes in, 100,000,000 for the whole bibliography. Over a limit
-  the string and the entry are named as not read (`C6`), nothing counts as a record of the entry, and `audit works`
-  leaves what depends on it unchecked. Every other digest stays as 0.10.0 computes it.
-- An entry of a `.bib` file without its closing brace or without a key is named as not read, with its file and line
-  (#333). `cite-check` passed over it, could say `CLEAR`, and now ends with `STOP`. `propositions audit citations`,
-  `audit works` and `audit code` name it too, and `flow cite-works`, which then exits with 1. What is read of the
-  bibliography stays the same.
-- The messages of `cite-check`, `audit citations` and `audit works` cut a key or another name of a file after 80
-  characters, and name 100 strings or entries with one reason and count the rest (#330).
-- Three kinds of file no longer take a time that grows with the square of their length (#330): a bibliography with many
-  records without an end, a manuscript with many `comment` environments that each stand on a line of their own, and, in
-  `single-sentence-paragraphs` and `audit works`, one with many parts between `\iffalse` and `\fi`. For other files the
-  time still grows so, such as many commands without their closing brace or many environments on one line (#334). A
-  macro that begins an environment with a name of more than 1000 bytes is no longer written out at each use.
 
 ## [0.26.0] - 2026-12-31
 
