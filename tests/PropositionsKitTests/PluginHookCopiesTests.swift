@@ -55,17 +55,10 @@ struct PluginHookCopiesTests {
         #expect(ran.exitCode == 3 && ran.output == "\(plugin): NOT RUN (cli.lock is unusable)\n")
     }
 
-    /// The version each plugin has while its lock waits: a release of the plugin fills the lock first.
     // spec-example: citation-order / the locks of the repository
-    @Test(arguments: [("cite-check", "0.0.0"), ("tschema-check", "0.1.1")])
-    func `The lock names a release, or waits for the first one`(plugin: String, version: String) throws {
+    @Test(arguments: plugins) func `The lock names a release`(plugin: String) throws {
         let lock = try Self.text("plugins/\(plugin)/hooks/cli.lock")
-        if lock == Self.waiting {
-            let manifest = try JSONValue.parse(Self.text("plugins/\(plugin)/.claude-plugin/plugin.json"))
-            #expect(manifest["version"]?.string == version, "\(plugin) is released with a lock that names no release")
-        } else {
-            #expect(lock.wholeMatch(of: /version=[0-9]+\.[0-9]+\.[0-9]+\nsha256=[0-9a-f]{64}\nteam=6W377FS7BS\n/) != nil, "\(lock)")
-        }
+        #expect(lock.wholeMatch(of: /version=[0-9]+\.[0-9]+\.[0-9]+\nsha256=[0-9a-f]{64}\nteam=6W377FS7BS\n/) != nil, "\(lock)")
     }
 
     // spec-example: tschema-check / the skill without the command
