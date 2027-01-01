@@ -1,0 +1,1449 @@
+{
+ "cases": [
+  {
+   "files": {
+    "a/discourse.jsonl": 5,
+    "a/main.jsonl": 1,
+    "a/structure.json": 6,
+    "b/discourse.jsonl": 7,
+    "b/main.jsonl": 9,
+    "b/structure.json": 3,
+    "c d/discourse.jsonl": 4,
+    "c d/main.jsonl": 0,
+    "c d/structure.json": 8,
+    "vocabulary.yaml": 2
+   },
+   "name": "sources 11",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "z-1=a",
+      "--sidecars",
+      "default=./b//",
+      "--sidecars",
+      "default=c d",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): default 14, z-1 2\nwritten: links.csv\n"
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "z-1=a",
+      "--sidecars",
+      "default=./b//",
+      "--sidecars",
+      "default=c d",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--check"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): default 14, z-1 2\ncurrent: links.csv\n"
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "z-1=a",
+      "--sidecars",
+      "default=./b//",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--check"
+     ],
+     "exit": 1,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): default 14, z-1 2\nstale: links.csv differs from what the sidecars produce\n"
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "z-1=a",
+      "--sidecars",
+      "default=./b//",
+      "--sidecars",
+      "default=c d",
+      "--out",
+      "none.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--check"
+     ],
+     "exit": 1,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): default 14, z-1 2\nstale: none.csv differs from what the sidecars produce\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--unseen",
+      "--kind",
+      "next"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from preview（類型：全部；標籤：全部）：2 次觀察\n  total  default  kind  to  relation  scope\n  1  1  next  END  -  paragraph\n  1  1  next  define  continue  paragraph\n沒看過（5）：preview, state-baseline, state-concern, state-goal, state-result\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "preview"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to preview（類型：全部；標籤：全部）：4 次觀察\n  total  default  kind  from  relation  scope\n  1  1  next  START  continue  paragraph\n  1  1  head  state-baseline  consequence  paragraph\n  1  1  also  define  contrast  article\n  1  1  cites  define  -  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "preview",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "cites to preview（類型：gap；標籤：default）：1 次觀察\n  total  default  kind  from  relation  scope\n  1  1  cites  define  -  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--unseen",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"preview\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"define\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ],\n \"unseen\": [\n  \"preview\",\n  \"state-baseline\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "preview",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"preview\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"from\": \"START\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"state-baseline\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"also\",\n   \"from\": \"define\",\n   \"relation\": \"contrast\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "preview",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"preview\",\n  \"kind\": \"cites\",\n  \"type\": \"gap\",\n  \"label\": \"default\"\n },\n \"seen\": [\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--unseen",
+      "--kind",
+      "next"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from state-goal（類型：全部；標籤：全部）：0 次觀察\n  total  kind  to  relation  scope\n沒看過（7）：END, define, preview, state-baseline, state-concern, state-goal, state-result\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to state-goal（類型：全部；標籤：全部）：0 次觀察\n  total  kind  from  relation  scope\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "cites to state-goal（類型：gap；標籤：default）：0 次觀察\n  total  kind  from  relation  scope\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--unseen",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [],\n \"unseen\": [\n  \"END\",\n  \"define\",\n  \"preview\",\n  \"state-baseline\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": []\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"state-goal\",\n  \"kind\": \"cites\",\n  \"type\": \"gap\",\n  \"label\": \"default\"\n },\n \"seen\": []\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "define",
+      "--unseen",
+      "--kind",
+      "next"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from define（類型：全部；標籤：全部）：2 次觀察\n  total  default  kind  to  relation  scope\n  1  1  next  END  -  paragraph\n  1  1  next  state-baseline  consequence  paragraph\n沒看過（5）：define, preview, state-concern, state-goal, state-result\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "define"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to define（類型：全部；標籤：全部）：9 次觀察\n  total  default  kind  from  relation  scope\n  2  2  cites  state-baseline  -  paragraph\n  1  1  next  START  ROOT  paragraph\n  1  1  next  preview  continue  paragraph\n  1  1  next  state-baseline  ROOT  paragraph\n  1  1  head  define  continue  paragraph\n  1  1  head  preview  continue  paragraph\n  1  1  also  state-baseline  contrast  paragraph\n  1  1  cites  define  -  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "define",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "cites to define（類型：gap；標籤：default）：3 次觀察\n  total  default  kind  from  relation  scope\n  2  2  cites  state-baseline  -  paragraph\n  1  1  cites  define  -  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "define",
+      "--unseen",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"define\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ],\n \"unseen\": [\n  \"define\",\n  \"preview\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "define",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"define\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"cites\",\n   \"from\": \"state-baseline\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 2\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"from\": \"START\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"next\",\n   \"from\": \"preview\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"next\",\n   \"from\": \"state-baseline\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"define\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"preview\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"also\",\n   \"from\": \"state-baseline\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "define",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"define\",\n  \"kind\": \"cites\",\n  \"type\": \"gap\",\n  \"label\": \"default\"\n },\n \"seen\": [\n  {\n   \"kind\": \"cites\",\n   \"from\": \"state-baseline\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 2\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "START",
+      "--kind",
+      "next",
+      "--unseen"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from START（類型：全部；標籤：全部）：3 次觀察\n  total  default  kind  to  relation  scope\n  1  1  next  define  ROOT  paragraph\n  1  1  next  preview  continue  paragraph\n  1  1  next  state-baseline  contrast  paragraph\n沒看過（4）：END, state-concern, state-goal, state-result\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "END"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to END（類型：全部；標籤：全部）：2 次觀察\n  total  default  kind  from  relation  scope\n  1  1  next  define  -  paragraph\n  1  1  next  preview  -  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "gap",
+      "--kind",
+      "paragraph",
+      "--unseen"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "paragraph from gap（類型：全部；標籤：全部）：0 次觀察\n  total  kind  to  relation  scope\n沒看過（2）：gap, goal-summary\n"
+    }
+   ],
+   "written": {
+    "links.csv": "kind,paragraph_type,from,to,relation,scope,label,count\nnext,gap,START,define,ROOT,paragraph,default,1\nnext,gap,START,preview,continue,paragraph,default,1\nnext,gap,START,state-baseline,contrast,paragraph,default,1\nnext,gap,define,END,,paragraph,default,1\nnext,gap,define,state-baseline,consequence,paragraph,default,1\nnext,gap,preview,define,continue,paragraph,default,1\nnext,gap,state-baseline,define,ROOT,paragraph,default,1\nnext,goal-summary,preview,END,,paragraph,default,1\nhead,gap,define,define,continue,paragraph,default,1\nhead,gap,preview,define,continue,paragraph,default,1\nhead,gap,state-baseline,preview,consequence,paragraph,default,1\nalso,gap,define,preview,contrast,article,default,1\nalso,gap,state-baseline,define,contrast,paragraph,default,1\ncites,gap,define,define,,paragraph,default,1\ncites,gap,define,preview,,paragraph,default,1\ncites,gap,define,state-baseline,,paragraph,default,1\ncites,gap,state-baseline,define,,paragraph,default,2\n"
+   }
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 18,
+    "a/main.jsonl": 14,
+    "a/structure.json": 11,
+    "b/discourse.jsonl": 10,
+    "b/main.jsonl": 13,
+    "b/structure.json": 16,
+    "c d/discourse.jsonl": 17,
+    "c d/main.jsonl": 12,
+    "c d/structure.json": 15,
+    "vocabulary.yaml": 2
+   },
+   "name": "sources 2",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "z-1=a",
+      "--sidecars",
+      "default=./b//",
+      "--sidecars",
+      "default=c d",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): default 20, z-1 3\nwritten: links.csv\n"
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "z-1=a",
+      "--sidecars",
+      "default=./b//",
+      "--sidecars",
+      "default=c d",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--check"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): default 20, z-1 3\ncurrent: links.csv\n"
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "z-1=a",
+      "--sidecars",
+      "default=./b//",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--check"
+     ],
+     "exit": 1,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): default 0, z-1 3\nstale: links.csv differs from what the sidecars produce\n"
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "z-1=a",
+      "--sidecars",
+      "default=./b//",
+      "--sidecars",
+      "default=c d",
+      "--out",
+      "none.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--check"
+     ],
+     "exit": 1,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): default 20, z-1 3\nstale: none.csv differs from what the sidecars produce\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--unseen",
+      "--kind",
+      "next"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from preview（類型：全部；標籤：全部）：2 次觀察\n  total  default  z-1  kind  to  relation  scope\n  1  1  0  next  END  -  paragraph\n  1  0  1  next  define  specification  paragraph\n沒看過（5）：preview, state-baseline, state-concern, state-goal, state-result\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "preview"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to preview（類型：全部；標籤：全部）：3 次觀察\n  total  default  z-1  kind  from  relation  scope\n  1  0  1  next  START  contrast  paragraph\n  1  1  0  also  state-baseline  contrast  paragraph\n  1  1  0  cites  state-baseline  -  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "preview",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "cites to preview（類型：gap；標籤：default）：0 次觀察\n  total  kind  from  relation  scope\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--unseen",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"preview\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"define\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"z-1\": 1\n   },\n   \"total\": 1\n  }\n ],\n \"unseen\": [\n  \"preview\",\n  \"state-baseline\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "preview",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"preview\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"from\": \"START\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"z-1\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"also\",\n   \"from\": \"state-baseline\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"state-baseline\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "preview",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"preview\",\n  \"kind\": \"cites\",\n  \"type\": \"gap\",\n  \"label\": \"default\"\n },\n \"seen\": []\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--unseen",
+      "--kind",
+      "next"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from state-goal（類型：全部；標籤：全部）：0 次觀察\n  total  kind  to  relation  scope\n沒看過（7）：END, define, preview, state-baseline, state-concern, state-goal, state-result\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to state-goal（類型：全部；標籤：全部）：0 次觀察\n  total  kind  from  relation  scope\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "cites to state-goal（類型：gap；標籤：default）：0 次觀察\n  total  kind  from  relation  scope\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--unseen",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [],\n \"unseen\": [\n  \"END\",\n  \"define\",\n  \"preview\",\n  \"state-baseline\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": []\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"state-goal\",\n  \"kind\": \"cites\",\n  \"type\": \"gap\",\n  \"label\": \"default\"\n },\n \"seen\": []\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "define",
+      "--unseen",
+      "--kind",
+      "next"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from define（類型：全部；標籤：全部）：5 次觀察\n  total  default  z-1  kind  to  relation  scope\n  3  2  1  next  END  -  paragraph\n  1  0  1  next  define  ROOT  paragraph\n  1  1  0  next  define  instance  paragraph\n沒看過（5）：preview, state-baseline, state-concern, state-goal, state-result\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "define"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to define（類型：全部；標籤：全部）：11 次觀察\n  total  default  z-1  kind  from  relation  scope\n  2  2  0  next  START  ROOT  paragraph\n  1  0  1  next  define  ROOT  paragraph\n  1  1  0  next  define  instance  paragraph\n  1  0  1  next  preview  specification  paragraph\n  1  1  0  head  define  instance  paragraph\n  1  0  1  head  define  specification  paragraph\n  1  0  1  head  preview  contrast  paragraph\n  1  1  0  also  define  contrast  paragraph\n  1  1  0  cites  define  -  paragraph\n  1  1  0  discharge  state-baseline  question  section\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "define",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "cites to define（類型：gap；標籤：default）：0 次觀察\n  total  kind  from  relation  scope\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "define",
+      "--unseen",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"define\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 2,\n    \"z-1\": 1\n   },\n   \"total\": 3\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"define\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"z-1\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"define\",\n   \"relation\": \"instance\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ],\n \"unseen\": [\n  \"preview\",\n  \"state-baseline\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "define",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"define\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"from\": \"START\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 2\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"from\": \"define\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"z-1\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"next\",\n   \"from\": \"define\",\n   \"relation\": \"instance\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"next\",\n   \"from\": \"preview\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"z-1\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"define\",\n   \"relation\": \"instance\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"define\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"z-1\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"preview\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"z-1\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"also\",\n   \"from\": \"define\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"discharge\",\n   \"from\": \"state-baseline\",\n   \"relation\": \"question\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "define",
+      "--kind",
+      "cites",
+      "--label",
+      "default",
+      "--type",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"define\",\n  \"kind\": \"cites\",\n  \"type\": \"gap\",\n  \"label\": \"default\"\n },\n \"seen\": []\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "START",
+      "--kind",
+      "next",
+      "--unseen"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from START（類型：全部；標籤：全部）：5 次觀察\n  total  default  z-1  kind  to  relation  scope\n  2  2  0  next  define  ROOT  paragraph\n  1  0  1  next  preview  contrast  paragraph\n  1  1  0  next  state-baseline  ROOT  paragraph\n  1  1  0  next  state-baseline  instance  paragraph\n沒看過（4）：END, state-concern, state-goal, state-result\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "END"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to END（類型：全部；標籤：全部）：5 次觀察\n  total  default  z-1  kind  from  relation  scope\n  3  2  1  next  define  -  paragraph\n  1  1  0  next  preview  -  paragraph\n  1  1  0  next  state-baseline  -  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "gap",
+      "--kind",
+      "paragraph",
+      "--unseen"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "paragraph from gap（類型：全部；標籤：全部）：0 次觀察\n  total  kind  to  relation  scope\n沒看過（2）：gap, goal-summary\n"
+    }
+   ],
+   "written": {
+    "links.csv": "kind,paragraph_type,from,to,relation,scope,label,count\nnext,,START,state-baseline,instance,paragraph,default,1\nnext,,preview,END,,paragraph,default,1\nnext,goal-summary,START,define,ROOT,paragraph,default,2\nnext,goal-summary,START,preview,contrast,paragraph,z-1,1\nnext,goal-summary,START,state-baseline,ROOT,paragraph,default,1\nnext,goal-summary,define,END,,paragraph,default,2\nnext,goal-summary,define,END,,paragraph,z-1,1\nnext,goal-summary,define,define,ROOT,paragraph,z-1,1\nnext,goal-summary,define,define,instance,paragraph,default,1\nnext,goal-summary,preview,define,specification,paragraph,z-1,1\nnext,goal-summary,state-baseline,END,,paragraph,default,1\nnext,goal-summary,state-baseline,state-baseline,restatement,paragraph,default,1\nhead,,preview,state-baseline,instance,paragraph,default,1\nhead,goal-summary,define,define,instance,paragraph,default,1\nhead,goal-summary,define,define,specification,paragraph,z-1,1\nhead,goal-summary,preview,define,contrast,paragraph,z-1,1\nhead,goal-summary,state-baseline,state-baseline,restatement,paragraph,default,1\nalso,,preview,state-baseline,contrast,paragraph,default,1\nalso,,state-baseline,preview,contrast,paragraph,default,1\nalso,goal-summary,define,define,contrast,paragraph,default,1\ncites,,preview,state-baseline,,paragraph,default,1\ncites,,preview,state-baseline,,section,default,1\ncites,,state-baseline,preview,,paragraph,default,1\ncites,,state-baseline,state-baseline,,section,default,1\ncites,goal-summary,define,define,,paragraph,default,1\ndischarge,goal-summary,state-baseline,define,question,section,default,1\nparagraph,,goal-summary,goal-summary,specification,section,z-1,1\n"
+   }
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20,
+    "vocabulary.yaml": 2
+   },
+   "name": "the source",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: --sidecars 'a' is not <label>=<directory> with a lowercase label\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: --sidecars '=a' is not <label>=<directory> with a lowercase label\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: --sidecars 'x=' is not <label>=<directory> with a lowercase label\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "X=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: --sidecars 'X=a' is not <label>=<directory> with a lowercase label\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "-x=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x y=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: --sidecars 'x y=a' is not <label>=<directory> with a lowercase label\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=none",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: none/main.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=vocabulary.yaml",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: vocabulary.yaml/main.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "é=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: --sidecars 'é=a' is not <label>=<directory> with a lowercase label\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a=b",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: a=b/main.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=none",
+      "--sidecars",
+      "y",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: --sidecars 'y' is not <label>=<directory> with a lowercase label\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--out",
+      "./new.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): x 3\nwritten: new.csv\n"
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--sidecars",
+      "x=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): x 6\nwritten: links.csv\n"
+    }
+   ],
+   "written": {
+    "links.csv": "kind,paragraph_type,from,to,relation,scope,label,count\nnext,,START,state-result,ROOT,paragraph,x,2\nnext,gap,START,define,ROOT,paragraph,x,2\nnext,gap,define,state-concern,restatement,paragraph,x,2\nnext,gap,state-concern,END,,paragraph,x,2\nnext,goal-summary,START,preview,ROOT,paragraph,x,2\nnext,goal-summary,preview,state-goal,specification,paragraph,x,2\nnext,goal-summary,state-baseline,END,,paragraph,x,2\nnext,goal-summary,state-goal,state-baseline,continue,paragraph,x,2\nhead,gap,state-concern,define,restatement,paragraph,x,2\nhead,goal-summary,state-baseline,state-goal,continue,paragraph,x,2\nhead,goal-summary,state-goal,preview,specification,paragraph,x,2\nalso,goal-summary,state-goal,state-baseline,contrast,paragraph,x,2\ncites,,state-result,define,,article,x,2\ncites,gap,state-concern,define,,paragraph,x,2\ndischarge,,state-result,preview,announcement,article,x,2\nparagraph,,gap,goal-summary,contrast,section,x,2\n",
+    "new.csv": "kind,paragraph_type,from,to,relation,scope,label,count\nnext,,START,state-result,ROOT,paragraph,x,1\nnext,gap,START,define,ROOT,paragraph,x,1\nnext,gap,define,state-concern,restatement,paragraph,x,1\nnext,gap,state-concern,END,,paragraph,x,1\nnext,goal-summary,START,preview,ROOT,paragraph,x,1\nnext,goal-summary,preview,state-goal,specification,paragraph,x,1\nnext,goal-summary,state-baseline,END,,paragraph,x,1\nnext,goal-summary,state-goal,state-baseline,continue,paragraph,x,1\nhead,gap,state-concern,define,restatement,paragraph,x,1\nhead,goal-summary,state-baseline,state-goal,continue,paragraph,x,1\nhead,goal-summary,state-goal,preview,specification,paragraph,x,1\nalso,goal-summary,state-goal,state-baseline,contrast,paragraph,x,1\ncites,,state-result,define,,article,x,1\ncites,gap,state-concern,define,,paragraph,x,1\ndischarge,,state-result,preview,announcement,article,x,1\nparagraph,,gap,goal-summary,contrast,section,x,1\n"
+   }
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20,
+    "b/discourse.jsonl": 22,
+    "b/main.jsonl": 21,
+    "b/structure.json": 20,
+    "vocabulary.yaml": 2
+   },
+   "name": "a pending head",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--sidecars",
+      "y=b",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: b: a head is `pending`; build the catalog from finished annotations\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20,
+    "b/discourse.jsonl": 23,
+    "b/main.jsonl": 21,
+    "b/structure.json": 20,
+    "vocabulary.yaml": 2
+   },
+   "name": "a move",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--sidecars",
+      "y=b",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: b: move 'no-such' is not in the vocabulary\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20,
+    "b/discourse.jsonl": 24,
+    "b/main.jsonl": 21,
+    "b/structure.json": 20,
+    "vocabulary.yaml": 2
+   },
+   "name": "a move that is no text",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--sidecars",
+      "y=b",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: b: move 7 is not in the vocabulary\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20,
+    "b/discourse.jsonl": 25,
+    "b/main.jsonl": 21,
+    "b/structure.json": 20,
+    "vocabulary.yaml": 2
+   },
+   "name": "no move",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--sidecars",
+      "y=b",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): x 3, y 3\nwritten: links.csv\n"
+    }
+   ],
+   "written": {
+    "links.csv": "kind,paragraph_type,from,to,relation,scope,label,count\nnext,,START,state-result,ROOT,paragraph,x,1\nnext,,START,state-result,ROOT,paragraph,y,1\nnext,gap,START,define,ROOT,paragraph,x,1\nnext,gap,START,define,ROOT,paragraph,y,1\nnext,gap,define,state-concern,restatement,paragraph,x,1\nnext,gap,define,state-concern,restatement,paragraph,y,1\nnext,gap,state-concern,END,,paragraph,x,1\nnext,gap,state-concern,END,,paragraph,y,1\nnext,goal-summary,START,preview,ROOT,paragraph,x,1\nnext,goal-summary,START,preview,ROOT,paragraph,y,1\nnext,goal-summary,preview,state-goal,specification,paragraph,x,1\nnext,goal-summary,preview,state-goal,specification,paragraph,y,1\nnext,goal-summary,state-baseline,END,,paragraph,x,1\nnext,goal-summary,state-baseline,END,,paragraph,y,1\nnext,goal-summary,state-goal,state-baseline,continue,paragraph,x,1\nnext,goal-summary,state-goal,state-baseline,continue,paragraph,y,1\nhead,gap,state-concern,define,restatement,paragraph,x,1\nhead,gap,state-concern,define,restatement,paragraph,y,1\nhead,goal-summary,state-baseline,state-goal,continue,paragraph,x,1\nhead,goal-summary,state-baseline,state-goal,continue,paragraph,y,1\nhead,goal-summary,state-goal,preview,specification,paragraph,x,1\nhead,goal-summary,state-goal,preview,specification,paragraph,y,1\nalso,goal-summary,state-goal,state-baseline,contrast,paragraph,x,1\nalso,goal-summary,state-goal,state-baseline,contrast,paragraph,y,1\ncites,,state-result,define,,article,x,1\ncites,,state-result,define,,article,y,1\ncites,gap,state-concern,define,,paragraph,x,1\ncites,gap,state-concern,define,,paragraph,y,1\ndischarge,,state-result,preview,announcement,article,x,1\ndischarge,,state-result,preview,announcement,article,y,1\nparagraph,,gap,goal-summary,contrast,section,x,1\nparagraph,,gap,goal-summary,contrast,section,y,1\n"
+   }
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20,
+    "b/discourse.jsonl": 19,
+    "b/main.jsonl": 21,
+    "b/structure.json": 26,
+    "vocabulary.yaml": 2
+   },
+   "name": "a type",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--sidecars",
+      "y=b",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: b: paragraph type \"it's\" is not in the vocabulary\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20,
+    "b/discourse.jsonl": 27,
+    "b/main.jsonl": 21,
+    "b/structure.json": 20,
+    "vocabulary.yaml": 2
+   },
+   "name": "a fault",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--sidecars",
+      "y=b",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: the sidecars fail S2 (1 error(s)); run validate-structure.py and fix them first\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20
+   },
+   "name": "a missing vocabulary",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: vocabulary not found: vocabulary.yaml\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 21,
+    "a/structure.json": 20,
+    "links.csv": 28,
+    "vocabulary.yaml": 2
+   },
+   "name": "CRLF in the list",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--check"
+     ],
+     "exit": 1,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): x 3\nstale: links.csv differs from what the sidecars produce\n"
+    }
+   ],
+   "written": {}
+  }
+ ],
+ "texts": [
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\",\"01910b9c-d4f0-7000-8000-000000000002\",\"01910b9c-d4f0-7000-8000-000000000002\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000001\",\"01910b9c-d4f0-7000-8000-000000000003\",\"01910b9c-d4f0-7000-8000-000000000002\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"text\":\"Sentence 4.\"}\n",
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n",
+  "moves:\n  - id: preview\n    does: A sentence.\n    zh: 預告\n  - id: state-goal\n    does: A sentence.\n    zh: 說目的\n  - id: state-baseline\n    does: A sentence.\n    zh: 說對照基準\n  - id: state-concern\n    does: A sentence.\n    zh: 說關注點\n  - id: define\n    does: A sentence.\n    zh: 定義\n  - id: state-result\n    does: A sentence.\n    zh: 陳述結果\nparagraph_types:\n  - id: goal-summary\n    does: A sentence.\n    zh: 目的總結段\n  - id: gap\n    does: A sentence.\n    zh: 指出缺口段\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000003\",\"id\":\"p-2\",\"type\":\"gap\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000005\",\"id\":\"p-3\",\"type\":\"gap\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"method\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000003\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"parent\":\"sec-1\",\"role\":\"results\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000005\",\"heading\":\"Heading\",\"id\":\"sec-3\",\"parent\":\"sec-2\",\"role\":\"introduction\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"preview\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"continue\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"define\",\"opens\":[{\"id\":\"c-2-0\",\"kind\":\"future_work\"},{\"id\":\"c-2-1\",\"kind\":\"setup\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"continue\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000002\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"consequence\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n",
+  "{\"opens\":[{\"id\":\"c-1-0\",\"kind\":\"question\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"results\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "{\"opens\":[{\"id\":\"c-1-0\",\"kind\":\"setup\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"preview\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"continue\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000002\"}],\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000003\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"basis\"}\n{\"discharges\":[\"c-1-0\"],\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"move\":\"state-baseline\",\"opens\":[{\"id\":\"c-5-0\",\"kind\":\"aim\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"contrast\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"gap\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"method\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000002\",\"01910b9c-d4f0-7000-8000-000000000003\",\"01910b9c-d4f0-7000-8000-000000000002\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"text\":\"Sentence 4.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000001\",\"01910b9c-d4f0-7000-8000-000000000006\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"text\":\"Sentence 5.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"text\":\"Sentence 6.\"}\n",
+  "{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000002\"}],\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"instance\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000002\",\"head\":\"p-1\",\"id\":\"p-2\",\"relation\":\"specification\",\"type\":\"goal-summary\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"method\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "// a comment\n\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000003\",\"01910b9c-d4f0-7000-8000-000000000002\",\"01910b9c-d4f0-7000-8000-000000000009\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000006\",\"01910b9c-d4f0-7000-8000-000000000010\",\"01910b9c-d4f0-7000-8000-000000000005\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"text\":\"Sentence 4.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"text\":\"Sentence 5.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000010\",\"01910b9c-d4f0-7000-8000-000000000007\",\"01910b9c-d4f0-7000-8000-000000000010\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"text\":\"Sentence 6.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"text\":\"Sentence 7.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"text\":\"Sentence 8.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"text\":\"Sentence 9.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000010\",\"text\":\"Sentence 10.\"}\n",
+  "// a comment\n\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000002\",\"01910b9c-d4f0-7000-8000-000000000002\",\"01910b9c-d4f0-7000-8000-000000000002\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n",
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"text\":\"Sentence 4.\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000008\",\"head\":\"p-1\",\"id\":\"p-2\",\"relation\":\"basis\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000009\",\"head\":\"p-1\",\"id\":\"p-3\",\"relation\":\"specification\",\"type\":\"goal-summary\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"method\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"instance\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000005\",\"opens\":[{\"id\":\"c-2-0\",\"kind\":\"aim\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"contrast\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000005\"}],\"discharges\":[\"c-2-0\"],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"preview\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"instance\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000005\",\"opens\":[{\"id\":\"c-4-0\",\"kind\":\"plan\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"basis\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\"}\n{\"discharges\":[\"c-4-0\"],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"specification\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000002\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"preview\",\"opens\":[{\"id\":\"c-7-0\",\"kind\":\"plan\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"sequence\"}\n{\"move\":\"define\",\"opens\":[{\"id\":\"c-8-0\",\"kind\":\"future_work\"},{\"id\":\"c-8-1\",\"kind\":\"question\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000008\"}\n{\"discharges\":[\"c-8-1\"],\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000009\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000009\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000010\",\"relation\":\"restatement\"}\n",
+  "{\"opens\":[{\"id\":\"c-1-0\",\"kind\":\"announcement\"},{\"id\":\"c-1-1\",\"kind\":\"setup\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"preview\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"contrast\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"specification\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000001\"}],\"move\":\"define\",\"opens\":[{\"id\":\"c-4-0\",\"kind\":\"hypothesis\"},{\"id\":\"c-4-1\",\"kind\":\"hypothesis\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"consequence\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"head\":\"p-1\",\"id\":\"p-2\",\"relation\":\"contrast\",\"type\":\"gap\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"id\":\"p-3\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"results\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"text\":\"Sentence 4.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"text\":\"Sentence 5.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"text\":\"Sentence 6.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"text\":\"Sentence 7.\"}\n",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"pending\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\"}\n",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"move\":\"no-such\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"consequence\"}\n",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"move\":7,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"consequence\"}\n",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"move\":null,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"consequence\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"head\":\"p-1\",\"id\":\"p-2\",\"relation\":\"contrast\",\"type\":\"gap\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"id\":\"p-3\",\"type\":\"it's\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"results\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"because\"}\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\r\n"
+ ]
+}

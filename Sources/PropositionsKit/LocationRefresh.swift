@@ -65,7 +65,7 @@ public enum LocationRefresh {
     }
 
     /// A value whose numbers are written as Python writes them once it has read them (`1.50` as `1.5`).
-    private static func pythonNumbers(_ value: JSONValue) -> JSONValue {
+    static func pythonNumbers(_ value: JSONValue) -> JSONValue {
         switch value {
         case .number(let number):
             let text = PythonText.repr(value)

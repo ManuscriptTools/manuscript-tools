@@ -4,7 +4,7 @@ import Foundation
 /// and structural macros, comments and runs of white space are taken out, and a Greek letter or a math
 /// symbol is written as its LaTeX command.
 ///
-/// The port of `normalize_for_match` and `normalize_with_map` (plugins/propositions/scripts/_lib/normalize.py).
+/// The port of `normalize_for_match` and `normalize_with_map` of the deleted Python tools.
 /// Its steps depend on their order, and are the same steps here in the same order; `MatchTextTests` and
 /// `CoverageCheckTests` compare them on many texts. The text is handled as UTF-8 bytes, because a check
 /// compares thousands of propositions; `MappedText` gives scalars with the place of each.

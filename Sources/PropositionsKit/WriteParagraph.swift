@@ -1,5 +1,4 @@
 import Foundation
-import CryptoKit
 
 /// `propositions write prepare|check|commit`: write one new paragraph into a draft, with its
 /// propositions and its structure records, behind one confirmation (issue 49).
@@ -57,7 +56,7 @@ public enum WriteParagraph {
     static let roles = ["manuscript", "ledger", "discourse", "structure"]
 
     static func sha256(_ data: Data) -> String {
-        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        Platform.sha256Text(data)
     }
 
     static func snapshot(_ path: String) throws -> LedgerOrder.Snapshot {

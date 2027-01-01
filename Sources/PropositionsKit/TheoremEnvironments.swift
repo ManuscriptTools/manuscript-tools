@@ -14,8 +14,8 @@ struct TheoremEnvironment: Equatable {
 
 /// The environments that rule R9 of the ledger validator compares a `location` with: those that the
 /// manuscript declares with `\newtheorem`, and `proof`. The port of the environment part of
-/// plugins/propositions/scripts/_lib/latex_env_parser.py. It reads the lines as Python's `str.splitlines`
-/// ends them, as that tool does.
+/// the deleted `latex_env_parser.py`. It reads the lines as Python's `str.splitlines` ends them, as that
+/// tool did.
 enum TheoremEnvironments {
     typealias Bytes = [UInt8]
 
@@ -40,6 +40,13 @@ enum TheoremEnvironments {
             }
         }
         return names
+    }
+
+    /// The names that begin an environment in a manuscript of these files: the declared ones and `proof`, or
+    /// the fallback when no file declares one.
+    static func types(_ files: [[Bytes]]) -> Set<Bytes> {
+        let proof = Bytes("proof".utf8), declared = Set(files.flatMap(declared)).subtracting([proof])
+        return declared.isEmpty ? Set(fallback.map { Bytes($0.utf8) }) : declared.union([proof])
     }
 
     /// The environments of a file in the order of their first lines, and those whose `\end` is not there.

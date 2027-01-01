@@ -29,10 +29,10 @@ struct FlowWriteSteps: Sendable {
 
     static let system = FlowWriteSteps(
         create: { path, data, mode in FlowRenumberWrite.create(path, data, mode: mode) },
-        link: { from, to in Darwin.link(from, to) == 0 ? 0 : errno },
-        rename: { from, to in Darwin.rename(from, to) == 0 },
+        link: { from, to in Foundation.link(from, to) == 0 ? 0 : errno },
+        rename: { from, to in Foundation.rename(from, to) == 0 },
         // A name that is no longer there is removed.
-        remove: { path in Darwin.unlink(path) == 0 || errno == ENOENT },
+        remove: { path in Foundation.unlink(path) == 0 || errno == ENOENT },
         prepared: {})
 }
 
@@ -97,7 +97,7 @@ enum FlowRenumberWrite {
     /// hands an open file to the system and says whether the system took it, and `shut` closes it
     /// and says whether that was done; `put` writes bytes to it as `write(2)` does. A test gives its own.
     static func create(_ path: String, _ data: Data, mode: mode_t?,
-                       put: (Int32, UnsafeRawPointer, Int) -> Int = { Darwin.write($0, $1, $2) },
+                       put: (Int32, UnsafeRawPointer, Int) -> Int = { Foundation.write($0, $1, $2) },
                        sync: (Int32) -> Bool = { fsync($0) == 0 },
                        shut: (Int32) -> Bool = { close($0) == 0 }) -> FlowCreated {
         // The system takes the bits of the process mask away from the ones asked for here.

@@ -51,14 +51,12 @@ struct TreeSource {
 /// line that includes it, before the next line of the including file, and before the file
 /// that a later include on the same line names.
 ///
-/// What this has to agree with is the tool that writes `location`,
-/// plugins/propositions/scripts/refresh-prop-locations.py: a line number in a ledger is the
+/// What this has to agree with is the command that writes `location`, `propositions locations`:
+/// a line number in a ledger is the
 /// number that tool counted, and a file name is the name it wrote. So lines end where that tool
 /// ends them (line feed, carriage return, or the two together), and the prefix `main.tex`
-/// always means the main file. The tree itself is read by this type's own rules, not by the
-/// Python `resolve_input_tree` (the specification `multifile-manuscript-support` lists where the two
-/// differ, and both are tested on `tests/fixtures/input-tree-cases.json`); for a manuscript on
-/// which they differ, the order here is the order of this tree.
+/// always means the main file. The rules of the tree are those of the specification
+/// `multifile-manuscript-support`, tested on `tests/fixtures/input-tree-cases.json`.
 public struct ReadingOrder: Sendable {
     public static let maxDepth = 3
 
@@ -180,10 +178,10 @@ public struct ReadingOrder: Sendable {
         return a == b || oneFile(root.appendingPathComponent(a), root.appendingPathComponent(b))
     }
 
-    /// The device and the number of a file, links followed.
-    fileprivate static func identity(_ url: URL) -> [UInt64]? {
+    /// The device and the number of a file, or of a directory, links followed.
+    static func identity(_ url: URL, of kind: mode_t = S_IFREG) -> [UInt64]? {
         var info = stat()
-        guard stat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
+        guard stat(url.path, &info) == 0, info.st_mode & S_IFMT == kind else { return nil }
         return [UInt64(bitPattern: Int64(info.st_dev)), UInt64(info.st_ino)]
     }
 

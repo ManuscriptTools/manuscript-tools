@@ -474,6 +474,7 @@ These are the differences, and the list is closed:
 5. The Swift command reads a vocabulary in the form of `catalog/vocabulary.yaml` only: comments on lines of their own; `moves:` and `paragraph_types:` at the start of a line, alone or with `[]`; below them entries whose first key stands after `  - ` and whose other keys stand after four spaces; a value on one line, in quotes when YAML would give it another meaning. It SHALL refuse anything else with the number of the line and exit with 2, also where YAML would read it, and a key written twice in one entry among it.
 6. The words of the help and of a message about a wrong argument differ, and an option of the Swift command cannot be shortened. The value of an option that begins with `-` and is a negative number, as in `--jsonl -5`, or holds a space, is the name of a file for the Python; the Swift command exits with 2. Both take `--jsonl=-5`.
 7. Each follows the version of Unicode it was built with, so a character added to Unicode later than one of them can be written in a message in two ways.
+8. For sidecars of version 1.0 the Swift command names `propositions structure migrate`, and the Python `migrate-structure-v2.py`.
 
 #### Scenario: A change to one validator
 
@@ -601,3 +602,191 @@ When the command stops with 2 before the rules judged anything, every block SHAL
 - **GIVEN** a record whose `also` holds an entry with the relation `basis` and a `to` that names nothing, and one without any `basis` relation
 - **WHEN** the command runs with `--report`
 - **THEN** S8 has the first in `skipped` and the second in `nothing_to_compare`
+
+---
+### Requirement: The commands that read the sidecars answer as the Python scripts
+
+`propositions structure state`, `explain`, `links sentence`, `links catalog`, `metrics`, `catalog` and `migrate` SHALL be the ports of `structure-state.py`, `structure-explain.py`, `structure-links.py sentence`, `structure-links.py catalog`, `structure-metrics.py`, `build-link-catalog.py` and `migrate-structure-v2.py`. Each SHALL take the options of its script with their meaning, and for the same files the two SHALL print the same bytes on standard output and on standard error, exit with the same code, and leave the same files with the same bytes. A command SHALL write a file only where its script writes one: `catalog` the file of `--out`, and nothing with `--check`; `migrate` its three files in `--out-dir`. Each SHALL say what it is about to write, and whether a file is replaced, before it writes; a file SHALL be written whole beside its place and then put there. They SHALL judge the sidecars by the rules of `propositions validate structure` and take the paragraphs of a TeX file by the rule of `propositions paragraphs`, and hold no second version of either. The scripts take no new feature; a bug fixed in one version is fixed in the other in the same change. What the scripts answered and wrote for a part of the cases SHALL be kept under `tests/fixtures/retired-python/structure-sidecars`, and a test that needs no Python SHALL compare the commands with it.
+
+These are the differences, and the list is closed. It holds for all seven commands:
+
+1. The differences of `propositions validate structure` in the sidecars, the ledger and the vocabulary: what is no JSON for the Swift command, the words for a file or a line that is not JSON, the form of a vocabulary, the help and the words about a wrong argument, options that cannot be shortened, values that begin with `-`, and the version of Unicode. PyYAML is not needed. For `migrate`, the words for a file that is not JSON leave out the parser's own.
+2. `explain` and `links sentence` need `--vocabulary` when a record has a `move` or a paragraph has a `type`, and exit with 2 without it. `links catalog` needs `--vocabulary` and `--catalog`, and `catalog` needs `--vocabulary`, always. These are files of the plugin, and the command is not.
+3. Where the Python stops with a traceback, the Swift command prints one line that begins with `error: ` on standard error, prints nothing on standard output, except that `catalog` has printed how many links were left out, and exits with 2. This is so for a file that is not UTF-8 or may not be read, one that cannot be written, a value of a type that the script cannot use, `²` as a position, and a cell of the catalog with more than 131,072 characters, which the Swift command reads.
+4. A line separator (U+2028) and the other characters that Python takes for the end of a line may stand in a string of the ledger. `explain`, `links sentence` and `metrics` read such a ledger, and the scripts stop with a traceback where they read a text or a claim type of it.
+5. Two propositions that are not retired and have one id stop each command that reads version 2.0, with exit code 2, when the sidecars pass the rules with them; a script then answers about the wrong records or stops with a traceback.
+6. `migrate` refuses a proposition whose `id` is not a string, and `sections` that is not a list; the script takes an empty object or text for no section, and refuses `null` in other words. Where its TeX file, or the ledger that it reads for the paragraphs, is not UTF-8, both exit with 2 and the words differ. A line number of more than 64 bits cannot be parsed for the Swift command, and lies in no paragraph for the script.
+7. A count of the link catalog, and a sum of them, has to fit in 64 bits.
+8. `metrics --compare-moves` refuses a `paragraphs` of the other labelling that is not a list of objects.
+9. `catalog` and `migrate` print one line more, which begins with `about to write `, before they write.
+10. `catalog` refuses, with exit code 2, to write over a file that it reads, under whatever name or link `--out` leads to it; over a file that is not empty and does not begin with the header of a list of links; over a symbolic link, whatever it leads to; and over what is no regular file, such as `/dev/null`. It also refuses to replace a file whose directory takes no new file, because the list is first written beside its place. The script writes to each of them, and through the link. When the file cannot be written, the old one stays as it was; the script leaves it cut off.
+11. For `migrate`, a symbolic link of the name of one of the three files counts as a file that is there, also when it leads nowhere; the script writes through such a link. `migrate` puts all three files in place or none, and takes away the directories that it made when it puts none; the script leaves the files that it had written.
+12. Where a message sends the reader to another tool, it names the command: `propositions validate structure` where the script has `validate-structure.py`, and `propositions structure migrate` where it has `migrate-structure-v2.py`.
+13. `explain` has the option `--containing <phrase>`, which the script does not have. It prints one line for each paragraph with a sentence whose `text` holds the phrase, character for character: the id of the paragraph, the id of its section and the heading of the section. It prints nothing and exits with 0 when there is none, needs no `--vocabulary`, refuses an empty phrase with exit code 2, and is not given together with `--paragraph`, `--section`, `--all`, `--no-text` or `--format json`. This is what step E2 of `/propositions:prop-structure` does with a piece of Python.
+
+#### Scenario: A change to one version
+
+- **WHEN** a change alters what one of the two prints or writes for a case of the tests and leaves the other as it was
+- **THEN** a test fails
+
+##### Example: the tools on generated articles
+
+- **GIVEN** 240 articles made from fixed seeds, two thirds of them without a fault and with a tree that has crossing arcs, sections in sections and open commitments, with texts of every JSON type and another labelling of each
+- **WHEN** `state`, `explain`, `links sentence` and `metrics` run on each in both languages, each time with a third of the formats, orders and places
+- **THEN** they print the same bytes and exit with the same code, and each of the four answers more than 120 calls and refuses more than 30
+
+##### Example: where the commands and the scripts differ
+
+- **GIVEN** the sidecars of an article with moves
+- **WHEN** `propositions structure explain --all` runs without `--vocabulary`
+- **THEN** it prints nothing on standard output, says on standard error that the sidecars have moves or paragraph types and that `--vocabulary` has to name their vocabulary, and exits with 2, where `structure-explain.py` reads the vocabulary of its plugin
+
+##### Example: what the scripts answered
+
+- **GIVEN** the records of more than 300 calls of the six scripts, with the files that each was given; for each command that reads and each format several answers, among them the five kinds of links between sentences in both directions, numbers of articles with crossing arcs and a second labelling, heads that are pending, and open commitments in both orders
+- **WHEN** the commands run on the same files
+- **THEN** they answer and write as the records say, apart from the differences above, also on a machine without Python
+
+##### Example: what the list of links is not written over
+
+- **GIVEN** the ledger, a sidecar and the vocabulary that `propositions structure catalog` reads, one of them also as a symbolic link, as a hard link and in other letter case; a file of notes; a file whose first line only begins like the header; a link that leads nowhere; a directory; and `/dev/null`
+- **WHEN** `--out` names each in turn
+- **THEN** the command prints how many links were left out, says on standard error `error: cannot write `, the path and the reason, exits with 2, and changes nothing
+
+##### Example: what is said before a file is written
+
+- **GIVEN** an `--out` that is not there, one that is empty and one that holds an earlier list
+- **WHEN** `propositions structure catalog` runs on each
+- **THEN** it prints `about to write new.csv, a new file` for the first and `in the place of the file that is there` for the others while the disk is as it was, and then writes the list and prints `written: ` with the path
+
+##### Example: a link in the directory of the migration
+
+- **GIVEN** an `--out-dir` with a symbolic link that has the name of one of the three files and leads to a file that is not there
+- **WHEN** `propositions structure migrate` runs
+- **THEN** it says that the directory already holds that file, exits with 2, and changes nothing there or where the link leads
+
+##### Example: a disk that refuses a file
+
+- **GIVEN** a limit on the size of a file that an existing list of links would pass when it is made anew, and that the third file of a migration would pass
+- **WHEN** both commands run
+- **THEN** each exits with 2 and names the file, the old list is as it was, and the migration leaves none of its files and no new directory
+
+##### Example: the words about a wrong argument
+
+- **GIVEN** a call of a command after `propositions structure`
+- **WHEN** it runs
+- **THEN** it exits with 2, prints nothing on standard output, and begins on standard error with this line
+
+| Call | First line |
+| ---- | ---------- |
+| `state --at end` | `Error: Missing expected argument '--jsonl <jsonl>'` |
+| `state --jsonl a` | `Error: Missing expected argument '--at <at>'` |
+| `state --at end --order age --jsonl a` | `Error: The value 'age' is invalid for '--order <order>'. Please provide one of 'kind' and 'scope'.` |
+| `state --at end --format xml --jsonl a` | `Error: The value 'xml' is invalid for '--format <format>'. Please provide one of 'text' and 'json'.` |
+| `state --at end --jsonl a x` | `Error: Unexpected argument 'x'` |
+| `explain --jsonl a` | `Error: give exactly one of --paragraph, --section, --all and --containing` |
+| `explain --jsonl a --all --section s` | `Error: give exactly one of --paragraph, --section, --all and --containing` |
+| `explain --jsonl a --containing x --all` | `Error: give exactly one of --paragraph, --section, --all and --containing` |
+| `explain --jsonl a --containing x --no-text` | `Error: --containing prints lines of its own; give it without --no-text and --format json` |
+| `links sentence --jsonl a` | `Error: Missing expected argument '--at <at>'` |
+| `links nothing` | `Error: Unexpected argument 'nothing'` |
+| `links catalog --from a --vocabulary v` | `Error: Missing expected argument '--catalog <catalog>'` |
+| `links catalog --from a --catalog c` | `Error: Missing expected argument '--vocabulary <vocabulary>'` |
+| `links catalog --catalog c --vocabulary v` | `Error: give exactly one of --from and --to` |
+| `links catalog --from a --to b --catalog c --vocabulary v` | `Error: give exactly one of --from and --to` |
+| `metrics --jsonl a --compare-moves` | `Error: Missing value for '--compare-moves <directory>'` |
+| `catalog --out x --vocabulary v` | `Error: Missing expected argument '--sidecars <label=directory> ...'` |
+| `catalog --sidecars a=b --vocabulary v` | `Error: Missing expected argument '--out <out>'` |
+| `catalog --sidecars a=b --out x` | `Error: Missing expected argument '--vocabulary <vocabulary>'` |
+| `migrate --jsonl a` | `Error: Missing expected argument '--tex <tex>'` |
+| `migrate --tex a --out-dir b` | `Error: Missing expected argument '--jsonl <jsonl>'` |
+| `links` | `error: name one of the two commands: links sentence or links catalog` |
+
+##### Example: a paragraph is found by a phrase
+
+- **GIVEN** the article of seven sentences of `tests/link_case.py`, whose fourth sentence is `Ein é $x$ 句子` and whose others are `Sentence 1.` and so on
+- **WHEN** `propositions structure explain --containing <phrase>` runs without `--vocabulary`
+- **THEN** it prints these lines and exits with 0
+
+| Phrase | Lines |
+| ------ | ----- |
+| Sentence 2 | p-1 sec-1 Heading |
+| é $x$ | p-2 sec-1 Heading |
+| entence | p-1 sec-1 Heading; p-2 sec-1 Heading; p-3 sec-2 Heading |
+| sentence 2 | nothing |
+
+##### Example: what is owed at a position
+
+- **GIVEN** ten propositions in the sections `sec-1` (1 to 3), `sec-2` (4 and 5) and `sec-3` (6 to 10), where 2 opens the aim `c-aim`, 3 the announcement `c-far` and 6 the announcement `c-near`, and 8 discharges `c-aim`
+- **WHEN** `propositions structure state` runs at 7 with each order
+- **THEN** it lists the open commitments in this order
+
+| Order | Open commitments |
+| ----- | ---------------- |
+| kind | 1. c-far announcement opened at #3 (4 since) scope sec-1/p-1; 2. c-near announcement opened at #6 (1 since) scope sec-3/p-3; 3. c-aim aim opened at #2 (5 since) scope sec-1/p-1 |
+| scope | 1. c-near announcement opened at #6 (1 since) scope sec-3/p-3; 2. c-far announcement opened at #3 (4 since) scope sec-1/p-1; 3. c-aim aim opened at #2 (5 since) scope sec-1/p-1 |
+
+##### Example: the numbers of an article
+
+- **GIVEN** one paragraph of five propositions, where 2 hangs on 4, 3 and 4 on 1, and 5 on 4
+- **WHEN** `propositions structure metrics` runs
+- **THEN** it prints these lines among others
+
+| Line |
+| ---- |
+| propositions 5, paragraphs 1, sections 1 |
+| sentence arcs: 4, crossing 2 (50.0%) |
+| right frontier (sentence part): median 2, mean 2, max 3 |
+| heads: before 3, after 1, pending 0, roots 1 |
+
+#### Scenario: A version 1.0 article is migrated
+
+- **WHEN** `propositions structure migrate` and the script run on the same version 1.0 sidecars
+- **THEN** they write the same three files and leave the ledger and the version 1.0 sidecars as they were
+
+##### Example: the two migrations
+
+- **GIVEN** 200 version 1.0 articles made from fixed seeds, some with a location that cannot be used, another version, a retired proposition or a value of the wrong type, and headings of every level
+- **WHEN** both migrate each
+- **THEN** the files and what is printed are the same, or the script stops with a traceback and the command with one line and exit code 2
+
+##### Example: the sidecars that migration makes
+
+- **GIVEN** six propositions in the paragraphs 1 and 2, 3, 4, and 5 and 6, with the 1.0 relations `start`, `reason`, `contrast`, `shift`, `return` and `elaboration`, where 4 and 5 start a section and a subsection
+- **WHEN** `propositions structure migrate` runs
+- **THEN** the records have these heads and relations
+
+| Proposition | Head | Relation |
+| ----------- | ---- | -------- |
+| 1 | none | none |
+| 2 | 1 | reason |
+| 3 | none | none |
+| 4 | none | none |
+| 5 | none | none |
+| 6 | 5 | continue |
+
+<!-- @trace
+source: idd-328-structure-commands
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/LinkCatalog.swift
+  - Sources/PropositionsKit/MoveMetrics.swift
+  - Sources/PropositionsKit/NewFiles.swift
+  - Sources/PropositionsKit/StructureCatalog.swift
+  - Sources/PropositionsKit/StructureExplain.swift
+  - Sources/PropositionsKit/StructureInputs.swift
+  - Sources/PropositionsKit/StructureLinks.swift
+  - Sources/PropositionsKit/StructureMetrics.swift
+  - Sources/PropositionsKit/StructureMigrate.swift
+  - Sources/PropositionsKit/StructureState.swift
+  - Sources/PropositionsKit/StructureTree.swift
+  - Sources/PropositionsKit/ToolFiles.swift
+tests:
+  - tests/PropositionsKitTests/StructureCatalogTests.swift
+  - tests/PropositionsKitTests/StructureDifferencesTests.swift
+  - tests/PropositionsKitTests/StructureMigrateTests.swift
+  - tests/PropositionsKitTests/StructureReadingTests.swift
+  - tests/PropositionsKitTests/StructureRecordsTests.swift
+  - tests/PropositionsKitTests/StructureToolRuns.swift
+  - tests/PropositionsKitTests/StructureWritingTests.swift
+-->

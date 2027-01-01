@@ -95,11 +95,11 @@ code:
 ---
 ### Requirement: The citations audit reads the declared bibliography and every citation
 
-`propositions audit citations` (rules R2 and R2-bis) SHALL read as the bibliography the entries the manuscript writes itself and the files it declares. An entry the manuscript writes itself is a `\bibitem`, in any file of the input tree, with an optional label in `[…]` and its key in `{…}`; white space may stand between them. One whose key holds `#` is part of a definition and is no entry, and neither is the name that a definition gives (`\renewcommand\bibitem{…}`). The files are those the manuscript declares with `\bibliography` (names separated by commas; `.bib` added when it is not there), `\addbibresource`, `\bibresource`, `\addglobalbib` and `\addsectionbib`, each found from the directory of the main file. A resource with the option `location=remote` (spaces and braces around `remote` allowed) is not read, and a line on standard error says so. Only when the manuscript declares no bibliography at all, local or remote, and holds no `\bibitem`, does the audit read `refs.bib` in the manuscript directory, if there is one. A file declared twice, or through a link to a file already read, is read once. Every entry `@<type>{<key>,` or `@<type>(<key>,` counts, whatever its type, except `@string`, `@comment` and `@preamble`; each is read as a whole, braces nesting and a quoted value read as one, so that an entry written inside the body of `@comment` or inside a field is not one. A key is followed by a comma or by the end of its record; an unused entry is reported at the line of its `@`. Lines of a bibliography file end at a line feed, a carriage return, or the two together.
+`propositions audit citations` (rules R2 and R2-bis) SHALL read as the bibliography the entries the manuscript writes itself and the files it declares. An entry the manuscript writes itself is a `\bibitem`, in any file of the input tree, with an optional label in `[…]` and its key in `{…}`; white space may stand between them. One whose key holds `#` is part of a definition and is no entry, and neither is the name that a definition gives (`\renewcommand\bibitem{…}`). The files are those the manuscript declares with `\bibliography` (names separated by commas; `.bib` added when it is not there), `\addbibresource`, `\bibresource`, `\addglobalbib` and `\addsectionbib`, each found from the directory of the main file. A resource with the option `location=remote` (spaces and braces around `remote` allowed) is not read, and a line on standard error says so. Only when the manuscript declares no bibliography at all, local or remote, and holds no `\bibitem`, does the audit read `refs.bib` in the manuscript directory, if there is one. A file declared twice, or through a link to a file already read, is read once. Every entry `@<type>{<key>,` or `@<type>(<key>,` counts, whatever its type, except `@string`, `@comment` and `@preamble`; each is read as a whole, braces nesting and a quoted value read as one, so that an entry written inside the body of `@comment` or inside a field is not one. A key is followed by a comma or by the end of its record. A record that has no end, and one without a key, is no entry; a line on standard error that begins `[warn] not read:` SHALL name its file and its line, as `cite-check list` does and with the same limit on the number of lines (specification `cite-check`), and the exit code does not change for it; an `@string`, `@comment` or `@preamble` without its end is named in the same way, by its kind. The records after it are read. An unused entry is reported at the line of its `@`. Lines of a bibliography file end at a line feed, a carriage return, or the two together.
 
 A citation command is a command whose name has `cite` in it, in any case (`\cite`, `\citet`, `\parencite`, `\Textcite`, `\nocite` …), except `\citestyle`, `\citeindextrue`, `\citeindexfalse`, `\citeindextype`, `\citesetup`, `\citenamefont`, `\citereset`, `\citetrackertrue`, `\citetrackerfalse`, `\citetext` and the hooks `\AtEveryCite`, `\AtEveryCitekey`, `\AtNextCite` and `\AtNextCitekey`, in whose argument citations are read on their own, and the commands that define or configure one, whose names begin with `declare`, `def`, `new`, `renew`, `provide` or `set` in any case (`\defcitealias`, `\DeclareCiteCommand`, `\newcites`); `\newcite` cites. The commands `\textcquote` and `\blockcquote` of csquotes, their forms that begin with `foreign`, `hyphen` or `hybrid` and take a language in braces first, and the environments `displaycquote`, `foreigndisplaycquote` and `hyphendisplaycquote` are citation commands too. The name that a definition gives (`\renewcommand\citeleft{(}`) is no citation, and nothing in the label of a `\bibitem` is one (`\bibitem[\citeauthoryear{…}{…}{…}]{…}`). A key that holds `#` is the parameter of a definition and is not a key. A `*` may follow its name after white space. It may have a note in `<…>` and then up to two optional arguments in `[…]` before its keys in `{…}`, keys separated by commas; a `]` inside braces does not end an optional argument. A command whose name holds `volcite` takes an optional argument, a volume in braces, another optional argument and then its keys. A command whose name ends in `s` (`\cites`, `\parencites` …) may have up to two notes in `(…)` and then several groups of optional arguments and keys. A citation may run over several lines. `\nocite{*}` cites every entry; a `*` in another citation command is a key.
 
-The audit SHALL report: as `R2`, `likely`, each citation that has `\texttt{<label>}` in an optional argument, or right after it with nothing else in parentheses, where the label is a word with at least one underscore, braces that only group are not part of it, and white space may stand between `\texttt` and its brace; as `R2-bis`, `definite`, each cited key with no entry, at its first citation in the manuscript's reading order (a citation on the line of an `\input` comes before the included file, wherever it stands on the line); as `R2-bis`, `FYI`, each entry no citation cites, at its line of the bibliography file or of the file that holds the `\bibitem`, once for each time the entry is written.
+The audit SHALL report: as `R2`, `likely`, each citation that has `\texttt{<label>}` in an optional argument, or right after it with nothing else in parentheses, where the label is a word with at least one underscore, braces that only group are not part of it, and white space may stand between `\texttt` and its brace; as `R2-bis`, `definite`, each cited key with no entry, at its first citation in the manuscript's reading order (a citation on the line of an `\input` comes before the included file, wherever it stands on the line); as `R2-bis`, `FYI`, each entry no citation cites, at its line of the bibliography file or of the file that holds the `\bibitem`, once for each time the entry is written. In the context and the proposed fix of a finding of `R2-bis`, and in the messages on standard error, a key or another text of a file is cut after 80 characters, with `…` after them; the match, and the messages in the file of `--report`, have it whole.
 
 #### Scenario: Citations and entries are compared
 
@@ -117,6 +117,12 @@ The audit SHALL report: as `R2`, `likely`, each citation that has `\texttt{<labe
 - **GIVEN** a main file that cites `A`, `B` and `C`, declares `\bibliography{lit/main, extra}` and a remote resource; `lit/main.bib` with `A`, `extra.bib` with `B`, and `refs.bib` with `C`
 - **WHEN** the citations audit runs
 - **THEN** its `files` are the main file, `lit/main.bib` and `extra.bib`; its one finding is the key `C`; and standard error says that the remote bibliography is not read
+
+##### Example: an entry without its end or without a key
+
+- **GIVEN** a main file that cites `tide`, and `refs.bib` with `@misc{ebb, title = {Ebb}}`, `@misc{, title = {No key}}`, `@misc{no key, title = {Two words}}`, `@misc{tide, title = {Tides}}` and `@misc(open, title = {Open}` on lines 1 to 5
+- **WHEN** the citations audit runs, and then `propositions audit code`
+- **THEN** standard error of both names the entry on line 2, that on line 3 and that on line 5, each with `which has no end or no key that can be read`; and the one finding of the citations audit is `ebb`, which is never cited
 
 ##### Example: entries the manuscript writes itself
 
@@ -281,6 +287,7 @@ These are the differences, and the list is closed:
 5. Of the encodings a script can declare, the Swift command knows UTF-8, ASCII, Latin-1 and Latin-2, the Windows code pages 1250 to 1254, Shift JIS, EUC-JP, ISO-2022-JP and Mac Roman. One it does not know stops it, as one that Python does not know, or that is no encoding of text, stops the script; the reason after the name of the file can differ.
 6. With `--report-format json`, `tool` and `version` name the Swift command and its version, as in the other two audits, and the output ends with a line end.
 7. The words of the help and of a message about a wrong argument differ, an option of the Swift command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
+8. For each entry of a `.bib` file that has no end or no key, and for each `@string`, `@comment` and `@preamble` without its end, the Swift command writes a line `warning: not read: …` on standard error, with the file and the line, 100 of them and then their number. Python says nothing of it. The keys that the two take are the same.
 
 #### Scenario: A change to one version
 
@@ -365,4 +372,91 @@ code:
   - plugins/propositions/docs/OBLIGATIONS.md
   - tests/PropositionsKitTests/AuditCodeTests.swift
   - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+-->
+
+---
+### Requirement: The Swift command and the theorem script answer alike
+
+The theorem-like environments of one file are listed in two places: in `plugins/propositions/scripts/audit-theorem-boundaries.py` and in `propositions audit theorems <tex> [--format text|md|json] [--jsonl <ledger>]` of the Swift package, which no skill calls yet. With `--jsonl` they compare each `location` of the ledger with the environment that its `containing_block` names. The command SHALL take the environments from the same code as rule R9 of `propositions validate ledger`. For the same files and the same arguments the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases, listed and generated, and compare them. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
+
+These are the differences, and the list is closed:
+
+1. What ends in a traceback of the script is named by the command in one line on standard error, with exit code 2, and nothing is printed on standard output: a file that is not UTF-8 or that the system refuses, a line of the ledger that is JSON and not an object, and a `containing_block` or a `location` that has to be compared and is not a string.
+2. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command. Both versions pass over a line of the ledger that is not JSON.
+3. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
+
+#### Scenario: A change to one version
+
+- **WHEN** a change alters what one of the two prints for a case of the test and leaves the other as it was
+- **THEN** the test fails
+
+##### Example: the two versions of the theorem audit print the same
+
+- **GIVEN** files with labels, proofs that name their theorem, environments of one type inside each other, a `\begin` or an `\end` alone, declared names, line ends of several kinds and no environment at all; ledgers with locations of each form, in and outside their environment; 200 files and ledgers put together at random; and the manuscripts of `tests/fixtures/_smoke_tests`
+- **WHEN** both versions run on each, in each format and with the ledger
+- **THEN** standard output, standard error and the exit code are the same
+
+##### Example: where the two versions of the theorem audit differ
+
+- **GIVEN** a main file with the byte `0xe9` alone, and ledgers whose line is `[1]`, whose `containing_block` is `5` and whose `location` is `5`
+- **WHEN** the command runs on each
+- **THEN** it exits with 2, and says that the file cannot be read, that line 1 is not a JSON object, and which key of which line is not a string
+
+<!-- @trace
+source: idd-328-ids-audits-migrations
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/AuditTheorems.swift
+  - Sources/PropositionsKit/TheoremEnvironments.swift
+  - Sources/PropositionsKit/LedgerEnvironmentRule.swift
+  - plugins/propositions/scripts/audit-theorem-boundaries.py
+  - tests/PropositionsKitTests/AuditTheoremsTests.swift
+  - tests/PropositionsKitTests/PortedTool.swift
+-->
+
+---
+### Requirement: One command runs the four audits
+
+`propositions audit all <manuscript directory> [--code-root <directory>]` SHALL run the symbols audit (R1), the citations audit (R2), the code pass (R3) and the ledger validator (R4) in its own process, starting no other program, and write one report, `docs/audit/audit-<date>.md` in the manuscript directory. `plugins/propositions/scripts/run-audit.sh`, which `/propositions:prop-audit` calls, does the same with Python and the command-line tool; no skill calls the command yet. For the same manuscript the two SHALL print the same lines, write the same report and exit with the same code: 0 when nothing was found, 1 for at least one finding or one error of the validator, and 2, without a report, when a directory is missing or an audit could not be done. R4 is skipped when the directory has no ledger or no `main.tex`, and the report then says so. A test SHALL run both on the same manuscripts and compare the reports.
+
+These are the differences, and the list is closed:
+
+1. The line `**Tool versions**` and the heading of R4 name the commands that ran, `propositions validate ledger` in the place of `validate-propositions.py`, and the version is that of the command-line tool alone.
+2. The differences between the Python and the Swift version of the code pass (the requirement "The Swift command and the code pass answer alike") and of the validator (`ledger-validation`) are differences of the two reports.
+3. When the validator cannot read a file, the command also prints the validator's own line, which the script leaves out.
+4. The command reads the commit that the report names from the files of the repository and not from `git`. It names none, `(no git info)`, in a repository that keeps its references in the format reftable, and it takes no notice of the environment variables of git, of its setting `safe.directory` or of a boundary between file systems. A `.git` that is a file and names no repository ends the search, as in git.
+5. The command refuses a `docs/audit` that leads through a link out of the repository that holds the manuscript directory, or out of the manuscript directory where there is no repository, and a report of the day that is a symbolic link. The script writes through both. The directory for the report that cannot be made, and a report that cannot be written, stop the command with one line and exit code 2; a report that was there then stays as it was. The script ends there with exit code 1, which reads as a finding.
+6. `--code-root` may also stand before the manuscript directory and be joined to its value with `=`; the words of the help and of a message about a wrong argument differ.
+
+#### Scenario: The whole audit runs on a manuscript
+
+- **WHEN** `propositions audit all manuscript` runs where `manuscript/` has `main.tex` and `propositions/main.jsonl`, and the directory `analysis` is there
+- **THEN** it writes one report with the results of R1, R2, R3 and R4, and prints its path and the exit code of each
+
+##### Example: the script and the command write the same report
+
+- **GIVEN** a manuscript without findings, one with findings of R1, R2 and R3, ledgers with and without errors, without metadata and of the older layout, a file that is included in a way that is not followed, and a report of the same day; each in a git repository and outside one; and directories that are missing, a main file that is missing and a script that cannot be read
+- **WHEN** `run-audit.sh` and `propositions audit all` run on each
+- **THEN** what they print, the report and the exit code are the same, but for the two lines that name the tools; the parts of R1 and R2, and the totals of the table, are those that the test states in words of its own
+
+##### Example: where the script and the command differ
+
+- **GIVEN** a ledger whose line is `[1]`, and manuscripts where `docs/audit` is a file, and where `docs`, `docs/audit` or the report of the day is a link that leads away, in no repository and in one; and one in a repository where `docs` is a link to `../docs` of the same repository
+- **WHEN** the command runs on each
+- **THEN** it exits with 2 and writes no report, and says `✗ parse error: JSONL line 1 is not a JSON object` before the line with the four exit codes, `error: cannot make the directory m/docs/audit`, and that the directory leads out or that the report is a symbolic link; nothing is written where the link leads; the link to `../docs` is followed, and the report is written there
+
+##### Example: the commit in the report
+
+- **GIVEN** a directory in no repository, a repository before its first commit, one on a branch, one whose references were packed, a branch whose name has a slash, a work tree that was added, a commit checked out without a branch, a submodule, and a directory inside a repository with a file `.git` that names no repository
+- **WHEN** the command looks for the commit of each
+- **THEN** it finds none in the first two and in the last, and in the others the one that `git rev-parse HEAD` prints
+
+<!-- @trace
+source: idd-328-ids-audits-migrations
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/AuditAll.swift
+  - Sources/PropositionsKit/ToolFiles.swift
+  - plugins/propositions/scripts/run-audit.sh
+  - tests/PropositionsKitTests/AuditAllTests.swift
 -->

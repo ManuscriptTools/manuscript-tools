@@ -259,7 +259,8 @@ run says so.
 
 Some checks report a warning that a person or a second reader has to judge. The
 judgement is a record with `judges`: `check` is the id of the check, as
-`docs/OBLIGATIONS.md` lists them, and `finding` is the message of the finding.
+`docs/OBLIGATIONS.md` lists them, and `finding` is the message of the finding, as
+the file of `--report` has it: on the screen some commands cut a long key or name.
 `method` is who judged: `human`, or `proofread` with a second judgement of the
 method `cross_model` by another model. `prop_id` is the proposition the finding is
 on. When it is on something else, such as the article or a paragraph of the text,

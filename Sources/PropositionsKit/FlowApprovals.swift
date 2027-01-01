@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// One entry of `APPROVALS.md`: a line whose bytes begin `## approval ` and the lines after it, up
@@ -81,7 +80,7 @@ enum FlowApprovals {
     }
 
     static func sha256(_ data: Data) -> String {
-        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        Platform.sha256Text(data)
     }
 
     /// Whether the flow stands as approved, and the line of the report that says so. Nil when

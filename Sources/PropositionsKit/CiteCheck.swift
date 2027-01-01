@@ -17,12 +17,12 @@ struct CiteCheck {
     /// record; C4 a passage that is not in the full text; C5 a judgment without what it rests on; C7 a
     /// record of another wording than the manuscript has. The command adds C6, something of the
     /// manuscript that was not read (`CitationPlaces.notRead`).
-    struct Problem: Equatable {
+    struct Problem {
         let code: String
         /// The line of the record file; `nil` for a record that is not there.
         let line: Int?
-        let message: String
-        var rendered: String { "[\(code)] " + (line.map { "L\($0): " } ?? "") + CiteOrder.visible(message) }
+        let message: Message
+        var rendered: String { "[\(code)] " + (line.map { "L\($0): " } ?? "") + message.screen }
     }
 
     /// One line of the table.
@@ -66,15 +66,15 @@ struct CiteCheck {
         private(set) var second: [JSONKey: [Int]] = [:]
 
         init(_ text: String) {
-            func problem(_ line: Int, _ message: String) -> Problem { Problem(code: "C1", line: line, message: message) }
+            func problem(_ line: Int, _ message: Message) -> Problem { Problem(code: "C1", line: line, message: message) }
             for (line, outcome) in TschemaCheck.records(text) {
                 let record: JSONValue
                 switch outcome {
-                case let .failure(error): problems.append(problem(line, error.description)); continue
+                case let .failure(error): problems.append(problem(line, Message(error.description))); continue
                 case let .success(value):
                     let repeated = CiteCheck.keysWrittenTwice(value)
                     guard repeated.isEmpty else {
-                        problems += repeated.map { problem(line, "the key \(JSONValue.quoted($0)) is written twice in one object") }
+                        problems += repeated.map { problem(line, "the key \(quoted: $0) is written twice in one object") }
                         continue
                     }
                     // A key that is `null` says as much as one that is not there.
@@ -86,7 +86,7 @@ struct CiteCheck {
                 guard record["kind"]!.string == "entry" else { citations.append((line, record)); continue }
                 let key = record["key"]!.string!
                 if let earlier = entries[JSONKey(key)] {
-                    problems.append(problem(line, "a second entry record for \(key); the first is on line \(earlier.line)"))
+                    problems.append(problem(line, "a second entry record for \(name: key); the first is on line \(earlier.line)"))
                     second[JSONKey(key), default: []].append(line)
                 } else {
                     entries[JSONKey(key)] = (line, record)
@@ -95,7 +95,7 @@ struct CiteCheck {
         }
     }
 
-    private mutating func report(_ code: String, _ line: Int?, _ message: String) {
+    private mutating func report(_ code: String, _ line: Int?, _ message: Message) {
         problems.append(Problem(code: code, line: line, message: message))
     }
 
@@ -111,14 +111,14 @@ struct CiteCheck {
         return repeated
     }
 
-    static func shapeProblems(_ record: JSONValue) -> [String] {
-        var problems: [String] = []
+    static func shapeProblems(_ record: JSONValue) -> [Message] {
+        var problems: [Message] = []
         func text(_ key: String, among allowed: [String]? = nil) {
             guard let value = record[key]?.string, !PythonText.stripped(value).isEmpty else {
                 problems.append("\(key) is missing or empty")
                 return
             }
-            if let allowed, !allowed.contains(value) { problems.append("\(key) \(JSONValue.quoted(value)) is not one of: \(allowed.joined(separator: ", "))") }
+            if let allowed, !allowed.contains(value) { problems.append("\(key) \(quoted: value) is not one of: \(allowed.joined(separator: ", "))") }
         }
         guard let kind = record["kind"]?.string, ["entry", "citation"].contains(kind) else { return ["kind is not entry or citation"] }
         text("key")
@@ -173,9 +173,9 @@ struct CiteCheck {
     /// The key of an entry record, and that of a citation record, that says for which wording it was made.
     static let entryWording = "entry_sha256", paragraphWording = "paragraph_sha256"
 
-    /// The digest of each entry of the bibliography.
+    /// The digest of each entry of the bibliography that has one.
     static func digests(_ manuscript: CitationPlaces) -> [JSONKey: String] {
-        Dictionary(manuscript.entries.map { (JSONKey($0.key), CitationPlaces.digest($0)) }) { first, _ in first }
+        Dictionary(manuscript.entries.compactMap { entry in CitationPlaces.digest(entry).map { (JSONKey(entry.key), $0) } }) { first, _ in first }
     }
 
     private mutating func checkWording(_ record: JSONValue, _ key: String, is digest: String, of what: String, line: Int) {
@@ -190,18 +190,19 @@ struct CiteCheck {
 
     private mutating func checkEntries(_ records: [JSONKey: (line: Int, record: JSONValue)]) {
         for (line, record) in records.values.sorted(by: { $0.line < $1.line }) where !manuscript.isListed(record["key"]!.string!) {
-            report("C2", line, "the bibliography has no entry \(record["key"]!.string!)")
+            report("C2", line, "the bibliography has no entry \(name: record["key"]!.string!)")
         }
         let uncited = Set(manuscript.uncited.map { JSONKey($0.key) })
         for entry in manuscript.entries {
             let place = "\(entry.file):L\(entry.line)"
             let unused = uncited.contains(JSONKey(entry.key)) ? ["listed, not cited"] : []
             guard let (line, record) = records[JSONKey(entry.key)] else {
-                report("C3", nil, "no record for the entry \(entry.key) (\(place))")
+                report("C3", nil, "no record for the entry \(name: entry.key) (\(place))")
                 if !unused.isEmpty { rows.append(Row(key: entry.key, place: place, claim: "", findings: unused, passage: "", suggestion: "", decided: false)) }
                 continue
             }
-            checkWording(record, Self.entryWording, is: CitationPlaces.digest(entry), of: "entry", line: line)
+            // An entry without a digest is told as not read (C6).
+            if let digest = CitationPlaces.digest(entry) { checkWording(record, Self.entryWording, is: digest, of: "entry", line: line) }
             let work = record["work"]!.string!, notice = record["notice"]!.string!, access = record["access"]!.string!
             if work != "unconfirmed" {
                 // `printed`: the lines of the work that give its authors, title and so on.
@@ -249,12 +250,12 @@ struct CiteCheck {
             let key = record["key"]!.string!, file = record["file"]!.string!, note = record["note"]!.string!
             let spot = Self.spot(key, file, Self.number(record["line"]!)!, note)
             guard let paragraph = expected[spot]?.paragraph else {
-                report("C2", line, "\(file):L\(spot.line) does not cite \(key)" + (note.isEmpty ? " without an optional argument" : " with \(note)"))
+                report("C2", line, "\(name: file):L\(spot.line) does not cite \(name: key)" + (note.isEmpty ? " without an optional argument" : " with \(name: note)"))
                 continue
             }
             given[spot, default: (0, [])].records += 1
             given[spot]!.claims.insert(PythonText.normalized(record["claim"]!.string!))
-            // A key without an entry is told below.
+            // A key without an entry is told below, and an entry without a digest as not read (C6).
             if let digest = digests[JSONKey(key)] { checkWording(record, Self.entryWording, is: digest, of: "entry", line: line) }
             checkWording(record, Self.paragraphWording, is: paragraph, of: "paragraph", line: line)
             checkCitation(record, line: line, place: "\(file):L\(spot.line)", entry: entries[JSONKey(key)])
@@ -262,7 +263,7 @@ struct CiteCheck {
         // A citation may carry several claims, so there may be more claims than citations, not fewer.
         var reported = Set<Spot>()
         func miss(_ missing: Int, _ place: CitationPlaces.Place, once: Bool) {
-            report("C3", nil, "no record for \(missing == 1 ? "a citation" : "\(missing) citations") of \(place.key)\(place.note.isEmpty ? "" : " " + place.note) at \(place.at)"
+            report("C3", nil, "no record for \(missing == 1 ? "a citation" : "\(missing) citations") of \(place.named) at \(place.at)"
                 + (once ? "; records of one claim count once" : ""))
         }
         // In one paragraph the claims of all lines count together: which line a claim is on says nothing about it.
@@ -332,14 +333,14 @@ struct CiteCheck {
         }
         let pages = texts.pages(file!)!
         let holding = FullTexts.pages(holding: quote, in: pages)
-        guard !holding.isEmpty else { report("C4", line, "\(key) is not in \(file!)"); return }
+        guard !holding.isEmpty else { report("C4", line, "\(key) is not in \(name: file!)"); return }
         guard pages.count > 1 || record.has("page") else { return }
         guard let page = record["page"].flatMap(Self.number) else {
-            report("C4", line, "page is missing; \(key) is on page \(holding.map(String.init).joined(separator: ", ")) of \(file!)")
+            report("C4", line, "page is missing; \(key) is on page \(holding.map(String.init).joined(separator: ", ")) of \(name: file!)")
             return
         }
         if !holding.contains(page) {
-            report("C4", line, "\(key) is on page \(holding.map(String.init).joined(separator: ", ")) of \(file!), not on page \(page)")
+            report("C4", line, "\(key) is on page \(holding.map(String.init).joined(separator: ", ")) of \(name: file!), not on page \(page)")
         }
     }
 
@@ -351,13 +352,13 @@ struct CiteCheck {
         init(directory: String) { self.directory = directory }
 
         /// Why there is no text to compare with, or nil when there is one.
-        mutating func problem(_ file: String?) -> String? {
+        mutating func problem(_ file: String?) -> Message? {
             guard let file, !PythonText.stripped(file).isEmpty else { return "no fulltext is named; without the full text the verdict is unconfirmed" }
-            if PythonText.isAbsolute(file) || PythonText.parts(file).contains("..") { return "fulltext \(file) does not stay inside the directory of the full texts" }
+            if PythonText.isAbsolute(file) || PythonText.parts(file).contains("..") { return "fulltext \(name: file) does not stay inside the directory of the full texts" }
             let loaded = load(file)
-            if let refusal = loaded.refusal { return "fulltext \(file) \(refusal)" }
-            guard let pages = loaded.pages else { return "fulltext \(file) cannot be read as text" }
-            return pages.allSatisfy(\.text.isEmpty) ? "fulltext \(file) holds no text" : nil
+            if let refusal = loaded.refusal { return "fulltext \(name: file) \(refusal)" }
+            guard let pages = loaded.pages else { return "fulltext \(name: file) cannot be read as text" }
+            return pages.allSatisfy(\.text.isEmpty) ? "fulltext \(name: file) holds no text" : nil
         }
 
         /// The pages of a text, normalized; nil when it cannot be read.

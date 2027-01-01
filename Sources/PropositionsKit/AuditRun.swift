@@ -51,14 +51,16 @@ public enum AuditRun {
                 (findings, units) = (examined.findings, [examined.unit])
             case .citations:
                 let declared = AuditCitations.declared(manuscript)
-                notes += declared.notes
+                notes += declared.notes.map { "[warn] \($0.screen)" }
                 let bibliography = try AuditCitations.bibliography(manuscript, declared: declared)
+                notes += bibliography.unread.lines.map { "[warn] not read: \($0.screen)" }
                 files += bibliography.files
                 inputs += bibliography.inputs
                 let examined = AuditCitations.findings(manuscript, bibliography: bibliography)
                 (findings, units) = (examined.findings, AuditCitations.units(examined.looked, bibliography, declared: declared))
             }
             add(findings, unread: unread(manuscript), to: &units)
+            if kind == .citations { for index in units.indices { units[index].findings = CheckReport.counted(units[index].findings) } }
             let report = format == "json" ? json(kind, findings: findings, files: files) : markdown(kind, findings: findings, files: files)
             return (CommandResult(stdout: report, stderr: notes, exitCode: findings.isEmpty ? 0 : 1),
                     CheckReport(command: "audit \(kind.rawValue)", inputs: inputs, rules: units))
@@ -128,7 +130,7 @@ public enum AuditRun {
         return lines
     }
 
-    /// The report as Markdown, in the layout `run-audit.sh` reads (`## <Severity> (<n>)`), with
+    /// The report as Markdown, in the layout `audit all` reads (`## <Severity> (<n>)`), with
     /// one line that says which files were read.
     static func markdown(_ kind: Kind, findings: [Audit.Finding], files: [String]) -> [String] {
         let read = "Files read: " + (files.isEmpty ? "none" : files.map { "`\(CiteOrder.visible($0))`" }.joined(separator: ", "))
@@ -139,7 +141,7 @@ public enum AuditRun {
         for severity in Audit.severities {
             let items = findings.filter { $0.severity == severity }
             if items.isEmpty { continue }
-            // As Python's capitalize() wrote it: `## Fyi (n)`, which run-audit.sh looks for.
+            // As Python's capitalize() wrote it: `## Fyi (n)`, which `audit all` counts.
             out += ["", "## \(severity.prefix(1).uppercased() + severity.dropFirst().lowercased()) (\(items.count))", ""]
             for (index, finding) in items.enumerated() {
                 let tag = String(severity.prefix(3)).uppercased()

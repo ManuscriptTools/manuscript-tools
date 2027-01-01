@@ -50,51 +50,16 @@ struct ValidateStructureOptions: ResultCommand {
 
     /// The result, and what was judged; no report when the run stopped before that.
     private func judge(_ files: FilesRead, mode: [String: String], workingDirectory: URL) -> (CommandResult, CheckReport?) {
-        let ledgerPath = PythonText.path(jsonl)
-        /// A sidecar: its path as Python writes it, and as the report shows it.
-        func beside(_ given: String?, _ name: String) -> (path: String, shown: String) {
-            given.map { (PythonText.path($0), $0) } ?? (PythonText.path(PythonText.parent(ledgerPath) + name), FilesRead.beside(jsonl, name))
-        }
-        func name(_ path: String) -> String { PythonText.parts(path).last ?? "" }
-        let structure = beside(structure, "structure.json"), discourse = beside(discourse, "discourse.jsonl")
-        var inputs: [CheckReport.Input] = []
-        /// The text of a file; the bytes that are judged are the ones the report has the digest of.
-        func read(_ path: String, shown: String, missing: String) throws -> String {
-            let url = PythonFiles.url(path, workingDirectory)
-            guard PythonFiles.kind(url.path) == .file else { throw StructureCheck.Failure(message: "\(missing): \(path)") }
-            guard let data = files.data(url), let text = FilesRead.text(data) else {
-                throw StructureCheck.Failure(message: "\(path): cannot be read as UTF-8 text")
-            }
-            inputs.append(.init(path: shown, bytes: data))
-            return text
-        }
+        let inputs = StructureInputs(workingDirectory, files)
         let check: StructureCheck
         do {
-            let ledgerText = try read(ledgerPath, shown: jsonl, missing: "ledger not found")
-            let ledger: StructureCheck.Ledger
-            do {
-                ledger = try StructureCheck.ledger(ledgerText)
-            } catch let failure as StructureCheck.Failure {
-                throw StructureCheck.Failure(message: "\(ledgerPath): \(failure.message)")
-            }
-            let records = try StructureCheck.records(try read(discourse.path, shown: discourse.shown, missing: "discourse sidecar not found"),
-                                                     file: name(discourse.path), positions: ledger.positions)
-            let article = try StructureCheck.structure(try read(structure.path, shown: structure.shown, missing: "structure sidecar not found"),
-                                                       file: name(structure.path))
-            check = try StructureCheck(ledger: ledger, records: records, structure: article, partial: partial) {
-                guard let vocabulary else {
-                    throw StructureCheck.Failure(message: "the sidecars have moves or paragraph types; name their vocabulary with "
-                        + "--vocabulary (catalog/vocabulary.yaml in the directory of the propositions plugin)")
-                }
-                let path = PythonText.path(vocabulary)
-                return try MoveVocabulary(try read(path, shown: vocabulary, missing: "vocabulary not found"), name: name(path))
-            }
+            let (ledger, records, article) = try inputs.article(jsonl: jsonl, structure: structure, discourse: discourse)
+            check = try StructureCheck(ledger: ledger, records: records, structure: article, partial: partial) { try inputs.vocabulary(vocabulary) }
         } catch {
-            let message = (error as? StructureCheck.Failure)?.message ?? (error as? MoveVocabulary.Failure)?.message ?? "\(error)"
-            return (CommandResult(stderr: ["error: \(message)"], exitCode: 2), nil)
+            return (CommandResult(stderr: ["error: \(StructureInputs.message(error))"], exitCode: 2), nil)
         }
-        return (CommandResult(stdout: format == .json ? Self.json(check, ledger: ledgerPath) : Self.text(check), exitCode: check.count(.error) > 0 ? 1 : 0),
-                CheckReport(command: "validate structure", mode: mode, inputs: inputs, rules: StructureReport.rules(check)))
+        return (CommandResult(stdout: format == .json ? Self.json(check, ledger: PythonText.path(jsonl)) : Self.text(check), exitCode: check.count(.error) > 0 ? 1 : 0),
+                CheckReport(command: "validate structure", mode: mode, inputs: inputs.read, rules: StructureReport.rules(check)))
     }
 
     // MARK: - What is printed

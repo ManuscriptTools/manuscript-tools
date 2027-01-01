@@ -36,6 +36,8 @@ enum Placeholders {
         var masked: [Character]
         var comments = IndexSet()
         var literal: [Range<Int>] = []
+        /// Environments that have no end from here on: it is looked for once, not for each of them.
+        private var withoutEnd: Set<String> = []
 
         init(_ lines: [String]) {
             let characters = Array(lines.joined(separator: "\n"))
@@ -79,7 +81,8 @@ enum Placeholders {
                 guard let (environment, after) = LatexText.environmentName(text, from: nameEnd) else { return nameEnd }
                 let base = environment.hasSuffix("*") ? String(environment.dropLast()) : environment
                 let printed = Placeholders.printedEnvironments.contains(base) ? true : LatexText.literalEnvironments[base]
-                guard let printed, let close = LatexText.endOfEnvironment(text, environment, from: after, ownLine: false) else { return nameEnd }
+                guard let printed, !withoutEnd.contains(environment) else { return nameEnd }
+                guard let close = LatexText.endOfEnvironment(text, environment, from: after, ownLine: false) else { withoutEnd.insert(environment); return nameEnd }
                 if printed { literal.append(after..<close.0) } else { leaveOut(start..<close.1) }
                 return close.1
             case "verb", "Verb", "lstinline", "mintinline":

@@ -264,8 +264,7 @@ public enum LedgerOrder {
         // Size, time of modification, time of change and mode: a write or a chmod in between shows.
         func same(_ a: stat, _ b: stat) -> Bool {
             a.st_size == b.st_size && a.st_mode == b.st_mode
-                && a.st_mtimespec.tv_sec == b.st_mtimespec.tv_sec && a.st_mtimespec.tv_nsec == b.st_mtimespec.tv_nsec
-                && a.st_ctimespec.tv_sec == b.st_ctimespec.tv_sec && a.st_ctimespec.tv_nsec == b.st_ctimespec.tv_nsec
+                && zip(Platform.times(a), Platform.times(b)).allSatisfy { $0.tv_sec == $1.tv_sec && $0.tv_nsec == $1.tv_nsec }
         }
         let steady = lookedBefore && lookedAfter && same(before, after)
             && lstat(url.path, &named) == 0 && named.st_mode & S_IFMT == S_IFREG

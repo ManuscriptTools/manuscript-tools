@@ -386,3 +386,118 @@ A run that stops with exit code 2 for its input SHALL write a report in which ea
 - **GIVEN** `--report main.tex`, which is the manuscript
 - **WHEN** the check runs
 - **THEN** it prints its result, says `error: the report main.tex would be written over a file that the command reads`, exits with 2, and the manuscript is unchanged
+
+---
+### Requirement: The Swift command and the identifier script answer alike
+
+The temporary identifiers are replaced in two places: in `plugins/propositions/scripts/assign-prop-ids.py`, which the skills call, and in `propositions assign-ids <input> [--out <file>]` of the Swift package, which no skill calls yet. For the same file and the same arguments the two SHALL print the same bytes on standard output and on standard error, write the same file and exit with the same code, except for the new identifiers; with the same clock and the same random numbers these SHALL be the same too. A test SHALL run both on the same cases, listed and generated, and compare them. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
+
+These are the differences, and the list is closed:
+
+1. For a line that is not JSON, the command says `line <n>: invalid JSON` and does not add the parser's own words.
+2. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
+3. An input that is not UTF-8 or that the system refuses, and an `--out` that cannot be made, stop the command with one line on standard error and exit code 2. The script stops there with a traceback and exit code 1.
+4. An `--out` that is a link to nothing is taken for a file that is there. The script writes the file that the link names. When the disk does not take the whole result, the command leaves no `--out`, and the script one that is cut off. The command writes the file beside its place and then gives it its name; on a volume that cannot do that without replacing a file (exFAT, FAT32), it makes the file under its name, and removes it when it is not whole.
+5. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
+
+#### Scenario: A change to one version
+
+- **WHEN** a change alters what one of the two writes for a case of the test and leaves the other as it was
+- **THEN** the test fails
+
+##### Example: the two versions give ids alike
+
+- **GIVEN** staged files with citations of earlier and later lines, comments, line ends of two kinds, letters outside ASCII, numbers in rare forms and keys in any order; empty ones; ones with an id used twice, a citation of nothing, a malformed id and a line that is no object; an output that is there, or is the input; and 200 files put together at random
+- **WHEN** both versions run on each
+- **THEN** standard output, standard error, the written file and the exit code are the same once the new identifiers are numbered in the order in which they occur
+
+##### Example: the same numbers give the same ids
+
+- **GIVEN** a clock that stands still for 5000 identifiers, goes on and is set back, and a counter that starts near its end
+- **WHEN** both versions make identifiers from them
+- **THEN** the identifiers are the same, and each is greater than the one before
+
+##### Example: a volume that cannot rename without replacing
+
+- **GIVEN** a system that answers `ENOTSUP` when a file is to get a name that must be free
+- **WHEN** the command writes `out.jsonl`, and `there.jsonl`, which is there
+- **THEN** the first is made whole, the second is refused and stays as it was, and no other file is left
+
+##### Example: where the two versions of the ids differ
+
+- **GIVEN** an input with the bytes `7b ff`, and an `--out` in a directory that is not there
+- **WHEN** the command runs on each
+- **THEN** it says `error: cannot read in.jsonl: 'utf-8' codec can't decode byte 0xff in position 1: invalid start byte` and `error: cannot write no/out.jsonl: No such file or directory`, prints nothing on standard output, and exits with 2
+
+<!-- @trace
+source: idd-328-ids-audits-migrations
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/AssignIDs.swift
+  - Sources/PropositionsKit/ToolFiles.swift
+  - Sources/PropositionsKit/UUIDv7.swift
+  - plugins/propositions/scripts/assign-prop-ids.py
+  - tests/PropositionsKitTests/AssignIDsTests.swift
+  - tests/PropositionsKitTests/PortedTool.swift
+-->
+
+---
+### Requirement: Two commands do the ledger steps of the extraction skill
+
+Two steps of `/propositions:prop-extract` compare staged propositions with the ledger: step 2 looks whether the passage is extracted already, and step 9 writes a copy of the ledger with the new propositions at their place in reading order. The skill runs a Python block for each. The Swift package SHALL have a command for each, which no skill calls yet:
+
+- `propositions extract range --jsonl <ledger> --tex <file> --lines <start>-<end> [--main <main file>]` prints the id, the location and the first 60 characters of the text of every proposition that is not retired and whose location has a line of the range, or `range is free`. It exits with 0 in both cases, as the block does.
+- `propositions extract merge --jsonl <ledger> --new <staged> --out <copy> --tex <file> --line <n> [--main <main file>]` writes the copy and prints `insert before ledger line <n> of <m>`. It never changes the ledger.
+
+`--main` defaults to the file of `--tex`. For the same files the block and the command SHALL print the same bytes and write the same copy. A test SHALL take the blocks out of the skill, run both on the same cases and compare them.
+
+These are the differences, and the list is closed:
+
+1. What ends in a traceback of a block is named by the command in one line on standard error, with exit code 2: a file that is not there or cannot be read, a line of the ledger that is not a JSON object, a `location` or a `text` that is not a string, a proposition in the range without an id, and a line number that is no number.
+2. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
+3. `range` refuses a range that is not within the file or that runs backwards, and `merge` a line that is not within it.
+4. `merge` reads the input tree as the other commands of the package do (`multifile-manuscript-support`): an included file that is not there, or that includes itself, stops it; an `\input` inside `\verb` or a verbatim environment includes nothing; a file that is included twice stands where it is first included; a file that is included four levels down stops it; and the file of `--tex` has to be one of the tree. The block passes over an included file that is missing, and puts the new propositions at the end of the ledger when the file of `--tex` is in no place.
+5. `merge` refuses an `--out` that leads to the ledger, the staged file or a file of the manuscript, under whatever name: in other letter case on a volume that ignores it, as a hard link or as a symbolic link. It also refuses an `--out` that is a symbolic link to another file or is no regular file. The block writes over the file in each case. The copy is put in place whole: when the disk does not take it, an `--out` that was there stays as it was.
+6. When the last line of the ledger has no line end, the copy has one after it. The block writes none, and puts two propositions on one line when the new ones go to the end.
+7. In `merge`, a location that names an included file by a link that leads out of the directory of the main file names no file of the manuscript, as in the other commands of the package, so that the new propositions never go before it. The block follows the link.
+8. In `merge`, a U+2028 or another separator of Unicode inside a text of the ledger is text, as JSON Lines has it. The block ends the line there and stops with a traceback.
+9. In `merge`, two spellings of an accented letter in the name of a file (one character, or a letter and a combining mark) name one file, as they do on a Mac. To the block they are two, so that it passes over the location.
+
+#### Scenario: A passage was extracted already
+
+- **WHEN** the ledger has a proposition that is not retired with the location `parts/a.tex:L1-L2`, and `extract range` runs with that file and the lines `2-4`
+- **THEN** it prints the id, the location and the beginning of the text of that proposition
+
+#### Scenario: New propositions stand between those of two files
+
+- **WHEN** the main file includes `b.tex` in its line 2, and `extract merge` runs with that file and its line 1
+- **THEN** the new propositions stand in the copy before the first proposition that begins later in `b.tex` or after line 2 of the main file
+
+##### Example: the block and the command list the same propositions
+
+- **GIVEN** a manuscript of five files, one included by another, and a ledger with locations of each form, a retired proposition, a comment line and a location that is beyond its file
+- **WHEN** both run on every range of every file
+- **THEN** what they print is the same
+
+##### Example: the block and the command write the same copy
+
+- **GIVEN** the same manuscript and ledger, the ledger in reverse, with other line ends and without a proposition, and two staged propositions
+- **WHEN** both run for every line of every file
+- **THEN** what they print and the copies are the same
+
+##### Example: where the blocks and the commands differ
+
+- **GIVEN** the lines `5-4`; an `--out` that is the ledger in capital letters, as a hard link or as a symbolic link; a ledger of one proposition without a line end, and new propositions that come after it; a main file that includes `b.tex` in lines 1 and 3, one that names it only inside `\verb`, and one that also includes a file that is not there
+- **WHEN** both run
+- **THEN** the command says that the range runs backwards, refuses each `--out` and changes no file, writes the new propositions on lines of their own, puts those of `b.tex` after line 1 of the main file, says that `b.tex` is not a file of the manuscript, and names the missing file with the line that includes it
+
+<!-- @trace
+source: idd-328-ids-audits-migrations
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/ExtractionSteps.swift
+  - Sources/PropositionsKit/ToolFiles.swift
+  - plugins/propositions/skills/prop-extract/SKILL.md
+  - tests/PropositionsKitTests/ExtractionStepsTests.swift
+  - tests/PropositionsKitTests/PortedTool.swift
+-->

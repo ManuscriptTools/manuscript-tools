@@ -183,7 +183,7 @@ The two tools SHALL differ in these places and in no other. This is a closed lis
 6. No file is replaced when one of the files cannot be written; the Python tool writes one after the other.
 7. A number that is carried over stays as it is written (`1.10`, `1e3`); the Python tool writes `1.1` and `1000.0`.
 8. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the Swift command. A whole number may have any count of digits; the Python stops at more than 4,300.
-9. The words differ for a file that is not JSON, for a wrong argument and in the help, an option of the Swift command cannot be shortened, and the line that `merge` prints names `propositions validate structure`. When the inputs have more than one fault, the two can name different ones.
+9. The words differ for a file that is not JSON, for a wrong argument and in the help, an option of the Swift command cannot be shortened, and the line that `merge` prints names `propositions validate structure`, and for sidecars of version 1.0 the message names `propositions structure migrate`. When the inputs have more than one fault, the two can name different ones.
 
 #### Scenario: A head is still pending
 
@@ -276,3 +276,90 @@ The vocabulary SHALL have the move `raise-objection`, for a sentence that states
 
 - **WHEN** `build-link-catalog.py` reads those sidecars with the shipped vocabulary
 - **THEN** the catalog has a `next` row from `raise-objection` to `rule-out` and a `paragraph` row from `illustration` to `discussion`
+
+---
+### Requirement: A command sums up the staged sidecars
+
+Before the sidecars are written, step A5 of `/propositions:prop-annotate` shows the author what they hold, with a Python block. `propositions structure summary --jsonl <ledger> --stage <directory>` SHALL print the same from `discourse.jsonl` and `structure.json` in the directory: how often each relation, move and paragraph type occurs, how many heads stand before and after their sentence, each commitment with the places that open and keep it, the sections, the paragraphs, the thesis and the number of notes. A number after `#` is the place of a proposition among those of the ledger that are not retired. It judges nothing; `propositions validate structure` does. No skill calls the command yet. A test SHALL take the block out of the skill, run both on the same cases and compare what they print.
+
+These are the differences, and the list is closed:
+
+1. What ends in a traceback of the block is named by the command in one line on standard error, with exit code 2, and nothing is printed on standard output: a file that is missing, that is not UTF-8 or that holds a line that is no JSON object; a proposition that the ledger does not have or has retired; a commitment that is kept and never opened; and a key that is missing.
+2. A line of the ledger or of `discourse.jsonl` that begins with `//` is a comment. The block stops at it.
+3. A value that should be a string or a list and is not stops the command. The block prints some of them.
+4. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
+5. A U+2028 or another separator of Unicode inside a text of the ledger or of `discourse.jsonl` is text, as JSON Lines has it. The block ends the line there and stops with a traceback.
+
+#### Scenario: A commitment is never kept
+
+- **WHEN** a staged record opens a commitment and no record keeps it
+- **THEN** its line ends with `kept never`
+
+##### Example: the block and the command print the same summary
+
+- **GIVEN** sidecars with each of the lines, a commitment opened twice, ones without an entry, the sidecars of `tests/fixtures/structure`, and 100 put together at random
+- **WHEN** both run on each
+- **THEN** what they print is the same
+
+##### Example: where the block and the command differ
+
+- **GIVEN** records with the head `old`, which is retired, a kept commitment `z` that nothing opens, a line `{oops` and a line `[]`; a `structure.json` without `thesis`; and a U+2028 in a text of the ledger or of a record
+- **WHEN** the command runs on each
+- **THEN** it exits with 2 and names the line and what is wrong with it, or says `error: s/structure.json has no `thesis``; with the U+2028 it prints the summary
+
+<!-- @trace
+source: idd-328-ids-audits-migrations
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/StructureSummary.swift
+  - Sources/PropositionsKit/StructureBatch.swift
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - tests/PropositionsKitTests/StructureSummaryTests.swift
+  - tests/PropositionsKitTests/PortedTool.swift
+-->
+
+---
+### Requirement: The commands on moves and links answer as the Python scripts
+
+`propositions structure explain`, `propositions structure links sentence` and `links catalog`, `propositions structure metrics` and `propositions structure catalog` SHALL answer and write as `structure-explain.py`, `structure-links.py`, `structure-metrics.py` and `build-link-catalog.py` do, apart from the differences listed in the requirement "The commands that read the sidecars answer as the Python scripts" of the specification `article-structure`. `links` and `catalog` SHALL take the links of an article from one place, so that the links of a sentence and the rows of the catalog have the same kinds and directions.
+
+#### Scenario: The catalog is made by either version
+
+- **WHEN** the catalog was written by `build-link-catalog.py`, and `propositions structure catalog --check` runs with the same sidecars and vocabulary
+- **THEN** it says that the file is current and exits with 0
+
+##### Example: the list of links in both languages
+
+- **GIVEN** 25 times three annotated articles made from fixed seeds, two of them with one label
+- **WHEN** both versions write the catalog, check it, check it with one article left out, and answer questions about it
+- **THEN** the files and the answers are the same, and the check with one article left out exits with 1 in both
+
+##### Example: the list of one article
+
+- **GIVEN** the article of seven sentences of `tests/link_case.py`, in which the seventh has no move and the third paragraph no type
+- **WHEN** `propositions structure catalog` writes its links under the label `default`
+- **THEN** the file has these rows or not, and three links are left out
+
+| Row | In the file |
+| --- | ----------- |
+| next,goal-summary,START,preview,ROOT,paragraph,default,1 | yes |
+| head,goal-summary,state-goal,preview,specification,paragraph,default,1 | yes |
+| cites,,state-result,define,,article,default,1 | yes |
+| discharge,,state-result,preview,announcement,article,default,1 | yes |
+| paragraph,,gap,goal-summary,contrast,section,default,1 | yes |
+| next,,START,state-result,ROOT,paragraph,default,1 | yes |
+| next,,state-result,END,,paragraph,default,1 | no |
+
+<!-- @trace
+source: idd-328-structure-commands
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/LinkCatalog.swift
+  - Sources/PropositionsKit/MoveVocabulary.swift
+  - Sources/PropositionsKit/StructureCatalog.swift
+  - Sources/PropositionsKit/StructureExplain.swift
+  - Sources/PropositionsKit/StructureLinks.swift
+tests:
+  - tests/PropositionsKitTests/StructureCatalogTests.swift
+  - tests/PropositionsKitTests/StructureReadingTests.swift
+-->

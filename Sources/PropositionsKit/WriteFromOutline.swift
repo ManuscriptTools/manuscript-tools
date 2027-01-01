@@ -1,5 +1,4 @@
 import Foundation
-import CryptoKit
 
 /// Writing a paragraph from an approved outline (issue 51): the gate `write prepare` passes before
 /// it stages anything, the record `write commit` appends to `outline-trace.jsonl`, and the check

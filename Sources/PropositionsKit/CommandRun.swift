@@ -6,6 +6,8 @@ public struct CommandResult: Equatable, Sendable {
     public let stdout: [String]
     public let stderr: [String]
     public let exitCode: Int32
+    /// Whether the last line of `stdout` is printed without a line end, for a command that prints a file as it is.
+    public var endsOpen = false
 
     public init(stdout: [String] = [], stderr: [String] = [], exitCode: Int32) {
         self.stdout = stdout

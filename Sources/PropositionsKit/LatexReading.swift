@@ -74,14 +74,16 @@ enum LatexReading {
     static func endOfConditional(_ code: [Character], from start: Int) -> Int {
         var depth = 1
         var isNamed = false   // after `\newif`, whose argument only looks like a conditional
-        for command in LatexText.commands(Array(code[start...])) {
+        var next = start
+        while let command = LatexText.command(code, from: next) {
+            next = command.end
             defer { isNamed = command.name == "newif" }
             if isNamed { continue }
             if command.name == "fi" {
                 depth -= 1
-                if depth == 0 { return start + command.end }
+                if depth == 0 { return command.end }
             } else if command.name == "else", depth == 1 {
-                return start + command.end
+                return command.end
             } else if command.name.hasPrefix("if"), command.name != "iff", command.name != "ifthenelse" {
                 depth += 1
             }

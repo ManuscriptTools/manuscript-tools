@@ -83,7 +83,7 @@ struct StructureBatch {
     func requireTree(ledger: String, discourse: String) throws {
         guard structure["structure_version"]?.string == "2.0" else {
             throw Failure("\(names.structure): structure_version \(PythonText.repr(structure["structure_version"])) is not '2.0'; "
-                + "migrate version 1.0 sidecars with migrate-structure-v2.py")
+                + "migrate version 1.0 sidecars with `propositions structure migrate`")
         }
         func bare(_ value: JSONValue, _ keys: [String]) -> JSONValue {
             value.members.map { .object($0.filter { member in !keys.contains(member.key) }) } ?? value
@@ -338,8 +338,10 @@ struct StructureBatch {
 struct StructureOptions: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "structure",
-        abstract: "Annotate the article-structure sidecars of a long ledger in batches.",
-        subcommands: [StructureSplitOptions.self, StructureMergeOptions.self])
+        abstract: "Read the article-structure sidecars, annotate them in batches, or migrate those of version 1.0.",
+        subcommands: [StructureStateOptions.self, StructureExplainOptions.self, StructureLinksOptions.self, StructureMetricsOptions.self,
+                      StructureCatalogOptions.self, StructureMigrateOptions.self, StructureSplitOptions.self, StructureMergeOptions.self,
+                      StructureSummaryOptions.self])
 }
 
 /// The files both commands read.

@@ -1,0 +1,1104 @@
+{
+ "cases": [
+  {
+   "files": {
+    "d.jsonl": 1,
+    "s.json": 3,
+    "sub/a.jsonl": 0,
+    "sub/discourse.jsonl": 1,
+    "sub/structure.json": 3,
+    "vocabulary.yaml": 2
+   },
+   "name": "paths",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "./sub//a.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 7/7  #7 01910b9c-d4f0-7000-8000-000000000007\nsection: sec-2 \"Heading\" (results)\nparagraph: p-3 (root #6)\nrelation: consequence\nright frontier: #7 > #6 | p-3 > sec-2\nopen commitments: none\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--structure",
+      "s.json",
+      "--discourse",
+      "./d.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 7/7  #7 01910b9c-d4f0-7000-8000-000000000007\nsection: sec-2 \"Heading\" (results)\nparagraph: p-3 (root #6)\nrelation: consequence\nright frontier: #7 > #6 | p-3 > sec-2\nopen commitments: none\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "none.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: none.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "sub"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: sub\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--structure",
+      "./none.json"
+     ],
+     "exit": 2,
+     "stderr": "error: structure sidecar not found: none.json\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--discourse",
+      "none//d.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: none/d.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "./sub//a.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-1  Heading（introduction）\np-1  目的總結段\n#1  預告  段根  Sentence 1.\n  #2  說目的  具體說明 #1（specification）  Sentence 2.\n    另：對照 #3（contrast）\n    #3  說對照基準  接續 #2（continue）  Sentence 3.\n\np-2  指出缺口段  對照 p-1（contrast）\n#4  定義  段根  Sentence 4.\n  #5  說關注點  換句話說 #4（restatement）  Sentence 5.\n\n== sec-2  Heading（results）\np-3  未標\n#6  陳述結果  段根  Sentence 6.\n  #7  未標  推出結果 #6（consequence）  Sentence 7.\n\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--structure",
+      "s.json",
+      "--discourse",
+      "./d.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-1  Heading（introduction）\np-1  目的總結段\n#1  預告  段根  Sentence 1.\n  #2  說目的  具體說明 #1（specification）  Sentence 2.\n    另：對照 #3（contrast）\n    #3  說對照基準  接續 #2（continue）  Sentence 3.\n\np-2  指出缺口段  對照 p-1（contrast）\n#4  定義  段根  Sentence 4.\n  #5  說關注點  換句話說 #4（restatement）  Sentence 5.\n\n== sec-2  Heading（results）\np-3  未標\n#6  陳述結果  段根  Sentence 6.\n  #7  未標  推出結果 #6（consequence）  Sentence 7.\n\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "none.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: none.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "sub"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: sub\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--structure",
+      "./none.json"
+     ],
+     "exit": 2,
+     "stderr": "error: structure sidecar not found: none.json\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--discourse",
+      "none//d.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: none/d.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "./sub//a.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#2  說目的（state-goal）  p-1 目的總結段（goal-summary）  sec-1\n    Sentence 2.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #3  說對照基準（state-baseline）  它以接續（continue）相接  同一段  Sentence 3.\n  head      本句掛在  #1  預告（preview）  具體說明（specification）  同一段  Sentence 1.\n  also      本句另有關係  #3  說對照基準（state-baseline）  對照（contrast）  同一段  Sentence 3.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #1  預告（preview）  本句以具體說明（specification）相接  同一段  Sentence 1.\n  head      掛在本句  #3  說對照基準（state-baseline）  接續（continue）  同一段  Sentence 3.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--structure",
+      "s.json",
+      "--discourse",
+      "./d.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#2  說目的（state-goal）  p-1 目的總結段（goal-summary）  sec-1\n    Sentence 2.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #3  說對照基準（state-baseline）  它以接續（continue）相接  同一段  Sentence 3.\n  head      本句掛在  #1  預告（preview）  具體說明（specification）  同一段  Sentence 1.\n  also      本句另有關係  #3  說對照基準（state-baseline）  對照（contrast）  同一段  Sentence 3.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #1  預告（preview）  本句以具體說明（specification）相接  同一段  Sentence 1.\n  head      掛在本句  #3  說對照基準（state-baseline）  接續（continue）  同一段  Sentence 3.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "none.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: none.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "sub"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: sub\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--structure",
+      "./none.json"
+     ],
+     "exit": 2,
+     "stderr": "error: structure sidecar not found: none.json\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--discourse",
+      "none//d.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: none/d.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "./sub//a.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 7, paragraphs 3, sections 2\nsentence arcs: 4, crossing 0 (0.0%)\nparagraph arcs: 1, crossing 0 (0.0%)\nright frontier (sentence part): median 2, mean 1.7143, max 3\nheads: before 4, after 0, pending 0, roots 3\nrelations: continue 1, restatement 1, specification 1, instance 0, addition 0, contrast 0, reason 0, consequence 1, sequence 0, basis 0; also 1\nS8 warnings: 0\nordering kind: 5/5 hits\nordering scope: 5/5 hits\nmoves labelled: 6 propositions (85.7%), 2 paragraphs (66.7%)\nmove counts: define 1, preview 1, state-baseline 1, state-concern 1, state-goal 1, state-result 1\ntype counts: gap 1, goal-summary 1\nCramér's V: move and claim_type None, move and relation 1.0\nnext relation, top-3 leaving one paragraph out (n 6): given the move 33%, no condition 33%\nnext move, top-3 leaving one paragraph out (n 5): given the move 40%, no condition 40%\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--structure",
+      "s.json",
+      "--discourse",
+      "./d.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 7, paragraphs 3, sections 2\nsentence arcs: 4, crossing 0 (0.0%)\nparagraph arcs: 1, crossing 0 (0.0%)\nright frontier (sentence part): median 2, mean 1.7143, max 3\nheads: before 4, after 0, pending 0, roots 3\nrelations: continue 1, restatement 1, specification 1, instance 0, addition 0, contrast 0, reason 0, consequence 1, sequence 0, basis 0; also 1\nS8 warnings: 0\nordering kind: 5/5 hits\nordering scope: 5/5 hits\nmoves labelled: 6 propositions (85.7%), 2 paragraphs (66.7%)\nmove counts: define 1, preview 1, state-baseline 1, state-concern 1, state-goal 1, state-result 1\ntype counts: gap 1, goal-summary 1\nCramér's V: move and claim_type None, move and relation 1.0\nnext relation, top-3 leaving one paragraph out (n 6): given the move 33%, no condition 33%\nnext move, top-3 leaving one paragraph out (n 5): given the move 40%, no condition 40%\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "none.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: none.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "sub"
+     ],
+     "exit": 2,
+     "stderr": "error: ledger not found: sub\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--structure",
+      "./none.json"
+     ],
+     "exit": 2,
+     "stderr": "error: structure sidecar not found: none.json\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "sub/a.jsonl",
+      "--discourse",
+      "none//d.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: none/d.jsonl\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "main.jsonl": 0,
+    "structure.json": 3,
+    "vocabulary.yaml": 2
+   },
+   "name": "no discourse",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: discourse.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: discourse.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: discourse.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: discourse.jsonl\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 1,
+    "main.jsonl": 0,
+    "vocabulary.yaml": 2
+   },
+   "name": "no structure",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: structure sidecar not found: structure.json\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: structure sidecar not found: structure.json\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: structure sidecar not found: structure.json\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: structure sidecar not found: structure.json\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 1,
+    "main.jsonl": 0,
+    "structure.json": 3
+   },
+   "name": "no vocabulary",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 7/7  #7 01910b9c-d4f0-7000-8000-000000000007\nsection: sec-2 \"Heading\" (results)\nparagraph: p-3 (root #6)\nrelation: consequence\nright frontier: #7 > #6 | p-3 > sec-2\nopen commitments: none\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: vocabulary not found: vocabulary.yaml\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: vocabulary not found: vocabulary.yaml\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 7, paragraphs 3, sections 2\nsentence arcs: 4, crossing 0 (0.0%)\nparagraph arcs: 1, crossing 0 (0.0%)\nright frontier (sentence part): median 2, mean 1.7143, max 3\nheads: before 4, after 0, pending 0, roots 3\nrelations: continue 1, restatement 1, specification 1, instance 0, addition 0, contrast 0, reason 0, consequence 1, sequence 0, basis 0; also 1\nS8 warnings: 0\nordering kind: 5/5 hits\nordering scope: 5/5 hits\nmoves labelled: 6 propositions (85.7%), 2 paragraphs (66.7%)\nmove counts: define 1, preview 1, state-baseline 1, state-concern 1, state-goal 1, state-result 1\ntype counts: gap 1, goal-summary 1\nCramér's V: move and claim_type None, move and relation 1.0\nnext relation, top-3 leaving one paragraph out (n 6): given the move 33%, no condition 33%\nnext move, top-3 leaving one paragraph out (n 5): given the move 40%, no condition 40%\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--compare-moves",
+      "none",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: discourse sidecar not found: none/discourse.jsonl\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--paragraph",
+      "p-9",
+      "--jsonl",
+      "main.jsonl",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: no paragraph `p-9`\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "99",
+      "--jsonl",
+      "main.jsonl",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: --at 99 is neither a position nor a non-retired proposition id\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 1,
+    "main.jsonl": 0,
+    "structure.json": 4,
+    "vocabulary.yaml": 2
+   },
+   "name": "version 1.0",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: structure.json: structure_version '1.0' is not '2.0'; migrate version 1.0 sidecars with migrate-structure-v2.py\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: structure.json: structure_version '1.0' is not '2.0'; migrate version 1.0 sidecars with migrate-structure-v2.py\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: structure.json: structure_version '1.0' is not '2.0'; migrate version 1.0 sidecars with migrate-structure-v2.py\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: structure.json: structure_version '1.0' is not '2.0'; migrate version 1.0 sidecars with migrate-structure-v2.py\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 5,
+    "main.jsonl": 5,
+    "structure.json": 6
+   },
+   "name": "nothing in the files",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 1,
+     "stderr": "error: the sidecars fail S5 (2 error(s)); run validate-structure.py and fix them first\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: the sidecars fail S5 (2 error(s)); run validate-structure.py and fix them first\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: the sidecars fail S5 (2 error(s)); run validate-structure.py and fix them first\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 1,
+     "stderr": "error: the sidecars fail S5 (2 error(s)); run validate-structure.py and fix them first\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 1,
+    "main.jsonl": 0,
+    "structure.json": 3,
+    "vocabulary.yaml": 2
+   },
+   "name": "no such unit",
+   "runs": [
+    {
+     "call": [
+      "explain",
+      "--section",
+      "sec-9",
+      "--jsonl",
+      "main.jsonl",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: no section `sec-9`\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--paragraph",
+      "é`",
+      "--jsonl",
+      "main.jsonl",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 2,
+     "stderr": "error: no paragraph `é``\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "4",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "error: --at 4 is not a non-retired ledger proposition\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "²",
+      "--jsonl",
+      "main.jsonl",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": null,
+     "stderr": "",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 8,
+    "main.jsonl": 7,
+    "structure.json": 9
+   },
+   "name": "no labels",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 3/3  #3 01910b9c-d4f0-7000-8000-000000000003\nsection: sec-1 \"Heading\" (introduction)\nparagraph: p-1 (root #1)\nrelation: continue\nright frontier: #3 > #2 > #1 | p-1 > sec-1\nopen commitments: none\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-1  Heading（introduction）\np-1  未標\n#1  未標  段根  Sentence 1.\n  #2  未標  接續 #1（continue）  Sentence 2.\n    #3  未標  接續 #2（continue）  Sentence 3.\n\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--at",
+      "2",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#2  未標  p-1 未標  sec-1\n    Sentence 2.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #3  未標  它以接續（continue）相接  同一段  Sentence 3.\n  head      本句掛在  #1  未標  接續（continue）  同一段  Sentence 1.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #1  未標  本句以接續（continue）相接  同一段  Sentence 1.\n  head      掛在本句  #3  未標  接續（continue）  同一段  Sentence 3.\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 3, paragraphs 1, sections 1\nsentence arcs: 2, crossing 0 (0.0%)\nparagraph arcs: 0, crossing 0 (0.0%)\nright frontier (sentence part): median 2, mean 2, max 3\nheads: before 2, after 0, pending 0, roots 1\nrelations: continue 2, restatement 0, specification 0, instance 0, addition 0, contrast 0, reason 0, consequence 0, sequence 0, basis 0; also 0\nS8 warnings: 0\nordering kind: 0/0 hits\nordering scope: 0/0 hits\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--vocabulary",
+      "absent.yaml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-1  Heading（introduction）\np-1  未標\n#1  未標  段根  Sentence 1.\n  #2  未標  接續 #1（continue）  Sentence 2.\n    #3  未標  接續 #2（continue）  Sentence 3.\n\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 1,
+    "main.jsonl": 0,
+    "structure.json": 3,
+    "vocabulary.yaml": 2
+   },
+   "name": "arguments",
+   "runs": [
+    {
+     "call": [
+      "state"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--order",
+      "age",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "--format",
+      "xml",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "state",
+      "--at",
+      "end",
+      "x",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--all",
+      "--section",
+      "s",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "explain",
+      "--section",
+      "s",
+      "--paragraph",
+      "p",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "nothing"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--from",
+      "a",
+      "--to",
+      "b"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--from",
+      "a",
+      "--kind",
+      "x"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "metrics",
+      "--compare-moves",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--out",
+      "x"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "a=b"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate",
+      "--tex",
+      "a",
+      "--out-dir",
+      "b"
+     ],
+     "exit": 2,
+     "stderr": "usage: ",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  }
+ ],
+ "texts": [
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"text\":\"Sentence 4.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"text\":\"Sentence 5.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"text\":\"Sentence 6.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"text\":\"Sentence 7.\"}\n",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"consequence\"}\n",
+  "moves:\n  - id: preview\n    does: A sentence.\n    zh: 預告\n  - id: state-goal\n    does: A sentence.\n    zh: 說目的\n  - id: state-baseline\n    does: A sentence.\n    zh: 說對照基準\n  - id: state-concern\n    does: A sentence.\n    zh: 說關注點\n  - id: define\n    does: A sentence.\n    zh: 定義\n  - id: state-result\n    does: A sentence.\n    zh: 陳述結果\nparagraph_types:\n  - id: goal-summary\n    does: A sentence.\n    zh: 目的總結段\n  - id: gap\n    does: A sentence.\n    zh: 指出缺口段\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"head\":\"p-1\",\"id\":\"p-2\",\"relation\":\"contrast\",\"type\":\"gap\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"id\":\"p-3\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"results\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"head\":\"p-1\",\"id\":\"p-2\",\"relation\":\"contrast\",\"type\":\"gap\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"id\":\"p-3\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"results\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "",
+  "{\"structure_version\": \"2.0\", \"thesis\": [], \"sections\": [], \"paragraphs\": []}",
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"continue\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n"
+ ]
+}

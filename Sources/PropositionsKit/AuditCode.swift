@@ -3,7 +3,7 @@ import Foundation
 
 /// Rule R3: the names of the analysis code against the names in backticks of the Markdown documents.
 ///
-/// The port of `plugins/propositions/scripts/audit-code-manuscript.py` (issue 68). A name that a document
+/// The port of the deleted `audit-code-manuscript.py` (issue 68). A name that a document
 /// writes in backticks and no script defines is `definite`; when it is a label, a citation key or a key of
 /// a bibliography it is `FYI`; a name that a script defines and no document mentions is `FYI`. What a run
 /// prints and its exit code are the same as the script's, except for the differences the specification
@@ -278,6 +278,9 @@ enum AuditCode {
                     // Bytes that are not UTF-8 are read as U+FFFD.
                     let text = PythonFiles.withLineFeeds(String(decoding: data, as: UTF8.self))
                     let names = ending == ".tex" ? latexNames(text) : bibliographyKeys(text)
+                    if ending == ".bib", !known {
+                        outcome.notes += AuditCitations.unreadEntries(in: text.asText.map { $0 }, file: item.shown).map { "warning: not read: \($0)" }
+                    }
                     latex.formUnion(names.map { JSONKey($0) })
                     if !known { note(item.shown, !names.isEmpty, data) }
                 }
@@ -443,7 +446,7 @@ enum AuditCodeRun {
         for severity in Audit.severities {
             let items = findings.filter { $0.severity == severity }
             if items.isEmpty { continue }
-            // As Python's capitalize() writes it: `## Fyi (n)`, which run-audit.sh looks for.
+            // As Python's capitalize() writes it: `## Fyi (n)`, which `audit all` counts.
             out += ["", "## \(severity.prefix(1).uppercased() + severity.dropFirst().lowercased()) (\(items.count))", ""]
             for (index, finding) in items.enumerated() {
                 out += ["### FR3-\(severity.prefix(3).uppercased())-\(index + 1): `\(finding.match)`",
@@ -471,6 +474,8 @@ struct AuditCodeOptions: ResultCommand {
             document cannot be read, or an argument is wrong.
             """)
 
+    static let shortestName = 6
+
     enum Format: String, ExpressibleByArgument, CaseIterable { case json, md }
 
     @Option(help: "The manuscript directory.")
@@ -486,7 +491,7 @@ struct AuditCodeOptions: ResultCommand {
     var reportFormat = Format.md
 
     @Option(help: "The shortest name of the code that is listed when no document mentions it.")
-    var fyiMinLength = 6
+    var fyiMinLength = Self.shortestName
 
     @OptionGroup var report: ReportFileOption
 
