@@ -9,6 +9,13 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Fixed
+
+- `propositions locations` never places a proposition on the words of a comment (#161). It reads a file in runs of 40
+  lines, and a comment in the last line of a run was taken for text. A sentence whose words also stand in a comment got
+  the 40 lines up to that comment for its `location`. R13 of `propositions validate ledger` reads runs of 30 lines and
+  had the same fault: it could report drift where there is none. Found in a dry run on the ledger the issue names.
+
 ## [0.28.0] - 2027-01-01
 
 The command-line tools 0.11.0 were published on the same day (`propositions-cli-v0.11.0`), and this release pins them.

@@ -22,6 +22,7 @@ These are the differences, and the list is closed:
 8. A line number in a `location` that does not fit into 64 bits makes the location unreadable for the Swift command.
 9. The words of the help and of a message about a wrong argument differ, an option of the Swift command cannot be shortened, and an argument that begins with `-` is a value only when it is written with `=`.
 10. Each follows the version of Unicode it was built with.
+11. Where R13 looks for the start of a text, it reads the file in runs of 30 lines. The Python validator took a comment in the last line of a run for text, so a comment further on that repeats the words of a proposition could make it report drift where there is none, or call the text un-anchorable. For the Swift command it is a comment.
 
 #### Scenario: A change to one validator
 
@@ -51,6 +52,12 @@ These are the differences, and the list is closed:
 - **GIVEN** a ledger whose second line has no `text`
 - **WHEN** the Swift command runs
 - **THEN** it prints nothing on standard output, says ``✗ entry 2 (<id>): it has no `text` `` on standard error, and exits with 2
+
+##### Example: a comment that ends the lines read is still a comment
+
+- **GIVEN** a manuscript with `The claim holds.` on line 61 and a comment that repeats it 30 or more lines before or after, and a ledger whose proposition with that text is located at `L61`
+- **WHEN** `propositions validate ledger` runs on them
+- **THEN** R13 reports no drift and the text is not called un-anchorable
 
 ##### Example: a line that is not JSON
 

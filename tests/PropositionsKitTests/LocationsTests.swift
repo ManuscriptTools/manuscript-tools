@@ -101,7 +101,16 @@ struct LocationsTests {
     func `Generated manuscripts are refreshed alike in both languages`() throws {
         var dice = Dice(state: 158)
         let cases = (0..<100).map { _ in Self.generated(&dice) }
-        let expected = try Self.python(cases)
+        // In two of them the script takes the words of a comment for the text (issue 161).
+        let corrected = [16: ("main.tex:L7 → main.tex:L8", "main.tex:L7 → main.tex:L9", "main.tex:L8", "main.tex:L9"),
+                         51: ("L4-L6 → main.tex:L4", "L4-L6 → main.tex:L20", "main.tex:L4", "main.tex:L20")]
+        var expected = try Self.python(cases)
+        for (index, line) in corrected {
+            let old = expected[index]
+            try #require(old.stderr.contains(line.0 + "\n") && old.ledger.contains("\"\(line.2)\""))
+            expected[index] = Outcome(stderr: old.stderr.replacingOccurrences(of: line.0 + "\n", with: line.1 + "\n"), exit: old.exit,
+                                      ledger: old.ledger.replacingOccurrences(of: "\"\(line.2)\"", with: "\"\(line.3)\""))
+        }
         var updated = 0, refused = 0
         for (index, item) in cases.enumerated() {
             let outcome = try Self.swift(item)
@@ -242,6 +251,17 @@ struct LocationsTests {
         #expect(run([]).exitCode == 0)
         #expect(chmod(ledger.path, 0o444) == 0)
         #expect(run([]).exitCode == 0)
+    }
+
+    // spec-example: location-refresh / a comment that ends a run of lines is still a comment
+    @Test(arguments: [("%", "a comment"), ("x %", "a comment after text")])
+    func `The words of a comment are not taken for the text, however far before it the comment stands`(mark: String, name: String) throws {
+        for gap in [0, 1, 20, 38, 39, 40, 60] {
+            let lines = [String](repeating: "Other words.", count: 45) + ["\(mark) see \"A bound at finite length.\" and more"]
+                + [String](repeating: "Other words.", count: gap) + ["\\emph{A bound at finite length.} Now let", "Other words."]
+            let found = try Self.location(lines, ["\\emph{A bound at finite length.}"], "L2")
+            #expect(found == "main.tex:L\(lines.count - 1)", "\(name), \(gap) lines before the text")
+        }
     }
 
     // MARK: - One list of literal commands

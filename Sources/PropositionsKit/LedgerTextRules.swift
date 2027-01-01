@@ -149,7 +149,7 @@ extension LedgerValidator {
         func normal(_ file: Int, _ start: Int, _ end: Int) -> MatchText.Bytes {
             let lines = input.files[file].lines
             guard start <= lines.count else { return [] }
-            return MatchText.normalized(MatchText.Bytes(lines[(start - 1)..<min(end, lines.count)].joined(separator: [UInt8(ascii: "\n")])))
+            return MatchText.normalized(LocationFinder.joined(lines, (start - 1)..<min(end, lines.count)))
         }
 
         for (index, row) in rows.enumerated() {
