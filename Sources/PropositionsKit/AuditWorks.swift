@@ -120,35 +120,32 @@ struct AuditWorks {
         record["decision"].map { "; the author decided on \($0["on"]!.string!): \(quoted($0, "words"))" } ?? ""
     }
 
-    /// What of the manuscript was not read, each once. The file is named and not the line, so that a judgment of
-    /// the message stands when lines move.
-    private var notRead: [String] {
-        var seen: Set<String> = []
-        return manuscript.notRead.map { "not read: " + $0.replacing(/:[0-9]+(?=$|[,; )])/, with: "") }.filter { seen.insert($0).inserted }
-    }
+    /// What of the manuscript was not read. The file is named and not the line, so that a judgment of the message
+    /// stands when lines move; what reads the same is counted.
+    private var notRead: [Message] { manuscript.notReadByFile.counted.map { "not read: \($0)" } }
 
     private mutating func judgeWorks() {
         var messages = notRead
         for problem in unreadable { messages.append("not read: line \(problem.line!) of the records: \(problem.message)") }
         for entry in cited {
-            if let reason = notFound(entry.key) { messages.append("\(CiteOrder.short(entry.key)) \(reason)"); continue }
+            if let reason = notFound(entry.key) { messages.append("\(name: entry.key) \(reason)"); continue }
             guard case let .record(record) = known(entry) else { continue }
             if let notice = record["notice"]?.string, ["retracted", "withdrawn"].contains(notice) {
                 let source = record.has("notice_source") ? ", as \(Self.quoted(record, "notice_source")) says" : ""
-                messages.append("\(CiteOrder.short(entry.key)) was \(notice)\(source)" + Self.decision(record))
+                messages.append("\(name: entry.key) was \(notice)\(source)\(Self.decision(record))")
             }
             if record["work"]!.string == "different", !record.has("decision") {
                 let differences = (record["differences"]?.array ?? []).map { "\(Self.quoted($0, "field")) is \(Self.quoted($0, "listed")), and the work prints \(Self.quoted($0, "printed"))" }
-                messages.append("the entry \(CiteOrder.short(entry.key)) differs from the work" + (differences.isEmpty ? "" : ": " + differences.joined(separator: "; ")))
+                messages.append("the entry \(name: entry.key) differs from the work\(differences.isEmpty ? "" : ": " + differences.joined(separator: "; "))")
             }
         }
-        messages += manuscript.unlisted.map { "\(CiteOrder.short($0.key)) has no entry in the bibliography" }
+        messages += manuscript.unlisted.map { "\(name: $0.key) has no entry in the bibliography" as Message }
         works.scope = ["\(cited.count) cited entr\(cited.count == 1 ? "y" : "ies") of the bibliography"]
         guard !messages.isEmpty || !cited.isEmpty else { works.nothingToCompare = [CheckReport.article]; return }
         works.examined = [CheckReport.article]
         for message in messages {
-            works.findings.append(.init(CheckReport.article, "warning", message))
-            lines.append("WARN \(Self.found): \(CiteOrder.visible(message))")
+            works.findings.append(.init(CheckReport.article, "warning", message.wholeWithoutLines))
+            lines.append("WARN \(Self.found): \(message.screenWithoutLines)")
         }
     }
 
@@ -160,7 +157,7 @@ struct AuditWorks {
         var cited = CitationPlaces.Cited()
         var spans: [CitationTexts.Span] = []
         /// Why its text has no place.
-        var unplaced: String?
+        var unplaced: Message?
         /// The citations in its words, and those that belong to it as propositions of their own, as indices of `places`.
         var places: [Int] = []
         var following: [Int] = []
@@ -226,12 +223,12 @@ struct AuditWorks {
             let reason = proposition.retiredIsWellFormed ? "it is retired" : "its retired block is not well formed"
             support.skipped.append(.init(unit, reason))
             agreement.skipped.append(.init(unit, reason))
-            if !proposition.retiredIsWellFormed { note("NOT CHECKED \(Self.named), \(Self.agrees)", proposition, reason, unchecked: true) }
+            if !proposition.retiredIsWellFormed { note("NOT CHECKED \(Self.named), \(Self.agrees)", proposition, Message(reason), unchecked: true) }
             return
         }
         // What keeps the whole proposition from being checked: a citation that is there and cannot be told.
-        let obstacle = reading.text == nil ? "it has no text"
-            : reading.cited.unread.first.map { "the keys that \(CiteOrder.short($0)) cites are not listed" }
+        let obstacle: Message? = reading.text == nil ? "it has no text"
+            : reading.cited.unread.first.map { "the keys that \(name: $0) cites are not listed" as Message }
         let following = reading.following.map { manuscript.places[$0] }
         if proposition.value["evidence_class"]?.string != "external" {
             support.nothingToCompare.append(unit)
@@ -241,9 +238,8 @@ struct AuditWorks {
             support.examined.append(unit)
             var seen: Set<JSONKey> = []
             let keys = (reading.cited.citations.map(\.key) + following.map(\.key)).filter { seen.insert(JSONKey($0)).inserted }
-            let messages = keys.isEmpty ? ["its support lies outside the paper, and it cites no work"
-                + (reading.hasNoSentence ? "; which sentence it stands in is not known, so no citation of another proposition was taken for it" : "")]
-                : keys.compactMap { key in notFound(key).map { "its support lies outside the paper, and the work \(CiteOrder.short(key)) \($0)" } }
+            let messages: [Message] = keys.isEmpty ? ["its support lies outside the paper, and it cites no work\(reading.hasNoSentence ? "; which sentence it stands in is not known, so no citation of another proposition was taken for it" : "")"]
+                : keys.compactMap { key in notFound(key).map { "its support lies outside the paper, and the work \(name: key) \($0)" } }
             for message in messages { find(\.support, proposition, unit, "warning", message) }
         }
 
@@ -269,7 +265,7 @@ struct AuditWorks {
 
     // MARK: - The citations
 
-    private typealias Judged = (findings: [(severity: String, message: String)], open: [String])
+    private typealias Judged = (findings: [(severity: String, message: Message)], open: [Message])
 
     /// What the records say of some citations: what is wrong, and why something is not known.
     private func judge(_ places: [CitationPlaces.Place]) -> Judged {
@@ -282,12 +278,15 @@ struct AuditWorks {
         for place in places { most[Citation(place), default: [:]][place.paragraph] = max(most[Citation(place)]?[place.paragraph] ?? 0, counts[Group(place)]!) }
         for place in places {
             // A verdict on a work that was not found, or on another entry, says nothing about this one.
-            if works.insert(JSONKey(place.key)).inserted, let reason = notFound(place.key) { judged.open.append("the work \(CiteOrder.short(place.key)) \(reason)") }
+            if works.insert(JSONKey(place.key)).inserted, let reason = notFound(place.key) { judged.open.append("the work \(name: place.key) \(reason)") }
             guard seen[Citation(place), default: []].insert(place.paragraph).inserted else { continue }
             let one = judge(place, count: most[Citation(place)]![place.paragraph]!)
             judged.findings += one.findings
             judged.open += one.open
         }
+        // The same said of two paragraphs is one message with their number.
+        judged.findings = judged.findings.counted
+        judged.open = judged.open.counted
         return judged
     }
 
@@ -308,18 +307,18 @@ struct AuditWorks {
         let own = here.filter { $0[CiteCheck.entryWording]?.string == entry }
         guard !own.isEmpty else {
             let isUnknown = here.contains { !CiteCheck.filled($0, CiteCheck.entryWording) }
-            return ([], ["the record of the citation of \(shown) " + (isUnknown ? "does not say for which wording of the entry it was made" : "is of another wording of the entry")])
+            return ([], ["the record of the citation of \(shown) \(isUnknown ? "does not say for which wording of the entry it was made" : "is of another wording of the entry")"])
         }
         var judged: Judged = ([], [])
         for record in own {
-            let claim = "\(shown) for \(Self.quoted(record, "claim"))", verdict = record["verdict"]!.string!
+            let claim: Message = "\(shown) for \(Self.quoted(record, "claim"))", verdict = record["verdict"]!.string!
             switch verdict {
             case "supported":
                 if !CiteCheck.filled(record, "challenge") { judged.open.append("no second reader challenged the verdict on \(claim)") }
             case "unconfirmed":
-                judged.open.append("the citation of \(claim) is unconfirmed" + Self.because(record))
+                judged.open.append("the citation of \(claim) is unconfirmed\(Self.because(record))")
             default:
-                judged.findings.append((verdict == "not supported" ? "error" : "warning", "\(verdict): the citation of \(claim)" + Self.because(record) + Self.decision(record)))
+                judged.findings.append((verdict == "not supported" ? "error" : "warning", "\(verdict): the citation of \(claim)\(Self.because(record))\(Self.decision(record))"))
             }
         }
         let claims = Set(own.map { PythonText.normalized($0["claim"]!.string!) }).count
@@ -331,36 +330,38 @@ struct AuditWorks {
     /// is a warning, because the article cannot be skipped for one citation and passed for another.
     private mutating func judgeOutside(_ places: [CitationPlaces.Place]) {
         rest.scope = ["\(places.count) of \(manuscript.places.count) citation(s), those that stand in the text of no live proposition"]
-        var found: [(severity: String, message: String)] = notRead.map { ("warning", $0) }
+        let unread = notRead
+        var found: [(severity: String, message: Message)] = []
         var files: [String] = []
         for place in places where !files.contains(place.file) { files.append(place.file) }
         for file in files {
-            let judged = judge(places.filter { $0.file == file }), start = "in \(file), outside every proposition: "
+            let judged = judge(places.filter { $0.file == file }), start: Message = "in \(file), outside every proposition: "
             found += judged.findings.map { ($0.severity, start + $0.message) } + judged.open.map { ("warning", start + "not judged: " + $0) }
         }
-        guard !manuscript.places.isEmpty || !found.isEmpty else { rest.nothingToCompare = [CheckReport.article]; return }
+        guard !manuscript.places.isEmpty || !found.isEmpty || !unread.isEmpty else { rest.nothingToCompare = [CheckReport.article]; return }
         rest.examined = [CheckReport.article]
+        // What was not read is printed under works:found.
+        rest.findings = unread.map { .init(CheckReport.article, "warning", $0.wholeWithoutLines) }
         for (severity, message) in found {
-            rest.findings.append(.init(CheckReport.article, severity, message))
-            // What was not read is printed under works:found.
-            if !message.hasPrefix("not read: ") { lines.append("\(severity == "error" ? "ERROR" : "WARN") \(Self.outside): \(CiteOrder.visible(message))") }
+            rest.findings.append(.init(CheckReport.article, severity, message.wholeWithoutLines))
+            lines.append("\(severity == "error" ? "ERROR" : "WARN") \(Self.outside): \(message.screenWithoutLines)")
         }
     }
 
     // MARK: - What is said
 
-    private mutating func note(_ what: String, _ proposition: SectionPlacement.Proposition, _ message: String, unchecked isOpen: Bool = false) {
-        lines.append("\(what): \(proposition.name): \(CiteOrder.visible(message))")
+    private mutating func note(_ what: String, _ proposition: SectionPlacement.Proposition, _ message: Message, unchecked isOpen: Bool = false) {
+        lines.append("\(what): \(proposition.name): \(message.screenWithoutLines)")
         if isOpen { unchecked += 1 }
     }
 
-    private mutating func skip(_ rule: WritableKeyPath<AuditWorks, CheckReport.Rule>, _ proposition: SectionPlacement.Proposition, _ unit: String, _ reason: String) {
-        self[keyPath: rule].skipped.append(.init(unit, reason))
+    private mutating func skip(_ rule: WritableKeyPath<AuditWorks, CheckReport.Rule>, _ proposition: SectionPlacement.Proposition, _ unit: String, _ reason: Message) {
+        self[keyPath: rule].skipped.append(.init(unit, reason.wholeWithoutLines))
         note("NOT CHECKED \(self[keyPath: rule].id)", proposition, reason, unchecked: true)
     }
 
-    private mutating func find(_ rule: WritableKeyPath<AuditWorks, CheckReport.Rule>, _ proposition: SectionPlacement.Proposition, _ unit: String, _ severity: String, _ message: String) {
-        self[keyPath: rule].findings.append(.init(unit, severity, message))
+    private mutating func find(_ rule: WritableKeyPath<AuditWorks, CheckReport.Rule>, _ proposition: SectionPlacement.Proposition, _ unit: String, _ severity: String, _ message: Message) {
+        self[keyPath: rule].findings.append(.init(unit, severity, message.wholeWithoutLines))
         note("\(severity == "error" ? "ERROR" : "WARN") \(self[keyPath: rule].id)", proposition, message)
     }
 }

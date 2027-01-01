@@ -87,7 +87,7 @@ extension FlowRun {
         report += table.works.map { work in
             [work.file, work.citekey, work.bibkey, work.author, work.year, work.title].map { CiteOrder.visible($0 ?? "-") }.joined(separator: "\t")
         }
-        report += unread.map { "not read | \(CiteOrder.visible($0))" }
+        report += unread.map { "not read | \($0)" }
         report += table.problems.map { "not matched | \(CiteOrder.visible($0))" }
         if let out {
             let value = FlowCite.object([("works", .array(table.works.map(\.json)))])

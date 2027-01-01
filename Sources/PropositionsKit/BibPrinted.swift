@@ -27,15 +27,15 @@ struct BibPrinted {
     /// too long, this one or one that this one uses, with its place.
     private enum Value {
         case text(String)
-        case tooLong(String)
+        case tooLong(Message)
     }
 
     private struct Entry {
         let key: String
-        let place: String
+        let place: Message
         /// Nil when it is not built, for the reason in `tooLong`.
         var text: String?
-        var tooLong = ""
+        var tooLong: Message = ""
         /// The fields that name other entries, as the file has them: for a text that cannot be read as an entry again.
         var inherited: [String] = []
     }
@@ -46,28 +46,28 @@ struct BibPrinted {
     private var entries: [Entry] = []
     private var files: [String] = []
     /// The strings that are too long themselves, with their places, in order.
-    private var longStrings: [String] = []
-    private var isNamed: Set<String> = []
+    private var longStrings: [Message] = []
+    private var isNamed: Set<[Int]> = []
     /// The bytes counted for `limits.all` so far. Over the limit nothing more is built, and no entry has a text.
     private var built = 0
 
     private var isFull: Bool { built > limits.all }
 
     /// Takes the next file: its entries, and the bodies of its `@string`, each with the number of entries before it.
-    /// `place` names an offset of the file.
-    mutating func take(_ text: [Character], file: String, _ found: [(key: String, offset: Int)], strings bodies: [(body: Range<Int>, before: Int)], place: (Int) -> String) {
+    /// `line` gives the line of an offset of the file.
+    mutating func take(_ text: [Character], file: String, _ found: [(key: String, offset: Int)], strings bodies: [(body: Range<Int>, before: Int)], line: (Int) -> Int) {
         files.append(file)
         var left = bodies[...]
         // An entry is read with the names that are defined before it; one defined later is better than none.
         let before = strings, counted = built
-        for item in bodies { define(text, item.body, place) }
+        for item in bodies { define(text, item.body, line) }
         (later, strings) = (strings, before)
         // The same strings are defined again below, each where it stands, and count there.
         if !isFull { built = counted }
         defer { later = [:] }
         for (index, item) in zip(found, BibFile.records(text)).enumerated() {
-            while let next = left.first, next.before <= index { define(text, next.body, place); left.removeFirst() }
-            var entry = Entry(key: item.0.key, place: place(item.0.offset))
+            while let next = left.first, next.before <= index { define(text, next.body, line); left.removeFirst() }
+            var entry = Entry(key: item.0.key, place: "\(at: file, line(item.0.offset))")
             defer { entries.append(entry) }
             guard !isFull else { continue }
             let open = text[item.0.offset...].firstIndex { $0 == "{" || $0 == "(" }!
@@ -78,14 +78,14 @@ struct BibPrinted {
             entry.text = Self.built(pieces)
             entry.inherited = Self.inherited(item.1.fields)
         }
-        for item in left { define(text, item.body, place) }
+        for item in left { define(text, item.body, line) }
     }
 
     private static func inherited(_ fields: [String: String]) -> [String] { ["crossref", "xdata", "entryset"].compactMap { fields[$0] } }
 
-    private var tooLong: String { "which prints more than \(limits.entry) bytes with what it takes in" }
+    private var tooLong: Message { "which prints more than \(limits.entry) bytes with what it takes in" }
 
-    private mutating func define(_ text: [Character], _ body: Range<Int>, _ place: (Int) -> String) {
+    private mutating func define(_ text: [Character], _ body: Range<Int>, _ line: (Int) -> Int) {
         guard !isFull, let equals = text[body].firstIndex(of: "=") else { return }
         let name = String(text[body.lowerBound..<equals]).trimmingCharacters(in: .whitespacesAndNewlines)
         let pieces = pieces(text, (equals + 1)..<body.upperBound, from: equals + 1, isValue: true)
@@ -93,12 +93,12 @@ struct BibPrinted {
             strings[name.lowercased()] = .tooLong(string)
         } else if count(pieces, upTo: limits.string) {
             let value = Self.built(pieces)
-            // Mostly the value found before, which is not kept twice.
-            if case let .text(known)? = later[name.lowercased()], known == value { strings[name.lowercased()] = .text(known) } else { strings[name.lowercased()] = .text(value) }
+            // Mostly the value found before, which is not kept twice. Byte for byte: to Swift two encodings of é are equal.
+            if case let .text(known)? = later[name.lowercased()], known.utf8.elementsEqual(value.utf8) { strings[name.lowercased()] = .text(known) } else { strings[name.lowercased()] = .text(value) }
         } else if !isFull {
-            let string = "\(CiteOrder.short(name)) at \(place(body.lowerBound))"
+            let string: Message = "\(shared: name) at \(at: files.last!, line(body.lowerBound))"
             strings[name.lowercased()] = .tooLong(string)
-            if isNamed.insert(string).inserted { longStrings.append(string) }
+            if isNamed.insert([files.count, body.lowerBound]).inserted { longStrings.append(string) }
         }
     }
 
@@ -114,7 +114,7 @@ struct BibPrinted {
             case .value(.tooLong): ""
             }
         }
-        var tooLong: String? { if case let .value(.tooLong(string)) = self { string } else { nil } }
+        var tooLong: Message? { if case let .value(.tooLong(string)) = self { string } else { nil } }
         var size: Int {
             switch self {
             case let .written(characters): characters.reduce(0) { $0 + $1.utf8.count }
@@ -160,7 +160,7 @@ struct BibPrinted {
 
     /// What each entry prints, in the order in which they were taken, nil for one that is not built; and what is not
     /// built, with its place.
-    func texts() -> (printed: [String?], notRead: [String]) {
+    func texts() -> (printed: [String?], notRead: [Message]) {
         var exact: [JSONKey: Int] = [:], folded: [String: Int] = [:]
         for (index, entry) in entries.enumerated() {
             if exact[JSONKey(entry.key)] == nil { exact[JSONKey(entry.key)] = index }
@@ -186,7 +186,7 @@ struct BibPrinted {
         var printed: [String?] = []
         for index in entries.indices {
             guard built <= limits.all else { break }
-            var order = [index], seen: Set<Int> = [index], next = 0, size = 0, reason: String?
+            var order = [index], seen: Set<Int> = [index], next = 0, size = 0, reason: Message?
             while next < order.count, reason == nil {
                 let entry = entries[order[next]]
                 if let text = entry.text {
@@ -194,13 +194,13 @@ struct BibPrinted {
                     if size > limits.entry { reason = tooLong }
                     order += parents[order[next]].map(Int.init).filter { seen.insert($0).inserted }
                 } else {
-                    reason = next == 0 ? entry.tooLong : "which takes in the entry \(CiteOrder.short(entry.key)) at \(entry.place)"
+                    reason = next == 0 ? entry.tooLong : "which takes in the entry \(shared: entry.key) at \(entry.place)"
                 }
                 next += 1
             }
             // Its own text is counted already.
             if order.count > 1 { built += size - entries[index].text!.utf8.count }
-            if let reason { notRead.addEntry("\(CiteOrder.short(entries[index].key)) at \(entries[index].place)", reason) }
+            if let reason { notRead.addEntry("\(name: entries[index].key) at \(entries[index].place)", reason) }
             printed.append(reason == nil ? order.map { entries[$0].text! }.joined(separator: " ") : nil)
         }
         guard built <= limits.all else {

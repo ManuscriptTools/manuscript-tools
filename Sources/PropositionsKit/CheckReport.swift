@@ -93,6 +93,18 @@ public struct CheckReport: Equatable, Sendable {
         SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// Findings with the same unit, severity and message are one with their number: a verification record judges a
+    /// finding by its message, and would judge one that comes later as well.
+    static func counted(_ findings: [Finding]) -> [Finding] {
+        var counts: [[JSONKey]: Int] = [:]
+        func key(_ finding: Finding) -> [JSONKey] { [finding.unit, finding.severity, finding.message].map { JSONKey($0) } }
+        for finding in findings { counts[key(finding), default: 0] += 1 }
+        return findings.compactMap { finding in
+            guard let count = counts.removeValue(forKey: key(finding)) else { return nil }
+            return count == 1 ? finding : Finding(finding.unit, finding.severity, "\(finding.message) (\(count) places)")
+        }
+    }
+
     /// What is wrong with the report itself: a unit in two of the lists of a rule or twice in one, a
     /// finding on a unit the rule did not examine, or a rule that did not run and still names a unit.
     var problems: [String] {

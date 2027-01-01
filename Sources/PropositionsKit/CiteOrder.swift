@@ -196,12 +196,16 @@ public enum CiteOrder {
         return out
     }
 
-    /// A name, a key or another text of a file as a message names it: cut after 80 characters. One message may stand
-    /// for each of many places that share a name, and a name can be as long as a file.
+    /// A name, a key or another text of a file as a message on the screen names it: cut after 80 characters, and
+    /// before the one with which it has more than 4000 bytes, since a character can have any number of marks.
     static func short(_ text: String) -> String {
-        let scalars = text.unicodeScalars
-        guard let end = scalars.index(scalars.startIndex, offsetBy: 80, limitedBy: scalars.endIndex), end < scalars.endIndex else { return text }
-        return String(scalars[..<end]) + "…"
+        var end = text.startIndex, count = 0, bytes = 0
+        while end < text.endIndex {
+            bytes += text[end].utf8.count
+            guard count < 80, bytes <= 4000 else { return text[..<end] + "…" }
+            (end, count) = (text.index(after: end), count + 1)
+        }
+        return text
     }
 
     /// The object the command prints with `--json`.

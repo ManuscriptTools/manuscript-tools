@@ -28,10 +28,10 @@ enum AuditCitations {
         var files: [String] = []
         /// Those files with the bytes they were read with.
         var inputs: [CheckReport.Input] = []
-        /// The entries without their end or without a key (issue 333).
-        var unread = NotRead()
+        /// The records without their end, and the entries without a key.
+        var unread = UnreadRecords()
         /// The strings and the entries whose text is over a limit of `BibPrinted`, with their places.
-        var tooLong: [String] = []
+        var tooLong: [Message] = []
         /// The places of `\bibitem` without a key after it, as in a `\let`.
         var keyless: [String] = []
         /// The files of the manuscript that hold a `\bibitem`.
@@ -217,7 +217,8 @@ enum AuditCitations {
         var remote = 0
         /// The remote files, and the commands that name none: for the report file (issue 68).
         var unread: [String] = []
-        var notes: [String] = []
+        /// What is said of them on the screen.
+        var notes: [Message] = []
     }
 
     /// The files the manuscript declares, each with the place it is declared.
@@ -226,7 +227,7 @@ enum AuditCitations {
         for source in manuscript.sources {
             let chars = source.code.chars
             for command in LatexText.commands(chars) {
-                let place = "\(source.shown):\(source.line(of: source.code.offsets[command.start]))"
+                let line = source.line(of: source.code.offsets[command.start]), place = "\(source.shown):\(line)"
                 var at = LatexText.skipSpace(chars, from: command.end)
                 switch command.name {
                 case "bibliography":
@@ -252,8 +253,8 @@ enum AuditCitations {
                     let flat = String(options.filter { !$0.isWhitespace && $0 != "{" && $0 != "}" })
                     if flat.split(separator: ",").contains("location=remote") {
                         declared.remote += 1
-                        declared.unread.append("the remote bibliography \(CiteOrder.short(name)) at \(place)")
-                        declared.notes.append("[warn] remote bibliography \(CiteOrder.visible(CiteOrder.short(name))) at \(CiteOrder.visible(place)) is not read")
+                        declared.unread.append("the remote bibliography \(name) at \(place)")
+                        declared.notes.append("remote bibliography \(name: name) at \(at: source.shown, line) is not read")
                     } else if !name.isEmpty {
                         declared.names.append((name, place))
                     }
@@ -327,9 +328,6 @@ enum AuditCitations {
         }
     }
 
-    /// Why an entry is not read.
-    static let withoutKey = "which has no end or no key that can be read"
-
     /// The line, counted from 1, of an offset of a text whose lines end with a line feed.
     static func lines(of text: [Character]) -> (Int) -> Int {
         var starts = [0]
@@ -341,27 +339,34 @@ enum AuditCitations {
         }
     }
 
-    /// The entries of a BibTeX file that are not read, as `bibliography` names them.
+    /// The records of a BibTeX file that are not read, as `cite-check list` names them.
     static func unreadEntries(in text: [Character], file: String) -> [String] {
-        var unread: [Int] = [], notRead = NotRead()
+        var unread: [Unended] = [], records = UnreadRecords()
         _ = entries(in: text, unread: &unread)
         guard !unread.isEmpty else { return [] }
         let line = lines(of: text)
-        for offset in unread { notRead.addEntry("at \(file):\(line(offset))", withoutKey) }
-        return notRead.lines
+        for record in unread { records.add(record.directive, file: file, line: line(record.offset)) }
+        return records.lines.map(\.screen)
     }
 
     /// The entries of a BibTeX file: each `@type{key, …}` or `@type(key, …)` read as a whole, so
     /// that an entry written inside `@comment{…}` or a field is not one. A key is followed by a
     /// comma or by the end of the record. Text between records is ignored. The offset is the `@`'s.
     static func entries(in text: [Character]) -> [(key: String, offset: Int)] {
-        var unread: [Int] = []
+        var unread: [Unended] = []
         return entries(in: text, unread: &unread)
     }
 
-    /// The same. `unread` gets the offset of a record without its end, and of one without a key that can be read.
+    /// A record that is not read, by the offset of its `@`; with its type when it is an `@string`, `@comment` or
+    /// `@preamble`, which is no entry.
+    struct Unended: Equatable {
+        let offset: Int
+        var directive: String?
+    }
+
+    /// The same. `unread` gets each record without its end, and each entry without a key that can be read.
     /// `directive` gets the type and the body of each `@string`, `@comment` and `@preamble`, where it stands among them.
-    static func entries(in text: [Character], unread: inout [Int], directive: (String, Range<Int>, _ before: Int) -> Void = { _, _, _ in }) -> [(key: String, offset: Int)] {
+    static func entries(in text: [Character], unread: inout [Unended], directive: (String, Range<Int>, _ before: Int) -> Void = { _, _, _ in }) -> [(key: String, offset: Int)] {
         var found: [(String, Int)] = []
         var index = 0
         // The end of a record that has none is looked for in the whole rest of the file, so after the first the ends
@@ -382,7 +387,7 @@ enum AuditCitations {
             let open = LatexText.skipSpace(text, from: at)
             guard !type.isEmpty, open < text.count, text[open] == "{" || text[open] == "(" else { index += 1; continue }
             guard let body = body(open) else {
-                unread.append(index)
+                unread.append(Unended(offset: index, directive: directives.contains(type) ? type : nil))
                 index += 1
                 continue
             }
@@ -394,7 +399,7 @@ enum AuditCitations {
                 if keyEnd > keyStart, after >= body.range.upperBound || text[after] == "," {
                     found.append((String(text[keyStart..<keyEnd]), index))
                 } else {
-                    unread.append(index)
+                    unread.append(Unended(offset: index))
                 }
             } else {
                 directive(type, body.range, found.count)
@@ -516,11 +521,11 @@ enum AuditCitations {
             bibliography.inputs += manuscript.files.inputs([(shown, item.url)])
             let text = Array(LatexLine.splitLines(content).joined(separator: "\n"))
             let line = lines(of: text)
-            var unread: [Int] = []
+            var unread: [Unended] = []
             var directives: [(type: String, body: Range<Int>, before: Int)] = []
             let entries = entries(in: text, unread: &unread) { directives.append(($0, $1, $2)) }
-            printed.take(text, file: shown, entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) }) { "\(shown):\(line($0))" }
-            for offset in unread { bibliography.unread.addEntry("at \(shown):\(line(offset))", withoutKey) }
+            printed.take(text, file: shown, entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) }, line: line)
+            for record in unread { bibliography.unread.add(record.directive, file: shown, line: line(record.offset)) }
             for entry in entries {
                 let open = text[entry.offset...].firstIndex { $0 == "{" || $0 == "(" }!
                 let end = record(text, at: open)?.end ?? text.count
@@ -583,7 +588,7 @@ enum AuditCitations {
                 for command in commands(citingIn: chars) {
                     let offset = piece.offsets[command.start]
                     let line = source.line(of: offset)
-                    let place = "\\\(CiteOrder.short(command.name)) at \(source.shown):\(line)"
+                    let place = "\\\(command.name) at \(source.shown):\(line)"
                     guard let syntax = command.syntax else {
                         looked.keyless.append(place)
                         continue
@@ -662,7 +667,7 @@ enum AuditCitations {
         var keys = CheckReport.Rule("R2-bis", unit: .article)
         keys.scope = ["\(looked.keys) cited key(s) against \(bibliography.entries.count) entr\(bibliography.entries.count == 1 ? "y" : "ies") of the bibliography, and each entry against the cited keys"]
         if !looked.everything.isEmpty { keys.scope.append("every entry counts as cited: \(looked.everything.joined(separator: ", "))") }
-        let unread = looked.parameters.map { "the keys given to a macro that holds \($0)" } + (declared.unread + bibliography.unread.lines)
+        let unread = looked.parameters.map { "the keys given to a macro that holds \($0)" } + (declared.unread + bibliography.unread.lines.map(\.whole))
         let findings = unread.map { CheckReport.Finding(article, "warning", "not read: \($0)") }
         if looked.keys == 0, bibliography.entries.isEmpty, findings.isEmpty {
             keys.nothingToCompare = [article]

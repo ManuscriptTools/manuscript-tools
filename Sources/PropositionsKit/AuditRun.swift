@@ -51,15 +51,16 @@ public enum AuditRun {
                 (findings, units) = (examined.findings, [examined.unit])
             case .citations:
                 let declared = AuditCitations.declared(manuscript)
-                notes += declared.notes
+                notes += declared.notes.map { "[warn] \($0.screen)" }
                 let bibliography = try AuditCitations.bibliography(manuscript, declared: declared)
-                notes += bibliography.unread.lines.map { "[warn] not read: \(CiteOrder.visible($0))" }
+                notes += bibliography.unread.lines.map { "[warn] not read: \($0.screen)" }
                 files += bibliography.files
                 inputs += bibliography.inputs
                 let examined = AuditCitations.findings(manuscript, bibliography: bibliography)
                 (findings, units) = (examined.findings, AuditCitations.units(examined.looked, bibliography, declared: declared))
             }
             add(findings, unread: unread(manuscript), to: &units)
+            if kind == .citations { for index in units.indices { units[index].findings = CheckReport.counted(units[index].findings) } }
             let report = format == "json" ? json(kind, findings: findings, files: files) : markdown(kind, findings: findings, files: files)
             return (CommandResult(stdout: report, stderr: notes, exitCode: findings.isEmpty ? 0 : 1),
                     CheckReport(command: "audit \(kind.rawValue)", inputs: inputs, rules: units))
@@ -73,7 +74,7 @@ public enum AuditRun {
     /// The files that the manuscript names and the audit does not read.
     private static func unread(_ manuscript: Audit.Manuscript) -> [String] {
         zip(manuscript.sources, Placeholders.unread(manuscript, manuscript.sources.map { Placeholders.Reading($0.lines) }))
-            .flatMap { source, commands in commands.map { "not read: \(CiteOrder.short($0.command)) at \(source.shown):\($0.line)" } }
+            .flatMap { source, commands in commands.map { "not read: \($0.command) at \(source.shown):\($0.line)" } }
     }
 
     /// The findings under the rule each belongs to; every rule is short of a file that was not read.
@@ -81,7 +82,7 @@ public enum AuditRun {
         let article = CheckReport.article, levels = ["definite": "error", "FYI": "info"]
         for index in units.indices {
             let own = findings.filter { $0.rule == units[index].id }.map { finding in
-                CheckReport.Finding(article, levels[finding.severity] ?? "warning", "\(finding.file):\(finding.line): \(CiteOrder.short(finding.match))"
+                CheckReport.Finding(article, levels[finding.severity] ?? "warning", "\(finding.file):\(finding.line): \(finding.match)"
                     + (finding.severity == "FYI" ? " (an entry that is never cited)" : ""))
             }
             let missing = unread.map { CheckReport.Finding(article, "warning", $0) }

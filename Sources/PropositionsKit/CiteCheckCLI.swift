@@ -28,7 +28,7 @@ public enum CiteCheckCLI {
 
     private static func list(_ options: CiteCheckListOptions, _ workingDirectory: URL) throws -> CommandResult {
         let manuscript = try CitationPlaces(main: resolve(options.tex, workingDirectory))
-        let warnings = manuscript.notRead.map { "[warn] not read: \($0)" }
+        let warnings = manuscript.notRead.map { "[warn] not read: \($0.screen)" }
         if options.records { return CommandResult(stdout: records(manuscript), stderr: warnings, exitCode: warnings.isEmpty ? 0 : 1) }
         func visible(_ text: String) -> String { CiteOrder.visible(text) }
         var lines = ["Entries of the bibliography: \(manuscript.entries.count)"]
@@ -78,7 +78,7 @@ public enum CiteCheckCLI {
         let directory = options.fulltext.map { resolve($0, workingDirectory) } ?? url.deletingLastPathComponent()
         let result = CiteCheck(manuscript: manuscript, records: text, fulltext: directory.path)
 
-        var lines = result.problems.map(\.rendered) + manuscript.notRead.map { "[C6] not read, so not checked: \($0)" }
+        var lines = result.problems.map(\.rendered) + manuscript.notRead.map { "[C6] not read, so not checked: \($0.screen)" }
         let problems = lines.count
         let waiting = result.rows.filter(\.needsAuthor)
         let shown = options.all ? result.rows : waiting

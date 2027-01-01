@@ -16,7 +16,7 @@ struct CitationTexts {
     enum Placement {
         case at([Span])
         /// Why the text has no place.
-        case none(String)
+        case none(Message)
     }
 
     static let ledgerFirst = "bring the ledger into line with the manuscript first"
@@ -79,7 +79,7 @@ struct CitationTexts {
         let needle = MatchText.normalized(text)
         guard !needle.isEmpty else { return .none("its text prints nothing, so its place is not known") }
         let all = files.indices.flatMap { index in files[index].spans(of: needle).map { Span(source: index, range: $0) } }
-        guard !all.isEmpty else { return .none("its text is not found in the manuscript; " + Self.ledgerFirst) }
+        guard !all.isEmpty else { return .none("its text is not found in the manuscript; \(Self.ledgerFirst)") }
         var missing: (key: String, note: String)?
         let whole = all.filter { span in
             let here = places(in: span).map { citations.places[$0] }
@@ -99,6 +99,6 @@ struct CitationTexts {
             }
             if !here.isEmpty { return .at(here) }
         }
-        return .none("its text stands at \(whole.count) places in the manuscript and at none of them where its location says; " + Self.ledgerFirst)
+        return .none("its text stands at \(whole.count) places in the manuscript and at none of them where its location says; \(Self.ledgerFirst)")
     }
 }

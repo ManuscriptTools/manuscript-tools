@@ -78,6 +78,35 @@ import Testing
         #expect(judged.of(entry, 5) == "passed", "\(judged.why(entry, 5))")
     }
 
+    /// A record judges the finding with its message, and no other: not one whose key begins with the same 80 characters,
+    /// and not one on another number of entries, even when the record names the files as they are now.
+    @Test func `A judgement of one warning settles no warning that reads much the same`() throws {
+        let entry = "truth.references-exist", long = String(repeating: "k", count: 85)
+        func found(_ refs: String, _ cited: [String], judged: [String]) throws -> (outcome: String?, why: String, messages: [String]) {
+            var article = Case()
+            article.files["manuscript/refs.bib"]! += refs
+            article.tex = article.tex.replacing("\n\\bibliography", with: cited.map { "\nIt was seen before \\cite{\($0)}.\n" }.joined() + "\n\\bibliography")
+            let inputs = try article.inputs(5, files: ["../main.tex": "manuscript", "../refs.bib": "artifact"])
+            article.records = judged.map { Case.record("human", "supported", on: 5, judges: ("works:found", $0), inputs: inputs) }
+            let run = try article.write().check(["records", "works"]), outcomes = try run.outcomes()
+            return (outcomes.of(entry), outcomes.why(entry), try run.report("works").rules.first { $0.id == "works:found" }!.findings.map(\.message))
+        }
+        let keys = ["A", "B"].map { long + $0 }, missing = try found("", keys, judged: [])
+        #expect(missing.outcome == "unverified" && missing.messages == keys.map { "\($0) has no entry in the bibliography" })
+        let one = try found("", keys, judged: [missing.messages[0]])
+        #expect(one.outcome == "unverified" && one.why.contains(keys[1]) && !one.why.contains(keys[0]), "\(one)")
+        let both = try found("", keys, judged: missing.messages)
+        #expect(both.outcome == "passed", "\(both)")
+
+        let open = "@misc{open, title = {Open}\n", single = try found(open, [], judged: [])
+        #expect(single.outcome == "unverified" && single.messages.count == 1)
+        #expect(try found(open, [], judged: single.messages).outcome == "passed")
+        let more = try found(open + open, [], judged: single.messages)
+        #expect(more.outcome == "unverified" && more.messages != single.messages, "\(more)")
+        #expect(try found(open + open, [], judged: more.messages).outcome == "passed")
+        #expect(try found(open + open + open, [], judged: more.messages).outcome == "unverified")
+    }
+
     // spec-example: article-obligations / a citation that the work does not support
     @Test func `A citation that the work does not support fails its proposition`() throws {
         var article = Case()

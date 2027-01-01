@@ -279,7 +279,7 @@ enum AuditCode {
                     let text = PythonFiles.withLineFeeds(String(decoding: data, as: UTF8.self))
                     let names = ending == ".tex" ? latexNames(text) : bibliographyKeys(text)
                     if ending == ".bib", !known {
-                        outcome.notes += AuditCitations.unreadEntries(in: text.asText.map { $0 }, file: item.shown).map { "warning: not read: \(CiteOrder.visible($0))" }
+                        outcome.notes += AuditCitations.unreadEntries(in: text.asText.map { $0 }, file: item.shown).map { "warning: not read: \($0)" }
                     }
                     latex.formUnion(names.map { JSONKey($0) })
                     if !known { note(item.shown, !names.isEmpty, data) }

@@ -100,7 +100,7 @@ A `C6` is about the manuscript, and no record takes it away. It names, with the 
 - a citation in the definition of a macro whose uses are not listed: the macro has no `cite` in its name, or its first `{…}` does not hold the keys;
 - a citation, an entry or a bibliography that stands where one reading of the file sees a comment or text printed as it is written, and another does not, such as after a `\begin{comment}` without an end;
 - a second `\bibitem` with the same key;
-- an entry of a bibliography file without its closing brace or parenthesis, or without a key that can be read;
+- an entry of a bibliography file without its closing brace or parenthesis, or without a key that can be read, and an `@string`, `@comment` or `@preamble` without its closing one;
 - a string, or an entry with what it takes in, that is too long to be built, an entry that uses one, or the bibliography when all of them together are (see "What a record was made for");
 - the manuscript itself, when it has no entry and no citation at all.
 

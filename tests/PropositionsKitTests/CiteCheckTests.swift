@@ -212,7 +212,7 @@ struct CiteCheckTests {
         func problem(_ name: String, _ text: String) throws -> String? {
             _ = try box.write(text, to: name)
             var texts = CiteCheck.FullTexts(directory: box.url.path)
-            return texts.problem(name)
+            return texts.problem(name).map(\.screen)
         }
         #expect(try problem("scan.txt", " \n\u{0C}\n\u{0C}") == "fulltext scan.txt holds no text")
         #expect(try problem("a.json", #"{"pages": [{"page": 2, "text": "x"}]}"#) == "fulltext a.json cannot be read as text")

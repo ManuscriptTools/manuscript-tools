@@ -78,10 +78,11 @@ struct BibPrintedTests {
     // MARK: The limits
 
     private static func texts(_ bib: String, _ limits: BibPrinted.Limits) -> (printed: [String?], notRead: [String]) {
-        var printed = BibPrinted(limits: limits), directives: [(type: String, body: Range<Int>, before: Int)] = [], unread: [Int] = []
+        var printed = BibPrinted(limits: limits), directives: [(type: String, body: Range<Int>, before: Int)] = [], unread: [AuditCitations.Unended] = []
         let text = Array(bib), entries = AuditCitations.entries(in: text, unread: &unread) { directives.append(($0, $1, $2)) }
-        printed.take(text, file: "refs.bib", entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) }) { "refs.bib:\($0)" }
-        return printed.texts()
+        printed.take(text, file: "refs.bib", entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) }, line: { $0 })
+        let (texts, notRead) = printed.texts()
+        return (texts, notRead.map(\.screen))
     }
 
     @Test func `A text of as many bytes as the limit is built, and one byte more is not`() {
@@ -127,6 +128,24 @@ struct BibPrintedTests {
     @Test func `A name in a message is cut after eighty characters`() {
         let eighty = String(repeating: "é", count: 80)
         #expect(CiteOrder.short(eighty) == eighty && CiteOrder.short(eighty + "é") == eighty + "…" && CiteOrder.short("") == "")
+        // A character of several scalars is not split.
+        for last in ["e\u{301}", "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}", "\u{1F1F9}\u{1F1FC}"] {
+            let name = String(repeating: "k", count: 79) + last
+            #expect(CiteOrder.short(name + "z").utf8.elementsEqual((name + "…").utf8) && CiteOrder.short(name) == name)
+            #expect(CiteOrder.short("k" + name) == "k" + String(repeating: "k", count: 79) + "…")
+        }
+        // One character with any number of marks is not kept.
+        #expect(CiteOrder.short("ab" + "e" + String(repeating: "\u{301}", count: 5000)) == "ab…")
+    }
+
+    // MARK: The digest
+
+    // spec-example: cite-check / a string in two encodings
+    @Test func `The bytes of a string count, not what Swift takes for equal`() throws {
+        let (composed, decomposed) = ("Caf\u{E9}", "Cafe\u{301}")
+        let box = try Self.box("@string{j={\(decomposed)}}\n@article{tide,journal=j}\n@string{j={\(composed)}}\n")
+        let list = CiteCheckCLI.run(["list", "--tex", "main.tex", "--records"], workingDirectory: box.url)
+        #expect(try JSONValue.parse(list.stdout[0])["entry_sha256"]?.string == CheckReport.digest(Data("@article{tide,journal={\(decomposed)}}".utf8)))
     }
 
     // spec-example: cite-check / many entries use one string with a long name
@@ -157,11 +176,71 @@ struct BibPrintedTests {
         #expect(!contexts.isEmpty && contexts.allSatisfy { $0.count < 400 }, "\(contexts)")
     }
 
-    @Test func `The messages of the works are cut as well`() throws {
-        let key = "tide" + String(repeating: "q", count: 500)
-        let row = AuditWorksTests.row(2, #"Tides turn twice a day \cite{\#(key)}."#, "L2", AuditWorksTests.external)
-        let (result, report) = try AuditWorksTests.run([AuditWorksTests.rows[0], row], refs: "@misc{\(key), title = {Tides}}\n")
-        #expect((AuditWorksTests.found(report) + result.stdout + AuditWorksTests.units(report, "works:named").values.joined()).allSatisfy { $0.count < 400 })
+    /// Two keys that read the same after the cut: whole in the report, so that a judgment of one finding is none of the
+    /// other, and cut on the screen.
+    // spec-example: cited-works / two long keys that begin alike
+    @Test func `The report has each key whole and the screen has it cut`() throws {
+        let long = String(repeating: "k", count: 85), keys = ["A", "B"].map { long + $0 }, external = AuditWorksTests.external
+        let tex = "Tides turn \\cite{\(keys[0])}.\n\nBoats sail \\cite{\(keys[1])}.\n\n\\bibliography{refs}\n"
+        let rows = [AuditWorksTests.row(1, "Tides turn \\cite{\(keys[0])}.", "L1", external), AuditWorksTests.row(2, "Boats sail \\cite{\(keys[1])}.", "L3", external)]
+        let (result, report) = try AuditWorksTests.run(rows, records: [], tex: tex, refs: "@misc{x, title = {X}}\n")
+        #expect(AuditWorksTests.found(report) == keys.map { "warning: \($0) has no entry in the bibliography" })
+        #expect(AuditWorksTests.units(report, "works:named")["p2"] == ["warning: its support lies outside the paper, and the work \(keys[1]) has no entry in the bibliography"])
+        #expect(result.stdout.filter { $0.contains(long) }.isEmpty && result.stdout.contains { $0.contains(String(repeating: "k", count: 80) + "… has no entry") })
+
+        let box = try Self.box("@misc{x, title = {X}}\n")
+        _ = try box.write(tex, to: "main.tex")
+        let audit = PropositionsCLI.run(["audit", "citations", "--manuscript-root", ".", "--report", "r.json"], workingDirectory: box.url)
+        let messages = Self.messages(try String(contentsOf: box.url.appendingPathComponent("r.json"), encoding: .utf8), "R2-bis")
+        #expect(audit.exitCode == 1 && Set(keys.map { key in messages.filter { $0.contains(key) }.count }) == [1], "\(messages)")
+    }
+
+    private static func messages(_ report: String, _ rule: String) -> [String] {
+        let rules = (try? JSONValue.parse(report))?["rules"]?.array ?? []
+        return rules.first { $0["id"]?.string == rule }?["findings"]?.array?.compactMap { $0["message"]?.string } ?? []
+    }
+
+    /// A string's name is told for each entry that uses it, so a very long one is told by its digest.
+    @Test func `The name of a string in a report is whole up to a thousand bytes`() throws {
+        func found(_ name: String) throws -> [String] {
+            let refs = "@string{\(name) = {\(String(repeating: "x", count: 100_001))}}\n@misc{tide, note = \(name)}\n"
+            return AuditWorksTests.found(try AuditWorksTests.run(refs: refs).report)
+        }
+        let whole = String(repeating: "n", count: 1000), long = whole + "n"
+        #expect(try found(whole).prefix(2) == ["warning: not read: the string \(whole) at refs.bib, which is longer than 100000 bytes",
+                                               "warning: not read: the entry tide at refs.bib, which uses the string \(whole) at refs.bib"])
+        let told = "\(String(repeating: "n", count: 80))… (SHA-256 \(CheckReport.digest(Data(long.utf8))))"
+        #expect(try found(long).first == "warning: not read: the string \(told) at refs.bib, which is longer than 100000 bytes")
+    }
+
+    /// What reads the same in several places is one message with the number of them.
+    // spec-example: cited-works / the number of entries that were not read
+    @Test func `A message of several places has their number`() throws {
+        func found(_ more: String, tex: String = AuditWorksTests.tex) throws -> [String] {
+            AuditWorksTests.found(try AuditWorksTests.run(tex: tex, refs: AuditWorksTests.refs + more).report)
+        }
+        let one = "@misc{open, title = {Open}\n", two = "@misc{, title = {None}}\n", reason = "has no end or no key that can be read"
+        #expect(try found(one) == ["warning: not read: the entry at refs.bib, which \(reason)"])
+        #expect(try found(two + one) == ["warning: not read: 2 entries at refs.bib, each of which \(reason)"])
+        #expect(try found(two + two + one) == ["warning: not read: 3 entries at refs.bib, each of which \(reason)"])
+        #expect(try found(String(repeating: two, count: 150)) == ["warning: not read: 150 entries at refs.bib, each of which \(reason)"])
+        #expect(try found("@comment{a\n@string{b\n@string{c\n" + one) == ["warning: not read: the @comment at refs.bib, which has no end",
+            "warning: not read: 2 @string at refs.bib, each of which has no end", "warning: not read: the entry at refs.bib, which \(reason)"])
+        #expect(try found("", tex: AuditWorksTests.tex + "\\cite{}\n\n\\cite{}\n") == ["warning: not read: \\cite at main.tex, which has no key that can be read (2 places)"])
+        // The colon and the digits of a key are no line.
+        #expect(try found("", tex: AuditWorksTests.tex + "\\cite{a:1, a:2}\n") == ["warning: a:1 has no entry in the bibliography", "warning: a:2 has no entry in the bibliography"])
+
+        // In the report of the citations the line is named, and two of one line are counted.
+        let box = try Self.box("@misc{, a = 1} @misc{, b = 2}\n@misc{tide, title = {Tides}}\n")
+        #expect(PropositionsCLI.run(["audit", "citations", "--manuscript-root", ".", "--report", "r.json"], workingDirectory: box.url).exitCode == 0)
+        #expect(Self.messages(try String(contentsOf: box.url.appendingPathComponent("r.json"), encoding: .utf8), "R2-bis") == ["not read: the entry at refs.bib:1, which \(reason) (2 places)"])
+    }
+
+    // spec-example: cite-check / a directive without its end
+    @Test func `An unfinished comment, preamble or string is named by its kind`() throws {
+        let box = try Self.box("@misc{tide, title = {Tides}}\n@Comment{ open\n@preamble{\"x\"\n@string(j = {a}\n@comment text\n")
+        let list = CiteCheckCLI.run(["list", "--tex", "main.tex"], workingDirectory: box.url)
+        #expect(list.stderr == ["@comment at refs.bib:2", "@preamble at refs.bib:3", "@string at refs.bib:4"].map { "[warn] not read: the \($0), which has no end" } && list.exitCode == 1)
     }
 
     /// Each text is within its own limit, and there are many of them.
@@ -204,10 +283,10 @@ struct BibPrintedTests {
     }
 
     @Test func `A record after one without an end is read, in braces or in parentheses`() {
-        var unread: [Int] = []
+        var unread: [AuditCitations.Unended] = []
         let text = Array("@a{x, t = {1}\n@b{k1, t = {a {b} c}}\n@c{k2, t = \"b\"}\n@d(k3, t = {)})\n@e(k4\n")
         #expect(AuditCitations.entries(in: text, unread: &unread).map(\.key) == ["k1", "k2", "k3"])
-        #expect(unread == [0, String(text).distance(from: String(text).startIndex, to: String(text).range(of: "@e")!.lowerBound)])
+        #expect(unread.map(\.offset) == [0, String(text).distance(from: String(text).startIndex, to: String(text).range(of: "@e")!.lowerBound)])
     }
 
     /// Also after any number of records without an end.
