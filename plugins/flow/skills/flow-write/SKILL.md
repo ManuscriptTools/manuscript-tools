@@ -104,7 +104,18 @@ Ask which style the article follows and for the list of its rules, once, togethe
 
 ### 4. Make the table of environments, once
 
-Before the first sentence, list in `WRITING.md` every theorem-like environment, proof, algorithm, figure and table, one row each, in the form the format document gives: those of the manuscript with their file and label, what the flow has of each, and what is done with it. For an article without text the table lists only what is to be made. Compare the body of each environment of the manuscript with the position that holds it, byte for byte by reading; a body that differs and has no recorded decision is not chosen by this skill: put both before the author. When the author keeps the body of the manuscript, the flow is changed first, by `flow:flow-sync` or `flow:flow-revise`; when the author keeps the body of the flow, or has an environment left out that the flow does not hold, write the author's words with the date in the row, since this skill writes no entry of `DECISIONS.md`. A body that is the same but uses a macro whose definition changed is listed too, since what it states may have changed.
+Before the first sentence, list in `WRITING.md` every theorem-like environment, proof, algorithm, figure and table, one row each, in the form the format document gives: those of the manuscript with their file and label, what the flow has of each, and what is done with it. For an article without text the table lists only what is to be made. Compare the body of each environment of the manuscript with the position that holds it with the command, when the manuscript has text:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" flow environments "<directory>" --tex "<main file>"
+bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" flow environments "<directory>" --tex "<main file>" --before "<main file of the earlier manuscript>"
+```
+
+Run the second line instead of the first when the text is written again from an earlier manuscript that is still there: it also lists each environment that uses a macro whose definition changed. Exit codes 0 and 1 are results. The command pairs an environment with a position by its label, its title or an equal body, and otherwise names it as one that only one side has: before a row says so, look for its content on the other side. A line `white space` is no difference to decide: the body of the manuscript stays. What it lists as `other environments`, `other brackets` or `not read` it did not compare: compare it by reading. It writes nothing, and it does not say which body is right.
+
+Exit code 2 means that nothing was compared: when an argument was wrong, correct it and run it again. When it still exits with 2, or prints a line that begins `flow: NOT RUN` (the tool is fetched in the background after a session starts, on macOS only), compare every body by reading, byte for byte, and say so in the report.
+
+A body that differs and has no recorded decision is not chosen by this skill: put both before the author. When the author keeps the body of the manuscript, the flow is changed first, by `flow:flow-sync` or `flow:flow-revise`; when the author keeps the body of the flow, or has an environment left out that the flow does not hold, write the author's words with the date in the row, since this skill writes no entry of `DECISIONS.md`. A body that is the same but uses a macro whose definition changed is listed too, since what it states may have changed.
 
 This table is made once. When `WRITING.md` already holds it, do not make it again: read it and the changes recorded after it. A decision the author makes later about an environment, which changes nothing the flow says, is one line under `## Changes of environments`, with the author's words and the date.
 
@@ -145,7 +156,7 @@ Write one section first, and one that holds a citation and, when the article has
 ### 7. Check the section by reading
 
 - each position of the section has one marker, in the order of the flow, and no marker names a position the flow lacks;
-- the body of each environment is what the table says;
+- the body of each environment is what the table says; after the section is written, run the command of step 4 once more and compare its lines with the table;
 - each paragraph begins with its topic sentence or lets the reader find it at once, and holds the positions planned for it;
 - between sentences and between paragraphs the connection is said: an example is introduced as one, an answer says what it answers, and a term is used only after it was given;
 - each sentence follows the style rules of `WRITING.md`; name a rule by its id where the text departs from it;
@@ -182,7 +193,7 @@ Checked by reading; no command checked any of these:
 - ids are unique: <no problem found, or the ids> (no command checked the ids)
 - every position has one source line: <no problem found, or the ids> (no command checked the source lines)
 - each position has one marker, in the order of the flow: <no problem found, or the ids> (no command checked the markers)
-- the environments are as the table says: <no difference found, or the labels> (no command compared them)
+- the environments are as the table says: <no difference found, or the labels> (<compared by `flow environments` | no command compared them>)
 Next: <flow:flow-revise for <what the flow does not hold yet> | propositions:prop-proofread, its agreement check over <first idea> to <last idea>, and its text reading when the author wants the finished text read from the top | propositions:prop-sync, when the manuscript has a ledger>
 ```
 

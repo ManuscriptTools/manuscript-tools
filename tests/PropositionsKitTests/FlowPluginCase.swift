@@ -62,7 +62,12 @@ enum FlowPlugin {
                             "cite-apply \"<directory>\" --results \"<check>/results.json\" --decisions \"<check>/decisions.json\" --entry \"<heading>\" --write"].map {
         "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
     } + ["mkdir -p \"<check>\" \"<temporary directory>\"", "shasum -a 256 \"<full text>.pdf\"", "pdftotext -layout \"<full text>.pdf\" \"<temporary directory>/<full text>.txt\""]
-    static let allowedLines = Set([shasum] + toolLines + citeLines)
+    /// The two that `flow-write` gives as well (#189).
+    static let writeLines = ["environments \"<directory>\" --tex \"<main file>\"",
+                             "environments \"<directory>\" --tex \"<main file>\" --before \"<main file of the earlier manuscript>\""].map {
+        "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
+    }
+    static let allowedLines = Set([shasum] + toolLines + citeLines + writeLines)
     /// The two readers of `flow-cite`, agents of this plugin.
     static let citationAgents = ["citation-reader", "citation-second-reader"]
     /// The two source files the plugin may hold; FlowRenumberSkillTests compares them with those of `propositions`.
