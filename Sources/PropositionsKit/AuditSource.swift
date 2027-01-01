@@ -220,7 +220,7 @@ enum LatexText {
             let name = String(text[(index + 1)..<end])
             switch name {
             case "begin":
-                guard let (environment, after) = environmentName(text, from: end) else { break }
+                guard let (environment, after) = environmentName(text, from: end, longest: longestKnown) else { break }
                 let base = environment.hasSuffix("*") ? String(environment.dropLast()) : environment
                 guard let printed = literalEnvironments[base] else { break }
                 var body = after
@@ -315,9 +315,14 @@ enum LatexText {
         return (code, displayed, options)
     }
 
+    /// No environment that this package knows by name has a name of more characters.
+    static let longestKnown = 1000
+
     /// The name in `{…}` after `\begin`, and the index after its closing brace. White space and a
-    /// comment may stand between them.
-    static func environmentName(_ text: [Character], from start: Int) -> (String, Int)? {
+    /// comment may stand between them. A caller that looks for names it knows gives the `longest` of them, and
+    /// has nil for a longer one: of thousands of `\begin{` without an end each would have the rest of the
+    /// file as its name (issue 334). A brace that is not among the next `near` characters is taken from `GroupEnds`.
+    static func environmentName(_ text: [Character], from start: Int, longest: Int = .max, near: Int = 1000) -> (String, Int)? {
         var at = start
         while at < text.count {
             if text[at].isWhitespace { at += 1; continue }
@@ -327,8 +332,19 @@ enum LatexText {
             }
             break
         }
-        guard at < text.count, text[at] == "{", let close = text[at...].firstIndex(of: "}") else { return nil }
+        guard at < text.count, text[at] == "{" else { return nil }
+        let window = text[at...].prefix(near)
+        guard let close = window.firstIndex(of: "}") ?? GroupEnds.of(text).brace(from: window.endIndex) else { return nil }
+        func isSpace(_ character: Character) -> Bool { character.unicodeScalars.allSatisfy(CharacterSet.whitespaces.contains) }
+        if close - at > longest, let first = text[(at + 1)..<close].firstIndex(where: { !isSpace($0) }), close - first > longest,
+           text[(first + longest)..<close].contains(where: { !isSpace($0) }) { return nil }
         return (String(text[(at + 1)..<close]).trimmingCharacters(in: .whitespaces), close + 1)
+    }
+
+    /// The environment of that name, when it is the one after `\begin` or `\end`: the index after it.
+    static func endOfName(_ name: String, in text: [Character], from start: Int) -> Int? {
+        guard let (found, after) = environmentName(text, from: start, longest: longestKnown + name.utf8.count), found == name else { return nil }
+        return after
     }
 
     /// Where `\end{name}` starts and the index after it, from `start`. Inside the environment
@@ -339,7 +355,7 @@ enum LatexText {
         let marker = Array("\\end")
         while index + marker.count <= text.count {
             if text[index] == "\\", text[index..<(index + marker.count)].elementsEqual(marker),
-               let (found, after) = environmentName(text, from: index + marker.count), found == name {
+               let after = endOfName(name, in: text, from: index + marker.count) {
                 var before = index
                 while before > 0, text[before - 1] == " " || text[before - 1] == "\t" { before -= 1 }
                 if !ownLine || before == 0 || text[before - 1] == "\n" { return (index, after) }
@@ -351,8 +367,10 @@ enum LatexText {
 
     /// The group that opens at `start` (`{`, `[`, `(` or `<`): the range of its content, and the index
     /// after it. Braces nest; the others close at their own delimiter only outside braces. A
-    /// backslash keeps the character after it from counting.
-    static func group(_ chars: [Character], at start: Int) -> (range: Range<Int>, end: Int)? {
+    /// backslash keeps the character after it from counting. An end that is not among the next `near`
+    /// characters is taken from `GroupEnds`, which finds all ends of the text in one pass: thousands of
+    /// groups without an end would each be read to the end of the file (issue 334).
+    static func group(_ chars: [Character], at start: Int, near: Int = 1000) -> (range: Range<Int>, end: Int)? {
         guard start < chars.count else { return nil }
         let open = chars[start]
         let close: Character
@@ -366,6 +384,9 @@ enum LatexText {
         var braces = 0
         var index = start + 1
         while index < chars.count {
+            guard index - start <= near else {
+                return GroupEnds.of(chars).end(from: start + 1, closing: close).map { ((start + 1)..<$0, $0 + 1) }
+            }
             let ch = chars[index]
             if ch == "\\" { index += 2; continue }
             if open == "{" {

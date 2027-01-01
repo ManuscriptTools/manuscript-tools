@@ -77,6 +77,7 @@ enum FlowEnvironments {
         let code = source.chars
         var hidden: [Range<Int>] = []
         var from = 0
+        var endless: Set<Int> = []
         for command in LatexText.commands(code) where command.start >= from {
             if let end = endOfDefinition(code, command) {
                 from = end
@@ -87,12 +88,12 @@ enum FlowEnvironments {
                 hidden.append(command.start..<code.count)
                 from = code.count
             case "end":
-                guard let (name, _) = LatexText.environmentName(code, from: command.end), name == "document" else { continue }
+                guard LatexText.endOfName("document", in: code, from: command.end) != nil else { continue }
                 hidden.append(command.start..<code.count)
                 from = code.count
             case "iffalse", "if":
                 if command.name == "if", !LatexReading.isNeverTrue(code, at: command.end) { continue }
-                let end = LatexReading.endOfConditional(code, from: command.end)
+                let end = LatexReading.endOfConditional(code, from: command.end, unclosed: &endless)
                 guard end > command.end else { continue }
                 hidden.append(command.start..<end)
                 from = end
@@ -165,7 +166,7 @@ enum FlowEnvironments {
                 continue
             }
             guard command.name == "begin" || command.name == "end",
-                  let (found, after) = LatexText.environmentName(code, from: command.end), found == name else { continue }
+                  let after = LatexText.endOfName(name, in: code, from: command.end) else { continue }
             depth += command.name == "begin" ? 1 : -1
             if depth == 0 { return (command.start, after) }
         }

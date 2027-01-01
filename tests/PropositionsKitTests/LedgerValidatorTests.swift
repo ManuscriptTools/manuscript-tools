@@ -102,6 +102,18 @@ struct LedgerValidatorTests {
         }
     }
 
+    // spec-example: ledger-validation / a comment that ends the lines read is still a comment
+    @Test func `The words of a comment far from the text do not move its start`() throws {
+        for gap in [-45, -31, -30, -29, 29, 30, 31, 35, 45] {
+            var lines = ["\\section{One}"] + [String](repeating: "Other words.", count: 120)
+            lines[60] = "The claim holds."
+            lines[60 + gap] = "% see: The claim holds."
+            let test = Case(name: "", ledger: [Case.row(1, ["location": #""L61""#, "text": #""The claim holds.""#])], tex: lines.joined(separator: "\n") + "\n")
+            let output = try test.run()
+            #expect(output.stdout.contains("[PASS] R13 location-anchoring — no location drift detected") && !output.stdout.contains("un-anchorable"), "\(gap): \(output.stdout)")
+        }
+    }
+
     // spec-example: ledger-validation / a file name in either form
     @Test(arguments: [("\u{E9}", "e\u{301}"), ("e\u{301}", "\u{E9}"), ("\u{E9}", "\u{E9}"), ("e\u{301}", "e\u{301}")])
     func `An accented file name is the same in one character and in two`(written: String, recorded: String) throws {

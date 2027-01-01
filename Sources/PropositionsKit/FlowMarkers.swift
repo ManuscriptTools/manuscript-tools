@@ -97,6 +97,7 @@ enum FlowMarkers {
         let code = source.code.chars, offsets = source.code.offsets
         var passed = IndexSet()
         var from = 0
+        var endless: Set<Int> = []
         for command in LatexText.commands(code) where command.start >= from {
             let end = command.end
             var close = end
@@ -110,11 +111,11 @@ enum FlowMarkers {
             case "endinput":
                 break
             case "end":
-                guard let (name, _) = LatexText.environmentName(code, from: end), name == "document" else { continue }
+                guard LatexText.endOfName("document", in: code, from: end) != nil else { continue }
             case "iffalse":
-                close = LatexReading.endOfConditional(code, from: end)
+                close = LatexReading.endOfConditional(code, from: end, unclosed: &endless)
             case "if" where LatexReading.isNeverTrue(code, at: end):
-                close = LatexReading.endOfConditional(code, from: end)
+                close = LatexReading.endOfConditional(code, from: end, unclosed: &endless)
             default:
                 continue
             }

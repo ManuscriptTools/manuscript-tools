@@ -24,6 +24,19 @@ history and the issues they name.
 
 ### Fixed
 
+- `propositions locations` never places a proposition on the words of a comment (#161). It reads a file in runs of 40
+  lines, and a comment in the last line of a run was taken for text. A sentence whose words also stand in a comment got
+  the 40 lines up to that comment for its `location`. R13 of `propositions validate ledger` reads runs of 30 lines and
+  had the same fault: it could report drift where there is none. Found in a dry run on the ledger the issue names.
+- A malformed manuscript is read in a time that grows with its length, where it grew with the square of it (#334): one
+  with thousands of `\cite{`, `\bibitem[`, `\url{`, `\newcommand{` or `\begin{` without their closing bracket or brace, of
+  `\iffalse` without `\fi`, of `verbatim` environments on one line, or of `\quad` at the end of a formula. A file with
+  20,000 `\begin{` took `propositions audit citations` minutes and takes it about a second. `single-sentence-paragraphs`,
+  `placeholders`, `audit works`, `audit symbols`, `flow markers`, `flow environments` and `cite-check` read with the same
+  code. What is read and what is printed stay the same.
+- The report of `propositions audit works --report` has the name of a macro of more than 1000 bytes by its first 80
+  characters and its SHA-256, in the message about a citation command in the definition of that macro (#334). It had the name whole
+  for each such command, so that one long name could make a report of many megabytes. What is printed stays the same.
 - On Linux, a file with the line ends of Windows (CRLF) is split into lines as on macOS (#337). Foundation splits such a
   text there into one line only, so `propositions obligations` could not read a ledger of that kind and looked for the
   environments of a manuscript of that kind in one line. Nothing changes on macOS.

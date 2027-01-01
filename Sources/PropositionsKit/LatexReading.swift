@@ -70,9 +70,12 @@ enum LatexReading {
         index + 1 < code.count && code[index] == "0" && code[index + 1] != "0" && code[index + 1] != "\\"
     }
 
-    /// The index after the `\fi` of an `\iffalse`, conditionals inside it counted.
-    static func endOfConditional(_ code: [Character], from start: Int) -> Int {
-        var depth = 1
+    /// The index after the `\fi` of an `\iffalse`, conditionals inside it counted; `start` when it has none. A
+    /// search that comes to the end of the text leaves in `unclosed` the starts of all conditionals it found to
+    /// have no end, so that the text is not searched again for each of them (issue 334).
+    static func endOfConditional(_ code: [Character], from start: Int, unclosed: inout Set<Int>) -> Int {
+        if unclosed.contains(start) { return start }
+        var open = [(start: start, hasElse: false)]
         var isNamed = false   // after `\newif`, whose argument only looks like a conditional
         var next = start
         while let command = LatexText.command(code, from: next) {
@@ -80,14 +83,16 @@ enum LatexReading {
             defer { isNamed = command.name == "newif" }
             if isNamed { continue }
             if command.name == "fi" {
-                depth -= 1
-                if depth == 0 { return command.end }
-            } else if command.name == "else", depth == 1 {
-                return command.end
+                open.removeLast()
+                if open.isEmpty { return command.end }
+            } else if command.name == "else" {
+                if open.count == 1 { return command.end }
+                open[open.count - 1].hasElse = true
             } else if command.name.hasPrefix("if"), command.name != "iff", command.name != "ifthenelse" {
-                depth += 1
+                open.append((command.end, false))
             }
         }
+        unclosed.formUnion(open.filter { !$0.hasElse }.map(\.start))
         return start
     }
 
@@ -120,7 +125,7 @@ enum LatexReading {
             var end = at + 1
             while end < code.count, code[end].isLetter { end += 1 }
             let word = String(code[(at + 1)..<end])
-            if word == "begin" || word == "end", let (found, after) = LatexText.environmentName(code, from: end), found == name {
+            if word == "begin" || word == "end", let after = LatexText.endOfName(name, in: code, from: end) {
                 depth += word == "begin" ? 1 : -1
                 if depth == 0 { return (at, after) }
                 at = after
@@ -162,15 +167,32 @@ enum LatexReading {
         return String(code[(first + 1)...last])
     }
 
+    /// Where what prints nothing at the end of math starts: white space, a closing brace, a spacing command,
+    /// `\nonumber` and the like, or `\label`, `\tag` or `\end` with its argument. Nil when something else ends it.
+    private static func startOfUnprinted(_ text: ArraySlice<Character>) -> Int? {
+        /// The index of the backslash of one of the commands, when its name ends the text before `end`.
+        func command(_ names: Set<String>, before end: Int) -> Int? {
+            guard let start = text[..<end].lastIndex(where: { !$0.isLetter }), text[start] == "\\" else { return nil }
+            return names.contains(String(text[(start + 1)..<end])) ? start : nil
+        }
+        guard let last = text.last else { return nil }
+        let index = text.endIndex - 1
+        if "\\,;:! ".contains(last), text[..<index].last == "\\" { return index - 1 }
+        if last.isWhitespace { return index }
+        guard last == "}" else { return command(["nonumber", "notag", "qedhere", "quad", "qquad"], before: text.endIndex) }
+        guard let brace = text[..<index].lastIndex(where: { $0 == "{" || $0 == "}" }), text[brace] == "{" else { return index }
+        func beforeSpace(_ end: Int) -> Int { text[..<end].lastIndex { !$0.isWhitespace }.map { $0 + 1 } ?? text.startIndex }
+        let end = beforeSpace(brace)
+        if let start = command(["label", "tag", "end"], before: end) { return start }
+        return text[..<end].last == "*" ? command(["tag"], before: end - 1) ?? index : index
+    }
+
     /// Whether math ends with a period once what prints nothing after it is taken away. The period
     /// of `\right.` is a delimiter that is not there.
     static func endsWithPeriod(_ content: ArraySlice<Character>) -> Bool {
-        var text = String(content)
-        let trailing = #/(?:\s|\\label\s*\{[^{}]*\}|\\tag\*?\s*\{[^{}]*\}|\\(?:nonumber|notag|qedhere|quad|qquad)|\\end\s*\{[^{}]*\}|\\[\\,;:! ]|\})$/#
-        while let match = text.firstMatch(of: trailing), !match.output.isEmpty {
-            text.removeSubrange(match.range)
-        }
-        guard text.last == "." else { return false }
-        return text.firstMatch(of: #/\\(?:right|left|middle|[bB]igg?[lrm]?)\s*\.$/#) == nil
+        var rest = content
+        while let start = startOfUnprinted(rest) { rest = rest[..<start] }
+        guard rest.last == "." else { return false }
+        return String(rest).firstMatch(of: #/\\(?:right|left|middle|[bB]igg?[lrm]?)\s*\.$/#) == nil
     }
 }

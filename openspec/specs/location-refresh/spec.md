@@ -97,6 +97,12 @@ The line reporting an update SHALL show the stored location before the update, a
 - **WHEN** the script runs on it
 - **THEN** the location is `main.tex:L1-L4`: it starts on the real delimiter, not on the comment line
 
+##### Example: a comment that ends a run of lines is still a comment
+
+- **GIVEN** a `main.tex` with 45 lines of other words, a line `% see "A bound at finite length." and more`, any number of other lines and the line `\emph{A bound at finite length.} Now let`, and a proposition whose text is `\emph{A bound at finite length.}`, located near the beginning
+- **WHEN** `propositions locations` runs on it
+- **THEN** the location is the line that begins with `\emph`, however many lines stand between the comment and it
+
 ##### Example: a file name in either form
 
 - **GIVEN** a `main.tex` that includes a file whose name has an `é`, and a proposition whose `location` names that file with the `é` in the other form (one character, or an `e` and a combining accent)
@@ -503,6 +509,7 @@ The two differ in these points and no other:
 - A line number in a stored `location` that is too large for a 64-bit integer counts as no location.
 - The help text and the message about a wrong argument are those of the command-line tool, and an option cannot be shortened (`--dry`).
 - `\Verb` and `\mintinline` quote text, as the next requirement states.
+- The command never places a proposition on the words of a comment. The script reads a file in runs of 40 lines, and in the last line of a run it took a comment for text; where the words of a comment were also those of a proposition further on, it gave lines up to and including that comment (issue 161).
 - The names of two files are the same when they differ only in whether an accented letter is written as one character or as two, as macOS and a keyboard may write them (issue 337); the script compares them byte by byte. A `location` keeps the form it has.
 
 #### Scenario: The command runs on the files the script ran on

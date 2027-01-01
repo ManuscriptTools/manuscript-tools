@@ -78,7 +78,7 @@ enum Placeholders {
             func option() { if at < text.count, text[at] == "[", let group = LatexText.group(text, at: at) { at = group.end } }
             switch name {
             case "begin":
-                guard let (environment, after) = LatexText.environmentName(text, from: nameEnd) else { return nameEnd }
+                guard let (environment, after) = LatexText.environmentName(text, from: nameEnd, longest: LatexText.longestKnown) else { return nameEnd }
                 let base = environment.hasSuffix("*") ? String(environment.dropLast()) : environment
                 let printed = Placeholders.printedEnvironments.contains(base) ? true : LatexText.literalEnvironments[base]
                 guard let printed, !withoutEnd.contains(environment) else { return nameEnd }

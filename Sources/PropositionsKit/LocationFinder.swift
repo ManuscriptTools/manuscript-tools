@@ -58,9 +58,9 @@ final class LocationFinder {
         wanted = Dictionary(uniqueKeysWithValues: texts.enumerated().map { ($0.element, $0.offset) })
         var sightings = [Sighting](repeating: Sighting(), count: texts.count)
         let finder = TextFinder(texts)
-        finder.occurrences(in: MatchText.normalized(Self.joined(self.lines[...]))) { sightings[$0].isInText = true }
+        finder.occurrences(in: MatchText.normalized(Self.joined(self.lines, 0..<self.lines.count))) { sightings[$0].isInText = true }
         for start in self.lines.indices {
-            let window = MatchText.normalized(Self.joined(self.lines[start..<min(start + Self.maxSpan, self.lines.count)]))
+            let window = MatchText.normalized(Self.joined(self.lines, start..<min(start + Self.maxSpan, self.lines.count)))
             finder.occurrences(in: window) { index in
                 if sightings[index].starts.last == start + 1 {
                     sightings[index].isRepeated = true
@@ -72,7 +72,11 @@ final class LocationFinder {
         self.sightings = sightings
     }
 
-    private static func joined(_ lines: ArraySlice<Bytes>) -> Bytes { Bytes(lines.joined(separator: [0x0A])) }
+    /// The lines `range` as one text. The line end after them belongs to it when the file goes on: without it
+    /// a comment on the last of them would not be read as one (issue 161).
+    static func joined(_ lines: [Bytes], _ range: Range<Int>) -> Bytes {
+        Bytes(lines[range].joined(separator: [0x0A])) + (range.upperBound < lines.count ? [0x0A] : [])
+    }
 
     /// Whether the normalized text stands in the normalized file.
     func holds(_ text: Bytes) -> Bool { wanted[text].map { sightings[$0].isInText } ?? false }
@@ -80,7 +84,7 @@ final class LocationFinder {
     /// The normalized forms of the lines from `start` on, one line longer each time.
     private func grown(from start: Int) -> some Sequence<(end: Int, text: Bytes)> {
         (start...min(start + Self.maxSpan, lines.count)).lazy.map { end in
-            (end, MatchText.normalized(Self.joined(self.lines[(start - 1)..<end])))
+            (end, MatchText.normalized(Self.joined(self.lines, (start - 1)..<end)))
         }
     }
 
