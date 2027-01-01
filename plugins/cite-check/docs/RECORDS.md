@@ -18,6 +18,7 @@ A key that is `null` counts as one that is not there. A key that is written twic
 | `access` | always | `available` when a reader can get the work, bought or free; `not available` for an internal draft and the like |
 | `reason` | with `unconfirmed` or `not available` | why |
 | `suggestion` | when the author has to see the entry | what to do about it |
+| `entry_sha256` | always, from the command | what the entry prints: see below |
 | `decision` | after the author has decided | see below |
 
 ## `citation`: what the manuscript says a work says, at one place
@@ -34,9 +35,11 @@ A key that is `null` counts as one that is not there. A key that is written twic
 | `reason`, `suggestion` | unless `supported` | why the verdict is not `supported`, and what to change |
 | `version` | when the work was retracted or withdrawn and `note` is not empty | the version by which the place in `note` is numbered |
 | `without` | when `access` of the entry is `not available` | a wording that stands without the citation |
+| `entry_sha256` | always, from the command | what the entry of the cited work prints: see below |
+| `paragraph_sha256` | always, from the command | the paragraph that holds the citation: see below |
 | `decision` | after the author has decided | see below |
 
-A citation that makes two claims has two records with the same place. Two citations of one work on one line, with the same `note`, need two different claims between them: records whose `claim` is the same, white space apart, count once. Which of the two citations a claim belongs to is not recorded, so `cite-check check` cannot tell when one has two claims and the other none. A command with several keys, `\cite{A,B}`, has a record for each key, and its optional arguments stand in each.
+A citation that makes two claims has two records with the same place. Two citations of one work in one paragraph, with the same `note`, need two different claims between them: records whose `claim` is the same, white space apart, count once. Which of the two citations a claim belongs to is not recorded, so `cite-check check` cannot tell when one has two claims and the other none. A command with several keys, `\cite{A,B}`, has a record for each key, and its optional arguments stand in each.
 
 | Verdict | Meaning |
 |---|---|
@@ -46,6 +49,17 @@ A citation that makes two claims has two records with the same place. Two citati
 | `wrong place` | the work says it, but not at the lemma, theorem, section or page the citation names |
 | `cannot tell` | the work was read and the question stays open |
 | `unconfirmed` | the full text was not read, or only a part of it |
+
+## What a record was made for
+
+`entry_sha256` and `paragraph_sha256` say which wording was judged, so that a record is not taken for one about a later wording. `cite-check list --records` fills them in. They are SHA-256 digests, in small hexadecimal digits, of a text in UTF-8 with each run of white space as one space.
+
+- `entry_sha256` is taken from what the entry prints: the entry as `cite-check list` prints it, with each name of `@string` in it replaced by what it stands for, and after it, in the same form, the entries that its `crossref` and `xdata` name, and the members of an `@set`. A change in an entry of which only one field is taken, as `xdata=<key>-<field>` does in biblatex, is not seen. For a `\bibitem` it is the label in brackets and the text. A citation has it too, because a verdict is about the work that the entry names; it is empty when the key has no entry.
+- `paragraph_sha256` is taken from the paragraph of the file that holds the citation, from one blank line to the next.
+
+A comment that `%` begins counts as the line end that it hides, and a `comment` environment as nothing. A line that moved, a comment and a new line end therefore change nothing.
+
+Nobody writes these two values by hand. Where the command is not installed, leave both keys out: `cite-check check` and `propositions audit works` then take the record for one about an unknown wording. Never copy a value from a new list into a record whose judgment was made for the old wording: judge the new wording, and then take the new record.
 
 ## `decision`: the author's own word
 
@@ -59,16 +73,23 @@ A passage is found with compatibility forms resolved and white space left out. A
 
 The full texts belong to their publishers: keep them outside every git repository.
 
+## Where the records are kept
+
+The author may keep `cite-check.jsonl`, without the full texts. An article with a ledger of the plugin `propositions` keeps it beside the ledger, as `cite-check.jsonl`: `propositions audit works` reads it there and says for each proposition whether the works it cites were found and say what it takes from them, and the same for the citations that stand in no proposition.
+
 ## What `cite-check check` reports
 
 | Code | What |
 |---|---|
 | C1 | a line that is no record, a record of another shape, or one with a key written twice |
 | C2 | a record for an entry or a citation that the manuscript does not have |
-| C3 | an entry or a citation without a record; for several citations at one place, fewer different claims than citations |
+| C3 | an entry or a citation without a record; for several citations of one work in one paragraph, fewer different claims than citations |
 | C4 | a judgment without a full text, with one that is none, or a passage that is not in it or not on the page named |
 | C5 | a judgment without what it needs beside it, as the tables above say |
 | C6 | something of the manuscript that was not read |
+| C7 | a record without `entry_sha256`, the record of a citation without `paragraph_sha256`, or one with that of another wording than the manuscript has now |
+
+A record with a `C7` still counts as the record of its entry or citation, so there is no `C3` beside it.
 
 A `C6` is about the manuscript, and no record takes it away. It names, with the place:
 

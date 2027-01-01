@@ -11,6 +11,13 @@ struct CitationPlaces {
         let command: String
         /// The optional arguments as they are written, `[see][Lemma~3]`; empty when there are none.
         let note: String
+        /// The SHA-256 of the paragraph around the command as the file has it, comments left out and each run
+        /// of white space one space: what a record of the citation was made for (issue 50).
+        let paragraph: String
+        /// Which paragraph that is: the index of the file, and its first line. Two paragraphs may read the same.
+        let stretch: [Int]
+        /// The offset of the command in the file.
+        let offset: Int
 
         var at: String { "\(file):L\(line)" }
     }
@@ -27,6 +34,12 @@ struct CitationPlaces {
     /// What the manuscript holds and this command does not read, or cannot tell that it has read all
     /// of: a file, a citation or an entry. A check is not clear while there is any.
     let notRead: [String]
+    /// The macros of the manuscript that cite and whose uses are not listed, by their names.
+    let unfollowed: Set<String>
+    /// The manuscript as it was read.
+    let manuscript: Audit.Manuscript
+    /// The bibliography files that were read, named from the directory of the main file.
+    let bibliography: [CheckReport.Input]
 
     /// The entries no citation names.
     var uncited: [AuditCitations.Entry] { everything ? [] : entries.filter { !cited.contains(JSONKey($0.key)) } }
@@ -39,13 +52,16 @@ struct CitationPlaces {
 
     func isListed(_ key: String) -> Bool { listed.contains(JSONKey(key)) }
 
-    init(main: URL) throws {
-        let manuscript = try Audit.read(root: main.deletingLastPathComponent(), rootShown: ".", main: main)
+    init(main: URL, files: FilesRead = FilesRead()) throws {
+        let manuscript = try Audit.read(root: main.deletingLastPathComponent(), rootShown: ".", main: main, files: files)
+        self.manuscript = manuscript
         let declared = AuditCitations.declared(manuscript)
         let bibliography = try AuditCitations.bibliography(manuscript, declared: declared)
+        self.bibliography = bibliography.inputs
         var found: [(place: Place, position: (position: [Int], offset: Int))] = []
         var cited = Set<JSONKey>(), everything = false
         for (index, source) in manuscript.sources.enumerated() {
+            var paragraphs = Paragraphs(source)
             for piece in [source.code] + source.options {
                 for command in AuditCitations.commands(citingIn: piece.chars) {
                     guard let syntax = command.syntax else { continue }
@@ -56,10 +72,10 @@ struct CitationPlaces {
                         continue
                     }
                     let offset = piece.offsets[command.start]
-                    // The delimiters of an optional argument stand right outside its range.
-                    let note = syntax.optionals.map { AuditCitations.written(source, piece, ($0.lowerBound - 1)..<($0.upperBound + 1)) }.joined()
+                    let note = Self.note(source, piece, syntax), line = source.line(of: offset)
                     for key in keys {
-                        found.append((Place(key: key, file: source.shown, line: source.line(of: offset), command: command.name, note: note),
+                        found.append((Place(key: key, file: source.shown, line: line, command: command.name, note: note, paragraph: paragraphs.digest(line),
+                                            stretch: [index, paragraphs.first[line - 1]], offset: offset),
                                       (manuscript.position(source: index, offset: offset), offset)))
                     }
                 }
@@ -75,7 +91,9 @@ struct CitationPlaces {
         self.listed = listed
         self.cited = cited
         self.everything = everything
-        var unread = Self.unreadFiles(manuscript) + declared.notes.map(Self.bare) + manuscript.sources.flatMap(Self.unreadCommands)
+        let commands = manuscript.sources.map(Self.unreadCommands)
+        unfollowed = commands.reduce(into: []) { $0.formUnion($1.macros) }
+        var unread = Self.unreadFiles(manuscript) + declared.notes.map(Self.bare) + commands.flatMap(\.notes)
         // LaTeX prints each `\bibitem`, and the entries the manuscript writes itself come first.
         var first: [JSONKey: AuditCitations.Entry] = [:]
         for entry in bibliography.entries {
@@ -86,6 +104,91 @@ struct CitationPlaces {
         }
         if unread.isEmpty, entries.isEmpty, places.isEmpty { unread = ["the manuscript, in which no entry and no citation was found"] }
         notRead = unread
+    }
+
+    /// The optional arguments of a citation as they are written. Their delimiters stand right outside their ranges.
+    private static func note(_ source: Audit.Source, _ piece: Audit.Piece, _ syntax: AuditCitations.Syntax) -> String {
+        syntax.optionals.map { AuditCitations.written(source, piece, ($0.lowerBound - 1)..<($0.upperBound + 1)) }.joined()
+    }
+
+    // MARK: - What a record was made for (issue 50)
+
+    /// The paragraphs of a file, from one blank line to the next, by the digests that a record gives.
+    private struct Paragraphs {
+        let source: Audit.Source
+        /// For each line, from 0, the first line of its paragraph, and the first line after it. An empty line in a
+        /// `comment` environment ends no paragraph.
+        let first: [Int]
+        private let next: [Int]
+        private var known: [Int: String] = [:]
+
+        init(_ source: Audit.Source) {
+            self.source = source
+            let count = source.lines.count
+            var hidden = source.code.comments[...]
+            let isBlank = (0..<count).map { index in
+                let start = source.lineStarts[index]
+                while let comment = hidden.first, comment.upperBound <= start { hidden.removeFirst() }
+                return source.lines[index].allSatisfy(\.isWhitespace) && hidden.first.map { $0.lowerBound > start } ?? true
+            }
+            var first = Array(0..<count), next = Array(1..<(count + 1))
+            for index in first.indices.dropFirst() where !isBlank[index - 1] { first[index] = first[index - 1] }
+            for index in next.indices.dropLast().reversed() where !isBlank[index + 1] { next[index] = next[index + 1] }
+            (self.first, self.next) = (first, next)
+        }
+
+        /// The digest of the paragraph that holds a line, counted from 1.
+        mutating func digest(_ line: Int) -> String {
+            let first = first[line - 1], next = next[line - 1]
+            if let found = known[first] { return found }
+            let end = next < source.lineStarts.count ? source.lineStarts[next] : source.text.count
+            let digest = CheckReport.digest(Data(AuditCitations.withoutComments(source, source.lineStarts[first]..<end).utf8))
+            known[first] = digest
+            return digest
+        }
+    }
+
+    /// The digest of an entry: of what it prints, each run of white space one space.
+    static func digest(_ entry: AuditCitations.Entry) -> String { CheckReport.digest(Data(entry.printed.utf8)) }
+
+    /// White space, punctuation, `~` or `$`: what stands beside a citation and says nothing.
+    private static func saysNothing(_ ch: Character) -> Bool { ch.isWhitespace || ch.isPunctuation || ch == "~" || ch == "$" }
+
+    /// The citations in a text that is not a file of the manuscript, such as that of a proposition.
+    struct Cited {
+        /// Each key at each citation command, as `Place` has them.
+        var citations: [(key: String, note: String)] = []
+        /// The commands that cite and whose keys cannot be read here: one without a key, or a macro of the
+        /// manuscript whose uses are not listed.
+        var unread: [String] = []
+        /// Whether the text is its citations and nothing more than punctuation, in a note or not.
+        var isAlone = false
+    }
+
+    func cited(in text: String) -> Cited {
+        let chars = Array(text)
+        let (code, displayed, options) = LatexText.tokenize(chars)
+        let source = Audit.Source(shown: "", url: manuscript.mainDirectory, key: nil, lines: [], text: chars, lineStarts: [0],
+                                  code: code, displayed: displayed, options: options)
+        var cited = Cited(), left = code.chars
+        for piece in [code] + options {
+            let commands = AuditCitations.commands(citingIn: piece.chars)
+            for command in commands where command.name != "nocite" {  // It lists a work and says nothing about it.
+                let keys = command.syntax.map { AuditCitations.keys(piece.chars, $0) } ?? []
+                guard let syntax = command.syntax, !keys.isEmpty else { cited.unread.append("\\\(command.name)"); continue }
+                // Its uses are counted below.
+                guard !unfollowed.contains(command.name) else { continue }
+                cited.citations += keys.map { ($0, Self.note(source, piece, syntax)) }
+                if options.isEmpty { for index in syntax.start..<syntax.end { left[index] = " " } }
+            }
+            cited.unread += LatexText.commands(piece.chars).filter { unfollowed.contains($0.name) }.map { "\\\($0.name)" }
+        }
+        for command in LatexText.commands(left) where CommandTable.notes.contains(command.name) || CommandTable.layout.contains(command.name)
+            || CommandTable.withoutText[command.name] == 0 {
+            for index in command.start..<command.end { left[index] = " " }
+        }
+        cited.isAlone = !cited.citations.isEmpty && cited.unread.isEmpty && left.allSatisfy(Self.saysNothing)
+        return cited
     }
 
     // MARK: - What is not read
@@ -109,9 +212,10 @@ struct CitationPlaces {
     /// A warning of the audit without the mark it begins with.
     private static func bare(_ warning: String) -> String { warning.hasPrefix("[warn] ") ? String(warning.dropFirst(7)) : warning }
 
-    /// The commands that cite or that give an entry, and that the reading of the file cannot follow.
-    private static func unreadCommands(_ source: Audit.Source) -> [String] {
-        var notes: [String] = [], seen = Set<Int>()
+    /// The commands that cite or that give an entry, and that the reading of the file cannot follow, with the
+    /// macros in whose definitions such a command cites.
+    private static func unreadCommands(_ source: Audit.Source) -> (notes: [String], macros: Set<String>) {
+        var notes: [String] = [], seen = Set<Int>(), unfollowed = Set<String>()
         for piece in [source.code] + source.options {
             let chars = piece.chars, macros = definitions(chars), commands = LatexText.commands(chars)
             seen.formUnion(commands.map { piece.offsets[$0.start] })
@@ -126,6 +230,7 @@ struct CitationPlaces {
                     // Its uses are read when it cites by its own name and its keys are what stands in the first `{…}` of a use.
                     let follows = command.syntax == nil || macro?.keys.map { keys == ["#\($0)"] } == true
                     if !AuditCitations.isCitation(name) || !follows {
+                        unfollowed.insert(name)
                         report(command.name, command.start, ", in the definition of \\\(name), whose uses are not listed")
                     }
                 } else if keys.isEmpty || keys.contains(where: { $0.contains("#") }) {
@@ -150,7 +255,7 @@ struct CitationPlaces {
             notes.append(CiteOrder.visible("\\\(command.name) at \(source.shown):\(reading.line(of: command.start))")
                 + ", which may stand in a comment or in text that is printed as it is written")
         }
-        return notes
+        return (notes, unfollowed)
     }
 
     private static let declaring: Set<String> = ["bibliography", "addbibresource", "bibresource", "addglobalbib", "addsectionbib"]

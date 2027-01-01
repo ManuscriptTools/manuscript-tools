@@ -23,6 +23,9 @@ public enum Audit {
     struct Piece {
         var chars: [Character] = []
         var offsets: [Int] = []
+        /// The comments that are not in `chars`, by their offsets in the file, in order: each `%` with its line
+        /// end, and each `comment` environment.
+        var comments: [Range<Int>] = []
 
         mutating func take(_ text: [Character], _ range: Range<Int>) {
             for index in range where index < text.count {
@@ -197,8 +200,10 @@ enum LatexText {
             let ch = text[index]
             if ch == "%" {
                 // A comment, and the line end it swallows.
+                let start = index
                 while index < count, text[index] != "\n" { index += 1 }
                 index += 1
+                code.comments.append(start..<min(index, count))
                 continue
             }
             guard ch == "\\", index + 1 < count else { code.take(text, index..<(index + 1)); index += 1; continue }
@@ -219,6 +224,8 @@ enum LatexText {
                     if open < count, text[open] == "[", let group = group(text, at: open) {
                         var piece = tokenize(Array(text[group.range])).code
                         piece.offsets = piece.offsets.map { $0 + group.range.lowerBound }
+                        piece.comments = piece.comments.map { ($0.lowerBound + group.range.lowerBound)..<($0.upperBound + group.range.lowerBound) }
+                        code.comments += piece.comments
                         options.append(piece)
                         if open == body { body = group.end }
                     }
@@ -232,6 +239,7 @@ enum LatexText {
                     ?? endOfEnvironment(text, environment, from: body, ownLine: false) ?? (count, count)
                 hide(at: index)
                 if printed { show(body..<close.0) }
+                if base == "comment" { code.comments.append(index..<close.1) }
                 index = close.1
                 continue
             case "verb":

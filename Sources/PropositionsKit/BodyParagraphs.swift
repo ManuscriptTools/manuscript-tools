@@ -57,8 +57,15 @@ struct BodyReader {
     /// How many arguments of unknown commands the reader is in, one inside another.
     private var depth = 0
     private static let deepest = 20
+    /// Whether statements, the items of lists, captions and notes are read too, each in paragraphs of its own.
+    private let readsAll: Bool
+    /// With `readsAll`, each note in the order of its start: what it takes in `code`, the note around it, and the
+    /// last mark before it, which is not white space.
+    private(set) var notes: [(range: Range<Int>, around: Int?, host: Range<Int>?)] = []
+    private var note: Int?
 
-    init(_ source: Audit.Source, names: EnvironmentNames, context: String?) {
+    init(_ source: Audit.Source, names: EnvironmentNames, context: String?, readsAll: Bool = false) {
+        self.readsAll = readsAll
         self.source = source
         self.names = names
         let expanded = names.expanded(source.code)
@@ -70,6 +77,9 @@ struct BodyReader {
     }
 
     func line(of index: Int) -> Int { source.line(of: offsets[index]) }
+
+    /// The characters of the file that a range of `code` stands for.
+    func offsets(of range: Range<Int>) -> Range<Int> { offsets[range.lowerBound]..<(offsets[range.upperBound - 1] + 1) }
 
     /// After `\begin{document}`, or the start of a file that has none.
     private static func bodyStart(_ code: [Character]) -> Int {
@@ -161,6 +171,11 @@ struct BodyReader {
             return skipArguments(from: end, 1)
         }
         if CommandTable.breaks.contains(name) { flush(); return end }
+        if readsAll {
+            if name == "item" { flush(); return end }
+            if name == "caption" || name == "captionof" { return caption(from: end, name: name) }
+            if let after = readNote(name, start..<end) { return after }
+        }
         if let count = CommandTable.withoutText[name] { return skipArguments(from: end, count) }
         if CommandTable.glue.contains(name) { return LatexReading.endOfGlue(code, from: end) }
         if CommandTable.layout.contains(name) { return end }
@@ -179,6 +194,43 @@ struct BodyReader {
             return after
         }
         return unknown(start..<end)
+    }
+
+    /// Reads text that stands apart from the paragraph around it.
+    private mutating func aside(_ range: Range<Int>) {
+        guard depth < BodyReader.deepest else { return }
+        let around = marks
+        marks = []
+        depth += 1
+        walk(range, foreign: false)
+        depth -= 1
+        flush()
+        marks = around
+    }
+
+    private mutating func caption(from start: Int, name: String) -> Int {
+        var at = start
+        if name == "captionof" { at = LatexReading.firstBraced(code, from: at)?.end ?? at }
+        guard let group = LatexReading.firstBraced(code, from: at) else { return at }
+        aside(group.range)
+        return group.end
+    }
+
+    /// A note, or a citation that is printed as one; the index after it.
+    private mutating func readNote(_ name: String, _ command: Range<Int>) -> Int? {
+        let isCitation = name.hasPrefix("footcite") || name.hasPrefix("footfullcite")
+        guard isCitation || CommandTable.notes.contains(name) else { return nil }
+        let group = LatexReading.firstBraced(code, from: command.upperBound)
+        let after = isCitation ? skipArguments(from: command.upperBound, 1) : group?.end ?? command.upperBound
+        // The text of a note whose mark stands elsewhere has no sentence around it.
+        let host = name.hasSuffix("text") ? nil : marks.last { $0.kind != .space && $0.kind != .tie }?.range
+        notes.append((command.lowerBound..<after, note, host))
+        guard let group, !isCitation else { return after }
+        let around = note
+        note = notes.count - 1
+        aside(group.range)
+        note = around
+        return after
     }
 
     /// A command this reader does not know: its arguments may be text, and it may print something.
@@ -267,7 +319,8 @@ struct BodyReader {
 
     private mutating func begin(at start: Int, after: Int) -> Int {
         guard let (written, content) = LatexText.environmentName(code, from: after) else { return after }
-        let kind = names.kind(written)
+        var kind = names.kind(written)
+        if readsAll, kind == .statement || kind == .list { kind = .block(takesArguments: false) }
         switch kind {
         case .statement, .list, .passedOver, .display, .inlineMath:
             guard let close = LatexReading.endOfEnvironment(code, written, from: content) else {
@@ -278,7 +331,11 @@ struct BodyReader {
             case .statement: flush()
             case .list: add(.list, start..<close.after)
             case .display, .inlineMath: addMath(content..<close.start, whole: start..<close.after, display: kind == .display)
-            default: break   // a float or a picture: TeX goes on with the paragraph around it
+            default:   // a float or a picture: TeX goes on with the paragraph around it
+                guard readsAll else { break }
+                for command in LatexText.commands(Array(code[content..<close.start])) where command.name == "caption" || command.name == "captionof" {
+                    _ = caption(from: content + command.end, name: command.name)
+                }
             }
             return close.after
         case .layout:
@@ -296,7 +353,9 @@ struct BodyReader {
     private mutating func end(at start: Int, after: Int) -> Int {
         guard let (written, end) = LatexText.environmentName(code, from: after) else { return after }
         if written == "document" { ended = true; return end }
-        if case .block = names.kind(written) {
+        var isBlock = readsAll && [.statement, .list].contains(names.kind(written))
+        if case .block = names.kind(written) { isBlock = true }
+        if isBlock {
             flush()
             if let open = contexts.lastIndex(of: written) { contexts.removeSubrange(open...) }
         }
@@ -319,7 +378,7 @@ struct BodyReader {
     /// eight words that end with a period or a colon, inside the group or right after it. The index
     /// after it, or `nil`.
     private func heading(at open: Int) -> Int? {
-        guard isAtStart, open < code.count, code[open] == "{", let group = LatexText.group(code, at: open) else { return nil }
+        guard !readsAll, isAtStart, open < code.count, code[open] == "{", let group = LatexText.group(code, at: open) else { return nil }
         let text = String(code[group.range]).trimmingCharacters(in: .whitespacesAndNewlines)
         guard text.contains(where: \.isLetter), text.split(whereSeparator: \.isWhitespace).count <= 8 else { return nil }
         if let last = text.last, last == "." || last == ":" { return group.end }

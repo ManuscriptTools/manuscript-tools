@@ -643,8 +643,7 @@ entries:
     group: truth
     unit: article
     criterion: "Every work the manuscript cites can be found in an external source."
-    check: gap
-    owner: 50
+    check: works:found
     verified_by: [mechanical]
     on_warning: judge
     external_source: true
@@ -654,42 +653,41 @@ entries:
     group: truth
     unit: proposition
     applies:
+      profile: [empirical]
       evidence_class: [external]
-    criterion: "The support outside the paper that the proposition rests on can be found in an external source."
-    check: gap
-    owner: 50
+    criterion: "A proposition whose support lies outside the paper cites the work that supports it, and that work can be found."
+    check: works:named
     verified_by: [mechanical]
     on_warning: judge
     external_source: true
 
   # Whether a source says what is taken from it needs a reading, so it is
-  # separate from whether the source can be found.
-  - id: truth.external-support-agrees
-    class: obligation
-    group: truth
-    unit: proposition
-    applies:
-      evidence_class: [external]
-    criterion: "The support outside the paper says what the proposition takes from it."
-    check: gap
-    owner: 50
-    verified_by: [proofread, cross_model]
-    external_source: true
-
-  # A ledger with the default profile has no evidence class for support outside
-  # the paper, so this entry is not keyed on one: it is decided for every
-  # proposition, and asks nothing of one whose text cites no work. In an
-  # empirical ledger an `external` proposition whose text cites a work falls
-  # under this entry and under truth.external-support-agrees; issue 50 decides
-  # whether the two are merged when it supplies the checks.
+  # separate from whether the source can be found. The plugin cite-check makes
+  # that reading, and the script decides from its records (issue 50). A ledger
+  # with the default profile has no evidence class for support outside the
+  # paper, so this entry is not keyed on one: it is decided for every
+  # proposition, and asks nothing of one that no citation belongs to: neither
+  # one in its text nor one that the ledger keeps as a proposition of its own.
   - id: truth.cited-work-agrees
     class: obligation
     group: truth
     unit: proposition
-    criterion: "Each work outside the manuscript that the proposition's text cites says what the proposition takes from it."
-    check: gap
-    owner: 50
-    verified_by: [proofread, cross_model]
+    criterion: "Each work outside the manuscript that is cited for the proposition, in its text or in a citation that the ledger keeps apart from it, says what the proposition takes from it."
+    check: works:agrees
+    verified_by: [mechanical]
+    on_warning: judge
+    external_source: true
+
+  # A caption, or a footnote that was not extracted, cites a work too. The
+  # entry above asks only for what the ledger holds.
+  - id: truth.citations-outside-agree
+    class: obligation
+    group: truth
+    unit: article
+    criterion: "Each work that the manuscript cites outside the propositions of the ledger says what is taken from it there."
+    check: works:outside
+    verified_by: [mechanical]
+    on_warning: judge
     external_source: true
 
   - id: truth.not-refuted

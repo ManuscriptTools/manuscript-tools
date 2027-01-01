@@ -177,6 +177,10 @@ enum CommandTable {
         "bookmark": 1, "numberwithin": 2, "allowdisplaybreaks": 0, "newcounter": 1, "newlength": 1, "footcite": 1, "qedsymbol": 0,
         "endnote": 1, "endnotetext": 1, "endnotemark": 0, "sidenote": 1, "sidenotetext": 1, "sidenotemark": 0, "marginnote": 1, "tablefootnote": 1,
     ]
+    /// Commands whose last argument is a note.
+    static let notes: Set<String> = [
+        "footnote", "footnotetext", "endnote", "endnotetext", "sidenote", "sidenotetext", "marginnote", "marginpar", "tablefootnote", "thanks",
+    ]
     /// Commands whose last argument is text, with the number of braced arguments before it.
     static let withText: [String: Int] = [
         "emph": 0, "textbf": 0, "textit": 0, "textsl": 0, "textsc": 0, "textsf": 0, "texttt": 0, "textrm": 0, "textup": 0,

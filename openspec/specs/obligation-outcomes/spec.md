@@ -35,7 +35,37 @@ The exit code SHALL be 0 when the article is sound, 1 when it is not, and 2 when
 
 - **GIVEN** an article of five propositions with an empirical ledger, reports that the commands wrote, and records of two readings by two models, where the last proposition cites an id that is not in the ledger
 - **WHEN** the command runs
-- **THEN** the entry on numbers is `not_applicable` for a proposition whose evidence class is `open` and `passed` for the one that is `measured`; the entry whose `check` is `ledger:R2` is `failed` for the last proposition; the entry whose `check` is `proofread:contradiction` is `passed` for the first proposition and `unverified` for the one that the last cites, whose readings are of an earlier version of the last; the entry on the works that the manuscript cites, a gap, is `unverified` with the issue 50; and the exit code is 1
+- **THEN** the entry on numbers is `not_applicable` for a proposition whose evidence class is `open` and `passed` for the one that is `measured`; the entry whose `check` is `ledger:R2` is `failed` for the last proposition; the entry whose `check` is `proofread:contradiction` is `passed` for the first proposition and `unverified` for the one that the last cites, whose readings are of an earlier version of the last; the entry on the works that the manuscript cites is `passed`, because the records of `cite-check` say that they were found; and the exit code is 1
+
+
+<!-- @trace
+source: idd-50-cited-works
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/AuditWorks.swift
+  - Sources/PropositionsKit/CLI.swift
+  - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CiteCheck.swift
+  - Sources/PropositionsKit/CiteCheckCLI.swift
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - plugins/cite-check/docs/RECORDS.md
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/propositions/README.md
+  - plugins/propositions/catalog/obligations.yaml
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - tests/PropositionsKitTests/AuditWorksTests.swift
+  - tests/PropositionsKitTests/CheckReportCommandTests.swift
+  - tests/PropositionsKitTests/CiteCheckNotReadTests.swift
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/CiteCheckTests.swift
+  - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationEndToEndTests.swift
+  - tests/PropositionsKitTests/ObligationGuard.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
+-->
 
 ---
 ### Requirement: Applicability is decided before any report is read
@@ -66,7 +96,7 @@ A report SHALL count when all of the following hold. Otherwise none of its rules
 2. Its `mode` holds nothing but these: `strict` of `validate ledger`; `lines` and `main` of `validate coverage`; `tex` of `ledger-order`; `discourse` and `structure` of `cite-order`; `latex-source-root` of `audit code`. So a run with `--partial` does not count.
 3. Each file under `inputs`, found from the working directory, can be read and has the digest that the report gives.
 4. These files are among them, by the place that each path leads to and not by the digest alone, because a copy with the same bytes has another bibliography and other artifacts beside it: the ledger, for every command that reads one; `_meta.json`, for `validate ledger`, when the ledger has one; the structure file and the discourse file, for `validate structure`; the structure file, for `placement`, and for `symbol-order` when the article has one, because a run without it does not know the abstract; the records, for `validate verification`; and every file of the input tree, for a command that reads the manuscript. For `audit code` the main file is enough. For `validate coverage` see the requirement on lines; a run on an included file has to name the main file with `--main`, because the locations of the ledger are taken from its directory.
-5. Every other file under `inputs` is one of the article, by its place too, except for the commands that read others: `validate structure`, `validate verification`, `audit citations`, `audit code` and `revise check`. The other file of `validate structure` is the vocabulary, and SHALL be the one beside the table.
+5. Every other file under `inputs` is one of the article, by its place too, except for the commands that read others: `validate structure`, `validate verification`, `audit citations`, `audit works`, `audit code` and `revise check`. The other file of `validate structure` is the vocabulary, and SHALL be the one beside the table.
 6. For `audit code`, `--code-root` was given, and the Python files, the Markdown documents and what the pass lists as not read are those that are there now. A new script changes no file that the report lists.
 
 The rules of all reports that count are taken together: a unit is looked at when one of them has it under `examined`, or under `nothing_to_compare` in a rule whose `scope` has no phrase that begins with `not read`, and a finding of any of them counts. Nothing else of `scope` decides an outcome. What a rule left out of a unit that it examined is mostly a warning on that unit; a few rules name it in `scope` alone, such as a citation command that no keys follow beside one that was read, and there it changes no outcome.
@@ -101,16 +131,32 @@ The rules of all reports that count are taken together: a unit is looked at when
 
 
 <!-- @trace
-source: idd-307-309-coverage-code-pass
-updated: 2026-12-31
+source: idd-50-cited-works
+updated: 2027-01-01
 code:
-  - Sources/PropositionsKit/AuditCode.swift
-  - Sources/PropositionsKit/CoverageCheck.swift
-  - Sources/PropositionsKit/ObligationReports.swift
-  - Sources/PropositionsKit/Version.swift
+  - Sources/PropositionsKit/AuditWorks.swift
+  - Sources/PropositionsKit/CLI.swift
+  - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CiteCheck.swift
+  - Sources/PropositionsKit/CiteCheckCLI.swift
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - plugins/cite-check/docs/RECORDS.md
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/propositions/README.md
+  - plugins/propositions/catalog/obligations.yaml
+  - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - tests/PropositionsKitTests/AuditCodeTests.swift
-  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - tests/PropositionsKitTests/AuditWorksTests.swift
+  - tests/PropositionsKitTests/CheckReportCommandTests.swift
+  - tests/PropositionsKitTests/CiteCheckNotReadTests.swift
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/CiteCheckTests.swift
+  - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationEndToEndTests.swift
+  - tests/PropositionsKitTests/ObligationGuard.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
 -->
 
 ---

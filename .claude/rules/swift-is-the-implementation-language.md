@@ -19,6 +19,7 @@ session 開始時用 hook 在背景取得 `hooks/cli.lock` 鎖定的版本（現
 結構附檔的 S1–S9（`validate structure`，#68，規格 `article-structure`）也已移植，在 0.9.0 裡，由 `prop-validate` 呼叫：`validate-structure.py` 因為另有腳本載入它而留著、凍結，工具沒裝時與其他 skill 的閘門呼叫它；`--report` 只有 Swift 版有。
 0.9.1 之後、還沒發布的有稿件與 flow 的環境對照（`flow environments`，#189，規格 `flow-environments`），還沒有 skill 呼叫，沒有對應的 Python。
 0.9.1（2026-12-31 發布）多了符號先介紹再用的檢查（`symbol-order`，#55，規格 `symbol-order`），由 `prop-validate` 呼叫，與把其他方法的判定寫成驗證紀錄的 `records verdicts`（#301），還沒有 skill 呼叫；兩個都沒有對應的 Python。
+`audit works`（#50，規格 `cited-works`）把 `cite-check` 的紀錄和稿件、帳冊對起來，只有 Swift 版，還沒有發布，也沒有 skill 呼叫。
 義務表的結果（`propositions obligations`，#71，規格 `obligation-outcomes`）只有 Swift 版，沒有對應的 Python；它在 0.9.0 裡，由 `prop-status` 呼叫。讀 `catalog/` 兩份資料檔的嚴格讀取程式是 `CatalogFile.swift`，套件沒有 YAML 函式庫。
 被取代的四支 Python 版（`reorder-ledger.py`、`derive-paragraphs.py`、`audit-symbols.py`、`audit-citations.py`）
 2026-11-21 退役，見〈例外〉第 5 類。

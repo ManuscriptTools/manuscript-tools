@@ -249,7 +249,7 @@ tests:
 ---
 ### Requirement: A check is named only when it is implemented
 
-`check` SHALL be either `gap` or one id from the inventory below. The inventory is closed, has 61 ids, and is the normative list; what its members have in common is that each reports findings, or leaves records, about units under an id of its own.
+`check` SHALL be either `gap` or one id from the inventory below. The inventory is closed, has 65 ids, and is the normative list; what its members have in common is that each reports findings, or leaves records, about units under an id of its own.
 
 - `ledger:R1`, `ledger:R1.5`, `ledger:R2`, `ledger:R3`, `ledger:R4`, `ledger:R7`, `ledger:R8`, `ledger:R9`, `ledger:R10`, `ledger:R11`, `ledger:R12`, `ledger:R13`, reported by the ledger validator;
 - `ledger:profile`, the ledger validator's check that a profile declared in the ledger's `_meta.json` is one it accepts under the ledger's schema version; it reports nothing for a ledger that declares none;
@@ -264,12 +264,13 @@ tests:
 - `placement:hypothesis` and `placement:interpretation`, the two findings of the `placement` command of the `propositions` command-line tool: a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`;
 - `placeholder:left`, the `placeholders` command of the `propositions` command-line tool, which lists each `{PENDING: …}` left in the manuscript;
 - `audit:R1`, `audit:R2`, `audit:R3`, the three passes of the cross-artifact audit (`propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`);
+- `works:found`, `works:named`, `works:agrees` and `works:outside`, the four rules of the `audit works` command of the `propositions` command-line tool (specification `cited-works`), which compares the records of the plugin `cite-check` with the article: whether each cited work was found, whether a proposition whose support lies outside the paper cites a work that was found, whether a cited work says what the proposition takes from it, and the same for the citations that stand in no proposition;
 - `proofread:L1` to `proofread:L5` and `proofread:E1` to `proofread:E10`, the layers listed in the per-proposition walk of the proofread skill;
 - `proofread:contradiction`, `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` and `proofread:motivation`, the readings that `plugins/propositions/docs/READINGS.md` describes, each of which leaves a verification record for each proposition it asks. The first starts from the groups that the command `comparison-groups` lists; where the pinned binary does not have the command the reading is not made.
 
 The following SHALL NOT be inventory ids: the fourth pass of the cross-artifact audit (it runs the ledger validator); the theorem-boundary audit (it compares what `ledger:R9` compares; what it reports beyond R9, the environments it could not close and the propositions whose block it could not resolve, belongs to issue 68); the dry run of the location refresh (it has no rule id of its own; it searches the manuscript for each proposition's text and reports every `location` that differs from where it finds the text, which is more than `ledger:R13`, the check on that field, reports; what R13 passes over in silence belongs to issue 68); the link catalog's currency check (its subject is a file of the plugin, not a manuscript); the checks of the `tschema-check` plugin; the stumble categories that `propositions:prop-clarify` and the readability sweep of `propositions:prop-proofread` use, the counts in the summary of `propositions:prop-annotate` and the states that `propositions:prop-status` reports (none of them leaves a finding or a record for a unit under an id); the `location` layer of the proofread walk (a spot-check of the field that `ledger:R13` checks; the skill's layer table names R13 as its mechanical form); the warning of `validate-verification.py` that two methods disagree on a proposition (it has no rule id of its own, and what it reports is part of what `records:not-refuted` reports); the lines `stale` and `same-model` of the `validate verification` command (they say which records are about an earlier version and which second reading is by the model of the first; they settle no entry by themselves, and the outcome rules of issue 71 use them); and the command `comparison-groups` (it lists what is worth reading and judges nothing).
 
-A change that implements a new check SHALL add its id to this inventory and to the guard in the same change. When `check` is `gap`, the entry SHALL have `owner`, the number of the issue in this repository that will supply the check. When `check` is an inventory id, the entry SHALL NOT have `owner`. The entry `consistency.variable-roles` SHALL have `check: proofread:E8`, `truth.composite-holds-per-component` SHALL have `check: proofread:E9` and `support.exposures-separable` SHALL have `check: proofread:E10`. At least one entry SHALL have the owner 50.
+A change that implements a new check SHALL add its id to this inventory and to the guard in the same change. When `check` is `gap`, the entry SHALL have `owner`, the number of the issue in this repository that will supply the check. When `check` is an inventory id, the entry SHALL NOT have `owner`. The entry `consistency.variable-roles` SHALL have `check: proofread:E8`, `truth.composite-holds-per-component` SHALL have `check: proofread:E9` and `support.exposures-separable` SHALL have `check: proofread:E10`.
 
 For a gap, `unit`, `verified_by` and `on_warning` say how the entry is expected to be verified. They are provisional: the change that supplies the check SHALL set them to what the check does.
 
@@ -332,36 +333,31 @@ For a gap, `unit`, `verified_by` and `on_warning` say how the entry is expected 
 
 
 <!-- @trace
-source: idd-55-141-cli-0-9-1
-updated: 2026-12-31
+source: idd-50-cited-works
+updated: 2027-01-01
 code:
-  - .claude-plugin/marketplace.json
-  - CHANGELOG.md
-  - CLAUDE.md
-  - docs/SCHEMA.md
-  - plugins/flow/.claude-plugin/plugin.json
-  - plugins/flow/hooks/cli.lock
-  - plugins/propositions/.claude-plugin/plugin.json
+  - Sources/PropositionsKit/AuditWorks.swift
+  - Sources/PropositionsKit/CLI.swift
+  - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CiteCheck.swift
+  - Sources/PropositionsKit/CiteCheckCLI.swift
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - plugins/cite-check/docs/RECORDS.md
+  - plugins/cite-check/skills/cite-check/SKILL.md
   - plugins/propositions/README.md
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/docs/READINGS.md
-  - plugins/propositions/docs/SCHEMA.md
-  - plugins/propositions/docs/VERIFICATION.md
-  - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/hooks/cli.lock
   - plugins/propositions/skills/prop-fix/SKILL.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
-  - plugins/propositions/skills/prop-status/SKILL.md
-  - plugins/propositions/skills/prop-validate/SKILL.md
-  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
-  - tests/PropositionsKitTests/FetchHookTests.swift
-  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/AuditWorksTests.swift
+  - tests/PropositionsKitTests/CheckReportCommandTests.swift
+  - tests/PropositionsKitTests/CiteCheckNotReadTests.swift
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/CiteCheckTests.swift
   - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationEndToEndTests.swift
   - tests/PropositionsKitTests/ObligationGuard.swift
   - tests/PropositionsKitTests/ObligationGuardTests.swift
-  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
   - tests/PropositionsKitTests/ObligationTableTests.swift
 -->
 
@@ -408,14 +404,14 @@ tests:
 
 `verified_by` SHALL be a non-empty list. It SHALL be either exactly `[mechanical]` or a list drawn from the six built-in verification methods of `plugins/propositions/docs/VERIFICATION.md` (`proofread`, `lean`, `exact_certificate`, `cas`, `cross_model`, `human`); every listed method is required.
 
-- An entry whose `check` comes from the ledger, structure, records, coverage, order, placement, placeholder or audit sources SHALL have `[mechanical]`.
+- An entry whose `check` comes from the ledger, structure, records, coverage, order, placement, placeholder, audit or works sources SHALL have `[mechanical]`.
 - An entry with `unit: article` SHALL have `[mechanical]`, because a verification record names a proposition.
 - An entry whose `check` comes from the proofread source SHALL list `proofread`.
 - Every entry that lists `proofread` SHALL also list `cross_model`: each proofread layer is read by a language model, and a judgment by a language model needs a second reading by another model.
 
-The three kinds of verification that issue 47 names are stated on each entry as follows. A check by a script is `mechanical`. A judgment by a language model is `proofread` together with `cross_model`. A prover, a certificate, a computer-algebra system and a human review are the methods of those names. A check that has to consult a source outside the manuscript's repository is marked with `external_source: true`, whether a script or a reading decides it; the mark is a key of its own for that reason, and an entry keeps it when a gap's check is supplied. Exactly four entries SHALL carry it: `truth.references-exist`, `truth.external-support-found`, `truth.external-support-agrees` and `truth.cited-work-agrees`.
+The three kinds of verification that issue 47 names are stated on each entry as follows. A check by a script is `mechanical`. A judgment by a language model is `proofread` together with `cross_model`. A prover, a certificate, a computer-algebra system and a human review are the methods of those names. A check that has to consult a source outside the manuscript's repository is marked with `external_source: true`, whether a script or a reading decides it; the mark is a key of its own for that reason, and an entry keeps it when a gap's check is supplied. Exactly four entries SHALL carry it: `truth.references-exist`, `truth.external-support-found`, `truth.cited-work-agrees` and `truth.citations-outside-agree`. Each of them SHALL have `verified_by: [mechanical]` and `on_warning: judge`: a script decides them from the records of the plugin `cite-check`, whose readers asked the source.
 
-`truth.cited-work-agrees` SHALL be an obligation of the group `truth`, decided for each proposition, with no `applies`. It states that each work outside the manuscript that the proposition's text cites says what the proposition takes from it. It has no `applies` because only the empirical profile has an evidence class for support outside the paper, and a proposition of a ledger with the default profile that relies on another work has to be asked too. It SHALL be a gap owned by issue 50 until a check reports it. In an empirical ledger, a proposition of the class `external` whose text cites a work falls under this entry and under `truth.external-support-agrees`; whether the two are merged is left to issue 50. The two entries on support outside the paper keep `evidence_class: [external]` as their only key, as the maintainer reviewed them, so a proposition of a ledger with the default profile that leaves `evidence_class` out is `unverified` under them and not `not_applicable`; issue 50 settles their keys together with the merge.
+`truth.cited-work-agrees` SHALL be an obligation of the group `truth`, decided for each proposition, with no `applies`. It states that each work outside the manuscript that is cited for the proposition says what the proposition takes from it, whether the citation stands in its text or the ledger keeps it as a proposition of its own (specification `cited-works`). It has no `applies` because only the empirical profile has an evidence class for support outside the paper, and a proposition of a ledger with the default profile that relies on another work has to be asked too. Its check is `works:agrees`. `truth.citations-outside-agree` SHALL be an obligation of the same group, decided for the article, with no `applies` and `check: works:outside`; it states the same of each citation that stands in no proposition of the ledger, such as one in a caption or in a footnote that was not extracted, which the entry on propositions cannot reach. `truth.external-support-found` SHALL be an obligation of the same group, decided for each proposition, with `applies` holding `profile: [empirical]` and `evidence_class: [external]`; it states that a proposition whose support lies outside the paper cites the work that supports it, and that this work can be found. Its check is `works:named`. A proposition of that class that cites no work is a warning for the author to settle: the text names the work, or a record judges the warning, and `plugins/propositions/docs/OBLIGATIONS.md` SHALL say how. `truth.references-exist` SHALL be decided for the article, with no `applies` and `check: works:found`. The document SHALL say that the records are kept beside the ledger as `cite-check.jsonl` and the full texts never in a repository, and that without the records these four entries are `unverified` and nothing else is affected.
 
 `on_warning` SHALL be present on every entry whose `verified_by` is `[mechanical]` and absent from every other entry. Its value SHALL be `judge` or `info`, with no third value:
 
@@ -456,12 +452,35 @@ The criterion of each of the four states the condition that its warning reports,
 #### Scenario: The entries that need an outside source are marked
 
 - **WHEN** the entries that carry `external_source` are listed
-- **THEN** they are exactly `truth.references-exist`, `truth.external-support-found`, `truth.external-support-agrees` and `truth.cited-work-agrees`, and the guard fails when one of them loses the mark or another entry gains it
+- **THEN** they are exactly `truth.references-exist`, `truth.external-support-found`, `truth.cited-work-agrees` and `truth.citations-outside-agree`, and the guard fails when one of them loses the mark or another entry gains it
 
 #### Scenario: The entry on cited works reaches a ledger with the default profile
 
 - **WHEN** the entry `truth.cited-work-agrees` is read
-- **THEN** it is an obligation decided for each proposition, with `check: gap`, `owner: 50`, `external_source: true` and no `applies`, and the guard fails when it gains `applies`
+- **THEN** it is an obligation decided for each proposition, with `check: works:agrees`, `verified_by: [mechanical]`, `on_warning: judge`, `external_source: true`, no `owner` and no `applies`, and the guard fails when it gains `applies`
+
+##### Example: a citation that the work does not support
+
+- **GIVEN** an article in order, and a record of `cite-check` that gives `not supported` for the citation of its fourth proposition, with a decision of the author to keep it
+- **WHEN** `audit works` runs and `propositions obligations` is given its report
+- **THEN** `truth.cited-work-agrees` is `failed` for that proposition and `passed` for the fifth, which cites no work, and `truth.citations-outside-agree` is `passed`
+
+##### Example: a citation outside the ledger
+
+- **GIVEN** the article of the example "a citation that the work does not support", whose fourth proposition is retired while its text still stands in the manuscript
+- **WHEN** `audit works` runs and `propositions obligations` is given its report
+- **THEN** `truth.citations-outside-agree` is `failed` for the article
+
+#### Scenario: The citations were not checked against the works
+
+- **WHEN** there is no `cite-check.jsonl`
+- **THEN** the four entries are `unverified` for every unit they apply to, and no other entry changes
+
+##### Example: an article whose citations were not checked
+
+- **GIVEN** an article in order but for the missing `cite-check.jsonl`, whose fifth proposition has the evidence class `external`
+- **WHEN** the checks run and `propositions obligations` is given their reports
+- **THEN** no entry is `failed`; `truth.references-exist`, `truth.external-support-found`, `truth.cited-work-agrees` and `truth.citations-outside-agree` are `unverified` and no other entry is; and `truth.external-support-found` is `not_applicable` for the fourth proposition, whose evidence class is `measured`
 
 ##### Example: the entries the maintainer reviewed
 
@@ -475,19 +494,34 @@ The criterion of each of the four states the condition that its warning reports,
 | `completeness.bibliography-entries-cited`, `check: audit:R2` | obligation | info |
 | the entry whose `check` is `ledger:R1.5` | precondition | judge |
 
+
 <!-- @trace
-source: idd-81-placeholders
-updated: 2026-12-24
+source: idd-50-cited-works
+updated: 2027-01-01
 code:
-  - CHANGELOG.md
-  - CLAUDE.md
+  - Sources/PropositionsKit/AuditWorks.swift
   - Sources/PropositionsKit/CLI.swift
-  - Sources/PropositionsKit/Placeholders.swift
+  - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CiteCheck.swift
+  - Sources/PropositionsKit/CiteCheckCLI.swift
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - plugins/cite-check/docs/RECORDS.md
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/propositions/README.md
   - plugins/propositions/catalog/obligations.yaml
+  - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - tests/PropositionsKitTests/PlaceholdersTests.swift
-tests:
-  - tests/test_plugin_payload_tracked.py
+  - plugins/propositions/skills/prop-fix/SKILL.md
+  - tests/PropositionsKitTests/AuditWorksTests.swift
+  - tests/PropositionsKitTests/CheckReportCommandTests.swift
+  - tests/PropositionsKitTests/CiteCheckNotReadTests.swift
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/CiteCheckTests.swift
+  - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationEndToEndTests.swift
+  - tests/PropositionsKitTests/ObligationGuard.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
 -->
 
 ---
@@ -547,7 +581,6 @@ The table below holds what follows from the data file and the document alone. An
 | `placement.method-does-not-interpret` | a proposition with no record in the discourse sidecar; the section list is usable and places it in a section whose role is `results` | `not_applicable` |
 | `placement.method-does-not-interpret` | a proposition in a section whose role is `results`; another section's `parent` names a later section, and S5 reports nothing else | `not_applicable` |
 | `placement.method-does-not-interpret` | a proposition of a manuscript in which one section's `first_prop` names a proposition whose ledger entry carries a `retired` key | `unverified` |
-| `truth.cited-work-agrees` | a proposition of a ledger with the default profile | `unverified` |
 
 #### Scenario: Nothing passes without a report
 
@@ -561,44 +594,32 @@ The table below holds what follows from the data file and the document alone. An
 
 
 <!-- @trace
-source: idd-302-cli-0-9-0
-updated: 2026-12-31
+source: idd-50-cited-works
+updated: 2027-01-01
 code:
-  - docs/SCHEMA.md
+  - Sources/PropositionsKit/AuditWorks.swift
+  - Sources/PropositionsKit/CLI.swift
+  - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CiteCheck.swift
+  - Sources/PropositionsKit/CiteCheckCLI.swift
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - plugins/cite-check/docs/RECORDS.md
+  - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/propositions/README.md
+  - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/docs/OUTLINE.md
-  - plugins/propositions/docs/READINGS.md
-  - plugins/propositions/docs/SCHEMA.md
-  - plugins/propositions/docs/STRUCTURE.md
-  - plugins/propositions/docs/VERIFICATION.md
-  - plugins/propositions/docs/skill-setup/article-state.md
-  - plugins/propositions/docs/skill-setup/command-line-tool.md
-  - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/hooks/cli.lock
-  - plugins/propositions/hooks/fetch-cli.sh
-  - plugins/propositions/hooks/hooks.json
-  - plugins/propositions/hooks/run-cli.sh
-  - plugins/propositions/skills/prop-all/SKILL.md
-  - plugins/propositions/skills/prop-annotate/SKILL.md
-  - plugins/propositions/skills/prop-extract/SKILL.md
   - plugins/propositions/skills/prop-fix/SKILL.md
-  - plugins/propositions/skills/prop-onboard/SKILL.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
-  - plugins/propositions/skills/prop-reorganize/SKILL.md
-  - plugins/propositions/skills/prop-status/SKILL.md
-  - plugins/propositions/skills/prop-sync/SKILL.md
-  - plugins/propositions/skills/prop-validate/SKILL.md
-  - plugins/propositions/templates/ledger/_meta.template.json
-  - tests/PropositionsKitTests/CheckingSkillsTests.swift
-  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
-  - tests/PropositionsKitTests/CompositionSkillsTests.swift
-  - tests/PropositionsKitTests/ConstructionSkillsTests.swift
-  - tests/PropositionsKitTests/FetchHookTests.swift
-  - tests/PropositionsKitTests/LedgerSkillsTests.swift
-  - tests/PropositionsKitTests/PropositionWalkTests.swift
-  - tests/PropositionsKitTests/SchemaRangeTests.swift
-  - tests/PropositionsKitTests/SkillShellTests.swift
+  - tests/PropositionsKitTests/AuditWorksTests.swift
+  - tests/PropositionsKitTests/CheckReportCommandTests.swift
+  - tests/PropositionsKitTests/CiteCheckNotReadTests.swift
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/CiteCheckTests.swift
+  - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationEndToEndTests.swift
+  - tests/PropositionsKitTests/ObligationGuard.swift
+  - tests/PropositionsKitTests/ObligationGuardTests.swift
+  - tests/PropositionsKitTests/ObligationTableTests.swift
 -->
 
 ---
@@ -608,18 +629,23 @@ code:
 
 Where it defines the word, the document SHALL state what the word does not promise: that the article is interesting, or that its argument persuades. It SHALL say that this explains the definition and is no condition outside the table. It SHALL state that the table does not record how much the argument rests on a proposition and that no entry changes with it, with the reason: passing every entry would then mean something else in every article, and an order of work can be computed from data that exists.
 
-The document SHALL state that no article is sound yet and SHALL list the two reasons with the issue that owns each: entries whose `check` is `gap`, each owned by the issue in its `owner`; and `cross_model` records, which `propositions records verdicts` writes from the verdicts of another model (issue 21), so that the reading itself is what is missing. It SHALL say that a check states which units it examined only with `--report` (issue 68, which takes in issue 63), which the Python scripts do not have, and that a verification record says what it covers only when it has the fields of issue 62. It SHALL name the checks that cannot settle their entry for some articles: the check on the profile of a ledger without `_meta.json`; R7, R11 and R12 under a schema version below 1.2; and the reading of contradictions, which cannot settle its entry for a proposition that is in no comparison group.
+The document SHALL state what an article needs from outside the plugin before it can be sound: the records of the plugin `cite-check`, by which the four entries that need an outside source are decided (issue 50); and `cross_model` records, which `propositions records verdicts` writes from the verdicts of another model (issue 21), so that the reading itself is what is missing. It SHALL say that an entry whose `check` is `gap` keeps every article from being sound, and that its `owner` is the issue that will supply the check; no entry is a gap today. It SHALL say that a check states which units it examined only with `--report` (issue 68, which takes in issue 63), which the Python scripts do not have, and that a verification record says what it covers only when it has the fields of issue 62. It SHALL name the checks that cannot settle their entry for some articles: the check on the profile of a ledger without `_meta.json`; R7, R11 and R12 under a schema version below 1.2; and the reading of contradictions, which cannot settle its entry for a proposition that is in no comparison group.
 
 It SHALL also state how the audit's code pass runs on a manuscript that has no analysis code: on an empty directory, as the capability `manuscript-audit` requires. It SHALL state that the pass reads only `.py` files, so that for a manuscript with analysis code in other files the entries that the pass verifies are unverified. The commands of the `propositions` command-line tool are released for macOS only; where the pinned binary is not there, the checks that need it do not run, and the entries they verify are unverified.
 
 It SHALL state one limit of what the table reaches. Numbers are compared with artifacts only in a ledger with the empirical profile. No entry compares the numbers of a manuscript whose ledger has the default profile with an artifact; that is the scope the maintainer accepted on 2026-11-13. Whether a ledger's profile fits its manuscript is a precondition that a reading decides (issue 70).
 
-The command `propositions obligations` computes soundness by this definition. The guard checks that the document names the four outcomes and the issues that own the reasons no article is sound yet, and that it makes the two statements about the code pass.
+The command `propositions obligations` computes soundness by this definition. The guard checks that the document names the four outcomes and the issues by which the checks and records that they rest on are made, and that it makes the two statements about the code pass.
 
 #### Scenario: A gap keeps an article from being sound
 
-- **WHEN** one proposition is `unverified` under `truth.cited-work-agrees`, a gap whose `owner` is 50
-- **THEN** the article is not sound, and a report names that entry, that proposition and issue 50
+- **WHEN** the article is `unverified` under an entry whose `check` is `gap` and whose `owner` is 7, and every other outcome is `passed` or `not_applicable`
+- **THEN** the article is not sound, and a report names that entry, the article and issue 7
+
+#### Scenario: An article is sound
+
+- **WHEN** every check has run, the readings and the records of `cite-check` support the article, and each warning that has to be judged is judged in its favour
+- **THEN** every outcome is `passed` or `not_applicable`, and the article is sound
 
 #### Scenario: A sound article need not be interesting
 
@@ -648,43 +674,38 @@ The command `propositions obligations` computes soundness by this definition. Th
 
 
 <!-- @trace
-source: idd-55-141-cli-0-9-1
-updated: 2026-12-31
+source: idd-50-cited-works
+updated: 2027-01-01
 code:
-  - .claude-plugin/marketplace.json
-  - CHANGELOG.md
-  - CLAUDE.md
-  - docs/SCHEMA.md
-  - plugins/flow/.claude-plugin/plugin.json
-  - plugins/flow/hooks/cli.lock
-  - plugins/propositions/.claude-plugin/plugin.json
+  - Sources/PropositionsKit/AuditWorks.swift
+  - Sources/PropositionsKit/CLI.swift
+  - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CiteCheck.swift
+  - Sources/PropositionsKit/CiteCheckCLI.swift
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - plugins/cite-check/docs/RECORDS.md
+  - plugins/cite-check/skills/cite-check/SKILL.md
   - plugins/propositions/README.md
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/docs/READINGS.md
-  - plugins/propositions/docs/SCHEMA.md
-  - plugins/propositions/docs/VERIFICATION.md
-  - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/hooks/cli.lock
   - plugins/propositions/skills/prop-fix/SKILL.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
-  - plugins/propositions/skills/prop-status/SKILL.md
-  - plugins/propositions/skills/prop-validate/SKILL.md
-  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
-  - tests/PropositionsKitTests/FetchHookTests.swift
-  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/AuditWorksTests.swift
+  - tests/PropositionsKitTests/CheckReportCommandTests.swift
+  - tests/PropositionsKitTests/CiteCheckNotReadTests.swift
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/CiteCheckTests.swift
   - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationEndToEndTests.swift
   - tests/PropositionsKitTests/ObligationGuard.swift
   - tests/PropositionsKitTests/ObligationGuardTests.swift
-  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
   - tests/PropositionsKitTests/ObligationTableTests.swift
 -->
 
 ---
 ### Requirement: The explanatory document describes the table without restating it
 
-`plugins/propositions/docs/OBLIGATIONS.md` SHALL describe the keys of the data file, the two classes and how to tell them apart, the eight groups and their axioms (and why `motivation` is a group of its own rather than part of `placement`), how applicability is stated and the cases in which a value cannot be read, which checks count as implemented and why the excluded ones are excluded, what the fields of a gap mean, which entries need an external source and why that mark is a key of its own, the two values of `on_warning`, that `info` covers only the warning an entry was reviewed for and that a unit can pass one of the four `info` entries while its criterion does not hold, the four outcomes, the seven points that the outcome rules have to keep, the three outcomes that the table decides by itself, as rules of which the first that fits decides, and that the second of them holds also when a check printed something about the unit, how the outcomes are computed: the runs that are needed, when a report counts, and what a finding, a judgment and a reading do; why no entry passes yet, soundness, the reasons no article is sound yet, how to add or change an entry, why the seventh kind of the premise check of an outline does not fill the entries of the group `motivation` (it reads a plan, and a verdict on a proposition of the ledger needs a reading of the text whose records cover their check), and how the kinds of finding of `propositions:flow-reader` stand to the groups. It SHALL NOT list the entries: it SHALL mention at most two entry ids, as examples.
+`plugins/propositions/docs/OBLIGATIONS.md` SHALL describe the keys of the data file, the two classes and how to tell them apart, the eight groups and their axioms (and why `motivation` is a group of its own rather than part of `placement`), how applicability is stated and the cases in which a value cannot be read, which checks count as implemented and why the excluded ones are excluded, what the fields of a gap mean, which entries need an external source and why that mark is a key of its own, the two values of `on_warning`, that `info` covers only the warning an entry was reviewed for and that a unit can pass one of the four `info` entries while its criterion does not hold, the four outcomes, the seven points that the outcome rules have to keep, the three outcomes that the table decides by itself, as rules of which the first that fits decides, and that the second of them holds also when a check printed something about the unit, how the outcomes are computed: the runs that are needed, when a report counts, and what a finding, a judgment and a reading do; what lets an entry pass, soundness, what an article still needs to be sound, how to add or change an entry, why the seventh kind of the premise check of an outline does not fill the entries of the group `motivation` (it reads a plan, and a verdict on a proposition of the ledger needs a reading of the text whose records cover their check), and how the kinds of finding of `propositions:flow-reader` stand to the groups. It SHALL NOT list the entries: it SHALL mention at most two entry ids, as examples.
 
 The specification `obligation-outcomes` holds the rules in full; the document gives them in short and points there. No executable check for this list beyond what the guard requirement names. A search for a phrase shows that a sentence is present and not that the document explains the thing, and no such search is written for the rest of the list. An independent reader decides cases about outcomes and about the scope of the table from the data file and the document alone; the cases, the reader's answers and the commit they were decided against are recorded on issue 47. What the list asks beyond those cases is checked by review only.
 
@@ -709,36 +730,31 @@ The specification `obligation-outcomes` holds the rules in full; the document gi
 
 
 <!-- @trace
-source: idd-55-141-cli-0-9-1
-updated: 2026-12-31
+source: idd-50-cited-works
+updated: 2027-01-01
 code:
-  - .claude-plugin/marketplace.json
-  - CHANGELOG.md
-  - CLAUDE.md
-  - docs/SCHEMA.md
-  - plugins/flow/.claude-plugin/plugin.json
-  - plugins/flow/hooks/cli.lock
-  - plugins/propositions/.claude-plugin/plugin.json
+  - Sources/PropositionsKit/AuditWorks.swift
+  - Sources/PropositionsKit/CLI.swift
+  - Sources/PropositionsKit/CitationPlaces.swift
+  - Sources/PropositionsKit/CiteCheck.swift
+  - Sources/PropositionsKit/CiteCheckCLI.swift
+  - Sources/PropositionsKit/ObligationChecks.swift
+  - plugins/cite-check/docs/RECORDS.md
+  - plugins/cite-check/skills/cite-check/SKILL.md
   - plugins/propositions/README.md
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/CHECK-REPORT.md
   - plugins/propositions/docs/OBLIGATIONS.md
-  - plugins/propositions/docs/READINGS.md
-  - plugins/propositions/docs/SCHEMA.md
-  - plugins/propositions/docs/VERIFICATION.md
-  - plugins/propositions/docs/skill-setup/outline-actions.md
-  - plugins/propositions/hooks/cli.lock
   - plugins/propositions/skills/prop-fix/SKILL.md
-  - plugins/propositions/skills/prop-proofread/SKILL.md
-  - plugins/propositions/skills/prop-status/SKILL.md
-  - plugins/propositions/skills/prop-validate/SKILL.md
-  - tests/PropositionsKitTests/ComparisonGroupsTests.swift
-  - tests/PropositionsKitTests/FetchHookTests.swift
-  - tests/PropositionsKitTests/LedgerSkillsTests.swift
+  - tests/PropositionsKitTests/AuditWorksTests.swift
+  - tests/PropositionsKitTests/CheckReportCommandTests.swift
+  - tests/PropositionsKitTests/CiteCheckNotReadTests.swift
+  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - tests/PropositionsKitTests/CiteCheckTests.swift
   - tests/PropositionsKitTests/ObligationCase.swift
+  - tests/PropositionsKitTests/ObligationEndToEndTests.swift
   - tests/PropositionsKitTests/ObligationGuard.swift
   - tests/PropositionsKitTests/ObligationGuardTests.swift
-  - tests/PropositionsKitTests/ObligationOutcomesTests.swift
   - tests/PropositionsKitTests/ObligationTableTests.swift
 -->
 

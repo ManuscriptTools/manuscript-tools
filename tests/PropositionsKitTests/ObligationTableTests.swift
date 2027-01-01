@@ -13,8 +13,13 @@ import Testing
         let layer = try #require(table.entries.first { $0.id == "support.contrast-estimated" })
         #expect(layer.applies.map(\.key) == ["profile", "evidence_class"] && layer.applies[1].values == ["measured", "tested", "descriptive", "not_computable"])
         #expect(layer.methods == ["proofread", "cross_model"] && layer.check == "proofread:E5" && layer.group == "support" && !layer.isPrecondition)
-        let gap = try #require(table.entries.first { $0.id == "truth.references-exist" })
-        #expect(gap.check == nil && gap.owner == 50 && gap.methods == nil && gap.unit == .article)
+        let cited = try #require(table.entries.first { $0.id == "truth.references-exist" })
+        #expect(cited.check == "works:found" && cited.owner == nil && cited.methods == nil && cited.unit == .article)
+        // No entry waits for its check today; one that does is read all the same.
+        #expect(table.entries.allSatisfy { $0.check != nil })
+        let waiting = try ObligationTable(Self.shipped.replacingOccurrences(of: "check: works:found", with: "check: gap\n    owner: 7"), name: "t")
+        let gap = try #require(waiting.entries.first { $0.id == "truth.references-exist" })
+        #expect(gap.check == nil && gap.owner == 7 && gap.methods == nil)
         #expect(table.entries.filter(\.isInformation).count == 4)
     }
 

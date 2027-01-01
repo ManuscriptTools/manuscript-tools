@@ -26,7 +26,7 @@ enum ObligationGuard {
         case valuePlacedTwice, valueNotPlaced
         // What the maintainer reviewed.
         case reviewedEntryMissing, reviewedEntryChanged, announcementRule, cycleEntry, sectionPlanEntries
-        case ownerNamedByNoEntry, externalSourceMissing, externalSourceNotNamed
+        case externalSourceMissing, externalSourceNotNamed
         // The two documents.
         case documentCopiesTheTable, documentLacksOutcome, documentLacksIssue, documentLacksWord, documentLacksStatement, verificationDocumentLacksPhrase
     }
@@ -47,7 +47,7 @@ enum ObligationGuard {
     static let axioms = ["dependence": "academic-writing/A1_no_forward_dependence", "motivation": "academic-writing/A2_motivated_by_prefix"]
     static let appliesKeys = ["profile", "claim_type", "evidence_class", "cites", "opens", "section_role"]
     static let accountedFields = ["claim_type", "evidence_class", "opens", "section_role"]
-    static let mechanicalSources = ["ledger", "structure", "records", "coverage", "order", "placement", "placeholder", "audit"]
+    static let mechanicalSources = ["ledger", "structure", "records", "coverage", "order", "placement", "placeholder", "audit", "works"]
 
     /// The closed inventory of implemented checks (requirement "A check is named only when it is implemented"). A
     /// change that implements a check adds its id here.
@@ -74,7 +74,7 @@ enum ObligationGuard {
     private static let recordChecks: [String] = numbered("records:V", 1...6)
     private static let otherChecks: [String] = [
         "ledger:profile", "records:not-refuted", "coverage:text", "order:ledger", "order:cites", "order:symbols", "ledger:replaced-by",
-        "placement:hypothesis", "placement:interpretation", "placeholder:left",
+        "placement:hypothesis", "placement:interpretation", "placeholder:left", "works:found", "works:named", "works:agrees", "works:outside",
     ]
     private static let auditChecks: [String] = numbered("audit:R", 1...3)
     private static let derivationLayers: [String] = numbered("proofread:L", 1...5)
@@ -88,8 +88,6 @@ enum ObligationGuard {
     /// reaches propositions the walk cannot check (an `external` one, or one with no artifact), which then stay unverified.
     static let empiricalApplies = json(#"{"profile": ["empirical"], "evidence_class": ["measured", "tested", "descriptive", "not_computable"]}"#)
 
-    static let requiredOwners = [50]
-
     /// `info` is the one setting that sets a warning aside without a judgment, so it is allowed only on the entries the
     /// maintainer reviewed for it. Each is named by its id together with its check: a list of checks alone would let
     /// another entry of the same check set its warning aside, and a list of ids alone would let a reviewed entry be
@@ -100,8 +98,8 @@ enum ObligationGuard {
     ]
 
     /// The entries whose check has to consult a source outside the manuscript's repository. The mark is a key of its
-    /// own, not a value of verified_by: two of the four are decided by a reading, and the mark has to outlive the gap.
-    static let externalSourceEntries = ["truth.references-exist", "truth.external-support-found", "truth.external-support-agrees", "truth.cited-work-agrees"]
+    /// own, not a value of verified_by: a script decides the four, from the records of a reading that asked the source.
+    static let externalSourceEntries = ["truth.references-exist", "truth.external-support-found", "truth.cited-work-agrees", "truth.citations-outside-agree"]
 
     /// The entries that the specification pins, with the keys that it pins; `null` is a key that the entry does not have.
     static let reviewed: [String: JSONValue] = {
@@ -132,10 +130,14 @@ enum ObligationGuard {
         rows["dependence.symbols-introduced"] = row(obligation("dependence"), #""applies": null, "check": "order:symbols", "#, judge)
         rows["motivation.called-for-by-prefix"] = row(obligation("motivation"), #""applies": {"claim_type": ["definition", "example", "result"]}, "check": "proofread:motivation", "#, read)
         rows["motivation.claims-called-for"] = row(obligation("motivation"), #""applies": {"profile": ["default"], "claim_type": ["claim"]}, "check": "proofread:motivation", "#, read)
-        // The gap that the specification pins by name. The entry on cited works is decided for every proposition:
-        // only the empirical profile has an evidence class for support outside the paper, so `applies` would leave
-        // the propositions of a default ledger out.
-        rows["truth.cited-work-agrees"] = row(obligation("truth"), #""applies": null, "check": "gap", "owner": 50, "external_source": true"#)
+        // The four that need an outside source. The entry on cited works is decided for every proposition: only the
+        // empirical profile has an evidence class for support outside the paper, so `applies` would leave the
+        // propositions of a default ledger out.
+        let outside: String = #""owner": null, "verified_by": ["mechanical"], "on_warning": "judge", "external_source": true"#
+        rows["truth.references-exist"] = row(obligation("truth", "article"), #""applies": null, "check": "works:found", "#, outside)
+        rows["truth.external-support-found"] = row(obligation("truth"), #""applies": {"profile": ["empirical"], "evidence_class": ["external"]}, "check": "works:named", "#, outside)
+        rows["truth.cited-work-agrees"] = row(obligation("truth"), #""applies": null, "check": "works:agrees", "#, outside)
+        rows["truth.citations-outside-agree"] = row(obligation("truth", "article"), #""applies": null, "check": "works:outside", "#, outside)
         for (id, check) in reviewedForInformation {
             rows[id] = row(#""class": "\#(id.hasPrefix("index.") ? "precondition" : "obligation")", "check": "\#(check)", "on_warning": "info""#)
         }
@@ -361,7 +363,7 @@ enum ObligationGuard {
         return list.items
     }
 
-    /// The entries the maintainer reviewed keep their values, and the known gaps their owners.
+    /// The entries the maintainer reviewed keep their values.
     private static func reviewedProblems(_ table: JSONValue) -> [Problem] {
         var list = List()
         let entries = entries(table)
@@ -388,7 +390,6 @@ enum ObligationGuard {
             list.add(.sectionPlanEntries, "the entries whose check is structure:S5 include an obligation and a precondition")
         }
 
-        for number in requiredOwners where !entries.contains(where: { owner($0) == number }) { list.add(.ownerNamedByNoEntry, "owner \(number) is named by no entry") }
         let marked = entries.filter { $0["external_source"] != nil }.map { PythonText.repr($0["id"]) }
         for id in externalSourceEntries where !marked.contains("'\(id)'") {
             list.add(.externalSourceMissing, "entry '\(id)' needs an outside source and has no external_source")

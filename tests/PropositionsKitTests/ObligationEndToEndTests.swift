@@ -6,8 +6,6 @@ import Testing
 @Suite struct ObligationEndToEndTests {
     private typealias Case = ObligationCase
 
-    static let gaps: Set<String> = Set(try! ObligationTable(String(contentsOfFile: Case.table, encoding: .utf8), name: "t").entries.filter { $0.check == nil }.map(\.id))
-
     @Test func `One entry of each outcome, from reports of the real commands`() throws {
         var article = Case()
         try article.readEverything()
@@ -24,7 +22,7 @@ import Testing
         #expect(found.why("consistency.no-contradiction", 4)
             == "no proofread record that counts supports proofread:contradiction; no cross_model record that counts supports proofread:contradiction")
         #expect(found.of("index.profile-fits-manuscript", 4) == "not_applicable" && found.of("index.data-claims-carry-data-class", 4) == "passed")
-        #expect(found.of("truth.references-exist") == "unverified" && found.why("truth.references-exist") == "no check yet (#50)")
+        #expect(found.of("truth.references-exist") == "passed" && found.of("truth.cited-work-agrees", 4) == "passed")
         #expect(found.exitCode == 1 && found.json["sound"] == .bool(false) && found.json["preconditions_hold"] == .bool(false))
 
         let text = run.command()
@@ -34,20 +32,73 @@ import Testing
         #expect(text.stdout.contains("Obligations: not to be trusted while a precondition is failed or unverified"))
     }
 
-    /// With the readings and one judgement, what is left is the entries without a check.
-    @Test func `An article in order lacks only the gaps, and a table without them finds it sound`() throws {
+    /// With the readings, the records of cite-check and one judgement.
+    // spectra-scenario: article-obligations / An article is sound
+    @Test func `An article in order is sound, and one entry without a check keeps it from being so`() throws {
         var article = Case()
         try article.readEverything()
         let run = try article.write().check(), found = try run.outcomes()
         #expect(found.count("failed") == 0, "\(run.command().stdout.joined(separator: "\n"))")
-        #expect(found.entries("unverified").subtracting(Self.gaps) == [], "\(run.command().stdout.joined(separator: "\n"))")
-
-        let shipped = try String(contentsOfFile: Case.table, encoding: .utf8)
-        let entries = shipped.components(separatedBy: "\n  - id: ").filter { !$0.contains("\n    check: gap\n") }
-        try run.write("table.yaml", entries.joined(separator: "\n  - id: "))
-        let sound = run.command(table: "table.yaml")
+        let sound = run.command()
         #expect(sound.exitCode == 0 && sound.stdout.last == "the article is sound", "\(sound)")
         #expect(sound.stdout.count == 4, "\(sound.stdout)")
+
+        let shipped = try String(contentsOfFile: Case.table, encoding: .utf8)
+        try run.write("table.yaml", shipped.replacingOccurrences(of: "check: works:found", with: "check: gap\n    owner: 7"))
+        let waiting = run.command(table: "table.yaml")
+        #expect(waiting.exitCode == 1 && waiting.stdout.last == "the article is not sound", "\(waiting)")
+        #expect(waiting.stdout.contains("    article: no check yet (#7)"), "\(waiting)")
+    }
+
+    /// The plugin cite-check is another one: without it nothing else stops.
+    // spec-example: article-obligations / an article whose citations were not checked
+    // spectra-scenario: article-obligations / The citations were not checked against the works
+    @Test func `Without the records of cite-check four entries are unverified and no other`() throws {
+        var article = Case()
+        article.works = nil
+        // One proposition whose support lies outside the paper, so that each of the four has something to ask.
+        article.rows[4]["evidence_class"] = "external"
+        try article.readEverything()
+        let run = try article.write().check(), found = try run.outcomes()
+        #expect(found.count("failed") == 0 && found.entries("unverified") == ["truth.references-exist", "truth.external-support-found", "truth.cited-work-agrees", "truth.citations-outside-agree"],
+                "\(run.command().stdout.joined(separator: "\n"))")
+        #expect(found.of("truth.external-support-found", 4) == "not_applicable" && found.of("truth.external-support-found", 5) == "unverified")
+    }
+
+    /// The warning is judged by the author as every other one, or taken away by naming the work.
+    // spec-example: cited-works / the author judges that the support needs no citation
+    @Test func `A proposition with support outside the paper and without a citation waits for the author`() throws {
+        let entry = "truth.external-support-found", message = "its support lies outside the paper, and it cites no work"
+        var article = Case()
+        article.rows[4]["evidence_class"] = "external"
+        let open = try article.write().check(["works"]).outcomes()
+        #expect(open.of(entry, 5) == "unverified" && open.of(entry, 4) == "not_applicable")
+        article.records = [Case.record("human", "supported", on: 5, judges: ("works:named", message), inputs: try article.inputs(5))]
+        let judged = try article.write().check(["records", "works"]).outcomes()
+        #expect(judged.of(entry, 5) == "passed", "\(judged.why(entry, 5))")
+    }
+
+    // spec-example: article-obligations / a citation that the work does not support
+    @Test func `A citation that the work does not support fails its proposition`() throws {
+        var article = Case()
+        article.works![1]["verdict"] = "not supported"
+        article.works![1]["reason"] = "the work finds no change"
+        article.works![1]["decision"] = ["words": "keep it", "on": "2026-12-30"]
+        let found = try article.write().check(["works"]).outcomes()
+        #expect(found.of("truth.cited-work-agrees", 4) == "failed" && found.of("truth.cited-work-agrees", 5) == "passed" && found.of("truth.references-exist") == "passed")
+        #expect(found.why("truth.cited-work-agrees", 4).contains("not supported: the citation of smith for \"practice lowers the threshold\": \"the work finds no change\"; the author decided on 2026-12-30: \"keep it\""))
+        #expect(found.of("truth.citations-outside-agree") == "passed")
+    }
+
+    // spec-example: article-obligations / a citation outside the ledger
+    @Test func `A citation outside the ledger that the work does not support fails the article`() throws {
+        var article = Case()
+        article.works![1]["verdict"] = "not supported"
+        article.works![1]["reason"] = "the work finds no change"
+        // The proposition that held it is retired, and the text stayed.
+        article.rows[3]["retired"] = ["since": "2026-12-30", "mechanism": "removed", "match": "exact", "reason": "cut"] as [String: Any]
+        let found = try article.write().check(["works"]).outcomes()
+        #expect(found.of("truth.citations-outside-agree") == "failed", "\(found.why("truth.citations-outside-agree"))")
     }
 
     /// The two readings of a contradiction, from the records alone, and then one side of it corrected.
@@ -187,8 +238,6 @@ import Testing
         var last: CommandResult?
         for command in commands { last = run.cli(command.split(separator: " ").dropFirst().map(String.init)) }
         let result = try #require(last)
-        #expect(result.exitCode == 1 && result.stderr.isEmpty && !result.stdout.contains { $0.hasPrefix("NOT COUNTED") || $0.hasPrefix("FAILED") }, "\(result)")
-        let open = result.stdout.filter { $0.hasPrefix("UNVERIFIED") }
-        #expect(!open.isEmpty && open.allSatisfy { $0.contains("(gap, #") }, "\(open)")
+        #expect(result.exitCode == 0 && result.stderr.isEmpty && !result.stdout.contains { $0.hasPrefix("NOT COUNTED") || $0.hasPrefix("FAILED") || $0.hasPrefix("UNVERIFIED") }, "\(result)")
     }
 }
