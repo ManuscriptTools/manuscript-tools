@@ -397,7 +397,7 @@ These are the differences, and the list is closed:
 1. For a line that is not JSON, the command says `line <n>: invalid JSON` and does not add the parser's own words.
 2. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
 3. An input that is not UTF-8 or that the system refuses, and an `--out` that cannot be made, stop the command with one line on standard error and exit code 2. The script stops there with a traceback and exit code 1.
-4. An `--out` that is a link to nothing is taken for a file that is there. The script writes the file that the link names.
+4. An `--out` that is a link to nothing is taken for a file that is there. The script writes the file that the link names. When the disk does not take the whole result, the command leaves no `--out`, and the script one that is cut off.
 5. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 
 #### Scenario: A change to one version
@@ -449,10 +449,13 @@ These are the differences, and the list is closed:
 
 1. What ends in a traceback of a block is named by the command in one line on standard error, with exit code 2: a file that is not there or cannot be read, a line of the ledger that is not a JSON object, a `location` or a `text` that is not a string, a proposition in the range without an id, and a line number that is no number.
 2. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
-3. `range` refuses a range that is not within the file, and `merge` a line that is not.
-4. `merge` reads the input tree as the other commands of the package do (`multifile-manuscript-support`): an included file that is not there, or that includes itself, stops it; an `\input` inside `\verb` or a verbatim environment includes nothing; a file that is included twice stands where it is first included; and the file of `--tex` has to be one of the tree. The block passes over an included file that is missing, and puts the new propositions at the end of the ledger when the file of `--tex` is in no place.
-5. `merge` refuses an `--out` that names the ledger, the staged file or a file of the manuscript.
+3. `range` refuses a range that is not within the file or that runs backwards, and `merge` a line that is not within it.
+4. `merge` reads the input tree as the other commands of the package do (`multifile-manuscript-support`): an included file that is not there, or that includes itself, stops it; an `\input` inside `\verb` or a verbatim environment includes nothing; a file that is included twice stands where it is first included; a file that is included four levels down stops it; and the file of `--tex` has to be one of the tree. The block passes over an included file that is missing, and puts the new propositions at the end of the ledger when the file of `--tex` is in no place.
+5. `merge` refuses an `--out` that leads to the ledger, the staged file or a file of the manuscript, under whatever name: in other letter case on a volume that ignores it, as a hard link or as a symbolic link. It also refuses an `--out` that is a symbolic link to another file or is no regular file. The block writes over the file in each case. The copy is put in place whole: when the disk does not take it, an `--out` that was there stays as it was.
 6. When the last line of the ledger has no line end, the copy has one after it. The block writes none, and puts two propositions on one line when the new ones go to the end.
+7. In `merge`, a location that names an included file by a link that leads out of the directory of the main file names no file of the manuscript, as in the other commands of the package, so that the new propositions never go before it. The block follows the link.
+8. In `merge`, a U+2028 or another separator of Unicode inside a text of the ledger is text, as JSON Lines has it. The block ends the line there and stops with a traceback.
+9. In `merge`, two spellings of an accented letter in the name of a file (one character, or a letter and a combining mark) name one file, as they do on a Mac. To the block they are two, so that it passes over the location.
 
 #### Scenario: A passage was extracted already
 
@@ -478,9 +481,9 @@ These are the differences, and the list is closed:
 
 ##### Example: where the blocks and the commands differ
 
-- **GIVEN** a ledger of one proposition without a line end, and new propositions that come after it; a main file that includes `b.tex` in lines 1 and 3, one that names it only inside `\verb`, and one that also includes a file that is not there
+- **GIVEN** the lines `5-4`; an `--out` that is the ledger in capital letters, as a hard link or as a symbolic link; a ledger of one proposition without a line end, and new propositions that come after it; a main file that includes `b.tex` in lines 1 and 3, one that names it only inside `\verb`, and one that also includes a file that is not there
 - **WHEN** both run
-- **THEN** the command writes the new propositions on lines of their own, puts those of `b.tex` after line 1 of the main file, says that `b.tex` is not a file of the manuscript, and names the missing file with the line that includes it
+- **THEN** the command says that the range runs backwards, refuses each `--out` and changes no file, writes the new propositions on lines of their own, puts those of `b.tex` after line 1 of the main file, says that `b.tex` is not a file of the manuscript, and names the missing file with the line that includes it
 
 <!-- @trace
 source: idd-328-ids-audits-migrations

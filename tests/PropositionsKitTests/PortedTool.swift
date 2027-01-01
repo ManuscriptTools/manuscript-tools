@@ -110,11 +110,15 @@ struct PortedTool {
     }
 
     /// Both outcomes of each case: the one of Python first.
-    func outcomes(_ cases: [Case]) throws -> [(name: String, python: Outcome, swift: Outcome)] {
+    func outcomes(_ cases: [Case], setup: (URL) throws -> Void = { _ in }) throws -> [(name: String, python: Outcome, swift: Outcome)] {
         // The path without a link on it, as both tools print it.
         let root = URL(fileURLWithPath: ReadingOrder.following(FileManager.default.temporaryDirectory.path)).appendingPathComponent("ported-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         func directories(_ side: String) -> [URL] { cases.indices.map { root.appendingPathComponent("\(side)/\($0)") } }
+        for directory in directories("a") + directories("b") {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try setup(directory)
+        }
         let python = try python(cases, in: directories("a")), places = directories("b")
         return try cases.indices.map { (cases[$0].name, python[$0], try Self.swift(cases[$0], in: places[$0])) }
     }

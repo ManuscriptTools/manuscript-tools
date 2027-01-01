@@ -417,8 +417,8 @@ These are the differences, and the list is closed:
 1. The line `**Tool versions**` and the heading of R4 name the commands that ran, `propositions validate ledger` in the place of `validate-propositions.py`, and the version is that of the command-line tool alone.
 2. The differences between the Python and the Swift version of the code pass (the requirement "The Swift command and the code pass answer alike") and of the validator (`ledger-validation`) are differences of the two reports.
 3. When the validator cannot read a file, the command also prints the validator's own line, which the script leaves out.
-4. The command reads the commit that the report names from the files of the repository and not from `git`. It names none, `(no git info)`, in a repository that keeps its references in the format reftable, and it takes no notice of the environment variables of git or of its setting `safe.directory`.
-5. The directory for the report that cannot be made, and a report that cannot be written, stop the command with one line and exit code 2. The script ends there with exit code 1, which reads as a finding.
+4. The command reads the commit that the report names from the files of the repository and not from `git`. It names none, `(no git info)`, in a repository that keeps its references in the format reftable, and it takes no notice of the environment variables of git, of its setting `safe.directory` or of a boundary between file systems. A `.git` that is a file and names no repository ends the search, as in git.
+5. The command refuses a `docs/audit` that leads out of the manuscript directory through a link, and a report of the day that is a symbolic link. The script writes through both. The directory for the report that cannot be made, and a report that cannot be written, stop the command with one line and exit code 2; a report that was there then stays as it was. The script ends there with exit code 1, which reads as a finding.
 6. `--code-root` may also stand before the manuscript directory and be joined to its value with `=`; the words of the help and of a message about a wrong argument differ.
 
 #### Scenario: The whole audit runs on a manuscript
@@ -430,19 +430,19 @@ These are the differences, and the list is closed:
 
 - **GIVEN** a manuscript without findings, one with findings of R1, R2 and R3, ledgers with and without errors, without metadata and of the older layout, a file that is included in a way that is not followed, and a report of the same day; each in a git repository and outside one; and directories that are missing, a main file that is missing and a script that cannot be read
 - **WHEN** `run-audit.sh` and `propositions audit all` run on each
-- **THEN** what they print, the report and the exit code are the same, but for the two lines that name the tools
+- **THEN** what they print, the report and the exit code are the same, but for the two lines that name the tools; the parts of R1 and R2, and the totals of the table, are those that the test states in words of its own
 
 ##### Example: where the script and the command differ
 
-- **GIVEN** a ledger whose line is `[1]`, and a manuscript where `docs/audit` is a file
+- **GIVEN** a ledger whose line is `[1]`, and manuscripts where `docs/audit` is a file, and where `docs`, `docs/audit` or the report of the day is a link that leads away
 - **WHEN** the command runs on each
-- **THEN** it exits with 2 and writes no report, and says `✗ parse error: JSONL line 1 is not a JSON object` before the line with the four exit codes, and `error: cannot make the directory m/docs/audit`
+- **THEN** it exits with 2 and writes no report, and says `✗ parse error: JSONL line 1 is not a JSON object` before the line with the four exit codes, `error: cannot make the directory m/docs/audit`, and that the directory leads out or that the report is a symbolic link; nothing is written where the link leads
 
 ##### Example: the commit in the report
 
-- **GIVEN** a directory in no repository, a repository before its first commit, one on a branch, one whose references were packed, a branch whose name has a slash, a work tree that was added, and a commit checked out without a branch
+- **GIVEN** a directory in no repository, a repository before its first commit, one on a branch, one whose references were packed, a branch whose name has a slash, a work tree that was added, a commit checked out without a branch, a submodule, and a directory inside a repository with a file `.git` that names no repository
 - **WHEN** the command looks for the commit of each
-- **THEN** it finds none in the first two, and in the others the one that `git rev-parse HEAD` prints
+- **THEN** it finds none in the first two and in the last, and in the others the one that `git rev-parse HEAD` prints
 
 <!-- @trace
 source: idd-328-ids-audits-migrations

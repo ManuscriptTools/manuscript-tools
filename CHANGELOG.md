@@ -31,7 +31,8 @@ history and the issues they name.
   `propositions assign-ids` (`assign-prop-ids.py`), `audit theorems` (`audit-theorem-boundaries.py`), `audit all`
   (`run-audit.sh`), `migrate json-to-jsonl` and `migrate ids` (`migrate-json-to-jsonl.py`, `migrate-prop-id-to-uuid.py`),
   `extract range` and `extract merge` (steps 2 and 9 of `propositions:prop-extract`), and `structure summary` (step A5
-  of `propositions:prop-annotate`). They are in no release yet, and no skill calls them.
+  of `propositions:prop-annotate`). The two `migrate` commands only say what they would write until `--write` is given,
+  and replace a file only with `--replace`. All are in no release yet, and no skill calls them.
 - The records of `cite-check` say which wording they were made for, `entry_sha256` and `paragraph_sha256` (#50); the
   record of a citation has both.
   `cite-check list --records` fills them in, and `cite-check check` reports a record of another wording as `C7`.

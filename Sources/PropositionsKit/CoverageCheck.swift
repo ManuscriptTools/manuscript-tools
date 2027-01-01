@@ -54,7 +54,8 @@ enum CoverageCheck {
     }
 
     /// `START-END`, both lines of a file of `count` lines.
-    static func range(_ spec: String, lines count: Int) throws(Failure) -> ClosedRange<Int> {
+    /// The two numbers of a range as they are written.
+    static func ends(_ spec: String) throws(Failure) -> (first: Int, last: Int) {
         let parts = PythonText.stripped(spec).unicodeScalars.split(separator: "-", omittingEmptySubsequences: false)
         let shown = PythonText.repr(.string(spec))
         guard parts.count == 2, parts.allSatisfy({ part in !part.isEmpty && part.allSatisfy { $0.properties.numericType == .decimal } }) else {
@@ -67,10 +68,15 @@ enum CoverageCheck {
                 return over || tens > Int.max - 9 ? Int.max / 10 : tens + Int(digit.properties.numericValue ?? 0)
             }
         }
-        guard numbers[0] >= 1, numbers[1] >= numbers[0], numbers[1] <= count else {
-            throw Failure(message: "invalid --lines \(shown): the file has \(count) lines")
+        return (numbers[0], numbers[1])
+    }
+
+    static func range(_ spec: String, lines count: Int) throws(Failure) -> ClosedRange<Int> {
+        let (first, last) = try ends(spec)
+        guard first >= 1, last >= first, last <= count else {
+            throw Failure(message: "invalid --lines \(PythonText.repr(.string(spec))): the file has \(count) lines")
         }
-        return numbers[0]...numbers[1]
+        return first...last
     }
 
     static func rows(_ text: Scalars, shown: String) throws(Failure) -> [Row] {

@@ -40,6 +40,8 @@ enum ExtractionSteps {
             let mainFile = ToolFiles.resolved(try main.map { path throws(ToolStop) in try require(path, workingDirectory) } ?? file, workingDirectory)
             let count = LatexLine.splitLines(try ToolFiles.text(file, workingDirectory)).count, wanted: ClosedRange<Int>
             do throws(CoverageCheck.Failure) {
+                let (first, last) = try CoverageCheck.ends(spec)
+                if first > last { throw CoverageCheck.Failure(message: "invalid --lines \(PythonText.repr(.string(spec))): the range runs backwards") }
                 wanted = try CoverageCheck.range(spec, lines: count)
             } catch { throw ToolStop(error.message) }
             let target = ToolFiles.resolved(file, workingDirectory), directory = URL(fileURLWithPath: PythonText.parent(mainFile))
@@ -78,7 +80,7 @@ enum ExtractionSteps {
             guard line >= 1, line <= held else { throw ToolStop("\(file) has \(held) lines, and --line is \(line)") }
             let start = order.position(ofFileAt: index, line: line)
 
-            for input in [ledger, staged] + order.files.indices.map(place) where ToolFiles.same(ToolFiles.resolved(out, workingDirectory), ToolFiles.resolved(input, workingDirectory)) {
+            for input in [ledger, staged] + order.files.indices.map(place) where ToolFiles.isOneFile(out, input, workingDirectory) {
                 throw ToolStop("--out names a file that the command reads: \(PythonText.path(out))")
             }
             let text = try ToolFiles.text(ledger, workingDirectory)
@@ -143,7 +145,7 @@ struct ExtractMergeOptions: ResultCommand {
             The new propositions go before the first one of the ledger that starts after --line, in the \
             order in which the manuscript is read: an included file stands where its \\input is. Without \
             such a proposition they go to the end. The ledger is not changed; --out is replaced when it \
-            is there.
+            is there, and must not be a symbolic link.
             Exit codes: 0 written; 2 a file cannot be read or written, a line of the ledger is not a \
             JSON object, or an argument is wrong.
             """)

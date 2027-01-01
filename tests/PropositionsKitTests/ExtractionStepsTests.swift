@@ -52,6 +52,7 @@ struct ExtractionStepsTests {
             (run("l/main.jsonl"), "error: l/main.jsonl line 2: invalid JSON"), (run("l/id.jsonl"), "error: l/id.jsonl line 1: it has no id"),
             (run("l/number.jsonl"), "error: l/number.jsonl line 1: `location` is not a string"), (run("l/list.jsonl"), "error: l/list.jsonl line 1: not a JSON object"),
             (run("l/no.jsonl"), "error: file not found: l/no.jsonl"), (run("l/id.jsonl", "m/main.tex", "4-6"), "error: invalid --lines '4-6': the file has 5 lines"),
+            (run("l/id.jsonl", "m/main.tex", "5-4"), "error: invalid --lines '5-4': the range runs backwards"),
             (run("l/id.jsonl", "m/no.tex"), "error: file not found: m/no.tex"),
         ] { #expect(result == CommandResult(stderr: [message], exitCode: 2)) }
     }
@@ -124,5 +125,58 @@ struct ExtractionStepsTests {
         ] { #expect(result == CommandResult(stderr: [message], exitCode: 2)) }
         #expect(PythonFiles.kind(box.root.path + "/s/out.jsonl") == nil)
         #expect(run().exitCode == 0)
+    }
+
+    // spec-example: proposition-extraction / where the blocks and the commands differ
+    @Test func `The copy is never written over a file that the command reads`() throws {
+        let files = Self.manuscript.merging(["l/main.jsonl": Self.text(Self.ledger), "s/new.jsonl": Self.new, "s/old.jsonl": "old\n"]) { $1 }
+        let box = try Manuscript(files), manager = FileManager.default, root = box.root.path
+        try manager.linkItem(atPath: root + "/l/main.jsonl", toPath: root + "/s/hard.jsonl")
+        try manager.createSymbolicLink(atPath: root + "/s/soft.jsonl", withDestinationPath: "../l/main.jsonl")
+        try manager.createSymbolicLink(atPath: root + "/s/old-link.jsonl", withDestinationPath: "old.jsonl")
+        try manager.createSymbolicLink(atPath: root + "/s/none-link.jsonl", withDestinationPath: "none.jsonl")
+        let before = try PortedTool.files(below: box.root)
+        func run(_ out: String) -> CommandResult {
+            PropositionsCLI.run(["extract", "merge", "--jsonl", "l/main.jsonl", "--new", "s/new.jsonl", "--out", out, "--tex", "m/b.tex", "--line", "1", "--main", "m/main.tex"], workingDirectory: box.root)
+        }
+        // On a volume that tells letter case apart, the other spelling is another file.
+        let ignoresCase = manager.fileExists(atPath: root + "/L/Main.jsonl")
+        for out in ["s/hard.jsonl", "s/soft.jsonl"] + (ignoresCase ? ["l/Main.jsonl", "S/NEW.jsonl", "M/B.tex"] : []) {
+            #expect(run(out) == CommandResult(stderr: ["error: --out names a file that the command reads: \(out)"], exitCode: 2))
+        }
+        for out in ["s/old-link.jsonl", "s/none-link.jsonl"] {
+            #expect(run(out) == CommandResult(stderr: ["error: cannot write \(out): it is a symbolic link"], exitCode: 2))
+        }
+        #expect(try PortedTool.files(below: box.root) == before)
+
+        // A file that is there is replaced and keeps its permissions, and nothing else is left beside it.
+        try manager.setAttributes([.posixPermissions: 0o640], ofItemAtPath: root + "/s/old.jsonl")
+        #expect(run("s/old.jsonl").exitCode == 0)
+        #expect(try manager.attributesOfItem(atPath: root + "/s/old.jsonl")[.posixPermissions] as? Int == 0o640)
+        #expect(Set(try manager.subpathsOfDirectory(atPath: root + "/s")) == ["new.jsonl", "hard.jsonl", "soft.jsonl", "old-link.jsonl", "none-link.jsonl", "old.jsonl"])
+    }
+
+    // spec-example: proposition-extraction / where the blocks and the commands differ
+    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Names of a file in the ledger that the two read differently`() throws {
+        let block = try PortedTool.Block(skill: "prop-extract", mark: "insert before ledger line"), tool = PortedTool(program: block.url.path)
+        func places(_ ledger: [String], _ file: String, more: [String: String], setup: (URL) throws -> Void = { _ in }) throws -> [String] {
+            let item = Self.merge("", Self.text(ledger), Self.new, file, 1, more: more)
+            let (_, python, swift) = try tool.outcomes([item], setup: setup)[0]
+            return [python, swift].map { $0.exit == 0 ? $0.stdout : "\($0.exit)" }
+        }
+        // U+2028 inside a text is text; the block ends the line there and stops with an error of its own.
+        let separator = Self.row("p1", "main.tex:L1", ", \"note\": \"a\u{2028}b\"")
+        #expect(try places([separator, Self.row("p5", "main.tex:L5")], "m/b.tex", more: [:]) == ["1", "insert before ledger line 2 of 2\n"])
+        // An accented letter in one character and in two.
+        #expect(try places([Self.row("p1", "e\u{301}.tex:L2")], "m/é.tex", more: ["m/main.tex": "\\input{é}\n", "m/é.tex": "a\nb\n"])
+            == ["insert before ledger line 2 of 1\n", "insert before ledger line 1 of 1\n"])
+        // A file that stands outside the directory of the main file, and is included through a link.
+        #expect(try places([Self.row("p1", "link/c.tex:L2")], "m/link/c.tex", more: ["m/main.tex": "\\input{link/c}\n", "shared/c.tex": "a\nb\n"]) { root in
+            try FileManager.default.createDirectory(atPath: root.path + "/m", withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(atPath: root.path + "/m/link", withDestinationPath: "../shared")
+        } == ["insert before ledger line 1 of 1\n", "insert before ledger line 2 of 1\n"])
+        // A file that is included four levels down: the other commands refuse the manuscript.
+        let deep = ["m/main.tex": "\\input{1}\n", "m/1.tex": "\\input{2}\n", "m/2.tex": "\\input{3}\n", "m/3.tex": "\\input{4}\n", "m/4.tex": "a\nb\n"]
+        #expect(try places([Self.row("p1", "4.tex:L2")], "m/main.tex", more: deep) == ["insert before ledger line 2 of 1\n", "2"])
     }
 }

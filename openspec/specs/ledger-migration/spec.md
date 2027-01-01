@@ -8,25 +8,27 @@ A ledger of an old layout is brought to the layout of today in two steps: from o
 
 ### Requirement: The Swift command and the script split a ledger alike
 
-`propositions migrate json-to-jsonl <input> [--meta-out <file>] [--jsonl-out <file>] [--delete-input]` and `plugins/propositions/scripts/migrate-json-to-jsonl.py` SHALL write the propositions of a ledger that is one JSON object one to a line, and its other keys to a file of their own. `main.json` becomes `main.jsonl` and `_meta.json`; another name, `x.json`, becomes `x.jsonl` and `x_meta.json`. Files of these names are replaced. For the same input the two SHALL print the same lines, write the same files and exit with the same code, and a test SHALL compare them. The script takes no new feature.
+`propositions migrate json-to-jsonl <input> [--meta-out <file>] [--jsonl-out <file>] [--delete-input] [--write] [--replace]` and `plugins/propositions/scripts/migrate-json-to-jsonl.py` SHALL write the propositions of a ledger that is one JSON object one to a line, and its other keys to a file of their own. `main.json` becomes `main.jsonl` and `_meta.json`; another name, `x.json`, becomes `x.jsonl` and `x_meta.json`. For the same input the script, and the command with `--write` and `--replace`, SHALL print the same lines, write the same files and exit with the same code, and a test SHALL compare them. The script takes no new feature.
 
 These are the differences, and the list is closed:
 
-1. Only an input inside the repository is taken. To the command that is the repository of the working directory, or the working directory itself when that is in none; to the script it is the directory above its own.
-2. The input, `--meta-out` and `--jsonl-out` have to be three files. The script writes one over the other.
-3. An input that is not JSON is named without the parser's own words. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
-4. An input that is a number, `true`, `false` or `null`, one that is a list or a text with the word `propositions` in it, and a file that cannot be read, written or deleted: the command says so in one line and exits with 2. The script ends with exit code 1, for most of them with a traceback. Of another list or text both say that it has no such key.
-5. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
+1. What the script does at once, the command does with `--write`; without it the command says, for each file, its name, how many propositions or keys it would hold and whether it would replace a file, and changes nothing. With `--write` it refuses to replace a file that is there unless `--replace` is given. `--delete-input` takes effect only with `--write`, and deletes the input only after both files were read back and hold what was written. The script has no such run, replaces every file and deletes the input without reading back.
+2. Only an input inside the repository is taken. To the command that is the repository of the working directory, or the working directory itself when that is in none; to the script it is the directory above its own. A file whose name was not given has to stand inside the repository too, so that no link leads it out.
+3. The input, `--meta-out` and `--jsonl-out` have to be three files, and two names for one file count as one: other letter case, a hard link, a symbolic link. A destination that is a symbolic link is refused, whatever it leads to. The script writes one over the other, and through the link.
+4. The files are first written whole beside their places and then put there, so that every file is as it was when the disk does not take one of them; a file that is replaced keeps its permissions. The script leaves a ledger that is cut off.
+5. An input that is not JSON is named without the parser's own words. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
+6. An input that is a number, `true`, `false` or `null`, one that is a list or a text with the word `propositions` in it, and a file that cannot be read, written or deleted: the command says so in one line and exits with 2. The script ends with exit code 1, for most of them with a traceback. Of another list or text both say that it has no such key.
+7. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 
 #### Scenario: A ledger of one object is split
 
-- **WHEN** `propositions migrate json-to-jsonl manuscript/propositions/main.json` runs
+- **WHEN** `propositions migrate json-to-jsonl manuscript/propositions/main.json --write` runs
 - **THEN** `main.jsonl` has one line for each proposition, in the same order, and `_meta.json` the other keys; `main.json` stays unless `--delete-input` was given
 
 ##### Example: the two versions of the first step write the same
 
 - **GIVEN** ledgers with letters outside ASCII, numbers in rare forms, keys written twice and propositions that are no objects; names of several forms and named outputs; outputs that are there; and inputs without the key, without a list, with another suffix, outside the repository or not there
-- **WHEN** both versions run on each
+- **WHEN** the script, and the command with `--write` and `--replace`, run on each
 - **THEN** what they print, every file and the exit code are the same
 
 ##### Example: where the two versions of the first step differ
@@ -34,6 +36,36 @@ These are the differences, and the list is closed:
 - **GIVEN** an input `{oops`, one `5`, and a `--jsonl-out` that names the input
 - **WHEN** the command runs on each
 - **THEN** it says `error: migration failed: main.json is not JSON` and exits with 1, says `error: main.json is not a JSON object` and exits with 2, and says that the three have to be three files and exits with 2; no file changes
+
+##### Example: a run without --write
+
+- **GIVEN** a `main.json` with six propositions beside a `_meta.json`, and ledgers `a.jsonl` and `b.jsonl` with a file `out/b.jsonl`
+- **WHEN** `migrate json-to-jsonl main.json --delete-input` and `migrate ids a.jsonl b.jsonl --out-dir out --emit-map maps/map.json` run
+- **THEN** the first says `would write main.jsonl (propositions: 6)`, that `_meta.json` would be put in the place of the file that is there and that `main.json` would be deleted, the second names its three files likewise, both end with `nothing was written; --write writes`, and no file or directory was made, changed or deleted
+
+##### Example: a file that is there
+
+- **GIVEN** a `main.jsonl` beside `main.json`, and an `out/a.jsonl`
+- **WHEN** each command runs with `--write` and without `--replace`, and `migrate ids a.jsonl --out-dir . --write` runs
+- **THEN** the first two exit with 2, name the files that are there and change none, and the last replaces `a.jsonl`
+
+##### Example: one file under two names
+
+- **GIVEN** outputs that are the input in capital letters, as a hard link and as a symbolic link, `x.jsonl` together with `X.jsonl`, ledgers `a.jsonl` and `s/A.jsonl`, and a map that is an input or a new ledger under another name
+- **WHEN** the commands run with `--write` and `--replace`
+- **THEN** each exits with 2 and changes no file
+
+##### Example: a destination that is a link
+
+- **GIVEN** a `main.jsonl` that is a link to a file outside the repository, one that leads nowhere, an input that is a link into the repository from outside, and a link of the name `a.jsonl` in the directory for the new ledgers
+- **WHEN** the commands run with `--write` and `--replace`
+- **THEN** each exits with 2, and neither the file that the link leads to nor any other changes
+
+##### Example: a write that the disk refuses
+
+- **GIVEN** a limit of 4 KiB for a file, and a ledger that is larger, with files of the names of the outputs beside it
+- **WHEN** both migrations, `propositions extract merge` and `propositions assign-ids` write it
+- **THEN** each exits with 2, and every file is as it was, with no other file beside it
 
 <!-- @trace
 source: idd-328-ids-audits-migrations
@@ -49,14 +81,17 @@ code:
 ---
 ### Requirement: The Swift command and the script give old ids the same UUID
 
-`propositions migrate ids <ledger>… --out-dir <directory> --emit-map <file>` and `plugins/propositions/scripts/migrate-prop-id-to-uuid.py` SHALL give every id of the form `P001` or `C001` a UUID v7 that is made from the name of the file and the old id, so that every run gives the same one. A citation is looked up in all the ledgers given, in their order. The new ledgers are written to the directory under the names of the old ones, and the map lists the old and the new ids of each. For the same input the two SHALL write the same files, print the same message and exit with the same code, and a test SHALL compare them. The script takes no new feature.
+`propositions migrate ids <ledger>… --out-dir <directory> --emit-map <file> [--write] [--replace]` and `plugins/propositions/scripts/migrate-prop-id-to-uuid.py` SHALL give every id of the form `P001` or `C001` a UUID v7 that is made from the name of the file and the old id, so that every run gives the same one. A citation is looked up in all the ledgers given, in their order. The new ledgers are written to the directory under the names of the old ones, and the map lists the old and the new ids of each. For the same input the script, and the command with `--write` and `--replace`, SHALL write the same files, print the same message and exit with the same code, and a test SHALL compare them. The script takes no new feature.
 
 These are the differences, and the list is closed:
 
-1. Two ledgers of one name are refused. The script writes the second over the first.
-2. A line that is not JSON is named with the number of the line in its file, without the parser's own words. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
-3. A line that is JSON and not an object, a `cites` that is no list of single values, a file that cannot be read or written and a directory that cannot be made: the command says so in one line and exits with 2. The script ends with exit code 1, for some of them with a traceback.
-4. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
+1. What the script does at once, the command does with `--write`; without it the command says, for each file, its name, how many propositions or keys it would hold and whether it would replace a file, and changes nothing. With `--write` it refuses to replace a file that is there unless `--replace` is given, or the file is the ledger itself that the new one is made from. The script has no such run and replaces every file.
+2. Every ledger is made before the first is written, and the files are put in place only when all were written whole, so that an error in one of them changes none. The script has replaced the first ledger when it finds an error in the second, and the run cannot be repeated then.
+3. Two ledgers that would be written to one file are refused, and so are a new ledger in the place of another input and an `--emit-map` that is an input or a new ledger; names that lead to one file count as one, as in the first step. The script writes one over the other. A destination that is a symbolic link is refused; the script writes through it.
+4. A line that is not JSON is named with the number of the line in its file, without the parser's own words. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
+5. A U+2028 or another separator of Unicode inside a text is text, as JSON Lines has it. The script ends the line there and says that it is not JSON.
+6. A line that is JSON and not an object, a `cites` that is no list of single values, a file that cannot be read or written and a directory that cannot be made: the command says so in one line and exits with 2. The script ends with exit code 1, for some of them with a traceback.
+7. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 
 #### Scenario: Two ledgers cite each other
 
@@ -66,14 +101,14 @@ These are the differences, and the list is closed:
 ##### Example: the two versions of the second step write the same
 
 - **GIVEN** one ledger and two that cite each other, in both orders; digits of another script, line ends of two kinds and an empty ledger; a `cites` that is a text or an object; a citation of nothing, an id used twice and ids of other forms
-- **WHEN** both versions run on each
+- **WHEN** the script, and the command with `--write` and `--replace`, run on each
 - **THEN** the new ledgers, the map, what they print and the exit code are the same
 
 ##### Example: where the two versions of the second step differ
 
-- **GIVEN** a ledger whose line 2 is a comment, one whose line is `[1]`, and two ledgers named `a.jsonl`
+- **GIVEN** a ledger whose line 2 is a comment, one whose line is `[1]`, and two ledgers `a.jsonl` and `b/a.jsonl`
 - **WHEN** the command runs on each
-- **THEN** it says `ERROR: line 2 of a.jsonl is not JSON` and exits with 1, says `ERROR: a.jsonl:1: not a JSON object` and exits with 2, and says `ERROR: two ledgers have the name a.jsonl` and exits with 2
+- **THEN** it says `ERROR: line 2 of a.jsonl is not JSON` and exits with 1, says `ERROR: a.jsonl:1: not a JSON object` and exits with 2, and says `ERROR: a.jsonl and b/a.jsonl would be written to one file, out/a.jsonl` and exits with 2; no file changes
 
 <!-- @trace
 source: idd-328-ids-audits-migrations

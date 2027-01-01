@@ -5,6 +5,14 @@ import Testing
 /// `propositions migrate json-to-jsonl` and `migrate ids`, the ports of migrate-json-to-jsonl.py and
 /// migrate-prop-id-to-uuid.py (issue 328).
 struct MigrationsTests {
+    /// With these the commands do what the scripts do without them.
+    private static let written = ["--write", "--replace"]
+
+    /// The names that lead to one file here: every link, and other letter case on a volume that ignores it.
+    private static func ignoresCase(_ root: URL) -> Bool {
+        FileManager.default.fileExists(atPath: root.path.uppercased()) && FileManager.default.fileExists(atPath: root.path.lowercased())
+    }
+
     // MARK: - From one object to lines
 
     private static let script = "tools/scripts/migrate-json-to-jsonl.py"
@@ -13,7 +21,7 @@ struct MigrationsTests {
     /// here both are the directory of the case.
     private static func item(_ name: String, _ json: String, _ arguments: [String] = ["main.json"], at path: String = "main.json", more: [String: String] = [:]) throws -> PortedTool.Case {
         let code = try String(contentsOfFile: PortedTool.scripts + "/migrate-json-to-jsonl.py", encoding: .utf8)
-        return .init(name, [path: json, script: code, ".git/HEAD": "ref: refs/heads/main\n"].merging(more) { $1 }, python: arguments, swift: ["migrate", "json-to-jsonl"] + arguments)
+        return .init(name, [path: json, script: code, ".git/HEAD": "ref: refs/heads/main\n"].merging(more) { $1 }, python: arguments, swift: ["migrate", "json-to-jsonl"] + arguments + written)
     }
 
     /// The text without the directory of the case.
@@ -71,7 +79,7 @@ struct MigrationsTests {
     // spec-example: ledger-migration / where the two versions of the first step differ
     @Test func `The repository of the working directory is the limit`() throws {
         let box = try Manuscript(["repo/.git/HEAD": "", "repo/a/x": "", "repo/b/main.json": Self.old, "other/main.json": Self.old, "free/main.json": Self.old])
-        let migrate = { (path: String, place: String) in PropositionsCLI.run(["migrate", "json-to-jsonl", path], workingDirectory: box.root.appendingPathComponent(place)) }
+        let migrate = { (path: String, place: String) in PropositionsCLI.run(["migrate", "json-to-jsonl", path, "--write"], workingDirectory: box.root.appendingPathComponent(place)) }
         #expect(migrate("../b/main.json", "repo/a").exitCode == 0)
         #expect(migrate("../other/main.json", "repo").stderr.first?.hasPrefix("error: input must be inside repo: ") == true)
         // A temporary directory is in no repository, and the working directory is then the limit.
@@ -84,7 +92,7 @@ struct MigrationsTests {
     // MARK: - From P001 to a UUID
 
     private static func ids(_ name: String, _ files: [String: String], _ inputs: [String], _ more: [String] = ["--out-dir", "out", "--emit-map", "maps/map.json"]) -> PortedTool.Case {
-        .init(name, files, python: inputs + more, swift: ["migrate", "ids"] + inputs + more)
+        .init(name, files, python: inputs + more, swift: ["migrate", "ids"] + inputs + more + written)
     }
 
     private static func row(_ id: String, _ rest: String = "") -> String { "{\"text\": \"é \\u6f22\", \"id\": \(id)\(rest)}\n" }
@@ -105,7 +113,7 @@ struct MigrationsTests {
             Self.ids("citations that are text", ["main.jsonl": Self.row("\"P001\"", ", \"cites\": \"P001\"")], ["main.jsonl"]),
             Self.ids("citations that are an object", ["main.jsonl": Self.row("\"P001\"", ", \"cites\": {\"P001\": 1, \"P001\": 2}")], ["main.jsonl"]),
             Self.ids("a citation that is a number", ["main.jsonl": Self.row("\"P001\"", ", \"cites\": [5]")], ["main.jsonl"]),
-            Self.ids("a citation of nothing, in the second ledger", ["a.jsonl": Self.row("\"P001\""), "b.jsonl": Self.row("\"P001\"") + Self.row("\"P002\"", ", \"cites\": [\"P999\"]")], ["a.jsonl", "b.jsonl"]),
+            Self.ids("a citation of nothing", ["a.jsonl": Self.row("\"P001\"", ", \"cites\": [\"P999\"]")], ["a.jsonl"]),
             Self.ids("an id twice", ["main.jsonl": Self.row("\"P001\"") + "\n" + Self.row("\"P001\"")], ["main.jsonl"]),
         ] + ["\"P01\"", "\"p001\"", "\"P001 \"", "\"P001\\n\\n\"", "\"xP001\"", "5", "null", "\"it's\"", "[\"P001\"]"].map { id in
             Self.ids("the id \(id)", ["main.jsonl": Self.row("\"P009\"") + Self.row(id)], ["main.jsonl"])
@@ -120,12 +128,145 @@ struct MigrationsTests {
             (Self.ids("a list", ["a.jsonl": "[1]\n"], ["a.jsonl"]), 2, "ERROR: a.jsonl:1: not a JSON object\n"),
             (Self.ids("no file", [:], ["a.jsonl"]), 2, "ERROR: cannot read a.jsonl: [Errno 2] No such file or directory: 'a.jsonl'\n"),
             (Self.ids("a citation that is a list", ["a.jsonl": Self.row("\"P001\"", ", \"cites\": [[]]")], ["a.jsonl"]), 2, "ERROR: a.jsonl:1: `cites` is not a list of ids\n"),
-            (Self.ids("two of one name", ["a.jsonl": Self.row("\"P001\""), "b/a.jsonl": Self.row("\"P002\"")], ["a.jsonl", "b/a.jsonl"]), 2, "ERROR: two ledgers have the name a.jsonl\n"),
-            (Self.ids("a file in the place of the directory", ["a.jsonl": "", "out": ""], ["a.jsonl"]), 2, "ERROR: cannot make the directory out\n"),
+            (Self.ids("two of one name", ["a.jsonl": Self.row("\"P001\""), "b/a.jsonl": Self.row("\"P002\"")], ["a.jsonl", "b/a.jsonl"]), 2, "ERROR: a.jsonl and b/a.jsonl would be written to one file, out/a.jsonl\n"),
+            (Self.ids("a file in the place of the directory", ["a.jsonl": "", "out": ""], ["a.jsonl"]), 2, "ERROR: cannot write out/a.jsonl: Not a directory\n"),
+            // The script has written the first of the two by then.
+            (Self.ids("a citation of nothing, in the second ledger", ["a.jsonl": Self.row("\"P001\""), "b.jsonl": Self.row("\"P002\"", ", \"cites\": [\"P999\"]")], ["a.jsonl", "b.jsonl"]), 1, "ERROR: b.jsonl:1: cite 'P999' does not resolve to any prop id\n"),
+            (Self.ids("U+2028 in a text", ["a.jsonl": Self.row("\"P001\"", ", \"note\": \"a\u{2028}b\"")], ["a.jsonl"]), 0, ""),
         ]
-        for ((name, python, swift), (_, code, message)) in zip(try PortedTool(script: "migrate-prop-id-to-uuid.py").outcomes(cases.map(\.0)), cases) {
+        for ((name, python, swift), (item, code, message)) in zip(try PortedTool(script: "migrate-prop-id-to-uuid.py").outcomes(cases.map(\.0)), cases) {
             #expect(python.exit == 1, "\(name)")
             #expect(swift.stdout.isEmpty && swift.stderr == message && swift.exit == code, "\(name): \(swift.stderr)")
+            if code == 0 { #expect(swift.files["out/a.jsonl"]?.contains("a\u{2028}b") == true) } else {
+                #expect(swift.files == item.files.mapValues { String(decoding: $0, as: UTF8.self) }, "\(name): a file changed")
+            }
+        }
+    }
+
+    // MARK: - What is not written
+
+    /// A directory with files, a run in it, and what it holds afterwards.
+    private final class Place {
+        let box: Manuscript
+        init(_ files: [String: String]) throws { box = try Manuscript(files.merging([".git/HEAD": ""]) { $1 }) }
+        var root: String { box.root.path }
+        func run(_ arguments: String...) -> CommandResult { PropositionsCLI.run(["migrate"] + arguments, workingDirectory: box.root) }
+        func files() throws -> [String: String] { try PortedTool.files(below: box.root) }
+        func link(_ name: String, to target: String) throws { try FileManager.default.createSymbolicLink(atPath: root + "/" + name, withDestinationPath: target) }
+        func hardLink(_ name: String, to target: String) throws { try FileManager.default.linkItem(atPath: root + "/" + target, toPath: root + "/" + name) }
+    }
+
+    private static let one = Self.row("\"P001\"") + Self.row("\"P002\"", ", \"cites\": [\"P001\"]")
+
+    // spec-example: ledger-migration / a run without --write
+    @Test func `Without --write the commands only say what they would write`() throws {
+        let place = try Place(["main.json": Self.old, "_meta.json": "old\n", "a.jsonl": Self.one, "out/b.jsonl": "old\n", "b.jsonl": Self.one])
+        let before = try place.files()
+        #expect(place.run("json-to-jsonl", "main.json", "--delete-input") == CommandResult(stdout: [
+            "would write main.jsonl (propositions: 6)", "would write _meta.json (metadata keys: 5), in the place of the file that is there (only with --replace)",
+            "would delete main.json", "nothing was written; --write writes"], exitCode: 0))
+        #expect(place.run("ids", "a.jsonl", "b.jsonl", "--out-dir", "out", "--emit-map", "maps/map.json") == CommandResult(stdout: [
+            "would write out/a.jsonl (propositions: 2)", "would write out/b.jsonl (propositions: 2), in the place of the file that is there (only with --replace)",
+            "would write maps/map.json (the list of old and new ids)", "nothing was written; --write writes"], exitCode: 0))
+        #expect(place.run("ids", "a.jsonl", "--out-dir", ".", "--emit-map", "map.json").stdout.first == "would write a.jsonl (propositions: 2), in the place of the input")
+        #expect(try place.files() == before)
+        #expect(PythonFiles.kind(place.root + "/maps") == nil, "no directory either")
+        // The input is checked all the same.
+        #expect(place.run("ids", "a.jsonl", "_meta.json", "--out-dir", "new", "--emit-map", "map.json").exitCode == 1)
+    }
+
+    // spec-example: ledger-migration / a file that is there
+    @Test func `A file that is there is replaced only with --replace`() throws {
+        let place = try Place(["main.json": Self.old, "main.jsonl": "old\n", "a.jsonl": Self.one, "out/a.jsonl": "old\n", "map.json": "old\n"])
+        let before = try place.files()
+        #expect(place.run("json-to-jsonl", "main.json", "--write", "--delete-input") == CommandResult(stderr: ["error: already there: main.jsonl; only --replace writes over a file"], exitCode: 2))
+        #expect(place.run("ids", "a.jsonl", "--out-dir", "out", "--emit-map", "map.json", "--write")
+            == CommandResult(stderr: ["ERROR: already there: out/a.jsonl, map.json; only --replace writes over a file"], exitCode: 2))
+        #expect(try place.files() == before)
+        // Its own place is the one that a ledger may take without being asked.
+        #expect(place.run("ids", "a.jsonl", "--out-dir", ".", "--emit-map", "new.json", "--write").exitCode == 0)
+        #expect(try place.files()["a.jsonl"]?.contains("P001") == false)
+        // The input is deleted after the others were written.
+        #expect(place.run("json-to-jsonl", "main.json", "--write", "--replace", "--delete-input").stdout.last == "✓ deleted main.json")
+        let after = try place.files()
+        #expect(after["main.json"] == nil && after["main.jsonl"]?.components(separatedBy: "\n").count == 7 && after["_meta.json"] != nil)
+    }
+
+    // spec-example: ledger-migration / one file under two names
+    @Test func `A ledger is not written over under another name`() throws {
+        let place = try Place(["main.json": Self.old, "a.jsonl": Self.one, "b.jsonl": Self.row("\"P003\""), "s/A.jsonl": Self.row("\"P004\""), "out/x": "", "two/a.jsonl": "", "own/x": ""])
+        try place.hardLink("hard.json", to: "main.json")
+        try place.link("soft.json", to: "main.json")
+        try place.hardLink("out/a.jsonl", to: "b.jsonl")
+        try place.hardLink("own/map.json", to: "a.jsonl")
+        try place.link("again", to: "new")
+        let before = try place.files(), three = "error: the input, --meta-out and --jsonl-out have to be three files"
+        let ignores = Self.ignoresCase(place.box.root)
+        var names = [("hard.json", "m.json"), ("soft.json", "m.json"), ("x.jsonl", "hard.json"), ("x.jsonl", "x.jsonl"), ("x.jsonl", "X.jsonl"), ("New/x.jsonl", "new/X.jsonl")]
+        if ignores { names += [("Main.json", "m.json"), ("x.jsonl", "MAIN.json")] }
+        for (jsonl, meta) in names {
+            #expect(place.run("json-to-jsonl", "main.json", "--jsonl-out", jsonl, "--meta-out", meta, "--write", "--replace", "--delete-input") == CommandResult(stderr: [three], exitCode: 2), "\(jsonl) \(meta)")
+        }
+        func ids(_ inputs: [String], _ out: String, _ map: String) -> [String] {
+            let result = PropositionsCLI.run(["migrate", "ids"] + inputs + ["--out-dir", out, "--emit-map", map, "--write", "--replace"], workingDirectory: place.box.root)
+            return result.exitCode == 2 && result.stdout.isEmpty ? result.stderr : ["\(result.exitCode)"]
+        }
+        #expect(ids(["a.jsonl", "s/A.jsonl"], "new", "map.json") == ["ERROR: a.jsonl and s/A.jsonl would be written to one file, new/A.jsonl"])
+        #expect(ids(["a.jsonl", "b.jsonl"], "out", "map.json") == ["ERROR: a.jsonl would be written over the input b.jsonl"])
+        let map = { (path: String) in ["ERROR: --emit-map names a file that the command reads or writes: \(path)"] }
+        #expect(ids(["a.jsonl"], "new", "a.jsonl") == map("a.jsonl"))
+        #expect(ids(["a.jsonl"], "new", "own/map.json") == map("a.jsonl"))
+        #expect(ids(["a.jsonl"], "new", "new/a.jsonl") == map("new/a.jsonl"))
+        #expect(ids(["a.jsonl"], "new", "again/A.JSONL") == map("new/a.jsonl"))
+        #expect(try place.files() == before)
+        #expect(PythonFiles.kind(place.root + "/new") == nil)
+    }
+
+    // spec-example: ledger-migration / a destination that is a link
+    @Test func `Nothing is written through a link`() throws {
+        let place = try Place(["repo/.git/HEAD": "", "repo/main.json": Self.old, "repo/deep/x": "", "repo/a.jsonl": Self.one, "away/kept.jsonl": "kept\n", "away/a": ""])
+        try place.link("repo/main.jsonl", to: "../away/kept.jsonl")
+        try place.link("repo/deep/main.jsonl", to: "nowhere.jsonl")
+        try place.link("away/main.json", to: "../repo/main.json")
+        try place.link("repo/out", to: "../away")
+        try place.link("away/a.jsonl", to: "kept.jsonl")
+        let before = try place.files()
+        func run(_ arguments: String...) -> CommandResult {
+            PropositionsCLI.run(["migrate"] + arguments + ["--write", "--replace"], workingDirectory: place.box.root.appendingPathComponent("repo"))
+        }
+        // The default output is a link that leads out of the repository.
+        #expect(run("json-to-jsonl", "main.json").stderr.first?.hasPrefix("error: main.jsonl leads out of the repository ") == true)
+        #expect(run("json-to-jsonl", "main.json", "--jsonl-out", "deep/main.jsonl").stderr == ["error: cannot write deep/main.jsonl: it is a symbolic link"])
+        #expect(run("json-to-jsonl", "main.json", "--jsonl-out", "main.jsonl").stderr == ["error: cannot write main.jsonl: it is a symbolic link"])
+        // The input is a link into the repository, and its directory is not in it.
+        #expect(run("json-to-jsonl", "../away/main.json", "--delete-input").stderr.first?.hasPrefix("error: ../away/_meta.json leads out of the repository ") == true)
+        #expect(run("ids", "a.jsonl", "--out-dir", "out", "--emit-map", "map.json").stderr == ["ERROR: cannot write out/a.jsonl: it is a symbolic link"])
+        #expect(run("ids", "a.jsonl", "--out-dir", "new", "--emit-map", "main.jsonl").stderr == ["ERROR: cannot write main.jsonl: it is a symbolic link"])
+        #expect(try place.files() == before)
+    }
+
+    private static let binary = repositoryRoot.appendingPathComponent(".build/debug/propositions").path
+
+    // spec-example: ledger-migration / a write that the disk refuses
+    @Test(.enabled(if: FileManager.default.isExecutableFile(atPath: binary))) func `A write that fails leaves every file as it was`() throws {
+        let rows = (1...200).map { "{\"id\": \"P\(String($0 + 1000).dropFirst())\", \"text\": \"\(String(repeating: "x", count: 200))\"}" }
+        let place = try Place(["main.json": "{\"m\": 1, \"propositions\": [\(rows.joined(separator: ", "))]}", "main.jsonl": "old\n", "_meta.json": "old\n",
+                               "a.jsonl": rows.joined(separator: "\n") + "\n", "new.jsonl": "", "main.tex": "Text.\n"])
+        let before = try place.files()
+        for arguments in [["migrate", "json-to-jsonl", "main.json", "--write", "--replace", "--delete-input"], ["migrate", "ids", "a.jsonl", "--out-dir", ".", "--emit-map", "map.json", "--write"],
+                          ["extract", "merge", "--jsonl", "a.jsonl", "--new", "new.jsonl", "--out", "main.jsonl", "--tex", "main.tex", "--line", "1"], ["assign-ids", "a.jsonl", "--out", "b.jsonl"]] {
+            let process = Process(), errors = Pipe()
+            process.executableURL = URL(fileURLWithPath: "/bin/bash")
+            // No file may grow beyond 4 KiB.
+            process.arguments = ["-c", "trap '' XFSZ; ulimit -f 8; exec \"$@\"", "limit", Self.binary] + arguments
+            process.currentDirectoryURL = place.box.root
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = errors
+            try process.run()
+            let message = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            process.waitUntilExit()
+            #expect(process.terminationStatus == 2 && message.contains("the system could not write it whole, and nothing was changed"), "\(arguments): \(message)")
+            #expect(try place.files() == before, "\(arguments)")
         }
     }
 

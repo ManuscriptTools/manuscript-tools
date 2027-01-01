@@ -12,6 +12,20 @@ enum Migrations {
     /// A value as `json.dumps(value, ensure_ascii=False)` writes it after Python has read it.
     private static func line(_ value: JSONValue) -> String { Revise.dumps(LocationRefresh.pythonNumbers(value)) }
 
+    /// What a run without `--write` says of one file.
+    private static func plan(_ target: ToolFiles.Target, _ held: String, isInput: Bool = false) -> String {
+        let place = isInput ? ", in the place of the input" : target.mode == nil ? "" : ", in the place of the file that is there (only with --replace)"
+        return "would write \(target.shown) (\(held))\(place)"
+    }
+
+    private static let planned = "nothing was written; --write writes"
+
+    /// Refuses to write over files that are there, unless `--replace` was given.
+    private static func requireFree(_ targets: [ToolFiles.Target], replace: Bool) throws(ToolStop) {
+        let there = targets.filter { $0.mode != nil }.map(\.shown)
+        if !replace, !there.isEmpty { throw ToolStop("already there: \(there.joined(separator: ", ")); only --replace writes over a file") }
+    }
+
     // MARK: - From one object to a line for each proposition
 
     /// The nearest directory above the working directory that holds `.git`, or the working directory.
@@ -26,12 +40,12 @@ enum Migrations {
         }
     }
 
-    static func toJSONL(input: String, metaOut: String?, jsonlOut: String?, deleteInput: Bool, workingDirectory: URL) -> CommandResult {
+    static func toJSONL(input: String, metaOut: String?, jsonlOut: String?, deleteInput: Bool, write: Bool, replace: Bool, workingDirectory: URL) -> CommandResult {
         let shown = PythonText.path(input), place = ToolFiles.resolved(shown, workingDirectory)
         do throws(ToolStop) {
             // Only a ledger of the repository is read, and deleted with --delete-input.
             let root = repository(workingDirectory)
-            guard root == "/" || ToolFiles.same(place, root) || place.utf8.starts(with: (root + "/").utf8) else {
+            guard ToolFiles.same(place, root) || ToolFiles.isInside(place, root) else {
                 throw ToolStop("input must be inside repo: \(root) (got \(place))")
             }
             let suffix = split(name(place)).suffix
@@ -53,19 +67,33 @@ enum Migrations {
             }
             guard let list = value["propositions"] else { throw missing }
             guard let propositions = list.array else { throw failed("\(shown): 'propositions' must be a list") }
-            let places = [shown, meta, jsonl].map { ToolFiles.resolved($0, workingDirectory) }
-            for (index, one) in places.enumerated() where places[..<index].contains(where: { ToolFiles.same($0, one) }) {
+            let places = [shown, meta, jsonl]
+            for (index, one) in places.enumerated() where places[..<index].contains(where: { ToolFiles.isOneFile($0, one, workingDirectory) }) {
                 throw ToolStop("the input, --meta-out and --jsonl-out have to be three files")
+            }
+            // A file that nobody named must not be written outside the repository, through a link to the input or a directory.
+            for (path, named) in [(meta, metaOut), (jsonl, jsonlOut)] where named == nil && !ToolFiles.isInside(ToolFiles.resolved(path, workingDirectory), root) {
+                throw ToolStop("\(path) leads out of the repository \(root)")
             }
             let rest = Revise.deduplicated(members).filter { !ToolFiles.same($0.key, "propositions") }
             let metadata = PythonFiles.dumps(LocationRefresh.pythonNumbers(.object(rest)), indent: 2).joined(separator: "\n") + "\n"
-            try ToolFiles.write(metadata, to: meta, workingDirectory)
-            try ToolFiles.write(propositions.map { line($0) + "\n" }.joined(), to: jsonl, workingDirectory)
+            let files = [(target: try ToolFiles.target(meta, workingDirectory), text: metadata),
+                         (target: try ToolFiles.target(jsonl, workingDirectory), text: propositions.map { line($0) + "\n" }.joined())]
+            guard write else {
+                return CommandResult(stdout: [plan(files[1].target, "propositions: \(propositions.count)"), plan(files[0].target, "metadata keys: \(rest.count)")]
+                                        + (deleteInput ? ["would delete \(shown)"] : []) + [planned], exitCode: 0)
+            }
+            try requireFree(files.map(\.target), replace: replace)
+            try ToolFiles.write(files)
             var out = ["✓ \(shown) → \(jsonl) (\(propositions.count) props)", "✓ \(shown) → \(meta) (\(rest.count) metadata keys)"]
             if deleteInput {
-                guard unlink(PythonFiles.url(shown, workingDirectory).path) == 0 else {
-                    return CommandResult(stdout: out, stderr: ["error: cannot delete \(shown): \(String(cString: strerror(errno)))"], exitCode: 2)
+                func kept(_ reason: String) -> CommandResult { CommandResult(stdout: out, stderr: ["error: \(shown) was not deleted: \(reason)"], exitCode: 2) }
+                // The input goes only when its content is known to stand in the new files.
+                for file in files where FileManager.default.contents(atPath: file.target.place) != Data(file.text.utf8) {
+                    return kept("\(file.target.shown) does not hold what was written to it")
                 }
+                guard (try? ToolFiles.text(shown, workingDirectory)).map({ ToolFiles.same($0, text) }) == true else { return kept("it changed while the command ran") }
+                guard unlink(PythonFiles.url(shown, workingDirectory).path) == 0 else { return kept(String(cString: strerror(errno))) }
                 out.append("✓ deleted \(shown)")
             }
             return CommandResult(stdout: out, exitCode: 0)
@@ -101,7 +129,7 @@ enum Migrations {
 
     private static func read(_ path: String, _ workingDirectory: URL) throws(ToolStop) -> Ledger {
         var rows: [JSONValue] = []
-        for (index, raw) in PythonText.lines(try ToolFiles.text(path, workingDirectory)).enumerated() where !PythonText.stripped(raw).utf8.isEmpty {
+        for (index, raw) in ToolFiles.lines(try ToolFiles.text(path, workingDirectory)).enumerated() where !PythonText.stripped(raw).utf8.isEmpty {
             guard let value = try? JSONValue.parse(raw) else { throw ToolStop("line \(index + 1) of \(path) is not JSON", code: 1) }
             rows.append(value)
         }
@@ -143,31 +171,49 @@ enum Migrations {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    static func toUUID(inputs: [String], outDir: String, emitMap: String, workingDirectory: URL) -> CommandResult {
+    static func toUUID(inputs: [String], outDir: String, emitMap: String, write: Bool, replace: Bool, workingDirectory: URL) -> CommandResult {
         func makeDirectory(_ path: String) throws(ToolStop) {
             do { try FileManager.default.createDirectory(at: PythonFiles.url(path, workingDirectory), withIntermediateDirectories: true) } catch {
                 throw ToolStop("cannot make the directory \(path)")
             }
         }
+        func isOneFile(_ a: String, _ b: String) -> Bool { ToolFiles.isOneFile(a, b, workingDirectory) }
         do throws(ToolStop) {
             let directory = PythonText.path(outDir), map = PythonText.path(emitMap)
-            try makeDirectory(directory)
-            let above = PythonText.parent(map)
-            if !above.isEmpty { try makeDirectory(above) }
             var ledgers: [Ledger] = []
             for input in inputs { ledgers.append(try read(PythonText.path(input), workingDirectory)) }
-            // Two ledgers of one name would be written over one another, and the map has one place for both.
-            for (index, one) in ledgers.enumerated() where ledgers[..<index].contains(where: { ToolFiles.same(name($0.path), name(one.path)) }) {
-                throw ToolStop("two ledgers have the name \(name(one.path))")
+            let places = ledgers.map { FilesRead.under(directory, name($0.path)) }
+            for (index, one) in places.enumerated() {
+                if let other = places[..<index].firstIndex(where: { isOneFile($0, one) }) {
+                    throw ToolStop("\(ledgers[other].path) and \(ledgers[index].path) would be written to one file, \(one)")
+                }
+                for other in ledgers.indices where other != index && isOneFile(ledgers[other].path, one) {
+                    throw ToolStop("\(ledgers[index].path) would be written over the input \(ledgers[other].path)")
+                }
             }
-            for ledger in ledgers {
-                try ToolFiles.write(try rewritten(ledger, all: ledgers), to: FilesRead.under(directory, name(ledger.path)), workingDirectory)
+            for path in ledgers.map(\.path) + places where isOneFile(path, map) {
+                throw ToolStop("--emit-map names a file that the command reads or writes: \(path)")
+            }
+            // Every ledger is made before the first is written.
+            var files: [(target: ToolFiles.Target, text: String)] = []
+            for (ledger, place) in zip(ledgers, places) {
+                files.append((try ToolFiles.target(place, makesDirectory: true, workingDirectory), try rewritten(ledger, all: ledgers)))
             }
             func sorted<T>(_ items: [T], by key: (T) -> String) -> [T] { items.sorted { key($0).utf8.lexicographicallyPrecedes(key($1).utf8) } }
             let value = JSONValue.object(sorted(ledgers) { name($0.path) }.map { ledger in
                 JSONMember(key: name(ledger.path), value: .object(sorted(ledger.ids) { $0.old }.map { JSONMember(key: $0.old, value: .string($0.new)) }))
             })
-            try ToolFiles.write(PythonFiles.dumps(value, indent: 2).joined(separator: "\n") + "\n", to: map, workingDirectory)
+            files.append((try ToolFiles.target(map, makesDirectory: true, workingDirectory), PythonFiles.dumps(value, indent: 2).joined(separator: "\n") + "\n"))
+            let isInput = zip(ledgers, places).map { isOneFile($0.path, $1) } + [false]
+            guard write else {
+                let held = ledgers.map { "propositions: \($0.rows.count)" } + ["the list of old and new ids"]
+                return CommandResult(stdout: files.indices.map { plan(files[$0].target, held[$0], isInput: isInput[$0]) } + [planned], exitCode: 0)
+            }
+            try requireFree(files.indices.filter { !isInput[$0] }.map { files[$0].target }, replace: replace)
+            try makeDirectory(directory)
+            let above = PythonText.parent(map)
+            if !above.isEmpty { try makeDirectory(above) }
+            try ToolFiles.write(files)
             return CommandResult(exitCode: 0)
         } catch { return CommandResult(stderr: ["ERROR: \(error.message)"], exitCode: error.code) }
     }
@@ -180,17 +226,26 @@ struct MigrateOptions: ParsableCommand {
         subcommands: [MigrateJSONOptions.self, MigrateIDsOptions.self])
 }
 
+struct MigrateWritingOptions: ParsableArguments {
+    @Flag(help: "Write the files. Without it the command only says what it would write.")
+    var write = false
+
+    @Flag(help: "Write over files that are there.")
+    var replace = false
+}
+
 struct MigrateJSONOptions: ResultCommand {
     static let configuration = CommandConfiguration(
         commandName: "json-to-jsonl",
         abstract: "Split a ledger that is one JSON object into _meta.json and one line for each proposition.",
         discussion: """
             main.json becomes main.jsonl and _meta.json beside it; another name, x.json, becomes x.jsonl \
-            and x_meta.json. Files of these names are replaced, and there is no dry run. The input has to \
-            be in the repository of the working directory, or below the working directory when that is in \
-            none.
-            Exit codes: 0 written; 1 the input is not such a ledger; 2 a file cannot be read, written or \
-            deleted, or an argument is wrong.
+            and x_meta.json. Without --write the command says which files it would write, how many \
+            propositions they would hold and which files they would replace, and changes nothing. The \
+            input has to be in the repository of the working directory, or below the working directory \
+            when that is in none.
+            Exit codes: 0 written, or said; 1 the input is not such a ledger; 2 a file cannot be read, written or \
+            deleted, one is there and --replace was not given, or an argument is wrong.
             """)
 
     @Argument(help: "The ledger, a .json file.")
@@ -202,11 +257,14 @@ struct MigrateJSONOptions: ResultCommand {
     @Option(help: "The file for the propositions.")
     var jsonlOut: String?
 
-    @Flag(help: "Delete the input afterwards.")
+    @Flag(help: "Delete the input once the new files were written and read back; only together with --write.")
     var deleteInput = false
 
+    @OptionGroup var writing: MigrateWritingOptions
+
     func result(workingDirectory: URL) -> CommandResult {
-        Migrations.toJSONL(input: input, metaOut: metaOut, jsonlOut: jsonlOut, deleteInput: deleteInput, workingDirectory: workingDirectory)
+        Migrations.toJSONL(input: input, metaOut: metaOut, jsonlOut: jsonlOut, deleteInput: deleteInput, write: writing.write, replace: writing.replace,
+                          workingDirectory: workingDirectory)
     }
 }
 
@@ -217,10 +275,13 @@ struct MigrateIDsOptions: ResultCommand {
         discussion: """
             The new id is made from the name of the file and the old id, so that every run gives the same \
             one. A citation is looked up in all the ledgers given. The new ledgers are written to \
-            --out-dir under the names of the old ones, and replace what has that name there. --emit-map \
-            lists the old and the new ids. There is no dry run.
-            Exit codes: 0 written; 1 an id is not of that form or is used twice, a citation names no \
-            proposition, or a line is not JSON; 2 a file cannot be read or written, or an argument is wrong.
+            --out-dir under the names of the old ones, which can be their own place; --emit-map lists the \
+            old and the new ids. Without --write the command says which files it would write, how many \
+            propositions they would hold and which files they would replace, and changes nothing. \
+            Nothing is written either when one of the ledgers has an error.
+            Exit codes: 0 written, or said; 1 an id is not of that form or is used twice, a citation names no \
+            proposition, or a line is not JSON; 2 a file cannot be read or written, \
+            one is there and --replace was not given, two of the files are one, or an argument is wrong.
             """)
 
     @Argument(help: "The ledgers, one proposition to a line.")
@@ -232,7 +293,9 @@ struct MigrateIDsOptions: ResultCommand {
     @Option(help: "The file for the list of old and new ids.")
     var emitMap: String
 
+    @OptionGroup var writing: MigrateWritingOptions
+
     func result(workingDirectory: URL) -> CommandResult {
-        Migrations.toUUID(inputs: inputs, outDir: outDir, emitMap: emitMap, workingDirectory: workingDirectory)
+        Migrations.toUUID(inputs: inputs, outDir: outDir, emitMap: emitMap, write: writing.write, replace: writing.replace, workingDirectory: workingDirectory)
     }
 }

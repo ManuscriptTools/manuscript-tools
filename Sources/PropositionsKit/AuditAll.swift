@@ -28,32 +28,42 @@ enum AuditAll {
     }
 
     /// The commit that is checked out in the repository of a directory, read from its files; nil outside one and
-    /// before the first commit.
+    /// before the first commit. A `.git` that is a file and names no repository ends the search, as it does in git.
     static func commit(of directory: String) -> String? {
         func text(_ path: String) -> String? {
             FileManager.default.contents(atPath: path).map { PythonText.stripped(String(decoding: $0, as: UTF8.self)) }
         }
         func joined(_ path: String, _ base: String) -> String { PythonText.isAbsolute(path) ? path : base + "/" + path }
         func isCommit(_ text: String) -> Bool { [40, 64].contains(text.utf8.count) && text.utf8.allSatisfy { (0x30...0x39).contains($0) || (0x61...0x66).contains($0) } }
+        /// What HEAD says and where the branches are, when the directory is one of git.
+        func repository(_ git: String) -> (head: String, shared: String)? {
+            guard let head = text(git + "/HEAD"), head.hasPrefix("ref:") || isCommit(head) else { return nil }
+            let shared = text(git + "/commondir").map { joined($0, git) } ?? git
+            guard ["/objects", "/refs"].allSatisfy({ PythonFiles.kind(shared + $0) == .directory }) else { return nil }
+            return (head, shared)
+        }
+        func commit(_ git: String, _ found: (head: String, shared: String)) -> String? {
+            guard found.head.hasPrefix("ref:") else { return found.head }
+            var name = PythonText.stripped(String(found.head.dropFirst(4)))
+            // A branch can name another one; git follows five.
+            for _ in 0..<5 {
+                guard let value = text(git + "/" + name) ?? text(found.shared + "/" + name) else { break }
+                guard value.hasPrefix("ref:") else { return isCommit(value) ? value : nil }
+                name = PythonText.stripped(String(value.dropFirst(4)))
+            }
+            let packed = text(found.shared + "/packed-refs").map(ToolFiles.lines) ?? []
+            return packed.first { $0.hasSuffix(" " + name) }.map { String($0.prefix { $0 != " " }) }.flatMap { isCommit($0) ? $0 : nil }
+        }
         var parts = PythonText.parts(ReadingOrder.following(directory))
         while true {
-            let place = "/" + (parts + [".git"]).joined(separator: "/")
-            // In a work tree that was added, and in a submodule, .git is a file that names the directory.
-            let named = PythonFiles.kind(place) == .file ? text(place).flatMap { $0.hasPrefix("gitdir:") ? PythonText.stripped(String($0.dropFirst(7))) : nil } : nil
-            let git = named.map { joined($0, "/" + parts.joined(separator: "/")) } ?? place
-            if let head = text(git + "/HEAD") {
-                guard head.hasPrefix("ref:") else { return isCommit(head) ? head : nil }
-                let shared = text(git + "/commondir").map { joined($0, git) } ?? git
-                var name = PythonText.stripped(String(head.dropFirst(4)))
-                // A branch can name another one; git follows five.
-                for _ in 0..<5 {
-                    guard let value = text(git + "/" + name) ?? text(shared + "/" + name) else { break }
-                    guard value.hasPrefix("ref:") else { return isCommit(value) ? value : nil }
-                    name = PythonText.stripped(String(value.dropFirst(4)))
-                }
-                let packed = text(shared + "/packed-refs").map(ToolFiles.lines) ?? []
-                return packed.first { $0.hasSuffix(" " + name) }.map { String($0.prefix { $0 != " " }) }.flatMap { isCommit($0) ? $0 : nil }
+            let above = "/" + parts.joined(separator: "/"), place = "/" + (parts + [".git"]).joined(separator: "/")
+            if PythonFiles.kind(place) == .file {
+                // In a work tree that was added, and in a submodule, the file names the directory.
+                guard let line = text(place), line.hasPrefix("gitdir: ") else { return nil }
+                let git = joined(PythonText.stripped(String(line.dropFirst(8))), above)
+                return repository(git).flatMap { commit(git, $0) }
             }
+            if let found = repository(place) { return commit(place, found) }
             if parts.isEmpty { return nil }
             parts.removeLast()
         }
@@ -74,9 +84,15 @@ enum AuditAll {
         guard kind(root) == .directory else { return ToolStop("manuscript root not found: \(root)").result() }
         guard kind(codeRoot) == .directory else { return ToolStop("code root not found: \(codeRoot)").result() }
         let directory = root + "/docs/audit", date = today(), path = "\(directory)/audit-\(date).md"
+        // A link on the way to the report could lead anywhere.
+        guard ToolFiles.isInside(ToolFiles.resolved(directory, workingDirectory), ToolFiles.resolved(root, workingDirectory)) else {
+            return ToolStop("\(directory) leads out of the manuscript directory").result()
+        }
         do { try FileManager.default.createDirectory(at: PythonFiles.url(directory, workingDirectory), withIntermediateDirectories: true) } catch {
             return ToolStop("cannot make the directory \(directory)").result()
         }
+        let target: ToolFiles.Target
+        do throws(ToolStop) { target = try ToolFiles.target(path, workingDirectory) } catch { return error.result() }
 
         let symbols = AuditRun.run(.symbols, manuscriptRoot: root, tex: nil, format: "md", workingDirectory: workingDirectory)
         let citations = AuditRun.run(.citations, manuscriptRoot: root, tex: nil, format: "md", workingDirectory: workingDirectory)
@@ -104,7 +120,7 @@ enum AuditAll {
         do throws(ToolStop) {
             let text = report(passes, date: date, codes: codes.joined(separator: " / ") + ending, hasLedger: validated != nil,
                               snapshot: commit(of: PythonFiles.url(root, workingDirectory).path) ?? "(no git info)")
-            try ToolFiles.write(text, to: path, workingDirectory)
+            try ToolFiles.write([(target, text)])
         } catch { return error.result(notes) }
         return CommandResult(stdout: ["→ Audit report: \(path)", "→ Pass exit codes: \(codes.joined(separator: " "))\(ending)"], stderr: notes,
                              exitCode: passes.contains { $0.code == 1 } ? 1 : 0)
@@ -154,7 +170,7 @@ struct AuditAllOptions: ResultCommand {
         abstract: "Run the audits R1, R2 and R3 and the ledger validator (R4), and write one report.",
         discussion: """
             The report is docs/audit/audit-<date>.md in the manuscript directory; one of the same day is \
-            replaced. R4 runs when the directory has main.tex and propositions/main.jsonl, or \
+            replaced. Neither it nor its directory may be a link that leads elsewhere. R4 runs when the directory has main.tex and propositions/main.jsonl, or \
             propositions/main.json of the older layout, and is skipped otherwise. When an audit cannot \
             read a file, the command says which and writes no report.
             Exit codes: 0 nothing found; 1 at least one finding of an audit or one error of the \

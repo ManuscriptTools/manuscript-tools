@@ -180,10 +180,10 @@ public struct ReadingOrder: Sendable {
         return a == b || oneFile(root.appendingPathComponent(a), root.appendingPathComponent(b))
     }
 
-    /// The device and the number of a file, links followed.
-    fileprivate static func identity(_ url: URL) -> [UInt64]? {
+    /// The device and the number of a file, or of a directory, links followed.
+    static func identity(_ url: URL, of kind: mode_t = S_IFREG) -> [UInt64]? {
         var info = stat()
-        guard stat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
+        guard stat(url.path, &info) == 0, info.st_mode & S_IFMT == kind else { return nil }
         return [UInt64(bitPattern: Int64(info.st_dev)), UInt64(info.st_ino)]
     }
 

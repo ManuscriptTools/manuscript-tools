@@ -243,7 +243,7 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 其中 `assign-prop-ids.py`、`audit-theorem-boundaries.py`、`run-audit.sh` 與兩支 `migrate-{json-to-jsonl,prop-id-to-uuid}.py`，
 以及下面列的三段 SKILL.md 程式，也有了 Swift 版（#328）：`propositions assign-ids`、`audit theorems`、`audit all`、
 `migrate json-to-jsonl`、`migrate ids`、`extract range`、`extract merge`（`prop-extract` 的 Step 2 與 Step 9）、
-`structure summary`（`prop-annotate` 的 A5）。這些子命令還沒有發布，也還沒有 skill 呼叫它們。兩版由 `AssignIDsTests.swift`、
+`structure summary`（`prop-annotate` 的 A5）。兩支 `migrate` 要加 `--write` 才寫檔。這些子命令還沒有發布，也還沒有 skill 呼叫它們。兩版由 `AssignIDsTests.swift`、
 `AuditTheoremsTests.swift`、`AuditAllTests.swift`、`MigrationsTests.swift`、`ExtractionStepsTests.swift`、`StructureSummaryTests.swift`
 比對，差異的封閉清單在規格 `proposition-extraction`、`manuscript-audit`、`ledger-migration` 與 `paragraph-moves`；還沒有用參考稿件比對過。
 

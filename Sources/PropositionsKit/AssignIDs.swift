@@ -80,7 +80,7 @@ enum AssignIDs {
                 result.endsOpen = true
                 return result
             }
-            guard try ToolFiles.write(text, to: out, new: true, workingDirectory) else {
+            guard try ToolFiles.create(text, at: out, workingDirectory) else {
                 throw ToolStop("--out already exists: \(PythonText.path(out))")
             }
             return CommandResult(exitCode: 0)
