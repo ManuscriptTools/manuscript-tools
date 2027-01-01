@@ -1,6 +1,6 @@
 # cite-check.jsonl
 
-The records of one check, one JSON object on a line. There is one record of the kind `entry` for each entry of the bibliography, and at least one of the kind `citation` for each key at each citation command. `cite-check list --tex <main file> --records` prints them with everything the manuscript gives filled in and the judgments empty.
+The records of one check, one JSON object on a line. There is one record of the kind `entry` for each entry of the bibliography, and at least one of the kind `citation` for each key at each citation command. `cite-check list --tex <main file> --records` prints them with everything the manuscript gives filled in and the judgments empty. It leaves out the keys that are needed only with some judgments, such as `page` and `notice_on`: add them as the tables below say.
 
 A key that is `null` counts as one that is not there. A key that is written twice in one object makes the line no record, whatever the two values are. Page numbers count the pages of the file from 1, as a PDF reader does. They are not the numbers printed on the pages.
 
