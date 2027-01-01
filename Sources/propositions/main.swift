@@ -5,6 +5,8 @@ import PropositionsKit
 let result = PropositionsCLI.run(
     Array(CommandLine.arguments.dropFirst()),
     workingDirectory: URL(fileURLWithPath: FileManager.default.currentDirectoryPath))
-result.stdout.forEach { print($0) }
+for (index, line) in result.stdout.enumerated() {
+    print(line, terminator: result.endsOpen && index == result.stdout.count - 1 ? "" : "\n")
+}
 result.stderr.forEach { FileHandle.standardError.write(Data(($0 + "\n").utf8)) }
 exit(result.exitCode)

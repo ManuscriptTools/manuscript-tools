@@ -193,7 +193,8 @@ struct Root: ParsableCommand {
         commandName: "propositions",
         abstract: "Mechanical checks for a propositions ledger.",
         version: PropositionsVersion.current,
-        subcommands: [CiteOrderOptions.self, SymbolOrderOptions.self, LedgerOrderOptions.self, OverlapOptions.self, ComparisonGroupsOptions.self, LocationsOptions.self, ParagraphsOptions.self, SingleSentenceParagraphsOptions.self, PlacementOptions.self, AuditOptions.self, ReviseOptions.self, WriteOptions.self, OutlineOptions.self, PhrasingOptions.self, PlaceholdersOptions.self, FlowOptions.self, ValidateOptions.self, StructureOptions.self, RecordsOptions.self, ObligationsOptions.self])
+        subcommands: [CiteOrderOptions.self, SymbolOrderOptions.self, LedgerOrderOptions.self, OverlapOptions.self, ComparisonGroupsOptions.self, LocationsOptions.self, ParagraphsOptions.self, SingleSentenceParagraphsOptions.self, PlacementOptions.self, AuditOptions.self, ReviseOptions.self, WriteOptions.self, OutlineOptions.self, PhrasingOptions.self, PlaceholdersOptions.self, FlowOptions.self, ValidateOptions.self, StructureOptions.self, RecordsOptions.self, ObligationsOptions.self,
+                      AssignIDsOptions.self, ExtractOptions.self])
 }
 
 struct CiteOrderOptions: ParsableCommand {
