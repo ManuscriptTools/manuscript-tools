@@ -129,6 +129,7 @@ struct FlowRenumberWriteTests {
         #expect(try box.mode("FLOW.md") == (name == "FLOW.md is read-only" ? 0o444 : 0o644))
     }
 
+    #if canImport(Darwin)  // only there can a user mark a file as immutable
     @Test func `What was replaced is put back when a later file cannot be written`() throws {
         // FLOW.md, the last file to be replaced, cannot be: the system refuses to replace a file
         // that is marked immutable. The mapping file and SOURCES.md were put in place before it.
@@ -142,4 +143,5 @@ struct FlowRenumberWriteTests {
         #expect(try box.snapshot() == before)
         #expect(try box.inode("SOURCES.md") == inode)
     }
+    #endif
 }

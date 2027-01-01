@@ -179,7 +179,7 @@ struct AuditAllTests {
         ("clean, without a ledger", ["m/main.tex": "Text.\n"], Int32(0), Expected(), "0 | 0 | 0 | 0"),
         ("findings of each audit", ["m/main.tex": findings, "m/refs.bib": "@book{never, title={x}}", "m/docs/a.md": "`no_such` and `key_one`\n", "code/a.py": "unused_name = 1\n"], 1, found, "4 | 0 | 2 | 1"),
         ("a ledger with errors", ["m/main.tex": findings, "m/propositions/main.jsonl": ledger, "m/propositions/_meta.json": meta], 1, foundWithoutBibliography, "2 | 0 | 2 | 0"),
-        ("a ledger without errors", ["m/main.tex": "A claim.\n", "m/propositions/main.jsonl": ledger.components(separatedBy: "\n")[0] + "\n", "m/propositions/_meta.json": meta], 0, Expected(), "0 | 0 | 0 | 0"),
+        ("a ledger without errors", ["m/main.tex": "A claim.\n", "m/propositions/main.jsonl": ledger.feedLines[0] + "\n", "m/propositions/_meta.json": meta], 0, Expected(), "0 | 0 | 0 | 0"),
         ("a ledger without its metadata", ["m/main.tex": "A claim.\n", "m/propositions/main.jsonl": ledger], 1, Expected(), "0 | 0 | 0 | 0"),
         ("a ledger of the older layout", ["m/main.tex": "A claim.\n", "m/propositions/main.json": "{\"propositions\": []}"], 0, Expected(), "0 | 0 | 0 | 0"),
         ("both layouts", ["m/main.tex": "A claim.\n", "m/propositions/main.json": "{}", "m/propositions/main.jsonl": ledger], 1, Expected(), "0 | 0 | 0 | 0"),
@@ -194,7 +194,7 @@ struct AuditAllTests {
             let report = try #require(command.files.first { $0.key.hasPrefix("m/docs/audit/audit-") }?.value)
             #expect(report.contains("`(no git info)`") == !commit)
             // The totals of the table, counted by hand: definite, likely, suspicious, FYI.
-            let rows = report.components(separatedBy: "\n").filter { line in ["| Definite", "| Likely", "| Suspicious", "| FYI"].contains { line.hasPrefix($0) } }
+            let rows = report.feedLines.filter { line in ["| Definite", "| Likely", "| Suspicious", "| FYI"].contains { line.hasPrefix($0) } }
             #expect(rows.map { $0.split(separator: "|").last!.trimmingCharacters(in: .whitespaces) }.joined(separator: " | ") == totals, "\(name)")
             #expect(report.contains("**Tool versions**: propositions audit symbols / citations / code, propositions validate ledger \(PropositionsVersion.current)\n"))
             #expect(report.contains("\n## R4: Proposition-iso (propositions validate ledger)\n"))

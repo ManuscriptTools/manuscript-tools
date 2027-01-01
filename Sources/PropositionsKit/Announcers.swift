@@ -16,7 +16,7 @@ public struct Announcers: Equatable, Sendable {
     public init(jsonl text: String) {
         var ids: Set<String> = []
         var unreadable: [String] = []
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").feedLines
         for (index, line) in lines.enumerated() {
             let place = "discourse line \(index + 1)"
             if line.trimmingCharacters(in: .whitespaces).isEmpty { continue }

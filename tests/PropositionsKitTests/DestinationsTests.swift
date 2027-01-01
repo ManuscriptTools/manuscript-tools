@@ -57,7 +57,7 @@ struct DestinationsTests {
     }
 
     func trace(_ box: Box) throws -> [String] {
-        try String(contentsOf: box.url.appendingPathComponent("paper/outline/outline-trace.jsonl"), encoding: .utf8).components(separatedBy: "\n").filter { !$0.isEmpty }
+        try String(contentsOf: box.url.appendingPathComponent("paper/outline/outline-trace.jsonl"), encoding: .utf8).feedLines.filter { !$0.isEmpty }
     }
 
     // spec-example: write / a paragraph goes to the document of its part

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import PropositionsKit
 
 /// The requirement "The flow documentation describes both orders of writing" of `flow-skills`
 /// (#198, from the decision of #197): the flow may be laid out before the sentences are written,
@@ -16,7 +17,7 @@ struct FlowWritingOrderDocsTests {
     /// The lines of a text, a line ending of CRLF read like LF: a carriage return left at the end of a line would
     /// make a blank line count as text and a heading fail to match.
     static func lines(of text: String) -> [String] {
-        text.components(separatedBy: "\n").map { $0.hasSuffix("\r") ? String($0.dropLast()) : $0 }
+        text.feedLines.map { $0.hasSuffix("\r") ? String($0.dropLast()) : $0 }
     }
 
     /// The text with each run of white space, a line break included, as one space: rewrapping a paragraph neither

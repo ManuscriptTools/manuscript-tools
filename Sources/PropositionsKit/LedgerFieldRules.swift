@@ -194,7 +194,7 @@ extension LedgerValidator {
         }
         rule.examined = [metaName]
         let parts = input.files.compactMap(\.key)
-        guard snapshot != .array(parts.map { .string($0) }) else { return }
+        guard snapshot.array?.map({ $0.string.map { JSONKey.file($0) } }) != parts.map({ JSONKey.file($0) }) else { return }
         let message = "snapshot differs from the \\input tree; now: \(parts.isEmpty ? "the tree has no part files" : parts.joined(separator: ", ")) (edit _meta.json by hand; the validator does not write it)"
         warn(&rule, metaName, Finding(metaName, message))
         lines.append("[WARN] source.parts — \(message)")

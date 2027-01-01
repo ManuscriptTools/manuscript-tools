@@ -25,7 +25,6 @@ __pycache__/
 # The same, from an older version of those tests. Anchored for the reason spelled out above.
 /propositions/
 .spectra/
-openspec/.vector-search.db*
 tests/fixtures/hsu-regression/
 
 # LLVM coverage artifacts

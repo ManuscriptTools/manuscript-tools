@@ -53,7 +53,7 @@ extension LedgerValidator {
 
     mutating func checkSectionCoverage() throws {
         var rule = CheckReport.Rule("R1.5", unit: .section)
-        let filesByKey = Dictionary(uniqueKeysWithValues: input.files.indices.dropFirst().map { (JSONKey(input.files[$0].key!), $0) })
+        let filesByKey = Dictionary(input.files.indices.dropFirst().map { (JSONKey.file(input.files[$0].key!), $0) }, uniquingKeysWith: { first, _ in first })
 
         // The lines that the propositions' locations name, by file. A proposition whose text R1 confirmed gone
         // covers nothing (issue 19).
@@ -66,8 +66,8 @@ extension LedgerValidator {
             // `main.tex` is the main file, unless an included file has that name; the main file's own name is too.
             var file: Int? = 0
             if let name = location.file {
-                let path = JSONKey(LedgerValidator.normal(name))
-                file = filesByKey[path] ?? (path == JSONKey(mainName) || name == "main.tex" ? 0 : nil)
+                let path = JSONKey.file(LedgerValidator.normal(name))
+                file = filesByKey[path] ?? (path == JSONKey.file(mainName) || name == "main.tex" ? 0 : nil)
             }
             guard let file, case let count = input.files[file].lines.count, location.start <= count else {
                 unused.append(row)
@@ -99,7 +99,7 @@ extension LedgerValidator {
                 }
                 for target in LatexLine.inputTargets(text) where !target.isEmpty {
                     let path = LedgerValidator.normal(target.hasSuffix(".tex") ? target : target + ".tex")
-                    if let child = filesByKey[JSONKey(path)], !walked.contains(child) { walk(child) }
+                    if let child = filesByKey[JSONKey.file(path)], !walked.contains(child) { walk(child) }
                 }
             }
         }

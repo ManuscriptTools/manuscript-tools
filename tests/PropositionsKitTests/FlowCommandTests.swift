@@ -69,7 +69,7 @@ struct FlowCommandTests {
         let before = try [Data(contentsOf: flow), Data(contentsOf: sources)]
         let names = try FileManager.default.contentsOfDirectory(atPath: box.url.path).sorted()
         let bad = box.run(["check", "."])
-        let next = good.components(separatedBy: "\n").count
+        let next = good.feedLines.count
         #expect(bad == CommandResult(stdout: [
             "FLOW.md:\(next): not a line of the format",
             "FLOW.md:\(next + 1): K3b.1 is not a position id",

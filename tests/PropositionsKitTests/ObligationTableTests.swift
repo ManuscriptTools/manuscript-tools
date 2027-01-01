@@ -57,7 +57,7 @@ import Testing
         ] {
             let found = refusal(first, new)
             // The number of the line depends on the comments above the first entry.
-            let start = Self.shipped.components(separatedBy: first)[0].components(separatedBy: "\n").count
+            let start = Self.shipped.components(separatedBy: first)[0].feedLines.count
             let expected = words.replacingOccurrences(of: "line 72", with: "line \(start + 5)").replacingOccurrences(of: "line 71", with: "line \(start + 4)").replacingOccurrences(of: "line 70", with: "line \(start + 3)")
             #expect(found == "t.yaml: " + expected, "\(new)")
         }

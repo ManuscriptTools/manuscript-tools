@@ -120,7 +120,7 @@ enum PythonFiles {
             default: return Revise.dumps(value)
             }
         }
-        return write(value, 0).components(separatedBy: "\n")
+        return write(value, 0).feedLines
     }
 
     static func number(_ value: Int) -> JSONValue {

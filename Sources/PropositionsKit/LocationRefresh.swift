@@ -119,8 +119,8 @@ public enum LocationRefresh {
             total = rows.count
             // The part files by the name a location gives them; the main file under no name.
             var files: [JSONKey?: URL] = [nil: resolved]
-            for key in order.files.dropFirst() { files[JSONKey(key)] = directory.appendingPathComponent(key) }
-            let groups = Dictionary(grouping: rows) { $0.file.map { JSONKey($0) } }
+            for key in order.files.dropFirst() { files[JSONKey.file(key)] = directory.appendingPathComponent(key) }
+            let groups = Dictionary(grouping: rows) { $0.file.map { JSONKey.file($0) } }
             var finders: [JSONKey?: LocationFinder] = [:]
             for (key, group) in groups {
                 guard let url = files[key] else { continue }
@@ -131,7 +131,7 @@ public enum LocationRefresh {
                 var members = Revise.deduplicated(row.members)
                 defer { written += Revise.dumps(pythonNumbers(.object(members))) + "\n" }
                 func leave(_ reason: String) throws { out.append("⚠ \(try row.id()) (\(row.shown)): \(reason)") }
-                guard let finder = finders[row.file.map { JSONKey($0) }] else {
+                guard let finder = finders[row.file.map { JSONKey.file($0) }] else {
                     unmatched += 1
                     try leave("location file not in input tree — leaving location unchanged")
                     continue

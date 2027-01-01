@@ -266,9 +266,12 @@ enum LatexLine {
     /// there as an example (`\verb|\input{x}|`) is not read, nor is a `%` there a comment. A span
     /// that does not close on the line is left as it is.
     static func maskingLiteralText(_ line: String) -> String {
-        var chars = Array(line)
+        let chars = Array(line)
+        var masked = chars
         var index = 0
-        func blank(_ range: Range<Int>) { for i in range { chars[i] = " " } }
+        // Whether no `}` stands from here on: it is looked for once, not for each address (issue 334).
+        var isWithoutBrace = false
+        func blank(_ range: Range<Int>) { for i in range { masked[i] = " " } }
         while index < chars.count {
             guard chars[index] == "\\", index + 1 < chars.count else { index += 1; continue }
             guard chars[index + 1].isLetter else { index += 2; continue }
@@ -302,7 +305,9 @@ enum LatexLine {
                     at = options.end
                 }
                 while at < chars.count, chars[at] == " " || chars[at] == "\t" { at += 1 }
-                guard at < chars.count, chars[at] == "{", let close = chars[(at + 1)...].firstIndex(of: "}") else {
+                guard at < chars.count, chars[at] == "{", !isWithoutBrace else { index = end; continue }
+                guard let close = chars[(at + 1)...].firstIndex(of: "}") else {
+                    isWithoutBrace = true
                     index = end
                     continue
                 }
@@ -312,7 +317,7 @@ enum LatexLine {
                 index = end
             }
         }
-        return String(chars)
+        return String(masked)
     }
 
     /// What one line holds outside comments and verbatim-like environments.
@@ -335,6 +340,8 @@ enum LatexLine {
     static func visible(_ raw: String, environment: inout String?) -> [String] {
         var pieces: [String] = []
         var rest = raw[...]
+        var comments = Ahead { commentStart($0).map { $0..<$0 } }
+        var begins = verbatimEnvironments.flatMap { [$0, $0 + "*"] }.map { name in (name: name, ahead: Ahead { command("\\begin{\(name)}", in: $0) }) }
         while true {
             if let inside = environment {
                 // Only its own \end closes it: `verbatim*` does not end at `\end{verbatim}`. No command is
@@ -344,12 +351,12 @@ enum LatexLine {
                 rest = rest[end.upperBound...]
                 continue
             }
-            let comment = commentStart(rest)
+            let comment = comments.next(in: rest)?.lowerBound
             var begin: (range: Range<Substring.Index>, name: String)?
-            for name in verbatimEnvironments.flatMap({ [$0, $0 + "*"] }) {
-                if let range = command("\\begin{\(name)}", in: rest),
+            for index in begins.indices {
+                if let range = begins[index].ahead.next(in: rest),
                    begin == nil || range.lowerBound < begin!.range.lowerBound {
-                    begin = (range, name)
+                    begin = (range, begins[index].name)
                 }
             }
             if let begin, comment == nil || begin.range.lowerBound < comment! {
@@ -360,6 +367,21 @@ enum LatexLine {
             }
             pieces.append(String(comment.map { rest[..<$0] } ?? rest))
             return pieces
+        }
+    }
+
+    /// What is looked for in the rest of a line again and again while the reading goes on: it is looked for anew only
+    /// when the reading has passed the place where it was found (issue 334).
+    private struct Ahead {
+        let find: (Substring) -> Range<Substring.Index>?
+        private var found: Range<Substring.Index>?
+        private var isKnown = false
+
+        init(_ find: @escaping (Substring) -> Range<Substring.Index>?) { self.find = find }
+
+        mutating func next(in rest: Substring) -> Range<Substring.Index>? {
+            if !isKnown || found.map({ $0.lowerBound < rest.startIndex }) == true { (found, isKnown) = (find(rest), true) }
+            return found
         }
     }
 

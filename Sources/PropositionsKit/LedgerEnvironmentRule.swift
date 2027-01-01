@@ -79,7 +79,7 @@ extension LedgerValidator {
             return
         }
 
-        let filesByKey = Dictionary(uniqueKeysWithValues: input.files.indices.dropFirst().map { (JSONKey(input.files[$0].key!), $0) })
+        let filesByKey = Dictionary(input.files.indices.dropFirst().map { (JSONKey.file(input.files[$0].key!), $0) }, uniquingKeysWith: { first, _ in first })
         let hasPrefixes = schema(isAtLeast: [1, 6])
         var outside = 0, checked = 0, otherFile = 0, malformed = 0
         for row in rows {
@@ -109,7 +109,7 @@ extension LedgerValidator {
             }
             var file = 0
             if let name = location.file, name != "main.tex" {
-                guard hasPrefixes, let found = filesByKey[JSONKey(name)] else {
+                guard hasPrefixes, let found = filesByKey[JSONKey.file(name)] else {
                     otherFile += 1
                     rule.skipped.append(.init(row.unit, hasPrefixes
                         ? "its location \(PythonText.repr(row["location"])) names a file that is not in the input tree"

@@ -143,7 +143,7 @@ struct ObligationReadingsTests {
     // spec-example: verification-records / the records of a reading, written by hand
     @Test func `The records in the document are valid for the command too`() throws {
         let block = try #require(try Self.text("docs/READINGS.md").components(separatedBy: "```json\n").last?.components(separatedBy: "\n```").first)
-        let records = block.components(separatedBy: "\n")
+        let records = block.feedLines
         let ids = Set(try records.map { try #require(try JSONValue.parse($0)["prop_id"]?.string) })
         let one = try VerificationCase(records: records, ledger: ids.sorted().map { #"{"id": "\#($0)"}"# })
         #expect(records.count == 2 && ids.count == 2)
@@ -190,7 +190,7 @@ struct ObligationReadingsTests {
         var tasks: [String] = []
         for part in text.components(separatedBy: "\n**Task**").dropFirst() {
             var words = ""
-            for line in part.components(separatedBy: "\n").dropFirst() {
+            for line in part.feedLines.dropFirst() {
                 if line.hasPrefix("> ") {
                     words += String(line.dropFirst(2))
                     words += "\n"

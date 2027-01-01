@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import PropositionsKit
 
 /// What the per-proposition walk of `prop-proofread` reads (specification proposition-walk).
 struct PropositionWalkTests {
@@ -89,7 +90,7 @@ struct PropositionWalkTests {
 
     @Test func `prop-fix has a route for each layer of the empirical walk`() throws {
         let routes = try LedgerSkill.section(try LedgerSkill.text("prop-fix"), from: "Mode B routes differently", to: "\n**Discipline**")
-        let lines: [String] = routes.components(separatedBy: "\n").filter { $0.hasPrefix("- E") }
+        let lines: [String] = routes.feedLines.filter { $0.hasPrefix("- E") }
         let named: [String] = lines.flatMap { $0.components(separatedBy: "→")[0].components(separatedBy: " ") }
         for number in 1...10 { #expect(named.contains("E\(number)"), "no route for E\(number)") }
     }

@@ -24,7 +24,7 @@ enum SingleSentenceParagraphs {
         private static let keyLength = 6
 
         init(jsonl text: String, name: String, names: EnvironmentNames) throws {
-            let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+            let lines = text.replacingOccurrences(of: "\r\n", with: "\n").feedLines
             for (index, raw) in lines.enumerated() {
                 let body = LedgerOrder.stripped(raw)
                 if body.isEmpty || body.hasPrefix("//") { continue }

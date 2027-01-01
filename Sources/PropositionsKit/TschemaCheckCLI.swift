@@ -9,7 +9,7 @@ public enum TschemaCheckCLI {
             let options = try TschemaCheckOptions.parse(arguments)
             return check(records: options.records, document: options.document, workingDirectory: workingDirectory)
         } catch {
-            let message = TschemaCheckOptions.fullMessage(for: error).components(separatedBy: "\n")
+            let message = TschemaCheckOptions.fullMessage(for: error).feedLines
             guard TschemaCheckOptions.exitCode(for: error) == .success else { return CommandResult(stderr: message, exitCode: 2) }
             // The parser answers these two whatever stands beside them, and has options of its own.
             guard [["--version"], ["--help"], ["-h"]].contains(arguments) else {

@@ -55,14 +55,14 @@ enum OutlineShow {
 
     /// `label: value`, the later lines of the value indented under it.
     private static func field(_ label: String, _ value: JSONValue, indent: String = "") -> [String] {
-        let lines = inert(name(value)).components(separatedBy: "\n")
+        let lines = inert(name(value)).feedLines
         return ["\(indent)\(inert(label)): \(lines[0])"] + lines.dropFirst().map { "\(indent)    \($0)" }
     }
 
     private static func list(_ label: String, _ value: JSONValue, indent: String = "") -> [String] {
         guard let items = value.array else { return field(label, value, indent: indent) }
         return ["\(indent)\(label):"] + items.flatMap { item -> [String] in
-            let lines = inert(name(item)).components(separatedBy: "\n")
+            let lines = inert(name(item)).feedLines
             return ["\(indent)  - \(lines[0])"] + lines.dropFirst().map { "\(indent)    \($0)" }
         }
     }
@@ -378,7 +378,7 @@ extension OutlineRun {
         }
         let page: OutlineShow.Page
         do { page = try OutlineShow.page(outline, ids: chosen) } catch { return failure("show", "\(error)") }
-        guard let out else { return CommandResult(stdout: page.text.components(separatedBy: "\n"), exitCode: 0) }
+        guard let out else { return CommandResult(stdout: page.text.feedLines, exitCode: 0) }
 
         let target = ReviseRun.resolve(out, workingDirectory)
         guard target.pathExtension == "md" else { return failure("show", "--out has to name a .md file") }

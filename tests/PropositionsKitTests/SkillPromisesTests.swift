@@ -95,7 +95,7 @@ struct SkillPromisesTests {
 
     /// The first cell of each row of the table under a heading, without its backticks.
     private static func values(_ text: String, under heading: String) throws -> [String] {
-        let lines = text.components(separatedBy: "\n")
+        let lines = text.feedLines
         let start = try #require(lines.firstIndex { $0.hasPrefix("#") && $0.hasSuffix(heading) }, "\(heading)")
         return lines[(start + 1)...].prefix { !$0.hasPrefix("#") }.compactMap { $0.firstMatch(of: /^\|\s*`([^`]+)`\s*\|/).map { String($0.1) } }
     }

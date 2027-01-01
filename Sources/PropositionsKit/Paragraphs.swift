@@ -38,7 +38,7 @@ public enum Paragraphs {
     /// The propositions of a ledger that are not retired, in the ledger's order: id and location.
     static func propositions(ledger text: String, name: String) throws -> [(id: String, location: String?)] {
         var result: [(String, String?)] = []
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").feedLines
         for (index, raw) in lines.enumerated() {
             let body = LedgerOrder.stripped(raw)
             if body.isEmpty || body.unicodeScalars.starts(with: "//".unicodeScalars) { continue }

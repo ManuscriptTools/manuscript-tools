@@ -74,7 +74,7 @@ public enum SectionPlacement {
 
     /// The objects of a file with one JSON object per line, with their line numbers.
     static func objects(_ text: String, file: String, comments: Bool) throws -> [(Int, JSONValue)] {
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").feedLines
         return try lines.enumerated().compactMap { index, line in
             let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.isEmpty || (comments && trimmed.hasPrefix("//")) { return nil }

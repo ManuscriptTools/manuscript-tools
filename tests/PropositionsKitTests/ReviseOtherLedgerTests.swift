@@ -32,7 +32,7 @@ struct ReviseOtherLedgerTests {
         let written = run(Self.retire("old=b,supp/supp.jsonl#s1") + ["--write"], in: box)
         #expect(written.stdout.first == "retire old: replaced by b, supp/supp.jsonl#s1")
         #expect(written.exitCode == 0)
-        let line = String(decoding: try Data(contentsOf: file), as: UTF8.self).components(separatedBy: "\n")[1]
+        let line = String(decoding: try Data(contentsOf: file), as: UTF8.self).feedLines[1]
         #expect(line.hasSuffix(#""replaced_by": ["b", {"ledger": "supp/supp.jsonl", "id": "s1"}]}}"#))
         #expect(run(["check", "--jsonl", "main.jsonl"], in: box)
             == CommandResult(stdout: ["1 replaced, 0 deleted, 0 without replaced_by, 0 problem(s)"], exitCode: 0))
@@ -216,7 +216,7 @@ struct ReviseOtherLedgerTests {
             let result = run(["repoint", "--jsonl", "main.jsonl", "--repoint", "old=b", "--write"], in: box)
             #expect(result.exitCode == 0)
             #expect(result.stdout.first == "repoint old: \(shown) -> b")
-            let value = try JSONValue.parse(String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")[1])
+            let value = try JSONValue.parse(String(contentsOf: file, encoding: .utf8).feedLines[1])
             #expect(value["retired"]?["replaced_by"] == .array([.string("b")]) && value["note"] != nil && value["retired"]?["ref"]?.string == "r")
         }
         let deleted = run(["repoint", "--jsonl", "main.jsonl", "--repoint", "old"], in: box)

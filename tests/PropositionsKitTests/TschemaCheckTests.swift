@@ -175,7 +175,7 @@ struct TschemaCheckTests {
         let result = swift(test, in: box)
         var printed = [(result.stdout, result.exitCode)]
         let python = try python(test, in: box)
-        printed.append((python.output.components(separatedBy: "\n"), python.exitCode))
+        printed.append((python.output.feedLines, python.exitCode))
         for (lines, exitCode) in printed {
             #expect(lines.filter { $0.hasPrefix("[") } == [
                 "[T1] L1: id \"x'y\" is not a UUID v7",

@@ -121,7 +121,7 @@ struct CheckReportCommandTests {
     @Test func `The document names every command with its rules, and its example is a report`() throws {
         let text = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/docs/CHECK-REPORT.md"), encoding: .utf8)
         for command in Self.commands {
-            let row = try #require(text.components(separatedBy: "\n").first { $0.hasPrefix("| `propositions \(command.name)`") }, "\(command.name)")
+            let row = try #require(text.feedLines.first { $0.hasPrefix("| `propositions \(command.name)`") }, "\(command.name)")
             let rules = command.rules.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
             #expect(row.contains("| \(rules.map { "`\($0)`" }.joined(separator: ", ")) |"))
         }

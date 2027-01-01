@@ -374,6 +374,7 @@ struct OutlineActionsTests {
         #expect(Self.tool(["approve", "--stage=\(stage)", "--", directory], in: place.box).stdout == ["STOP shown-dir.txt is not in the stage directory; nothing was appended"])
         #expect(OutlineActions.time(Date(timeIntervalSince1970: 1_793_954_600), TimeZone(secondsFromGMT: 28800)!) == "2026-11-06T16:43:20+08:00")
         #expect(OutlineActions.time(Date(timeIntervalSince1970: 0), TimeZone(secondsFromGMT: 0)!) == "1970-01-01T00:00:00+00:00")
+        #expect(OutlineActions.time(Date(timeIntervalSince1970: 0), TimeZone(secondsFromGMT: -12600)!) == "1969-12-31T20:30:00-03:30")
     }
 
     // spec-example: article-outline / ids and differences, by the blocks and by the tool

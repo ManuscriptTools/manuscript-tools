@@ -435,7 +435,7 @@ extension FlowRun {
         var looked = 0
         for position in sections where apply.contains(position.id) {
             guard let item = changed[position.id], let text = item["content"]?.string else { continue }
-            let new = text.components(separatedBy: "\n"), citations = item["citations"]?.array ?? []
+            let new = text.feedLines, citations = item["citations"]?.array ?? []
             let open = citations.filter { $0["result"]?.string != "on the page" || $0.has("problems") }
             if citations.isEmpty { problems.append("\(position.id): no citation was given with a quotation"); continue }
             if !open.isEmpty {

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import PropositionsKit
 
 /// Two documents that issue 170 brings up to the 0.24.x release: the README of the propositions
 /// plugin names every agent the plugin ships, and step 3 of docs/RELEASE-FLOW.md says where the
@@ -14,7 +15,7 @@ struct ReleaseDocumentsTests {
         let directory = repositoryRoot.appendingPathComponent("plugins/propositions/agents")
         let files = try FileManager.default.contentsOfDirectory(atPath: directory.path).filter { $0.hasSuffix(".md") }.sorted()
         return try files.map { file in
-            let lines = try text("plugins/propositions/agents/\(file)").components(separatedBy: "\n")
+            let lines = try text("plugins/propositions/agents/\(file)").feedLines
             let line = try #require(lines.first { $0.hasPrefix("name: ") }, "\(file) has no name line")
             return String(line.dropFirst("name: ".count)).trimmingCharacters(in: .whitespaces)
         }

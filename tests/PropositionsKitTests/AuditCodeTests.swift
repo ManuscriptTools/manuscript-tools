@@ -35,13 +35,15 @@ struct AuditCodeTests {
         var text = run.stdout.replacing(#/"tool": "[^"]*",\n  "version": "[^"]*"/#, with: "")
         while text.hasSuffix("\n") { text.removeLast() }
         var blocks = [text]
+        // The number of an error is that of the system, as Python prints it: 63 on the macOS of the recording.
+        let errors = run.stderr.replacing("[Errno 63] File name too long", with: "[Errno \(ENAMETOOLONG)] File name too long")
         if sorted {
             blocks = text.replacing(#/### FR3-FYI-\d+/#, with: "### FR3-FYI").replacing("\n    },", with: "\n    }")
                 .components(separatedBy: text.hasPrefix("{") ? "\n    {\n" : "\n### ").map { $0.trimmingCharacters(in: .newlines) }
             // The first block is the head, and stays; so does the count of each heading, at the end of a block.
             blocks = [blocks[0]] + blocks.dropFirst().map { $0.replacingOccurrences(of: "\n  ]\n}", with: "") }.sorted()
         }
-        return blocks + [run.stderr.replacing(#/warning: not read: [^\n]* no key that can be read\n?/#, with: "").replacing(#/(syntax error at line \w+): .*/#) { String($0.output.1) }, "exit \(run.exit)"]
+        return blocks + [errors.replacing(#/warning: not read: [^\n]* no key that can be read\n?/#, with: "").replacing(#/(syntax error at line \w+): .*/#) { String($0.output.1) }, "exit \(run.exit)"]
     }
 
     static func compare(_ cases: [(name: String, box: Manuscript, arguments: [String])], sorted: Bool, codes: Set<Int32>) throws {

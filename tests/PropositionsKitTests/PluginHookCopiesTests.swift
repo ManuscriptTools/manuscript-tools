@@ -76,7 +76,7 @@ struct PluginHookCopiesTests {
         #expect(skill.contains("one line that begins `cite-check: NOT RUN`") && skill.contains("the command is not installed here"))
         // The launcher's line goes to standard output, so it can land in a file that the skill writes.
         for call in SkillShellTests.blocks(skill).map(\.code).filter({ $0.contains("run-cli.sh") && $0.contains(" > ") }) {
-            let after = try #require(skill.components(separatedBy: call + "```").last?.components(separatedBy: "\n").first { !$0.isEmpty })
+            let after = try #require(skill.components(separatedBy: call + "```").last?.feedLines.first { !$0.isEmpty })
             #expect(after.contains("When the exit code") && after.contains("Delete the file just written"), "\(call)")
         }
         #expect(skill.components(separatedBy: "Delete the file just written").count == 3)

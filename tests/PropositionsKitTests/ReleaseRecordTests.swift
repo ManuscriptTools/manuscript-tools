@@ -28,7 +28,7 @@ struct ReleaseRecord {
     /// The sections that belong to a release: what stands in the brackets, and the lines below.
     var sections: [(name: String, lines: [String])] {
         changelog.components(separatedBy: "\n## [").dropFirst().map { section in
-            let lines = section.components(separatedBy: "\n")
+            let lines = section.feedLines
             return (String(lines[0].prefix { $0 != "]" }), Array(lines.dropFirst()))
         }.filter { $0.name != "Unreleased" }
     }
@@ -94,7 +94,7 @@ struct ReleaseRecordTests {
         let data = output.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         try #require(process.terminationStatus == 0, "git \(arguments.joined(separator: " ")) exited with \(process.terminationStatus)")
-        return String(decoding: data, as: UTF8.self).components(separatedBy: "\n").filter { !$0.isEmpty }
+        return String(decoding: data, as: UTF8.self).feedLines.filter { !$0.isEmpty }
     }
 
     /// The version a manifest gives the plugin itself, not one it writes for a dependency.
@@ -105,7 +105,8 @@ struct ReleaseRecordTests {
     static func versions() throws -> [ReleaseRecord.Version] {
         try plugins().flatMap { plugin in
             let path = manifest(plugin)
-            let commits = try git(["log", "--first-parent", "-m", "--diff-filter=d", "--format=%H", "--", path])
+            // git 2.43 prints no commit for `-m` and `--diff-filter` without the changes that `--raw` adds.
+            let commits = try git(["log", "--first-parent", "-m", "--diff-filter=d", "--raw", "--format=%H", "--", path]).filter { !$0.hasPrefix(":") }
             var texts = [try ReleaseDocumentsTests.text(path)]
             for commit in commits { texts.append(try git(["show", "\(commit):\(path)"]).joined(separator: "\n")) }
             return Set(texts.compactMap(version(manifest:))).sorted().map { ReleaseRecord.Version(plugin: plugin, number: $0) }

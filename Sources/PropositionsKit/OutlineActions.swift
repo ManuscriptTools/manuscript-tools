@@ -275,12 +275,15 @@ enum OutlineActions {
 
     /// Now, with the offset from UTC: `2026-11-13T16:30:00+08:00`.
     static func time(_ date: Date, _ zone: TimeZone) -> String {
-        let format = DateFormatter()
-        format.locale = Locale(identifier: "en_US_POSIX")
-        format.calendar = Calendar(identifier: .gregorian)
-        format.timeZone = zone
-        format.dateFormat = "yyyy-MM-dd'T'HH:mm:ssxxx"
-        return format.string(from: date)
+        // No DateFormatter: in the static Linux binary it ends the process when the system has no time zone data
+        // and TZ or /etc/localtime names a zone (issue 337).
+        let offset = zone.secondsFromGMT(for: date)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date.addingTimeInterval(Double(offset)))
+        let minutes = abs(offset) / 60
+        return String(format: "%04d-%02d-%02dT%02d:%02d:%02d", now.year!, now.month!, now.day!, now.hour!, now.minute!, now.second!)
+            + String(format: "%@%02d:%02d", offset < 0 ? "-" : "+", minutes / 60, minutes % 60)
     }
 
     /// Adds the approval record at the end of the approvals file; every line that is there keeps its bytes.

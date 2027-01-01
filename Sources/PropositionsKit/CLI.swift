@@ -185,7 +185,7 @@ public enum PropositionsCLI {
     }
 
     private static func lines(_ text: String) -> [String] {
-        text.isEmpty ? [] : text.components(separatedBy: "\n")
+        text.isEmpty ? [] : text.feedLines
     }
 }
 

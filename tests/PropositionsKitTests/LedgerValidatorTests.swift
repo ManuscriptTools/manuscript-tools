@@ -102,6 +102,28 @@ struct LedgerValidatorTests {
         }
     }
 
+    // spec-example: ledger-validation / a comment that ends the lines read is still a comment
+    @Test func `The words of a comment far from the text do not move its start`() throws {
+        for gap in [-45, -31, -30, -29, 29, 30, 31, 35, 45] {
+            var lines = ["\\section{One}"] + [String](repeating: "Other words.", count: 120)
+            lines[60] = "The claim holds."
+            lines[60 + gap] = "% see: The claim holds."
+            let test = Case(name: "", ledger: [Case.row(1, ["location": #""L61""#, "text": #""The claim holds.""#])], tex: lines.joined(separator: "\n") + "\n")
+            let output = try test.run()
+            #expect(output.stdout.contains("[PASS] R13 location-anchoring — no location drift detected") && !output.stdout.contains("un-anchorable"), "\(gap): \(output.stdout)")
+        }
+    }
+
+    // spec-example: ledger-validation / a file name in either form
+    @Test(arguments: [("\u{E9}", "e\u{301}"), ("e\u{301}", "\u{E9}"), ("\u{E9}", "\u{E9}"), ("e\u{301}", "e\u{301}")])
+    func `An accented file name is the same in one character and in two`(written: String, recorded: String) throws {
+        let ledger = [Case.row(1, ["location": #""\#(recorded).tex:L2""#, "text": #""The claim holds.""#])]
+        let test = Case(name: "", ledger: ledger, tex: "\\section{One}\n\\input{\(written)}\n",
+                        meta: Case.meta("1.9", #""source": {"parts": ["\#(recorded).tex"]}"#), files: ["\(written).tex": "\\section{Two}\nThe claim holds.\n"])
+        let output = try test.run()
+        #expect(output.stdout.contains("[PASS] R13") && !output.stdout.contains("snapshot differs") && !output.stdout.contains("file not in input tree"), "\(output.stdout)")
+    }
+
     // spec-example: ledger-validation / a line that is not JSON
     @Test func `What is not JSON or not UTF-8 stops the check, in other words than the Python parser's`() throws {
         for (test, start) in [
@@ -148,7 +170,7 @@ struct LedgerValidatorTests {
     // spec-example: ledger-validation / R9 names what it did not examine
     @Test func `R9 lists each proposition it did not examine with the reason`() throws {
         let test = try #require(Case.all.first { $0.name == "R9 every way past it" })
-        let lines = try test.run().stdout.components(separatedBy: "\n")
+        let lines = try test.run().stdout.feedLines
         let start = try #require(lines.firstIndex { $0.hasSuffix("not a mismatch):") })
         #expect(lines[start] == "[summary] R9 — 12 prop(s) not examined (skipped from env check, not a mismatch):")
         #expect(Array(lines[(start + 1)...(start + 12)]) == [
@@ -215,7 +237,7 @@ struct LedgerValidatorTests {
         #expect(blocks.skipped.last?.reason == "the environment around the label of its containing_block 'thm:c' has another label before it")
         let far = Case(name: "", ledger: [Case.row(1, ["containing_block": #""thm:far""#]), Case.row(1, ["containing_block": #""eq:far""#])],
                        tex: Case.manuscript + "\\begin{theorem}\n\n\n\\label{thm:far}\n\\end{theorem}\n")
-        let lines = try far.run().stdout.components(separatedBy: "\n")
+        let lines = try far.run().stdout.feedLines
         #expect(lines.contains("    line 1 — the label of its containing_block 'thm:far' stands more than two lines after the \\begin of the environment around it"))
     }
 
@@ -274,7 +296,7 @@ struct LedgerValidatorTests {
         }
         let output = try test.run().stdout
         for severity in ["error", "warning"] {
-            let printed = output.components(separatedBy: "\n").first { $0.hasSuffix(" \(severity.uppercased())(s) ===") }?.dropFirst(4).prefix { $0.isNumber }
+            let printed = output.feedLines.first { $0.hasSuffix(" \(severity.uppercased())(s) ===") }?.dropFirst(4).prefix { $0.isNumber }
             // The report also names the propositions on a circle that the lines do not name.
             let found = report.rules.flatMap(\.findings).filter { $0.severity == severity && !$0.message.hasPrefix("on a cycle of citations among") }
             #expect(found.count == printed.flatMap { Int($0) } ?? 0, "\(test.name): \(severity)")

@@ -30,7 +30,7 @@ struct WriteParagraphTests {
     func draft(_ box: Box, text: String = "The effect was large, {PENDING: the effect size}.",
                rows: [(String, String)] = [("main.jsonl", Self.newProposition), ("discourse.jsonl", #"{"prop_id": "019a3c5e-7a00-7000-8000-00000000000d"}"#)]) throws {
         let staged = box.url.appendingPathComponent("stage/manuscript/main.tex")
-        var lines = try String(contentsOf: staged, encoding: .utf8).components(separatedBy: "\n")
+        var lines = try String(contentsOf: staged, encoding: .utf8).feedLines
         lines.insert(contentsOf: ["", text], at: 30)
         try lines.joined(separator: "\n").write(to: staged, atomically: true, encoding: .utf8)
         for (name, line) in rows {

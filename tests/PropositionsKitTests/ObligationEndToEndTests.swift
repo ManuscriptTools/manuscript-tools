@@ -257,7 +257,7 @@ import Testing
         var article = Case()
         try article.readEverything()
         let run = try article.write(), plugin = repositoryRoot.appendingPathComponent("plugins/propositions").path
-        var commands = block.replacingOccurrences(of: "\\\n", with: " ").components(separatedBy: "\n").filter { $0.hasPrefix("propositions ") }
+        var commands = block.replacingOccurrences(of: "\\\n", with: " ").feedLines.filter { $0.hasPrefix("propositions ") }
         let reports = commands.compactMap { $0.components(separatedBy: " --report $R/").dropFirst().first }.filter { $0 != "*.json" }
         #expect(reports.count == ObligationRun.commands.count && commands.count == reports.count + 1)
         commands = commands.map { line in

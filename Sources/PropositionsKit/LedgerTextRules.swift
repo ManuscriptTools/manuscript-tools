@@ -121,7 +121,7 @@ extension LedgerValidator {
         var rule = CheckReport.Rule("R13", unit: .proposition)
         rule.scope = [filesScope, schemaScope,
                       "a location of one line passes when the text starts at most \(LedgerValidator.startTolerance) lines from it"]
-        let filesByKey = Dictionary(uniqueKeysWithValues: input.files.indices.dropFirst().map { (JSONKey(input.files[$0].key!), $0) })
+        let filesByKey = Dictionary(input.files.indices.dropFirst().map { (JSONKey.file(input.files[$0].key!), $0) }, uniquingKeysWith: { first, _ in first })
         let hasPrefixes = schema(isAtLeast: [1, 6])
         let absentIDs = self.absentIDs
         // The text from a line on, normalized: the same windows serve every proposition near them.
@@ -149,7 +149,7 @@ extension LedgerValidator {
         func normal(_ file: Int, _ start: Int, _ end: Int) -> MatchText.Bytes {
             let lines = input.files[file].lines
             guard start <= lines.count else { return [] }
-            return MatchText.normalized(MatchText.Bytes(lines[(start - 1)..<min(end, lines.count)].joined(separator: [UInt8(ascii: "\n")])))
+            return MatchText.normalized(LocationFinder.joined(lines, (start - 1)..<min(end, lines.count)))
         }
 
         for (index, row) in rows.enumerated() {
@@ -179,7 +179,7 @@ extension LedgerValidator {
                     failed += 1
                     continue
                 }
-                guard let found = filesByKey[JSONKey(name)] else {
+                guard let found = filesByKey[JSONKey.file(name)] else {
                     let tree = input.files.compactMap(\.key).joined(separator: ", ")
                     rule.examined.append(row.unit)
                     fail(&rule, row.unit, Finding(row, "location \(shown): file not in input tree (resolved tree: \(tree.isEmpty ? "main only" : tree))"))

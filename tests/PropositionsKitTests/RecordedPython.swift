@@ -22,7 +22,9 @@ enum RecordedPython {
     static func run(_ tool: String, _ arguments: [String], in directory: URL, variables: [String: String] = [:], environment: [String: String] = [:]) throws -> Run {
         let named = names(directory).merging(variables) { $1 }
         let key = try digest(tool, arguments.map { hide($0, named) }, directory)
-        guard let answer = try answers(tool)[key] as? [String: Any] else { throw NoAnswer(description: "\(tool) \(arguments) in these files: no recorded answer \(key)") }
+        // Where a directory has one path, which it has on Linux, the name for it can be either of the two.
+        let other = try digest(tool, arguments.map { hide($0, named, plain: true) }, directory, plain: true)
+        guard let answer = try (answers(tool)[key] ?? answers(tool)[other]) as? [String: Any] else { throw NoAnswer(description: "\(tool) \(arguments) in these files: no recorded answer \(key)") }
         for (name, text) in answer["files"] as? [String: String] ?? [:] {
             let url = directory.appendingPathComponent(show(name, named))
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -64,18 +66,20 @@ enum RecordedPython {
     private static let store = Store()
     private static func answers(_ tool: String) throws -> [String: Any] { try store.answers(tool) }
 
-    private static func digest(_ tool: String, _ arguments: [String], _ directory: URL) throws -> String {
+    private static func digest(_ tool: String, _ arguments: [String], _ directory: URL, plain: Bool = false) throws -> String {
         var asked = Data()
         func add(_ data: Data) { asked += Data("\(data.count) ".utf8) + data }
         for text in [tool] + arguments { add(Data(text.utf8)) }
         let manager = FileManager.default
+        // macOS gives the name of a file with the accent of "é" as a character of its own; Linux, as it was written.
+        func named(_ path: String) -> String { path.decomposedStringWithCanonicalMapping }
         // Of a directory of this repository only the files that the arguments name.
         let own = directory.path.hasPrefix(repositoryRoot.path)
-        let paths = own ? arguments.filter { PythonFiles.kind(directory.path + "/" + $0) == .file } : try manager.subpathsOfDirectory(atPath: directory.path).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+        let paths = own ? arguments.filter { PythonFiles.kind(directory.path + "/" + $0) == .file } : try manager.subpathsOfDirectory(atPath: directory.path).sorted { named($0).utf8.lexicographicallyPrecedes(named($1).utf8) }
         for path in paths {
             let place = directory.path + "/" + path
-            add(Data(path.utf8))
-            if let target = try? manager.destinationOfSymbolicLink(atPath: place) { add(Data("-> \(hide(target, names(directory)))".utf8)) }
+            add(Data(named(path).utf8))
+            if let target = try? manager.destinationOfSymbolicLink(atPath: place) { add(Data("-> \(hide(target, names(directory), plain: plain))".utf8)) }
             else { add(PythonFiles.kind(place) == .file ? manager.contents(atPath: place) ?? Data() : Data("no file".utf8)) }
         }
         return String(Platform.sha256Text(asked).prefix(20))
@@ -96,9 +100,9 @@ enum RecordedPython {
         return named.filter { $0.value != "/" }
     }
 
-    /// The longer texts first, as one can hold another.
-    static func hide(_ text: String, _ named: [String: String]) -> String {
-        named.sorted { ($0.value.count, $0.key) > ($1.value.count, $1.key) }.reduce(text) { $0.replacingOccurrences(of: $1.value, with: $1.key) }
+    /// The longer texts first, as one can hold another. Of two names for one text the "resolved" one, or with `plain` the other.
+    static func hide(_ text: String, _ named: [String: String], plain: Bool = false) -> String {
+        named.sorted { $0.value.count != $1.value.count ? $0.value.count > $1.value.count : plain ? $0.key < $1.key : $0.key > $1.key }.reduce(text) { $0.replacingOccurrences(of: $1.value, with: $1.key) }
     }
 
     static func show(_ text: String, _ named: [String: String]) -> String {

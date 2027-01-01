@@ -9,6 +9,42 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Added
+
+- A release of the command-line tools holds them for Linux too (#337), on x86-64 and on ARM64, each as
+  `<tool>-linux-<architecture>.gz` with the SHA-256 of the unpacked file. They are linked statically and run on every
+  distribution and in WSL. `scripts/release-signed.sh` builds them on the Mac with the Static Linux SDK of swift.org,
+  which the new variable `LINUX_SWIFT` names the version of, and runs each once in Linux before anything is published.
+  They come with 0.12.0. The plugins do not fetch them yet.
+
+### Changed
+
+- `propositions outline approve` writes the time in a way that does not end the process on a Linux system that has no
+  time zone data while `TZ` names a zone (#337), as in many containers. What it writes is the same.
+
+### Fixed
+
+- `propositions locations` no longer takes a comment in the last line of a run of lines for text (#161). It reads a file in
+  runs of 40 lines, and knew a comment only by the line end after it. A sentence whose words also stand in a comment got
+  the 40 lines up to that comment for its `location`. R13 of `propositions validate ledger` reads runs of 30 lines and
+  had the same fault: it could report drift where there is none. Found in a dry run on the ledger the issue names.
+- A malformed manuscript is read in a time that grows with its length, where it grew with the square of it (#334): one
+  with thousands of `\cite{`, `\bibitem[`, `\url{`, `\newcommand{` or `\begin{` without their closing bracket or brace, of
+  `\iffalse` without `\fi`, of `verbatim` environments on one line, or of `\quad` at the end of a formula. A file with
+  20,000 `\begin{` took `propositions audit citations` minutes and takes it about a second. `single-sentence-paragraphs`,
+  `placeholders`, `audit works`, `audit symbols`, `flow markers`, `flow environments` and `cite-check` read with the same
+  code. What is read and what is printed stay the same.
+- The report of `propositions audit works --report` has the name of a macro of more than 1000 bytes by its first 80
+  characters and its SHA-256, in the message about a citation command in the definition of that macro (#334). It had the name whole
+  for each such command, so that one long name could make a report of many megabytes. What is printed stays the same.
+- On Linux, a file with the line ends of Windows (CRLF) is split into lines as on macOS (#337). Foundation splits such a
+  text there into one line only, so `propositions obligations` could not read a ledger of that kind and looked for the
+  environments of a manuscript of that kind in one line. Nothing changes on macOS.
+- `propositions validate ledger`, `propositions locations` and `cite-check check` take two file names for the same when
+  they differ only in whether an accented letter is written as one character or as two (#337). macOS hands names out in
+  two characters and a keyboard types one, so a `location` in a file such as `résumé.tex` could pass on a Mac and fail on
+  Linux, or the other way round.
+
 ## [0.28.0] - 2027-01-01
 
 The command-line tools 0.11.0 were published on the same day (`propositions-cli-v0.11.0`), and this release pins them.

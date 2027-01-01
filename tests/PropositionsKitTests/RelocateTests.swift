@@ -59,7 +59,7 @@ struct RelocateTests {
         let result = run(["--write"], in: box)
         #expect(result.exitCode == 1)
         #expect(result.stdout.last == "written: main.jsonl")
-        let lines = String(decoding: try Data(contentsOf: ledger), as: UTF8.self).components(separatedBy: "\n")
+        let lines = String(decoding: try Data(contentsOf: ledger), as: UTF8.self).feedLines
         var expected = Self.rows
         expected[2] = Self.line("m", "main.tex:L4", "Moved sentence here.")
         expected[3] = Self.line("f", "sections/a.tex:L1", "Moved to a.")
@@ -134,7 +134,7 @@ struct RelocateTests {
         let result = PropositionsCLI.run(["revise", "relocate", "--jsonl", "main.jsonl", "--tex", "main.tex"] + (write ? ["--write"] : []),
                                          workingDirectory: box.url)
         #expect(result.stderr.isEmpty, "\(result.stderr)")
-        return (result.stdout, String(decoding: try Data(contentsOf: ledger), as: UTF8.self).components(separatedBy: "\n").dropLast())
+        return (result.stdout, String(decoding: try Data(contentsOf: ledger), as: UTF8.self).feedLines.dropLast())
     }
 
     static let commented = "Before it.\nThe sample was large,\n% check the number\nand the effect was small.\nAfter it.\n"
