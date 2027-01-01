@@ -241,7 +241,7 @@ struct CitationPlaces {
                     let follows = command.syntax == nil || macro?.keys.map { keys == ["#\($0)"] } == true
                     if !AuditCitations.isCitation(name) || !follows {
                         unfollowed.insert(name)
-                        report(command.name, command.start, ", in the definition of \\\(name: name), whose uses are not listed")
+                        report(command.name, command.start, ", in the definition of \\\(shared: name), whose uses are not listed")
                     }
                 } else if keys.isEmpty || keys.contains(where: { $0.contains("#") }) {
                     report(command.name, command.start, ", which has no key that can be read")
