@@ -189,7 +189,9 @@ code:
 - a work that was retracted or withdrawn, whatever the author decided; a decision is named in the message;
 - an entry that differs from the work, unless its record holds a decision of the author;
 - a key that is cited and has no entry;
-- what `cite-check list` names as not read, and a line of the records that is no record, each in a message that begins with `not read: `.
+- what `cite-check list` names as not read, and a line of the records that is no record, each in a message that begins with `not read: `. The file is named and not the line.
+
+A verification record judges a finding by its message, so two findings on one unit SHALL NOT have the same message. In the file of `--report` a key, an optional argument, and the name of a command, a string or a file is whole; only what is printed on the screen has it cut after 80 characters, as in the specification `cite-check`. In the reason that an entry was not read, the name of a string or of another entry of more than 1000 bytes is its first 80 characters and its SHA-256, in the file too, because each of many messages has it. What is said of several places in the same words SHALL be one message with their number: `3 entries at refs.bib, each of which …` for the records of a bibliography that have no end or no key, and `(3 places)` at the end of every other message. So a judgment of it ends when the number changes.
 
 An article that cites nothing, and of which nothing was left unread, has nothing to compare. A notice that could not be looked up, and a correction, give no warning here: `cite-check check` puts them before the author.
 
@@ -225,6 +227,30 @@ An article that cites nothing, and of which nothing was left unread, has nothing
 - **GIVEN** the article of the example "an article whose citations hold", with `\input more` and `\cite{gone}` added; and an article that has a bibliography and cites nothing
 - **WHEN** `audit works` runs on each
 - **THEN** the first has the warnings `not read: \input{more} at main.tex` and `gone has no entry in the bibliography`; the second has nothing to compare
+
+##### Example: an entry that is too long to read
+
+- **GIVEN** the article of the example "an article whose citations hold", in which the entry `tide` uses a string that is over the limit of the specification `cite-check`
+- **WHEN** `audit works` runs
+- **THEN** the article has a warning that begins with `not read: ` for the string and one for the entry, and the warning `tide has an entry that was not read, because what it prints is too long`; every proposition that cites `tide` is not checked under `works:agrees`, and one with its support outside the paper has the warning under `works:named`
+
+##### Example: an entry without its end
+
+- **GIVEN** the article of the example "an article whose citations hold", with `@misc{open, title = {Open}` as the last line of the bibliography
+- **WHEN** `audit works` runs
+- **THEN** the article has the warning `not read: the entry at refs.bib, which has no end or no key that can be read`, and nothing else changes
+
+##### Example: the number of entries that were not read
+
+- **GIVEN** the same article, with a second and then a third such entry or one without a key; and with two paragraphs that hold `\cite{}`
+- **WHEN** `audit works` runs
+- **THEN** the warning says `2 entries at refs.bib, each of which has no end or no key that can be read`, and then `3 entries`; and that of the two citations is one that ends with `(2 places)`
+
+##### Example: two long keys that begin alike
+
+- **GIVEN** an article that cites two works whose keys have the same first 85 characters, and a bibliography with neither
+- **WHEN** `audit works` runs with `--report`, and then `audit citations`
+- **THEN** each report has two messages, each with a whole key, and standard output of `audit works` has the keys cut after 80 characters
 
 
 <!-- @trace

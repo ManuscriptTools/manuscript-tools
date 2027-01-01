@@ -51,14 +51,16 @@ public enum AuditRun {
                 (findings, units) = (examined.findings, [examined.unit])
             case .citations:
                 let declared = AuditCitations.declared(manuscript)
-                notes += declared.notes
+                notes += declared.notes.map { "[warn] \($0.screen)" }
                 let bibliography = try AuditCitations.bibliography(manuscript, declared: declared)
+                notes += bibliography.unread.lines.map { "[warn] not read: \($0.screen)" }
                 files += bibliography.files
                 inputs += bibliography.inputs
                 let examined = AuditCitations.findings(manuscript, bibliography: bibliography)
                 (findings, units) = (examined.findings, AuditCitations.units(examined.looked, bibliography, declared: declared))
             }
             add(findings, unread: unread(manuscript), to: &units)
+            if kind == .citations { for index in units.indices { units[index].findings = CheckReport.counted(units[index].findings) } }
             let report = format == "json" ? json(kind, findings: findings, files: files) : markdown(kind, findings: findings, files: files)
             return (CommandResult(stdout: report, stderr: notes, exitCode: findings.isEmpty ? 0 : 1),
                     CheckReport(command: "audit \(kind.rawValue)", inputs: inputs, rules: units))

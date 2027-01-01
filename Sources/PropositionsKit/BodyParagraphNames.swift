@@ -127,7 +127,9 @@ struct EnvironmentNames {
         let text = String(content)
         if text == "\\[" || text == "\\]" { shorthands[name] = content; return }
         guard text.hasPrefix("\\begin") || text.hasPrefix("\\end"),
-              let (_, after) = LatexText.environmentName(content, from: text.hasPrefix("\\begin") ? 6 : 4), after == content.count
+              let (_, after) = LatexText.environmentName(content, from: text.hasPrefix("\\begin") ? 6 : 4), after == content.count,
+              // It is written out for each use. No environment has a longer name.
+              text.utf8.count <= 1000
         else { return }
         shorthands[name] = content
     }

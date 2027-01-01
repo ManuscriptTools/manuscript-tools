@@ -196,6 +196,18 @@ public enum CiteOrder {
         return out
     }
 
+    /// A name, a key or another text of a file as a message on the screen names it: cut after 80 characters, and
+    /// before the one with which it has more than 4000 bytes, since a character can have any number of marks.
+    static func short(_ text: String) -> String {
+        var end = text.startIndex, count = 0, bytes = 0
+        while end < text.endIndex {
+            bytes += text[end].utf8.count
+            guard count < 80, bytes <= 4000 else { return text[..<end] + "…" }
+            (end, count) = (text.index(after: end), count + 1)
+        }
+        return text
+    }
+
     /// The object the command prints with `--json`.
     public static func renderJSON(_ report: CiteOrderReport) throws -> String {
         func rows(_ citations: [ForwardCitation]) -> [[String: String]] {
