@@ -54,6 +54,8 @@ struct BodyReader {
     private var contexts: [String]
     private var marks: [BodyParagraph.Mark] = []
     private var ended = false
+    /// Where the conditionals without an end start that a search came upon.
+    private var endlessConditionals: Set<Int> = []
     /// How many arguments of unknown commands the reader is in, one inside another.
     private var depth = 0
     private static let deepest = 20
@@ -157,8 +159,8 @@ struct BodyReader {
         case "endinput":
             ended = true
             return end
-        case "iffalse": return LatexReading.endOfConditional(code, from: end)
-        case "if" where LatexReading.isNeverTrue(code, at: end): return LatexReading.endOfConditional(code, from: end)
+        case "iffalse": return LatexReading.endOfConditional(code, from: end, unclosed: &endlessConditionals)
+        case "if" where LatexReading.isNeverTrue(code, at: end): return LatexReading.endOfConditional(code, from: end, unclosed: &endlessConditionals)
         case "textsuperscript" where isRightAfterStop:
             let after = LatexReading.endOfAdjacentGroups(code, from: end)
             add(.reference, start..<after)

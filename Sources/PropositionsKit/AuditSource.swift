@@ -351,8 +351,10 @@ enum LatexText {
 
     /// The group that opens at `start` (`{`, `[`, `(` or `<`): the range of its content, and the index
     /// after it. Braces nest; the others close at their own delimiter only outside braces. A
-    /// backslash keeps the character after it from counting.
-    static func group(_ chars: [Character], at start: Int) -> (range: Range<Int>, end: Int)? {
+    /// backslash keeps the character after it from counting. An end that is not among the next `near`
+    /// characters is taken from `GroupEnds`, which finds all ends of the text in one pass: thousands of
+    /// groups without an end would each be read to the end of the file (issue 334).
+    static func group(_ chars: [Character], at start: Int, near: Int = 1000) -> (range: Range<Int>, end: Int)? {
         guard start < chars.count else { return nil }
         let open = chars[start]
         let close: Character
@@ -366,6 +368,9 @@ enum LatexText {
         var braces = 0
         var index = start + 1
         while index < chars.count {
+            guard index - start <= near else {
+                return GroupEnds.of(chars).end(from: start + 1, closing: close).map { ((start + 1)..<$0, $0 + 1) }
+            }
             let ch = chars[index]
             if ch == "\\" { index += 2; continue }
             if open == "{" {
