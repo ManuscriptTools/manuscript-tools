@@ -1,0 +1,5 @@
+{
+"49b416ac6e612b204f3a": {"arguments": ["--at", "end", "--jsonl", "main.jsonl"], "exit": 2, "stderr": "error: discourse.jsonl line 1: invalid JSON (Expecting property name enclosed in double quotes)\n"},
+"7a2ed06c4998ee20c176": {"arguments": ["--at", "end", "--jsonl", "main.jsonl"], "exit": 1, "stderr": "Traceback\n"},
+"bee13a0e51f084f0e903": {"arguments": ["--at", "end", "--jsonl", "main.jsonl"], "exit": 1, "stderr": "Traceback\n"}
+}

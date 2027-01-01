@@ -52,21 +52,11 @@ struct ReviseLedgerTests {
             == CommandResult(stdout: ["1 replaced, 1 deleted, 0 without replaced_by, 0 problem(s)"], exitCode: 0))
     }
 
-    @Test(.enabled(if: ParityTests.interpreter != nil))
-    func `The Python validator reads the block the command writes`() throws {
+    @Test
+    func `The validator reads the block the command writes`() throws {
         let (box, _) = try ledger()
         #expect(run(Self.retireArguments + ["--write"], in: box).exitCode == 0)
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: try #require(ParityTests.interpreter))
-        process.arguments = [repositoryRoot.appendingPathComponent("plugins/propositions/scripts/validate-propositions.py").path,
-                             "--jsonl", "main.jsonl", "--tex", "main.tex"]
-        process.currentDirectoryURL = box.url
-        let output = Pipe()
-        process.standardOutput = output
-        process.standardError = output
-        try process.run()
-        let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-        process.waitUntilExit()
+        let text = PropositionsCLI.run(["validate", "ledger", "--jsonl", "main.jsonl", "--tex", "main.tex"], workingDirectory: box.url).stdout.joined(separator: "\n")
         #expect(text.contains("R1-retired"))
         #expect(!text.contains("`retired`"))
     }

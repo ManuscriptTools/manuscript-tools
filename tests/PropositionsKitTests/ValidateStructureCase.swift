@@ -136,30 +136,12 @@ struct StructureCase: CustomTestStringConvertible {
 
     // MARK: - The Python
 
-    /// What `validate-structure.py` prints for each case and its exit code, all in one process. `nil` as the
-    /// exit code stands for a traceback.
+    /// What `validate-structure.py` printed for each case and its exit code; no exit code stands for a traceback.
     static func python(_ cases: [(directory: String, arguments: [String])]) throws -> [(stdout: String, stderr: String, exitCode: Int?)] {
-        let answer = try ParityTests().python("""
-            import contextlib, importlib.util, io, os
-            spec = importlib.util.spec_from_file_location('validate_structure', 'plugins/propositions/scripts/validate-structure.py')
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
-            out = []
-            for case in json.load(sys.stdin):
-                os.chdir(case['directory'])
-                stdout, stderr = io.StringIO(), io.StringIO()
-                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                    try:
-                        code = module.main(case['arguments'])
-                    except SystemExit as exc:
-                        code = exc.code
-                    except Exception as exc:
-                        code = None
-                out.append([stdout.getvalue(), stderr.getvalue(), code])
-            print(json.dumps(out))
-            """, input: cases.map { ["directory": $0.directory, "arguments": $0.arguments] as [String: Any] })
-        return try #require(answer as? [[Any]]).map { ($0[0] as? String ?? "", $0[1] as? String ?? "", ($0[2] as? NSNumber)?.intValue) }
+        try cases.map { item in
+            let run = try RecordedPython.run("validate-structure.py", item.arguments, in: URL(fileURLWithPath: item.directory))
+            return (run.stdout, run.stderr, run.stderr.hasSuffix(RecordedPython.traceback) ? nil : Int(run.exit))
+        }
     }
 
     // MARK: - Generated cases

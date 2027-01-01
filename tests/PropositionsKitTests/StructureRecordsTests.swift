@@ -3,7 +3,7 @@ import Testing
 @testable import PropositionsKit
 
 /// What the Python scripts on the structure sidecars answered and wrote, recorded on 2027-01-01 from the
-/// scripts themselves, so that the commands stay compared with them where there is no `python3` and once the
+/// scripts themselves, so that the commands stay compared with them now that the
 /// scripts are gone (tests/fixtures/retired-python/structure-sidecars, issue 328).
 struct StructureRecordsTests {
     typealias Runs = StructureToolRuns
@@ -58,20 +58,5 @@ struct StructureRecordsTests {
         #expect(runs.count > 300 && Set(runs.map(\.call[0])) == Set(Runs.scripts.keys))
         for command in Runs.scripts.keys { #expect(Set(runs.filter { $0.call[0] == command }.map(\.exit)).isSuperset(of: [0, 2]), "\(command)") }
         #expect(runs.contains { $0.exit == nil } && runs.contains { $0.exit == 1 })
-    }
-
-    /// As long as the scripts are there, the records are what they answer.
-    @Test(.enabled(if: ParityTests.interpreter != nil && Runs.scripts.values.allSatisfy { FileManager.default.fileExists(atPath: PortedTool.scripts + "/\($0).py") }), arguments: names)
-    func `The records are those of the scripts`(name: String) throws {
-        let records = try Records.load(name), boxes = try records.cases.map { try Manuscript(records.files($0)) }
-        var answers = try Runs.python(zip(records.cases, boxes).flatMap { item, box in item.runs.map { (box.root, $0.call) } })[...]
-        for (item, box) in zip(records.cases, boxes) {
-            for run in item.runs {
-                var answer = answers.removeFirst()
-                if answer.stderr.hasPrefix("usage: ") { answer.stderr = "usage: " }
-                #expect(answer == .init(stdout: run.stdout, stderr: run.stderr, exit: run.exit), "\(item.name): \(run.call)")
-            }
-            #expect(try Runs.files(box.root) == records.files(item).merging(item.written) { $1 }.mapValues { Data($0.utf8) }, "\(item.name)")
-        }
     }
 }

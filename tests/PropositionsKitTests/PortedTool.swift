@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import PropositionsKit
 
-/// A Python program of the plugin and the command that is its port, each run on its own copy of the same files,
-/// so that what they write is compared as well as what they print.
+/// A command and the Python program that it is the port of, each on its own copy of the same files, so that what
+/// they write is compared as well as what they print. The program is gone; its answers are `RecordedPython`.
 struct PortedTool {
     /// The files of one run, by their paths in an empty directory, and the arguments of both sides.
     struct Case {
@@ -31,28 +31,10 @@ struct PortedTool {
     }
 
     /// Where the Python program stopped with an error of its own.
-    static let traceback = "Traceback\n"
+    static let traceback = RecordedPython.traceback
 
-    static let scripts = repositoryRoot.appendingPathComponent("plugins/propositions/scripts").path
-
-    /// The path of the Python program, or its path in the directory of the case.
-    let program: String
-
-    init(script: String) { program = Self.scripts + "/" + script }
-
-    init(program: String) { self.program = program }
-
-    /// The program between `<<'PY'` and `PY` in a skill that holds `mark`, kept in a file until the value goes away.
-    final class Block {
-        let url: URL
-        init(skill: String, mark: String) throws {
-            let text = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/skills/\(skill)/SKILL.md"), encoding: .utf8)
-            let block = text.components(separatedBy: "<<'PY'\n").dropFirst().map { $0.components(separatedBy: "\nPY\n")[0] }.first { $0.contains(mark) }
-            url = FileManager.default.temporaryDirectory.appendingPathComponent("block-\(UUID().uuidString).py")
-            try (try #require(block, "\(skill) has no Python block with \(mark)") + "\n").write(to: url, atomically: true, encoding: .utf8)
-        }
-        deinit { try? FileManager.default.removeItem(at: url) }
-    }
+    /// The name of the Python program, as the recorded answers have it.
+    let script: String
 
     private static func write(_ item: Case, to directory: URL) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -81,32 +63,10 @@ struct PortedTool {
         return Outcome(stdout: stdout, stderr: result.stderr.map { $0 + "\n" }.joined(), exit: result.exitCode, files: try files(below: directory))
     }
 
-    private func python(_ cases: [Case], in directories: [URL]) throws -> [Outcome] {
-        for (item, directory) in zip(cases, directories) { try Self.write(item, to: directory) }
-        let answer = try ParityTests().python("""
-            import contextlib, io, os, runpy, warnings
-            warnings.simplefilter("ignore")
-            out = []
-            for directory, program, arguments in json.load(sys.stdin):
-                os.chdir(directory)
-                path = os.path.join(directory, program)
-                sys.argv = [os.path.basename(path)] + arguments
-                printed, errors, code = io.StringIO(newline=""), io.StringIO(newline=""), 0
-                with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(errors):
-                    try:
-                        runpy.run_path(path, run_name="__main__")
-                    except SystemExit as stop:
-                        code = stop.code or 0
-                    except BaseException:
-                        code = 1
-                        errors.write("Traceback\\n")
-                out.append([printed.getvalue(), errors.getvalue(), code])
-            print(json.dumps(out))
-            """, input: zip(cases, directories).map { [$1.path, program, $0.python] as [Any] })
-        return try zip(try #require(answer as? [[Any]]), directories).map { row, directory in
-            Outcome(stdout: try #require(row[0] as? String), stderr: try #require(row[1] as? String), exit: Int32(try #require(row[2] as? Int)),
-                    files: try Self.files(below: directory))
-        }
+    private func python(_ item: Case, in directory: URL) throws -> Outcome {
+        try Self.write(item, to: directory)
+        let run = try RecordedPython.run(script, item.python, in: directory)
+        return Outcome(stdout: run.stdout, stderr: run.stderr, exit: run.exit, files: try Self.files(below: directory))
     }
 
     /// Both outcomes of each case: the one of Python first.
@@ -119,8 +79,7 @@ struct PortedTool {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try setup(directory)
         }
-        let python = try python(cases, in: directories("a")), places = directories("b")
-        return try cases.indices.map { (cases[$0].name, python[$0], try Self.swift(cases[$0], in: places[$0])) }
+        return try zip(cases, zip(directories("a"), directories("b"))).map { ($0.name, try python($0, in: $1.0), try Self.swift($0, in: $1.1)) }
     }
 
     /// Expects the same of both, after `change` was made to each text.

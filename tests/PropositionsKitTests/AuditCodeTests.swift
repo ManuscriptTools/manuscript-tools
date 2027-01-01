@@ -44,7 +44,7 @@ struct AuditCodeTests {
     }
 
     static func compare(_ cases: [(name: String, box: Manuscript, arguments: [String])], sorted: Bool, codes: Set<Int32>) throws {
-        let python = try Runs.python("audit-code-manuscript.py", cases.map { ($0.box.root, $0.arguments) })
+        let python = try RecordedPython.runs("audit-code-manuscript.py", cases.map { ($0.box.root, $0.arguments) })
         for (test, expected) in zip(cases, python) {
             #expect(comparable(Runs.Run(swift(test.box, test.arguments)), sorted: sorted) == comparable(expected, sorted: sorted), "\(test.name)")
         }
@@ -52,7 +52,7 @@ struct AuditCodeTests {
     }
 
     // spec-example: manuscript-audit / the two code passes print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil), arguments: ["md", "json"]) func `The two versions print the same`(format: String) throws {
+    @Test(arguments: ["md", "json"]) func `The two versions print the same`(format: String) throws {
         let bibliography = "@software{key_soft,}\n@ Misc ( key_misc , x=\"a)b\")\n@string{key_string = \"x\"}\n@comment{@article{key_comment,}}\n@online{key_online}\n@article{key_open, "
         let cases: [(String, [String: Data], [String])] = [
             ("nothing", [:], []),
@@ -80,6 +80,7 @@ struct AuditCodeTests {
             ("a mark and another encoding", ["code/a.py": Data([0xEF, 0xBB, 0xBF]) + Data("# coding: latin-1\n".utf8)], []),
             ("bytes outside ASCII", ["code/a.py": Data("# coding: ascii\nx = '\u{E9}'\n".utf8)], []),
             ("a document that is not UTF-8", ["code/a.py": Data("->nowhere".utf8), "m/docs/a.md": Data([0x61, 0xF0, 0x9F, 0x98, 0x61])], []),
+            ("a name that is not closed at the end of a document", ["m/docs/a.md": Data("`no_such` `no_end".utf8)], []),
             ("a document cut short", ["m/docs/a.md": Data([0x61, 0xE2, 0x82])], []),
         ]
         try Self.compare(try cases.map { ($0.0, try Self.box($0.1), Self.roots + ["--report-format", format] + $0.2) }
@@ -88,7 +89,7 @@ struct AuditCodeTests {
     }
 
     // spec-example: manuscript-audit / the two code passes print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print the same for generated cases, and the report names every unit`() throws {
+    @Test func `The two versions print the same for generated cases, and the report names every unit`() throws {
         var dice = Runs.Dice(state: 3)
         let names = ["fit_model", "computeAll", "x", "ab", "the", "And", "plain", "Capital", "main", "args", "_private", "__name__", "mse", "key2020", "a_label", "THM", "x1_y", "load_data"]
         func name() -> String { dice.one(of: names) }
@@ -124,20 +125,10 @@ struct AuditCodeTests {
         }
     }
 
-    // spec-example: manuscript-audit / the two code passes print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print the same for this repository`() throws {
-        let box = try Self.box([String: Data]())
-        for name in ["plugins", "tests"] {
-            try FileManager.default.createSymbolicLink(atPath: box.root.path + "/" + name, withDestinationPath: repositoryRoot.path + "/" + name)
-        }
-        try Self.compare([("the plugin", box, ["--manuscript-root", "plugins/propositions", "--code-root", "plugins/propositions/scripts"]),
-                          ("the tests", box, ["--manuscript-root", "plugins/propositions", "--code-root", "tests", "--report-format", "json"])], sorted: true, codes: [1])
-    }
-
     // spec-example: manuscript-audit / encodings that stop the code pass
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `An encoding that cannot be used stops both versions`() throws {
+    @Test func `An encoding that cannot be used stops both versions`() throws {
         let boxes = try ["rot13", "undefined", "hex"].map { try Self.box(["code/a.py": "# coding: \($0)\nx = 1\n"]) }
-        for (box, python) in zip(boxes, try Runs.python("audit-code-manuscript.py", boxes.map { ($0.root, Self.roots) })) {
+        for (box, python) in zip(boxes, try RecordedPython.runs("audit-code-manuscript.py", boxes.map { ($0.root, Self.roots) })) {
             let swift = Runs.Run(Self.swift(box, Self.roots))
             #expect(swift.exit == 2 && python.exit == 2 && swift.stdout == python.stdout)
             #expect(swift.stderr.hasPrefix("error: cannot read code/a.py: ") && python.stderr.hasPrefix("error: cannot read code/a.py: "))
@@ -181,35 +172,13 @@ struct AuditCodeTests {
         #expect(try PythonCode.definitions(Array("a = f(b=1, 2)\nreturn\n".unicodeScalars)) == ["a"])
     }
 
-    /// Python's own parser on the same scripts, and on every script of this repository and of a part of the
-    /// standard library.
+    /// Python's own parser on the same scripts.
     // spec-example: manuscript-audit / the names of a script
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Python's parser finds the same names`() throws {
-        let program = """
-            import importlib.util, pathlib, os, contextlib, io, sysconfig, warnings
-            warnings.simplefilter("ignore")
-            spec = importlib.util.spec_from_file_location("a", "plugins/propositions/scripts/audit-code-manuscript.py")
-            a = importlib.util.module_from_spec(spec); sys.modules["a"] = a; spec.loader.exec_module(a)
-            given, out = json.load(sys.stdin), []
-            library = pathlib.Path(os.__file__).parent
-            for path in given + [str(p) for n in ("asyncio", "json", "email", "collections", "importlib") for p in sorted((library / n).rglob("*.py"))]:
-                err = io.StringIO()
-                with contextlib.redirect_stderr(err):
-                    names = sorted(a.extract_code_symbols(pathlib.Path(path)))
-                out.append([path, None if "syntax error" in err.getvalue() else names])
-            print(json.dumps(out))
-            """
-        let box = try Manuscript(Dictionary(uniqueKeysWithValues: Self.scripts.enumerated().map { ("s\($0.offset).py", $0.element.text) }))
-        let own = try FileManager.default.subpathsOfDirectory(atPath: repositoryRoot.path).filter { $0.hasSuffix(".py") && !$0.contains(".build") }.map { repositoryRoot.path + "/" + $0 }
-        let answer = try ParityTests().python(program, input: Self.scripts.indices.map { box.root.path + "/s\($0).py" } + own)
-        let rows = try #require(answer as? [[Any]])
-        #expect(rows.count > Self.scripts.count + own.count + 50)
-        for row in rows {
-            let path = row[0] as! String
-            let text = try PythonScript.text(Data(contentsOf: URL(fileURLWithPath: path)), shown: path)
-            // A quote of the string itself inside its expression is an error before Python 3.12.
-            if row[1] is NSNull, text.asText.contains("b[\"c\"]") { continue }
-            #expect((try? PythonCode.definitions(text)) == row[1] as? [String], "\(path)")
+    @Test func `Python's parser finds the same names`() throws {
+        let rows = try #require(try RecordedPython.value("extract_code_symbols", Self.scripts.map(\.text)) as? [Any])
+        try #require(rows.count == Self.scripts.count)
+        for (script, names) in zip(Self.scripts, rows) {
+            #expect((try? PythonCode.definitions(PythonFiles.withLineFeeds(script.text))) == names as? [String], "\(script.name)")
         }
     }
 

@@ -140,6 +140,7 @@ struct ProofreadRecordsTests {
             let result = convert(box, more)
             #expect(result.exitCode == 2 && result.stdout.isEmpty && result.stderr.joined().contains(words), "\(more) \(result.stderr)")
         }
+        #expect(convert(box, ["--read-at", "2026-09-26"]).exitCode == 0, "read on the day of the record")
         let dangling = try self.box(ledger: [Case.ledger[0]] + [Case.ledger[2]])
         let result = convert(dangling, ["--allow-unmatched", "--reading", "derivation"])
         #expect(result.exitCode == 1 && result.stderr.contains { $0.contains("L1: its proposition cites '\(Case.b)', which is not in the ledger") })

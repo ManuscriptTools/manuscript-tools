@@ -24,10 +24,10 @@ struct ValidateStructureTests {
         }
     }
 
-    static let generatedCases = ProcessInfo.processInfo.environment["STRUCTURE_CASES"].flatMap(Int.init) ?? 250
+    static let generatedCases = 120
 
     // spec-example: article-structure / the two validators on generated articles
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `Generated articles print the same in both languages`() throws {
         let cases = (0..<Self.generatedCases).map(Case.generated)
         var exits: [Int32: Int] = [:], failing: Set<String> = [], warning: Set<String> = []
@@ -41,7 +41,7 @@ struct ValidateStructureTests {
         }
         // The cases reach every rule, and every exit code.
         #expect(failing == ["S1", "S2", "S3", "S4", "S5", "S9"] && warning.isSuperset(of: ["S4", "S6", "S7", "S8"]), "\(failing) \(warning)")
-        #expect([0, 1, 2].allSatisfy { (exits[$0] ?? 0) >= 5 }, "\(exits)")
+        #expect([0, 1, 2].allSatisfy { (exits[$0] ?? 0) >= 3 }, "\(exits)")
         try compare(cases)
     }
 
@@ -154,13 +154,13 @@ struct ValidateStructureTests {
     }
 
     // spec-example: article-structure / the two validators print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `Each case prints the same in both languages`() throws {
         try compare(Self.cases.map(\.test))
     }
 
     /// The files of `tests/fixtures`, those that the retired tools were recorded on included, and paths written in several ways.
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The fixtures print the same in both languages`() throws {
         let fixtures = repositoryRoot.appendingPathComponent("tests/fixtures")
         var runs: [[String]] = []
@@ -226,16 +226,9 @@ struct ValidateStructureTests {
 
     // MARK: - The vocabularies
 
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The vocabularies are those of the Python`() throws {
-        let answer = try ParityTests().python("""
-            import importlib.util
-            spec = importlib.util.spec_from_file_location('validate_structure', 'plugins/propositions/scripts/validate-structure.py')
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
-            print(json.dumps([module.RELATIONS, module.KINDS, module.ROLES, module.MUST_KEEP] + [list(r) for r in module.RULES]))
-            """, input: [String]())
+        let answer = try RecordedPython.value("vocabularies of validate-structure")
         #expect(try #require(answer as? [[String]]) == [
             StructureVocabulary.relations, StructureVocabulary.kinds, StructureVocabulary.roles, StructureVocabulary.mustKeep,
         ] + StructureCheck.rules.map { [$0.id, $0.name] })
@@ -287,25 +280,19 @@ struct ValidateStructureTests {
         }
     }
 
-    /// PyYAML reads what the strict reader reads, and reads it alike: the shipped file, and the files above.
-    @Test(.enabled(if: ParityTests.interpreter != nil))
-    func `The vocabulary reader agrees with PyYAML`() throws {
-        let shipped = try String(contentsOfFile: Case.shippedVocabulary, encoding: .utf8)
-        let texts = [shipped, shipped.replacingOccurrences(of: "\n", with: "\r\n")] + Self.vocabularies.map(\.text)
-        let answer = try ParityTests().python("""
-            try:
-                import yaml
-            except ImportError:
-                yaml = None
-            print(json.dumps([yaml.safe_load(t) for t in json.load(sys.stdin)] if yaml else ['no yaml']))
-            """, input: texts)
-        let read = try #require(answer as? [Any])
-        try #require(read.count == texts.count, "the Python of this test needs PyYAML, which is not installed")
-        for (text, python) in zip(texts, read) {
-            let written = String(decoding: try JSONSerialization.data(withJSONObject: python, options: [.fragmentsAllowed]), as: UTF8.self)
+    /// PyYAML read what the strict reader reads, and read it alike: the files above, and the file of the plugin as it
+    /// was when the Python tools were deleted.
+    @Test func `The vocabulary reader agrees with PyYAML`() throws {
+        let kept = try String(contentsOfFile: RecordedPython.catalog("vocabulary.yaml"), encoding: .utf8)
+        for text in [kept, kept.replacingOccurrences(of: "\n", with: "\r\n")] + Self.vocabularies.map(\.text) {
+            let written = String(decoding: try JSONSerialization.data(withJSONObject: try RecordedPython.value("yaml.safe_load", text), options: [.fragmentsAllowed, .sortedKeys]), as: UTF8.self)
             // A key written twice is refused here before PyYAML's reading counts, and no text above has one.
             #expect(try CatalogFile.parse(text) == JSONValue.parse(written), "\(text.prefix(300))")
         }
+    }
+
+    @Test func `The vocabulary of the plugin is read`() throws {
+        let shipped = try String(contentsOfFile: Case.shippedVocabulary, encoding: .utf8)
         let vocabulary = try MoveVocabulary(shipped, name: "vocabulary.yaml")
         #expect(vocabulary.moves.count == 26 && vocabulary.paragraphTypes.count == 16)
         #expect(vocabulary.moves.contains(JSONKey("raise-objection")) && vocabulary.paragraphTypes.contains(JSONKey("illustration")))

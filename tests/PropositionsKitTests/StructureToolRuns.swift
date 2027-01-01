@@ -2,17 +2,9 @@ import Foundation
 import Testing
 @testable import PropositionsKit
 
-/// Runs the commands that read a structure sidecar and the Python scripts they are ported from on equal copies
-/// of a directory, and compares what they print, how they end and every file that is there afterwards.
+/// Runs the commands that read a structure sidecar, and compares what they print and how they end with what the
+/// Python scripts they are ported from answered. A call is the arguments after `propositions structure`.
 struct StructureToolRuns {
-    /// Files by their paths, and the calls that are made one after the other in their directory. A call is the
-    /// arguments after `propositions structure`; every path in it is relative, or outside the directory.
-    struct Case {
-        let name: String
-        let files: [String: String]
-        let calls: [[String]]
-    }
-
     struct Answer: Equatable {
         var stdout: String
         var stderr: String
@@ -38,35 +30,12 @@ struct StructureToolRuns {
         return Answer(stdout: text(result.stdout), stderr: text(result.stderr), exit: Int(result.exitCode))
     }
 
-    /// What the scripts answer, all in one process.
+    /// What the scripts answered.
     static func python(_ calls: [(directory: URL, call: [String])]) throws -> [Answer] {
-        let answer = try ParityTests().python("""
-            import contextlib, importlib.util, io, os
-            root, modules, out = os.getcwd(), {}, []
-            def load(script):
-                if script not in modules:
-                    path = os.path.join(root, 'plugins/propositions/scripts', script + '.py')
-                    spec = importlib.util.spec_from_file_location('ported_' + script.replace('-', '_'), path)
-                    modules[script] = importlib.util.module_from_spec(spec)
-                    sys.modules[spec.name] = modules[script]
-                    spec.loader.exec_module(modules[script])
-                return modules[script]
-            sys.path.insert(0, os.path.join(root, 'plugins/propositions/scripts'))
-            for case in json.load(sys.stdin):
-                module = load(case['script'])
-                os.chdir(case['directory'])
-                stdout, stderr = io.StringIO(), io.StringIO()
-                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                    try:
-                        code = module.main(case['arguments'])
-                    except SystemExit as exc:
-                        code = exc.code
-                    except Exception as exc:
-                        code = None
-                out.append([stdout.getvalue(), stderr.getvalue(), code])
-            print(json.dumps(out))
-            """, input: calls.map { ["directory": $0.directory.path, "script": scripts[$0.call[0]]!, "arguments": Array($0.call.dropFirst())] as [String: Any] })
-        return try #require(answer as? [[Any]]).map { Answer(stdout: $0[0] as? String ?? "", stderr: $0[1] as? String ?? "", exit: ($0[2] as? NSNumber)?.intValue) }
+        try calls.map { item in
+            let run = try RecordedPython.run(scripts[item.call[0]]! + ".py", Array(item.call.dropFirst()), in: item.directory)
+            return Answer(stdout: run.stdout, stderr: run.stderr, exit: run.stderr.hasSuffix(RecordedPython.traceback) ? nil : Int(run.exit))
+        }
     }
 
     /// Every file of a directory, by its path in it.
@@ -75,26 +44,6 @@ struct StructureToolRuns {
         return Dictionary(uniqueKeysWithValues: paths.compactMap { path in
             FileManager.default.contents(atPath: root.appendingPathComponent(path).path).map { (path, $0) }
         })
-    }
-
-    /// Runs the cases in both languages. Each call has to answer alike, as `judge` says, and leave the same files.
-    @discardableResult
-    static func compare(_ cases: [Case]) throws -> [Run] {
-        let pairs = try cases.map { (python: try Manuscript($0.files), swift: try Manuscript($0.files)) }
-        var calls: [(directory: URL, call: [String])] = []
-        for (test, pair) in zip(cases, pairs) { calls += test.calls.map { (pair.python.root, $0) } }
-        var answers = try python(calls)[...]
-        var runs: [Run] = []
-        for (test, pair) in zip(cases, pairs) {
-            for call in test.calls {
-                let run = Run(name: test.name, call: call, python: answers.removeFirst(), swift: swift(call, in: pair.swift.root))
-                runs.append(run)
-                judge(run)
-            }
-            let (python, swift) = (try files(pair.python.root), try files(pair.swift.root))
-            #expect(python == swift, "\(test.name): \(python.keys.sorted()) \(swift.keys.sorted())")
-        }
-        return runs
     }
 
     /// One call, byte for byte: the command says more only where it writes a file, and names commands where a

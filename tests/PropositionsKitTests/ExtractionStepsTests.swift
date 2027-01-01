@@ -3,8 +3,10 @@ import Testing
 @testable import PropositionsKit
 
 /// `propositions extract range` and `extract merge`, which do what two Python blocks of the skill
-/// prop-extract do (issue 328).
+/// prop-extract did (issue 328).
 struct ExtractionStepsTests {
+    private static let rangeBlock = PortedTool(script: "prop-extract-range-block.py"), mergeBlock = PortedTool(script: "prop-extract-merge-block.py")
+
     private static func row(_ id: String, _ location: String?, _ more: String = "") -> String {
         "{\"id\": \"\(id)\"" + (location.map { ", \"location\": \"\($0)\"" } ?? "") + ", \"text\": \"Text of \(id) é, which is longer than the sixty characters that are shown.\"\(more)}"
     }
@@ -22,12 +24,12 @@ struct ExtractionStepsTests {
     // MARK: - Is the range free
 
     private static func range(_ name: String, _ ledger: String, _ file: String, _ a: Int, _ b: Int, main: String = "m/main.tex") -> PortedTool.Case {
-        .init(name, manuscript.merging(["l/main.jsonl": ledger]) { $1 }, python: ["l/main.jsonl", file, main, "\(a)", "\(b)", PortedTool.scripts],
+        .init(name, manuscript.merging(["l/main.jsonl": ledger]) { $1 }, python: ["l/main.jsonl", file, main, "\(a)", "\(b)"],
               swift: ["extract", "range", "--jsonl", "l/main.jsonl", "--tex", file, "--lines", "\(a)-\(b)"] + (file == main ? [] : ["--main", main]))
     }
 
     // spec-example: proposition-extraction / the block and the command list the same propositions
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The block and the command list the same propositions`() throws {
+    @Test func `The block and the command list the same propositions`() throws {
         let ledger = Self.text(Self.ledger)
         var cases = [Self.range("an empty ledger", "", "m/main.tex", 1, 5), Self.range("no text, and an id that is a number", "{\"id\": 5, \"location\": \"L1\"}\r\n{\"id\": null, \"location\": \"L1\", \"text\": \"\"}", "m/main.tex", 1, 1),
                      Self.range("a file outside the manuscript", ledger, "other.tex", 1, 9), Self.range("another spelling of the file", ledger, "./m/parts/../b.tex", 1, 2)]
@@ -35,8 +37,7 @@ struct ExtractionStepsTests {
             let count = LatexLine.splitLines(Self.manuscript[file]!).count
             for a in 1...count { for b in a...count { cases.append(Self.range("\(file) \(a)-\(b)", ledger, file, a, b)) } }
         }
-        let block = try PortedTool.Block(skill: "prop-extract", mark: "range is free")
-        let outcomes = try PortedTool(program: block.url.path).outcomes(cases)
+        let outcomes = try Self.rangeBlock.outcomes(cases)
         for (name, python, swift) in outcomes { #expect(swift == python, "\(name)") }
         #expect(Set(outcomes.map(\.python.exit)) == [0])
         #expect(outcomes.contains { $0.python.stdout == "range is free\n" } && outcomes.contains { $0.python.stdout.contains("p3  ./parts/../parts/deep.tex:L2  Text of p3 é") })
@@ -63,41 +64,38 @@ struct ExtractionStepsTests {
 
     private static func merge(_ name: String, _ ledger: String, _ new: String, _ file: String, _ line: Int, more: [String: String] = [:]) -> PortedTool.Case {
         .init(name, manuscript.merging(["l/main.jsonl": ledger, "s/new.jsonl": new]) { $1 }.merging(more) { $1 },
-              python: ["l/main.jsonl", "s/new.jsonl", "s/merged.jsonl", file, "m/main.tex", "\(line)", PortedTool.scripts],
+              python: ["l/main.jsonl", "s/new.jsonl", "s/merged.jsonl", file, "m/main.tex", "\(line)"],
               swift: ["extract", "merge", "--jsonl", "l/main.jsonl", "--new", "s/new.jsonl", "--out", "s/merged.jsonl", "--tex", file, "--line", "\(line)", "--main", "m/main.tex"])
     }
 
     // spec-example: proposition-extraction / the block and the command write the same copy
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The block and the command write the same copy`() throws {
+    @Test func `The block and the command write the same copy`() throws {
         let ledger = Self.text(Self.ledger)
         var cases = [Self.merge("an empty ledger", "", Self.new, "m/b.tex", 1), Self.merge("no new proposition", ledger, "", "m/b.tex", 1), Self.merge("a copy that is there", ledger, Self.new + "\n", "m/b.tex", 1, more: ["s/merged.jsonl": "old"]),
                      Self.merge("carriage returns", ledger.replacingOccurrences(of: "\n", with: "\r\n"), Self.new + "\r\n", "./m//b.tex", 2)]
         for file in Self.files { for line in 1...LatexLine.splitLines(Self.manuscript[file]!).count { cases.append(Self.merge("\(file) \(line)", ledger, Self.new, file, line)) } }
         // The place is that of the first later proposition, whatever the order of the ledger.
         cases.append(Self.merge("a ledger out of order", Self.text(Self.ledger.reversed()), Self.new, "m/b.tex", 1))
-        let block = try PortedTool.Block(skill: "prop-extract", mark: "insert before ledger line")
-        let outcomes = try PortedTool(program: block.url.path).outcomes(cases)
+        let outcomes = try Self.mergeBlock.outcomes(cases)
         for (name, python, swift) in outcomes { #expect(swift == python, "\(name)") }
         #expect(Set(outcomes.map(\.python.exit)) == [0])
         #expect(Set(outcomes.map(\.python.stdout)).count > 5, "the places differ")
     }
 
     // spec-example: proposition-extraction / where the blocks and the commands differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `A ledger whose last line has no line end`() throws {
-        let block = try PortedTool.Block(skill: "prop-extract", mark: "insert before ledger line")
+    @Test func `A ledger whose last line has no line end`() throws {
         let last = Self.row("p1", "main.tex:L1")
-        let (_, python, swift) = try PortedTool(program: block.url.path).outcomes([Self.merge("no line end", last, Self.new, "m/b.tex", 1)])[0]
+        let (_, python, swift) = try Self.mergeBlock.outcomes([Self.merge("no line end", last, Self.new, "m/b.tex", 1)])[0]
         #expect(python.files["s/merged.jsonl"] == last + Self.new + "\n", "two propositions on one line")
         #expect(swift.files["s/merged.jsonl"] == last + "\n" + Self.new + "\n")
         #expect(swift.stdout == "insert before ledger line 2 of 1\n")
     }
 
     // spec-example: proposition-extraction / where the blocks and the commands differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The command reads the input tree as the other commands do`() throws {
-        let block = try PortedTool.Block(skill: "prop-extract", mark: "insert before ledger line")
+    @Test func `The command reads the input tree as the other commands do`() throws {
         let ledger = Self.row("p2", "main.tex:L2") + "\n" + Self.row("p4", "main.tex:L4") + "\n"
         func places(_ main: String) throws -> (python: PortedTool.Outcome, swift: PortedTool.Outcome) {
-            let (_, python, swift) = try PortedTool(program: block.url.path).outcomes([Self.merge("", ledger, Self.new, "m/b.tex", 1, more: ["m/main.tex": main])])[0]
+            let (_, python, swift) = try Self.mergeBlock.outcomes([Self.merge("", ledger, Self.new, "m/b.tex", 1, more: ["m/main.tex": main])])[0]
             return (python, swift)
         }
         // A file that is included twice stands where it is first included.
@@ -157,11 +155,10 @@ struct ExtractionStepsTests {
     }
 
     // spec-example: proposition-extraction / where the blocks and the commands differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Names of a file in the ledger that the two read differently`() throws {
-        let block = try PortedTool.Block(skill: "prop-extract", mark: "insert before ledger line"), tool = PortedTool(program: block.url.path)
+    @Test func `Names of a file in the ledger that the two read differently`() throws {
         func places(_ ledger: [String], _ file: String, more: [String: String], setup: (URL) throws -> Void = { _ in }) throws -> [String] {
             let item = Self.merge("", Self.text(ledger), Self.new, file, 1, more: more)
-            let (_, python, swift) = try tool.outcomes([item], setup: setup)[0]
+            let (_, python, swift) = try Self.mergeBlock.outcomes([item], setup: setup)[0]
             return [python, swift].map { $0.exit == 0 ? $0.stdout : "\($0.exit)" }
         }
         // U+2028 inside a text is text; the block ends the line there and stops with an error of its own.

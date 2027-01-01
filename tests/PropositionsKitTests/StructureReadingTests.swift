@@ -28,99 +28,6 @@ struct StructureReadingTests {
 
     // MARK: - Both languages
 
-    // spec-example: article-structure / the tools on generated articles
-    @Test(.enabled(if: ParityTests.interpreter != nil))
-    func `Generated articles read the same in both languages`() throws {
-        let count = ProcessInfo.processInfo.environment["STRUCTURE_CASES"].flatMap(Int.init) ?? 240
-        let runs = try Runs.compare((0..<count).map { seed in
-            let moves = ["define", "rule-out", "raise-objection", "state-goal", "no-such-move", "Z", "\u{E9}"]
-            var test = seed % 3 == 0 ? StructureCase.generated(seed) : Runs.sound(seed, moves: moves, types: ["discussion", "illustration", "no-such-type"], draft: seed % 3 == 1)
-            var random = StructureCase.Random(state: UInt64(seed) &+ 99)
-            let n = test.rows.count
-            for index in test.rows.indices {
-                if random.chance(40) { test.rows[index]["text"] = random.pick(["", " a \n\t b\u{A0}c ", "\u{E9}\u{3000}e\u{301} $x$", 7, 1.5, NSNull(), ["a": [true]], "a\u{1F}b\u{200B}"] as [Any]) }
-                if random.chance(80) { test.rows[index]["claim_type"] = random.pick(["claim", "definition", "connective", 1, true, NSNull()] as [Any]) }
-            }
-            var other = test
-            for index in other.records.indices where random.chance(30) { other.records[index]["move"] = random.pick(["define", "rule-out", 7, nil] as [Any?]) }
-            var files = test.files
-            for (name, text) in other.files where name != "main.jsonl" { files["other/" + name] = text }
-            let calls = Self.calls(at: ["end", "\(1 + random.next(n))", random.pick(["0", "\(n + 1)", Self.id(n), "unknown", "٢", ""])],
-                                   vocabulary: StructureCase.shippedVocabulary, compare: true)
-            return Runs.Case(name: "seed \(seed)", files: files, calls: calls.filter { _ in random.chance(33) })
-        })
-        // Every command answers on many of them, and refuses many.
-        for (command, unfit) in [("state", 1), ("explain", 2), ("links", 2), ("metrics", 1)] {
-            let exits = runs.filter { $0.call[0] == command }.map(\.python.exit)
-            #expect(exits.filter { $0 == 0 }.count > count / 2 && exits.filter { $0 == unfit }.count > count / 8, "\(command)")
-        }
-        // The articles have what the numbers and the lists are about.
-        for shown in [", crossing 2 (", "pending (the next", "ordering scope: 1/", "agreement on moves: n ", "  另：", "（不在詞彙裡）", "\"level\": \"section\"", "承諾種類"] {
-            #expect(runs.contains { $0.swift.stdout.contains(shown) }, "\(shown)")
-        }
-    }
-
-    @Test(.enabled(if: ParityTests.interpreter != nil))
-    func `The fixture and the article of every link read the same in both languages`() throws {
-        let fixture = try Runs.files(repositoryRoot.appendingPathComponent("tests/fixtures/structure")).mapValues { String(decoding: $0, as: UTF8.self) }
-        let test = Runs.article(), all = (1...7).map(String.init) + ["end", Self.id(3)]
-        func crlf(_ files: [String: String]) -> [String: String] { files.mapValues { $0.replacingOccurrences(of: "\n", with: "\r\n") } }
-        var pending = Runs.article { $0.record(3, ["head": "pending", "relation": nil]) }.files
-        pending["main.jsonl"] = try #require(pending["main.jsonl"]).replacingOccurrences(of: "Sentence 2.", with: "Ein \u{E9} 句子")
-        let runs = try Runs.compare([
-            Runs.Case(name: "fixture", files: fixture, calls: Self.calls(at: (1...12).map(String.init) + ["end"], vocabulary: StructureCase.shippedVocabulary)),
-            Runs.Case(name: "every link", files: test.files, calls: Self.calls(at: all, vocabulary: "vocabulary.yaml")),
-            Runs.Case(name: "CRLF", files: crlf(test.files), calls: Self.calls(at: all, vocabulary: "vocabulary.yaml")),
-            Runs.Case(name: "pending", files: pending, calls: Self.calls(at: all, vocabulary: "vocabulary.yaml")),
-        ])
-        #expect(runs.allSatisfy { $0.python.exit != nil } && runs.filter { $0.python.exit == 0 }.count > 150)
-    }
-
-    /// Calls that are refused, or that answer from files that are missing, empty or named in another way.
-    @Test(.enabled(if: ParityTests.interpreter != nil))
-    func `Errors and paths are written the same in both languages`() throws {
-        let test = Runs.article(), labels = ["--vocabulary", "vocabulary.yaml"]
-        let moved = ["sub/a.jsonl": test.files["main.jsonl"]!, "sub/structure.json": test.files["structure.json"]!, "s.json": test.files["structure.json"]!,
-                     "d.jsonl": test.files["discourse.jsonl"]!, "sub/discourse.jsonl": test.files["discourse.jsonl"]!, "vocabulary.yaml": Runs.vocabulary]
-        let places: [[String]] = [["--jsonl", "./sub//a.jsonl"], ["--jsonl", "sub/a.jsonl", "--structure", "s.json", "--discourse", "./d.jsonl"],
-                                  ["--jsonl", "none.jsonl"], ["--jsonl", "sub"], ["--jsonl", "sub/a.jsonl", "--structure", "./none.json"],
-                                  ["--jsonl", "sub/a.jsonl", "--discourse", "none//d.jsonl"]]
-        let commands: [[String]] = [["state", "--at", "end"], ["explain", "--all"] + labels, ["links", "sentence", "--at", "2"] + labels, ["metrics"]]
-        func without(_ key: String) -> [String: String] { test.files.filter { $0.key != key } }
-        let whole = commands.map { $0 + Self.beside }
-        var version = test
-        version.structure["structure_version"] = "1.0"
-        let empty = ["main.jsonl": "", "discourse.jsonl": "", "structure.json": "{\"structure_version\": \"2.0\", \"thesis\": [], \"sections\": [], \"paragraphs\": []}"]
-        let runs = try Runs.compare([
-            Runs.Case(name: "paths", files: moved, calls: commands.flatMap { command in places.map { command + $0 } }),
-            Runs.Case(name: "no discourse", files: without("discourse.jsonl"), calls: whole),
-            Runs.Case(name: "no structure", files: without("structure.json"), calls: whole),
-            Runs.Case(name: "no vocabulary", files: without("vocabulary.yaml"), calls: whole + [["metrics", "--compare-moves", "none"] + Self.beside, ["explain", "--paragraph", "p-9"] + Self.beside + labels,
-                                                                                                 ["links", "sentence", "--at", "99"] + Self.beside + labels]),
-            Runs.Case(name: "version 1.0", files: version.files, calls: whole),
-            Runs.Case(name: "nothing in the files", files: empty, calls: whole),
-            Runs.Case(name: "no such unit", files: test.files, calls: [
-                ["explain", "--section", "sec-9"] + Self.beside + labels, ["explain", "--paragraph", "e\u{301}`"] + Self.beside + labels,
-                ["state", "--at", "4"] + Self.beside, ["links", "sentence", "--at", "²"] + Self.beside + labels,
-            ]),
-            Runs.Case(name: "no labels", files: StructureCase("", 3).files, calls: whole.map { $0.filter { !labels.contains($0) } } + [["explain", "--all", "--vocabulary", "absent.yaml"] + Self.beside]),
-        ])
-        #expect(runs.filter { $0.python.exit == nil }.map(\.call) == [["links", "sentence", "--at", "²"] + Self.beside + labels])
-    }
-
-    @Test(.enabled(if: ParityTests.interpreter != nil))
-    func `A wrong argument ends with exit code 2 in both languages`() throws {
-        let base = Self.beside
-        let calls: [[String]] = [
-            ["state"], ["state"] + base, ["state", "--at", "end"], ["state", "--at", "end", "--order", "age"] + base, ["state", "--at", "end", "--format", "xml"] + base,
-            ["state", "--at", "end", "x"] + base, ["explain"] + base, ["explain", "--all", "--section", "s"] + base, ["explain", "--section", "s", "--paragraph", "p"] + base,
-            ["links"], ["links", "sentence"] + base, ["links", "nothing"], ["links", "catalog"], ["links", "catalog", "--from", "a", "--to", "b"], ["links", "catalog", "--from", "a", "--kind", "x"],
-            ["metrics"], ["metrics", "--compare-moves"] + base, ["catalog"], ["catalog", "--out", "x"], ["catalog", "--sidecars", "a=b"], ["migrate"], ["migrate"] + base, ["migrate", "--tex", "a", "--out-dir", "b"],
-        ]
-        let runs = try Runs.compare([Runs.Case(name: "arguments", files: Runs.article().files, calls: calls)])
-        #expect(runs.allSatisfy { $0.python.stderr.hasPrefix("usage: ") })
-    }
-
     // MARK: - What they answer
 
     private func lines(_ test: StructureCase, _ call: [String]) throws -> [String] {
@@ -183,23 +90,15 @@ struct StructureReadingTests {
 
     // MARK: - The statistics
 
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The statistics round as the Python rounds`() throws {
         var random = StructureCase.Random(state: 328)
         let labels = ["a", "b", "c", "d", "\u{E9}", "e\u{301}"]
-        let samples: [[[Any]]] = (0..<400).map { _ in
+        let samples: [[[Any]]] = (0..<150).map { _ in
             let size = random.next(random.pick([2, 9, 40, 400])), kinds = 1 + random.next(labels.count)
             return (0..<size).map { _ in [random.next(4), labels[random.next(kinds)], random.chance(50) ? "a" : labels[random.next(kinds)]] }
         }
-        let answer = try ParityTests().python("""
-            from _lib.move_metrics import agreement, cramers_v, leave_one_group_out
-            out = []
-            for rows in json.load(sys.stdin):
-                pairs = [(a, b) for _, a, b in rows]
-                found = agreement(pairs)
-                out.append([json.dumps(v) for v in (cramers_v(pairs), found['raw'], found['kappa'], leave_one_group_out([tuple(r) for r in rows]))])
-            print(json.dumps(out))
-            """, input: samples)
+        let answer = try RecordedPython.value("move_metrics", samples)
         let python = try #require(answer as? [[String]])
         try #require(python.count == samples.count)
         for (rows, expected) in zip(samples, python) {

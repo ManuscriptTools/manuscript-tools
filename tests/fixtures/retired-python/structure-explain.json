@@ -1,0 +1,4 @@
+{
+"c292da295c2d4b159670": {"arguments": ["--all", "--jsonl", "main.jsonl", "--vocabulary", "vocabulary.yaml"], "exit": 1, "stderr": "Traceback\n"},
+"ffe33c03097872811e67": {"arguments": ["--all", "--jsonl", "main.jsonl"], "exit": 0, "stdout": "== sec-1  Heading（introduction）\np-1  目的總結段\n#1  預告  段根  Sentence 1.\n  #2  說目的  具體說明 #1（specification）  Sentence 2.\n    另：對照 #3（contrast）\n    #3  state-baseline（不在詞彙裡）  接續 #2（continue）  Sentence 3.\n\np-2  指出缺口段  對照 p-1（contrast）\n#4  定義  段根  Sentence 4.\n  #5  state-concern（不在詞彙裡）  換句話說 #4（restatement）  Sentence 5.\n\n== sec-2  Heading（results）\np-3  未標\n#6  陳述結果  段根  Sentence 6.\n  #7  未標  推出結果 #6（consequence）  Sentence 7.\n\n"}
+}

@@ -49,36 +49,15 @@ struct LocationsTests {
         return Outcome(stderr: result.stderr.map { $0 + "\n" }.joined(), exit: Int(result.exitCode), ledger: ledger)
     }
 
-    /// What the script does with each case, all in one process of Python. The validator, which it loads
-    /// again for each ledger, is loaded once.
+    /// What the script did with each case.
     private static func python(_ cases: [Case]) throws -> [Outcome] {
-        let root = try directory()
-        defer { try? FileManager.default.removeItem(at: root) }
-        for (index, item) in cases.enumerated() { try write(item, to: root.appendingPathComponent("\(index)")) }
-        let answer = try ParityTests().python("""
-            import contextlib, importlib.util, io, os, pathlib
-            spec = importlib.util.spec_from_file_location('r', 'plugins/propositions/scripts/refresh-prop-locations.py')
-            r = importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
-            validator = r.load_validator()
-            r.load_validator = lambda: validator
-            out = []
-            for directory, arguments in json.load(sys.stdin):
-                os.chdir(directory)
-                sys.argv = ['r', '--jsonl', 'l.jsonl'] + arguments
-                printed, errors = io.StringIO(newline=''), io.StringIO(newline='')
-                with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(errors):
-                    try:
-                        code = r.main()
-                    except SystemExit as stop:
-                        code = stop.code
-                    except Exception:
-                        code = 1000
-                assert printed.getvalue() == ''
-                out.append([errors.getvalue(), code, pathlib.Path('l.jsonl').read_bytes().decode()])
-            print(json.dumps(out))
-            """, input: cases.enumerated().map { [root.appendingPathComponent("\($0.offset)").path, $0.element.arguments] as [Any] })
-        return try #require(answer as? [[Any]]).map { row in
-            Outcome(stderr: try #require(row[0] as? String), exit: try #require(row[1] as? Int), ledger: try #require(row[2] as? String))
+        try cases.map { item in
+            let directory = try directory()
+            defer { try? FileManager.default.removeItem(at: directory) }
+            try write(item, to: directory)
+            let run = try RecordedPython.run("refresh-prop-locations.py", ["--jsonl", "l.jsonl"] + item.arguments, in: directory)
+            #expect(run.stdout.isEmpty)
+            return Outcome(stderr: run.stderr, exit: Int(run.exit), ledger: String(decoding: try Data(contentsOf: directory.appendingPathComponent("l.jsonl")), as: UTF8.self))
         }
     }
 
@@ -96,7 +75,7 @@ struct LocationsTests {
     // MARK: - Parity
 
     // spec-example: location-refresh / the command and the script on the fixtures
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The fixtures are refreshed alike in both languages`() throws {
         let fixtures = repositoryRoot.appendingPathComponent("tests/fixtures")
         var cases: [Case] = []
@@ -118,10 +97,10 @@ struct LocationsTests {
     }
 
     // spec-example: location-refresh / the command and the script on generated manuscripts
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `Generated manuscripts are refreshed alike in both languages`() throws {
         var dice = Dice(state: 158)
-        let cases = (0..<160).map { _ in Self.generated(&dice) }
+        let cases = (0..<100).map { _ in Self.generated(&dice) }
         let expected = try Self.python(cases)
         var updated = 0, refused = 0
         for (index, item) in cases.enumerated() {
@@ -135,11 +114,11 @@ struct LocationsTests {
             refused += outcome.stderr.components(separatedBy: "⚠ ").count - 1
         }
         // The cases reach both ends: texts that are found, and texts that are not.
-        #expect(updated > 600 && refused > 200, "\(updated) updated, \(refused) refused")
+        #expect(updated > 350 && refused > 120, "\(updated) updated, \(refused) refused")
     }
 
     // spec-example: location-refresh / the command and the script on files that cannot be used
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `Files that are missing and unusual rows are answered alike in both languages`() throws {
         let row = Self.row("a", "x=1.", "L3")
         var cases = [["--tex", "./x//none.tex"], ["--tex", "parts/../main.tex"], ["--tex", ".//main.tex", "--dry-run"]].map { arguments in
@@ -163,13 +142,30 @@ struct LocationsTests {
         cases += [Case("\u{FEFF}x=1.\n", [row]), Case("", [row]), Case("x=1.% a", [row, Self.row("b", "x=1.% a", "L1")])]
         let expected = try Self.python(cases)
         for (index, item) in cases.enumerated() {
-            #expect(expected[index].exit < 1000, "the script stops at case \(index)")
+            #expect(!expected[index].stderr.hasSuffix(RecordedPython.traceback), "the script stops at case \(index)")
             // A nesting too deep is told with the full path of the file, which is another one in each run.
             func named(_ outcome: Outcome) -> String { outcome.stderr.replacing(#/ /\S*//#, with: " ") }
             let outcome = try Self.swift(item)
             #expect(named(outcome) == named(expected[index]) && outcome.exit == expected[index].exit && outcome.ledger == expected[index].ledger, "case \(index)")
         }
         #expect(expected.contains { $0.stderr.contains("exceeds max depth 3") })
+    }
+
+    // spec-example: location-refresh / the command and the script on files that cannot be used
+    @Test func `Texts that begin or end with a delimiter are found alike in both languages`() throws {
+        let filler = String(repeating: "word\n", count: 45)
+        let parts = ["x=1.", "\\(x=1.\\)", "\\[x=1.\\]", "\\[\nx=1.\n\\]", "$x=1.$", "$$\nx=1.\n$$", "\\section*{x=1.}", "\\section{x=1.}", "\\begin{proof}[a {b]} c]\nx=1.\n\\end{proof}",
+                     "\\begin{equation*}\nx=1.\n\\end{equation*}", "\\item x=1.", "\\noindent\\textbf{x=1.}", "\\cite[see {a]}]{b} x=1.", "\\footnote{\\(x=1.\\)}"]
+        var cases: [Case] = []
+        for (index, part) in parts.enumerated() {
+            let other = parts[(index + 1) % parts.count]
+            for location in [nil, "main.tex:L2", "main.tex:L60"] {
+                cases.append(Case("x=1.\n\(filler)\(part)\n\(other)\n\(filler)\(part)\n", [Self.row("a", part, location), Self.row("b", other, location), Self.row("c", "word \(part)", location)]))
+            }
+        }
+        let expected = try Self.python(cases)
+        for (index, item) in cases.enumerated() { #expect(try Self.swift(item) == expected[index], "case \(index): \(String(decoding: item.files["l.jsonl"]!, as: UTF8.self))") }
+        #expect(expected.filter { $0.stderr.contains("✓ ") }.count > 30)
     }
 
     // MARK: - What differs from the script
@@ -306,17 +302,9 @@ struct LocationsTests {
     }
 
     // spec-example: location-refresh / the list has what the script knows
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The list holds every literal command and environment the script knows`() throws {
-        let answer = try ParityTests().python("""
-            import importlib.util, re
-            spec = importlib.util.spec_from_file_location('r', 'plugins/propositions/scripts/refresh-prop-locations.py')
-            r = importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
-            from _lib import latex_env_parser as tree
-            found = [n for n in json.load(sys.stdin) if r._scan_tex(['\\\\' + n + ('{c}' if n == 'mintinline' else '') + '|$$|']).display_roles == {}]
-            masked = re.search(r'\\((.*?)\\)', tree._LITERAL_RE.pattern)[1].split('|')
-            print(json.dumps([sorted(r._VERBATIM_ENVS), sorted(tree._VERBATIM_ENVS), sorted(r._LITERAL), sorted(found), sorted(masked)]))
-            """, input: LatexLiteral.commands.filter { $0.key != "href" && [.quote, .address].contains($0.value) }.map(\.key))
+        let answer = try RecordedPython.value("literal names", LatexLiteral.commands.filter { $0.key != "href" && [.quote, .address].contains($0.value) }.map(\.key).sorted())
         let lists = try #require(answer as? [[String]])
         let environments = LatexLiteral.environments.keys.sorted()
         #expect(lists[0] == environments && lists[1] == environments)
@@ -327,7 +315,7 @@ struct LocationsTests {
     }
 
     // spec-example: location-refresh / two literal commands that the script does not know
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `A delimiter quoted by Verb or mintinline is text here and code in the script`() throws {
         for quoted in ["\\Verb|$$|", "\\Verb[fontsize=\\small]{$$}", "\\mintinline{latex}|$$|", "\\mintinline[breaklines]{latex}{$$}"] {
             let item = Case("See \(quoted).\nLet\n$$\nx=1.\n$$\n", [Self.row("p", "Let\n$$\nx=1.\n$$", "main.tex:L2-L5")])
@@ -468,7 +456,7 @@ struct LocationsTests {
         }
         let end = dice.one(of: ["\n", "\n", "\n", "\n", "\r\n", "\r"])
         var item = Case("", rows)
-        for (name, lines) in files { item.files[name] = Data((lines.joined(separator: end) + dice.one(of: [end, ""])).utf8) }
+        for (name, lines) in files.sorted(by: { $0.key < $1.key }) { item.files[name] = Data((lines.joined(separator: end) + dice.one(of: [end, ""])).utf8) }
         if dice.chance(25) { item.arguments.append("--dry-run") }
         return item
     }

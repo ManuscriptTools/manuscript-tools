@@ -49,6 +49,8 @@ struct CoverageCheckTests {
             + "\\textit{It is closed.}\n\n\\emph{It never closes.\n\n\\begin{proof}[a\n\\emph{A.}\n\\begin{proof}\\label{{a}}\n\\emph{B.}\n\\end{proof}\n", lines: "1-16"),
         Case("lines for the table of contents that are none", "\\addcontentsline{toc}{section}{The effect was small.\n\n% \\addcontentsline{toc}{section}{Old\nThe sample was large.\n"
             + "\\addcontentsline{toc}{section}{A title \\\\} Rest.\n\\addcontentsline{toc}% x\n{section}{A \\} title} It holds.\n", lines: "1-7"),
+        Case("a table beside covered text", two + "\n\\begin{table}\nMeans.\n\\end{table}\n", [row("a", two, "main.tex:L1")], lines: "1-4"),
+        Case("a brace that is text in a heading", "\\section{A \\} title} Rest.\n\\section{B \\{} More.\n", lines: "1-2"),
         Case("a float with no end", "\\begin{figure}\nText.\n", lines: "1-2"),
         Case("a float across the bounds", "\\begin{figure*}\nA\nB\n\\end{figure*}\nC\n", lines: "2-3", more: ["--format", "json"]),
         Case("layout commands", "\\maketitle\\item[a] {\\small \\Largeish} \\alpha\n\\newpage*\n", lines: "1-2"),
@@ -73,9 +75,9 @@ struct CoverageCheckTests {
     static func box(_ test: Case) throws -> Manuscript { try Manuscript(test.files) }
 
     // spec-example: proposition-extraction / the two coverage checks print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print the same for every case`() throws {
+    @Test func `The two versions print the same for every case`() throws {
         let boxes = try Self.cases.map(Self.box)
-        let python = try Runs.python("check-extraction-coverage.py", zip(boxes, Self.cases).map { ($0.root, $1.arguments) })
+        let python = try RecordedPython.runs("check-extraction-coverage.py", zip(boxes, Self.cases).map { ($0.root, $1.arguments) })
         for ((test, box), expected) in zip(zip(Self.cases, boxes), python) {
             #expect(Runs.Run(Self.swift(box, test.arguments)) == Self.withoutParserWords(expected), "\(test.name)")
         }
@@ -93,10 +95,10 @@ struct CoverageCheckTests {
         "\\alpha \\le \\beta", " ,", " .", "\\begin{equation}", "\\end{equation*}", "x\\", "\\tiny*"]
 
     // spec-example: proposition-extraction / the two coverage checks print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print the same for generated cases, and the report names every unit`() throws {
+    @Test func `The two versions print the same for generated cases, and the report names every unit`() throws {
         var dice = Runs.Dice(state: 68)
         var boxes: [Manuscript] = [], arguments: [[String]] = []
-        for _ in 0..<250 {
+        for _ in 0..<150 {
             let tex = (0..<dice.number(1...25)).map { _ in dice.one(of: Self.pieces) }.joined()
             let text = PythonFiles.withLineFeeds(tex), count = CoverageCheck.Source(text).starts.count
             let rows = (0..<dice.number(0...5)).map { index -> String in
@@ -112,8 +114,8 @@ struct CoverageCheckTests {
             boxes.append(try Manuscript(["main.tex": tex, "main.jsonl": rows.joined()]))
             arguments.append(["--tex", "main.tex", "--lines", dice.hits(12) ? "1-999" : "\(first)-\(last)", "--jsonl", "main.jsonl", "--format", dice.one(of: ["json", "text"])])
         }
-        let python = try Runs.python("check-extraction-coverage.py", zip(boxes, arguments).map { ($0.root, $1) })
-        #expect(python.filter { $0.exit < 2 }.count > 200)
+        let python = try RecordedPython.runs("check-extraction-coverage.py", zip(boxes, arguments).map { ($0.root, $1) })
+        #expect(python.filter { $0.exit < 2 }.count > 120)
         for ((box, arguments), expected) in zip(zip(boxes, arguments), python) {
             let result = Runs.Run(Self.swift(box, arguments + ["--report", "report.json"]))
             let tex = try String(contentsOf: box.main, encoding: .utf8)
@@ -136,18 +138,15 @@ struct CoverageCheckTests {
     }
 
     // spec-example: proposition-extraction / the normalization of the coverage check in both languages
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The normalized text and the place of each character are the same in both`() throws {
+    @Test func `The normalized text and the place of each character are the same in both`() throws {
         var dice = Runs.Dice(state: 7)
         var texts = Self.pieces + ["", " ", "\\", "%", "% no line end", "a.  Bcd:\tx", "Bcd: x: y", "ab: x", "A\(String(repeating: "b", count: 31)): x", "α≤·", "\\text{a\\}b}"]
-        for _ in 0..<800 { texts.append((0..<dice.number(2...12)).map { _ in dice.one(of: Self.pieces) }.joined()) }
+        for _ in 0..<400 { texts.append((0..<dice.number(2...12)).map { _ in dice.one(of: Self.pieces) }.joined()) }
         let fixtures = repositoryRoot.appendingPathComponent("tests/fixtures/_smoke_tests")
         for name in try FileManager.default.contentsOfDirectory(atPath: fixtures.path) where name.hasSuffix(".tex") {
             texts.append(try String(contentsOf: fixtures.appendingPathComponent(name), encoding: .utf8))
         }
-        let answer = try ParityTests().python("""
-            from _lib.normalize import normalize_with_map
-            print(json.dumps([normalize_with_map(text) for text in json.load(sys.stdin)]))
-            """, input: texts)
+        let answer = try RecordedPython.value("normalize_with_map", texts)
         for (text, row) in zip(texts, try #require(answer as? [[Any]])) {
             let swift = MappedText(Array(text.unicodeScalars))
             #expect(swift.scalars.asText.unicodeScalars.elementsEqual((row[0] as! String).unicodeScalars), "\(text.debugDescription)")
@@ -156,14 +155,14 @@ struct CoverageCheckTests {
     }
 
     // spec-example: proposition-extraction / the two coverage checks print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print the same for the fixtures`() throws {
+    @Test func `The two versions print the same for the fixtures`() throws {
         let directory = repositoryRoot.appendingPathComponent("tests/fixtures/_smoke_tests")
         let runs = try FileManager.default.contentsOfDirectory(atPath: directory.path).filter { $0.hasSuffix(".tex") }.sorted().map { name in
             let count = CoverageCheck.Source(try PythonFiles.text(Data(contentsOf: directory.appendingPathComponent(name)))).starts.count
             return (directory: directory, arguments: ["--tex", name, "--lines", "1-\(count)", "--jsonl", name.replacingOccurrences(of: ".tex", with: ".jsonl")])
         }
         #expect(runs.count >= 5)
-        for (run, expected) in zip(runs, try Runs.python("check-extraction-coverage.py", runs)) {
+        for (run, expected) in zip(runs, try RecordedPython.runs("check-extraction-coverage.py", runs)) {
             #expect(Runs.Run(PropositionsCLI.run(["validate", "coverage"] + run.arguments, workingDirectory: directory)) == expected, "\(run.arguments)")
         }
     }

@@ -15,17 +15,16 @@ struct MigrationsTests {
 
     // MARK: - From one object to lines
 
-    private static let script = "tools/scripts/migrate-json-to-jsonl.py"
+    private static let script = PortedTool(script: "migrate-json-to-jsonl.py")
 
-    /// The script judges by the repository that it stands in, the command by the one of the working directory:
-    /// here both are the directory of the case.
-    private static func item(_ name: String, _ json: String, _ arguments: [String] = ["main.json"], at path: String = "main.json", more: [String: String] = [:]) throws -> PortedTool.Case {
-        let code = try String(contentsOfFile: PortedTool.scripts + "/migrate-json-to-jsonl.py", encoding: .utf8)
-        return .init(name, [path: json, script: code, ".git/HEAD": "ref: refs/heads/main\n"].merging(more) { $1 }, python: arguments, swift: ["migrate", "json-to-jsonl"] + arguments + written)
+    /// The script judged by the repository that it stood in, `tools/scripts/` of the directory of the case; the
+    /// command judges by the one of the working directory, which is the same here.
+    private static func item(_ name: String, _ json: String, _ arguments: [String] = ["main.json"], at path: String = "main.json", more: [String: String] = [:]) -> PortedTool.Case {
+        .init(name, [path: json, ".git/HEAD": "ref: refs/heads/main\n"].merging(more) { $1 }, python: arguments, swift: ["migrate", "json-to-jsonl"] + arguments + written)
     }
 
     /// The text without the directory of the case.
-    private static func masked(_ text: String) -> String { text.replacing(#/[^ ]*/ported-[-0-9A-F]+/[ab]/#, with: "<temporary>") }
+    private static func masked(_ text: String) -> String { text.replacing(#/[^ ]*/ported-[-0-9A-F]+(/[ab])?/#, with: "<temporary>") }
 
     private static let old = """
         {"schema_version": "1.1", "source": {"file": "main.tex", "n": [1.50, 1e3]}, "propositions": [
@@ -35,42 +34,43 @@ struct MigrationsTests {
         """
 
     // spec-example: ledger-migration / the two versions of the first step write the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions split a ledger alike`() throws {
+    @Test func `The two versions split a ledger alike`() throws {
         let cases = [
-            try Self.item("main.json", Self.old),
-            try Self.item("another name, in a directory", Self.old, ["./d//old.v1.json"], at: "d/old.v1.json"),
-            try Self.item("named outputs", Self.old, ["main.json", "--meta-out", "./m.json", "--jsonl-out", "x.txt"]),
-            try Self.item("files that are there", Self.old, more: ["main.jsonl": "old\n", "_meta.json": "a longer old file\n\n\n\n"]),
-            try Self.item("deleted", Self.old, ["main.json", "--delete-input"]),
-            try Self.item("no propositions in the list, and carriage returns", "{\r\n\"propositions\": []\r}\r\n"),
-            try Self.item("a hidden name", Self.old, [".json.json"], at: ".json.json"),
-            try Self.item("no key", "{\"a\": 1}"),
-            try Self.item("no list", "{\"propositions\": {}}", ["main.json", "--delete-input"]),
-            try Self.item("a list", "[1]"),
-            try Self.item("a string", "\"x\""),
-            try Self.item("another suffix", Self.old, ["main.txt"], at: "main.txt"),
-            try Self.item("capital letters", Self.old, ["main.JSON"], at: "main.JSON"),
-            try Self.item("no suffix", Self.old, ["main"], at: "main"),
-            try Self.item("only a suffix", Self.old, [".json"], at: ".json"),
-            try Self.item("no file", Self.old, ["no/such.json"]),
-            try Self.item("outside the repository", Self.old, ["../../x.json"]),
-            try Self.item("the repository itself", Self.old, ["."]),
+            Self.item("main.json", Self.old),
+            Self.item("another name, in a directory", Self.old, ["./d//old.v1.json"], at: "d/old.v1.json"),
+            Self.item("named outputs", Self.old, ["main.json", "--meta-out", "./m.json", "--jsonl-out", "x.txt"]),
+            Self.item("files that are there", Self.old, more: ["main.jsonl": "old\n", "_meta.json": "a longer old file\n\n\n\n"]),
+            Self.item("deleted", Self.old, ["main.json", "--delete-input"]),
+            Self.item("no propositions in the list, and carriage returns", "{\r\n\"propositions\": []\r}\r\n"),
+            Self.item("a hidden name", Self.old, [".json.json"], at: ".json.json"),
+            Self.item("no key", "{\"a\": 1}"),
+            Self.item("no list", "{\"propositions\": {}}", ["main.json", "--delete-input"]),
+            Self.item("a list", "[1]"),
+            Self.item("a string", "\"x\""),
+            Self.item("another suffix", Self.old, ["main.txt"], at: "main.txt"),
+            Self.item("capital letters", Self.old, ["main.JSON"], at: "main.JSON"),
+            Self.item("no suffix", Self.old, ["main"], at: "main"),
+            Self.item("a full stop at the end", Self.old, ["main."], at: "main."),
+            Self.item("only a suffix", Self.old, [".json"], at: ".json"),
+            Self.item("no file", Self.old, ["no/such.json"]),
+            Self.item("outside the repository", Self.old, ["../../x.json"]),
+            Self.item("the repository itself", Self.old, ["."]),
         ]
-        try PortedTool(program: Self.script).expectSame(cases, codes: [0, 1, 2], Self.masked)
+        try Self.script.expectSame(cases, codes: [0, 1, 2], Self.masked)
     }
 
     // spec-example: ledger-migration / where the two versions of the first step differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Where the first step differs`() throws {
+    @Test func `Where the first step differs`() throws {
         let cases: [(PortedTool.Case, Int32, String)] = [
-            (try Self.item("not JSON", "{oops"), 1, "error: migration failed: main.json is not JSON\n"),
-            (try Self.item("a byte-order mark", "\u{FEFF}{}"), 1, "error: migration failed: main.json is not JSON\n"),
-            (try Self.item("a number", "5"), 2, "error: main.json is not a JSON object\n"),
-            (try Self.item("a list with the word", "[\"propositions\"]"), 2, "error: main.json is not a JSON object\n"),
-            (try Self.item("an output over the input", Self.old, ["main.json", "--jsonl-out", "./main.json"]), 2, "error: the input, --meta-out and --jsonl-out have to be three files\n"),
-            (try Self.item("both outputs one file", Self.old, ["main.json", "--jsonl-out", "_meta.json"]), 2, "error: the input, --meta-out and --jsonl-out have to be three files\n"),
-            (try Self.item("no directory for an output", Self.old, ["main.json", "--meta-out", "no/m.json"]), 2, "error: cannot write no/m.json: No such file or directory\n"),
+            (Self.item("not JSON", "{oops"), 1, "error: migration failed: main.json is not JSON\n"),
+            (Self.item("a byte-order mark", "\u{FEFF}{}"), 1, "error: migration failed: main.json is not JSON\n"),
+            (Self.item("a number", "5"), 2, "error: main.json is not a JSON object\n"),
+            (Self.item("a list with the word", "[\"propositions\"]"), 2, "error: main.json is not a JSON object\n"),
+            (Self.item("an output over the input", Self.old, ["main.json", "--jsonl-out", "./main.json"]), 2, "error: the input, --meta-out and --jsonl-out have to be three files\n"),
+            (Self.item("both outputs one file", Self.old, ["main.json", "--jsonl-out", "_meta.json"]), 2, "error: the input, --meta-out and --jsonl-out have to be three files\n"),
+            (Self.item("no directory for an output", Self.old, ["main.json", "--meta-out", "no/m.json"]), 2, "error: cannot write no/m.json: No such file or directory\n"),
         ]
-        for ((name, _, swift), (item, code, message)) in zip(try PortedTool(program: Self.script).outcomes(cases.map(\.0)), cases) {
+        for ((name, _, swift), (item, code, message)) in zip(try Self.script.outcomes(cases.map(\.0)), cases) {
             #expect(swift.stdout.isEmpty && swift.stderr == message && swift.exit == code, "\(name): \(swift.stderr)")
             #expect(swift.files == item.files.mapValues { String(decoding: $0, as: UTF8.self) }, "\(name): a file changed")
         }
@@ -98,7 +98,7 @@ struct MigrationsTests {
     private static func row(_ id: String, _ rest: String = "") -> String { "{\"text\": \"é \\u6f22\", \"id\": \(id)\(rest)}\n" }
 
     // spec-example: ledger-migration / the two versions of the second step write the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions give ids alike`() throws {
+    @Test func `The two versions give ids alike`() throws {
         let main = Self.row("\"P001\"", ", \"cites\": []") + "\n" + Self.row("\"P0102\"", ", \"n\": 1.50, \"cites\": [\"P001\", \"C001\", \"P001\"], \"z\": 1e3") + Self.row("\"P0011\"", ", \"cites\": null")
         let pilot = Self.row("\"C001\"", ", \"cites\": [\"P0102\"]") + Self.row("\"C002\"", ", \"cites\": [\"P001\", \"C001\"]")
         let cases = [
@@ -122,7 +122,7 @@ struct MigrationsTests {
     }
 
     // spec-example: ledger-migration / where the two versions of the second step differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Where the second step differs`() throws {
+    @Test func `Where the second step differs`() throws {
         let cases: [(PortedTool.Case, Int32, String)] = [
             (Self.ids("not JSON", ["a.jsonl": "\n// comment\n"], ["a.jsonl"]), 1, "ERROR: line 2 of a.jsonl is not JSON\n"),
             (Self.ids("a list", ["a.jsonl": "[1]\n"], ["a.jsonl"]), 2, "ERROR: a.jsonl:1: not a JSON object\n"),
@@ -144,7 +144,7 @@ struct MigrationsTests {
     }
 
     // spec-example: ledger-migration / every field that holds an id
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Every field that holds an id gets the new one`() throws {
+    @Test func `Every field that holds an id gets the new one`() throws {
         func id(_ file: String, _ old: String) -> String { UUIDv7.migrated(file: file, id: old) }
         func retired(_ list: String) -> String { ", \"retired\": {\"since\": \"2026-01-01\", \"replaced_by\": \(list), \"reason\": \"P002\"}" }
         let files = [

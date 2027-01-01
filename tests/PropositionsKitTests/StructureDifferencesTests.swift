@@ -97,7 +97,7 @@ struct StructureDifferencesTests {
     }
 
     // spec-example: article-structure / where the commands and the scripts differ
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `Each difference is one`() throws {
         let boxes = try Self.differences.map(box)
         // Entry 2 is about the vocabulary that the script finds beside itself, where these moves are not.
@@ -111,7 +111,7 @@ struct StructureDifferencesTests {
     }
 
     /// The second half of entry 2, and the entries 10 to 12, which are about files that are written and about words.
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The script finds its own vocabulary, writes over what is there and names scripts`() throws {
         let test = Runs.sound(4, moves: ["define", "rule-out"], types: ["discussion"])
         var version = test.files
@@ -119,11 +119,11 @@ struct StructureDifferencesTests {
         let list = ["catalog", "--sidecars", "a=.", "--out"]
         let cases: [(entry: Int, files: [String: String], links: [String: String], call: [String], written: String?)] = [
             (2, test.files, [:], ["links", "catalog", "--from", "define", "--catalog", "links.csv"], nil),
-            (2, test.files, [:], ["links", "catalog", "--from", "define", "--vocabulary", StructureCase.shippedVocabulary], nil),
+            (2, test.files, [:], ["links", "catalog", "--from", "define", "--vocabulary", RecordedPython.catalog("vocabulary.yaml")], nil),
             (2, test.files, [:], list + ["new.csv"], "new.csv"),
-            (10, test.files, [:], list + ["main.jsonl", "--vocabulary", StructureCase.shippedVocabulary], "main.jsonl"),
-            (10, test.files.merging(["notes": "mine"]) { $1 }, [:], list + ["notes", "--vocabulary", StructureCase.shippedVocabulary], "notes"),
-            (10, test.files, ["soft.csv": "gone.csv"], list + ["soft.csv", "--vocabulary", StructureCase.shippedVocabulary], "gone.csv"),
+            (10, test.files, [:], list + ["main.jsonl", "--vocabulary", RecordedPython.catalog("vocabulary.yaml")], "main.jsonl"),
+            (10, test.files.merging(["notes": "mine"]) { $1 }, [:], list + ["notes", "--vocabulary", RecordedPython.catalog("vocabulary.yaml")], "notes"),
+            (10, test.files, ["soft.csv": "gone.csv"], list + ["soft.csv", "--vocabulary", RecordedPython.catalog("vocabulary.yaml")], "gone.csv"),
             (11, Self.old().merging(["out/x": ""]) { $1 }, ["out/structure.json": "../gone.json"], Self.migrate, "gone.json"),
             (12, version, [:], ["metrics"] + Self.ledger, nil),
         ]

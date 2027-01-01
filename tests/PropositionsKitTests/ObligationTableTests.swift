@@ -23,22 +23,11 @@ import Testing
         #expect(table.entries.filter(\.isInformation).count == 4)
     }
 
-    /// Whether the Python on this machine has PyYAML, which no test installs.
-    static let hasPyYAML: Bool = {
-        guard ParityTests.interpreter != nil else { return false }
-        let answer = try? ParityTests().python("import importlib.util\nprint(json.dumps([importlib.util.find_spec('yaml') is not None]))", input: [])
-        return (answer as? [Bool]) == [true]
-    }()
-
-    /// PyYAML reads the table alike.
-    @Test(.enabled(if: hasPyYAML, "PyYAML is not installed"))
-    func `The reader of the table agrees with PyYAML`() throws {
-        let answer = try ParityTests().python("""
-            import yaml
-            print(json.dumps(yaml.safe_load(json.load(sys.stdin)[0])))
-            """, input: [Self.shipped])
-        let written = String(decoding: try JSONSerialization.data(withJSONObject: answer), as: UTF8.self)
-        #expect(try CatalogFile.parse(Self.shipped, nested: true) == JSONValue.parse(written))
+    /// PyYAML read the table alike, as the plugin had it when the Python tools were deleted.
+    @Test func `The reader of the table agrees with PyYAML`() throws {
+        let table = try String(contentsOfFile: RecordedPython.catalog("obligations.yaml"), encoding: .utf8)
+        let written = String(decoding: try JSONSerialization.data(withJSONObject: try RecordedPython.value("yaml.safe_load", table), options: [.sortedKeys]), as: UTF8.self)
+        #expect(try CatalogFile.parse(table, nested: true) == JSONValue.parse(written))
     }
 
     /// One entry with a line of it changed.

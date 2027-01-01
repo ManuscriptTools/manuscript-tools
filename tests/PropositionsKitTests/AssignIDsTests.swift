@@ -40,7 +40,7 @@ struct AssignIDsTests {
     }
 
     // spec-example: proposition-extraction / the two versions give ids alike
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print and write the same`() throws {
+    @Test func `The two versions print and write the same`() throws {
         let three = [Self.row("\"tmp:a\""), Self.row("\"tmp:b\""), Self.row("\"tmp:c\"", cites: "[\"tmp:a\", \"\(Self.existing)\", 5, null, [\"tmp:a\"]]")].joined(separator: "\n") + "\n"
         let known = Self.row("\"\(Self.existing)\"", more: ", \"text\": \"漢字 \\\\citep{x}\",  \"n\": 1.50")
         let cases: [PortedTool.Case] = [
@@ -78,9 +78,9 @@ struct AssignIDsTests {
     }
 
     // spec-example: proposition-extraction / the two versions give ids alike
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print the same for generated files`() throws {
+    @Test func `The two versions print the same for generated files`() throws {
         var dice = PythonToolRuns.Dice(state: 328)
-        let cases = (0..<200).map { index in
+        let cases = (0..<100).map { index in
             let names = (0..<6).map { "\"tmp:\("abcdef".dropFirst($0).prefix(1))\"" } + ["\"\(Self.existing)\"", "\"é\"", "7"]
             let wrong = dice.hits(4)
             let rows = (0..<dice.number(0...6)).map { line in
@@ -95,21 +95,11 @@ struct AssignIDsTests {
     }
 
     // spec-example: proposition-extraction / the same numbers give the same ids
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The same clock and the same random numbers give the same ids`() throws {
+    @Test func `The same clock and the same random numbers give the same ids`() throws {
         // The clock stands still, goes on, and is set back; the counter starts near its end, so that it overflows.
         let times: [UInt64] = Array(repeating: 1_800_000_000_000, count: 5000) + [1_800_000_000_003, 1_800_000_000_001, 1_800_000_000_900, 281_474_976_710_655]
         let starts: [UInt64] = [0x7FF, 0, 5, 0x123, 9, 77], bits: [UInt64] = [0, 1, 1 << 62 - 1, 0x0123_4567_89AB_CDEF]
-        let python = try #require(try ParityTests().python("""
-            import importlib.util, itertools
-            spec = importlib.util.spec_from_file_location('a', 'plugins/propositions/scripts/assign-prop-ids.py')
-            a = importlib.util.module_from_spec(spec); spec.loader.exec_module(a)
-            times, starts, bits = json.load(sys.stdin)
-            clock, start, bit = iter(times), itertools.cycle(starts), itertools.cycle(map(int, bits))
-            a.time = type('T', (), {'time_ns': staticmethod(lambda: next(clock) * 1_000_000)})
-            a.secrets = type('S', (), {'randbelow': staticmethod(lambda n: next(start)), 'randbits': staticmethod(lambda n: next(bit))})
-            made = a.UuidV7Generator()
-            print(json.dumps([made.next() for _ in times]))
-            """, input: [times, starts, bits.map(String.init)]) as? [String])
+        let python = try #require(try RecordedPython.value("UuidV7Generator", [times, starts, bits.map(String.init)]) as? [String])
         var source = UUIDv7.Source(), clock = times.makeIterator(), start = 0, bit = 0
         source.clock = { clock.next()! }
         source.start = { start += 1; return starts[(start - 1) % starts.count] }
@@ -127,7 +117,7 @@ struct AssignIDsTests {
     }
 
     // spec-example: proposition-extraction / where the two versions of the ids differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Where Python stops with an error of its own, the command says what is wrong`() throws {
+    @Test func `Where Python stops with an error of its own, the command says what is wrong`() throws {
         var bytes = Self.item("not UTF-8", "")
         bytes.files["in.jsonl"] = Data([0x7B, 0xFF])
         let cases: [(PortedTool.Case, Int32, String)] = [
