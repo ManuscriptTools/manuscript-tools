@@ -276,3 +276,43 @@ The vocabulary SHALL have the move `raise-objection`, for a sentence that states
 
 - **WHEN** `build-link-catalog.py` reads those sidecars with the shipped vocabulary
 - **THEN** the catalog has a `next` row from `raise-objection` to `rule-out` and a `paragraph` row from `illustration` to `discussion`
+
+---
+### Requirement: A command sums up the staged sidecars
+
+Before the sidecars are written, step A5 of `/propositions:prop-annotate` shows the author what they hold, with a Python block. `propositions structure summary --jsonl <ledger> --stage <directory>` SHALL print the same from `discourse.jsonl` and `structure.json` in the directory: how often each relation, move and paragraph type occurs, how many heads stand before and after their sentence, each commitment with the places that open and keep it, the sections, the paragraphs, the thesis and the number of notes. A number after `#` is the place of a proposition among those of the ledger that are not retired. It judges nothing; `propositions validate structure` does. No skill calls the command yet. A test SHALL take the block out of the skill, run both on the same cases and compare what they print.
+
+These are the differences, and the list is closed:
+
+1. What ends in a traceback of the block is named by the command in one line on standard error, with exit code 2, and nothing is printed on standard output: a file that is missing, that is not UTF-8 or that holds a line that is no JSON object; a proposition that the ledger does not have or has retired; a commitment that is kept and never opened; and a key that is missing.
+2. A line of the ledger or of `discourse.jsonl` that begins with `//` is a comment. The block stops at it.
+3. A value that should be a string or a list and is not stops the command. The block prints some of them.
+4. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
+
+#### Scenario: A commitment is never kept
+
+- **WHEN** a staged record opens a commitment and no record keeps it
+- **THEN** its line ends with `kept never`
+
+##### Example: the block and the command print the same summary
+
+- **GIVEN** sidecars with each of the lines, a commitment opened twice, ones without an entry, the sidecars of `tests/fixtures/structure`, and 100 put together at random
+- **WHEN** both run on each
+- **THEN** what they print is the same
+
+##### Example: where the block and the command differ
+
+- **GIVEN** records with the head `old`, which is retired, a kept commitment `z` that nothing opens, a line `{oops` and a line `[]`; and a `structure.json` without `thesis`
+- **WHEN** the command runs on each
+- **THEN** it exits with 2 and names the line and what is wrong with it, or says `error: s/structure.json has no `thesis``
+
+<!-- @trace
+source: idd-328-ids-audits-migrations
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/StructureSummary.swift
+  - Sources/PropositionsKit/StructureBatch.swift
+  - plugins/propositions/skills/prop-annotate/SKILL.md
+  - tests/PropositionsKitTests/StructureSummaryTests.swift
+  - tests/PropositionsKitTests/PortedTool.swift
+-->
