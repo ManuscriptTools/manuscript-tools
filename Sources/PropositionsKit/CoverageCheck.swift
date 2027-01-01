@@ -3,7 +3,7 @@ import Foundation
 
 /// The text of a line range that no proposition covers.
 ///
-/// The port of `plugins/propositions/scripts/check-extraction-coverage.py` (issue 68). R1 of the ledger
+/// The port of the deleted `check-extraction-coverage.py` (issue 68). R1 of the ledger
 /// validator asks whether the text of every proposition is in the manuscript; this check asks the
 /// converse for one range: every piece of text there is covered by some proposition, or belongs to one
 /// of seven kinds of structure that are not extracted. Coverage is counted by character, so that a

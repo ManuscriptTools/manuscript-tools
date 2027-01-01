@@ -77,7 +77,7 @@ enum ToolFiles {
     /// Writes files that `target` allowed. Each is first written whole beside its place and handed to the disk; then
     /// all are put in place, in this order. When one cannot be, those before it are put back, so that a run that
     /// fails leaves every file as it was.
-    static func write(_ files: [(target: Target, text: String)], rename: Rename = { Darwin.rename($0, $1) == 0 ? nil : errno }) throws(ToolStop) {
+    static func write(_ files: [(target: Target, text: String)], rename: Rename = { Foundation.rename($0, $1) == 0 ? nil : errno }) throws(ToolStop) {
         var ready: [(target: Target, temporary: String, earlier: String?)] = []
         defer { for file in ready { unlink(file.temporary); file.earlier.map { _ = unlink($0) } } }
         for file in files {
@@ -122,7 +122,7 @@ enum ToolFiles {
 
     /// The same for a file that must not be there yet: false when something has its name, a link to nothing too.
     static func create(_ text: String, at path: String, _ workingDirectory: URL,
-                       rename: Rename = { renamex_np($0, $1, UInt32(RENAME_EXCL)) == 0 ? nil : errno }) throws(ToolStop) -> Bool {
+                       rename: Rename = Platform.renameToFreeName) throws(ToolStop) -> Bool {
         let target = Target(shown: PythonText.path(path), place: PythonFiles.url(path, workingDirectory).path, mode: nil)
         var info = stat()
         if lstat(target.place, &info) == 0 { return false }

@@ -14,8 +14,8 @@ struct TheoremEnvironment: Equatable {
 
 /// The environments that rule R9 of the ledger validator compares a `location` with: those that the
 /// manuscript declares with `\newtheorem`, and `proof`. The port of the environment part of
-/// plugins/propositions/scripts/_lib/latex_env_parser.py. It reads the lines as Python's `str.splitlines`
-/// ends them, as that tool does.
+/// the deleted `latex_env_parser.py`. It reads the lines as Python's `str.splitlines` ends them, as that
+/// tool did.
 enum TheoremEnvironments {
     typealias Bytes = [UInt8]
 

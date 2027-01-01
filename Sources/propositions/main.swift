@@ -6,7 +6,7 @@ func show(_ result: CommandResult) {
     for (index, line) in result.stdout.enumerated() {
         print(line, terminator: result.endsOpen && index == result.stdout.count - 1 ? "" : "\n")
     }
-    fflush(stdout)
+    fflush(nil)
     result.stderr.forEach { FileHandle.standardError.write(Data(($0 + "\n").utf8)) }
 }
 

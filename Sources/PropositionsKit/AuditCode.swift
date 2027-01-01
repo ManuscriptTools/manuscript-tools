@@ -3,7 +3,7 @@ import Foundation
 
 /// Rule R3: the names of the analysis code against the names in backticks of the Markdown documents.
 ///
-/// The port of `plugins/propositions/scripts/audit-code-manuscript.py` (issue 68). A name that a document
+/// The port of the deleted `audit-code-manuscript.py` (issue 68). A name that a document
 /// writes in backticks and no script defines is `definite`; when it is a label, a citation key or a key of
 /// a bibliography it is `FYI`; a name that a script defines and no document mentions is `FYI`. What a run
 /// prints and its exit code are the same as the script's, except for the differences the specification
@@ -443,7 +443,7 @@ enum AuditCodeRun {
         for severity in Audit.severities {
             let items = findings.filter { $0.severity == severity }
             if items.isEmpty { continue }
-            // As Python's capitalize() writes it: `## Fyi (n)`, which run-audit.sh looks for.
+            // As Python's capitalize() writes it: `## Fyi (n)`, which `audit all` counts.
             out += ["", "## \(severity.prefix(1).uppercased() + severity.dropFirst().lowercased()) (\(items.count))", ""]
             for (index, finding) in items.enumerated() {
                 out += ["### FR3-\(severity.prefix(3).uppercased())-\(index + 1): `\(finding.match)`",
