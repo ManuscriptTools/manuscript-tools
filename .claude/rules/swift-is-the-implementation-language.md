@@ -240,6 +240,13 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 依存樹還沒到位就拒絕，並列出是哪幾處；Python 版不拒絕。兩版寫出的檔由 `StructureBatchTests.swift` 比對，差異的封閉清單在
 規格 `paragraph-moves`。這兩個子命令在 0.9.0 裡，由 `prop-annotate` 呼叫，工具沒裝時呼叫 Python 版；`split` 在發布前用參考稿件比對過，兩版相同（〈移植〉第 2 步）。
 
+其中 `assign-prop-ids.py`、`audit-theorem-boundaries.py`、`run-audit.sh` 與兩支 `migrate-{json-to-jsonl,prop-id-to-uuid}.py`，
+以及下面列的三段 SKILL.md 程式，也有了 Swift 版（#328）：`propositions assign-ids`、`audit theorems`、`audit all`、
+`migrate json-to-jsonl`、`migrate ids`、`extract range`、`extract merge`（`prop-extract` 的 Step 2 與 Step 9）、
+`structure summary`（`prop-annotate` 的 A5）。這些子命令還沒有發布，也還沒有 skill 呼叫它們。兩版由 `AssignIDsTests.swift`、
+`AuditTheoremsTests.swift`、`AuditAllTests.swift`、`MigrationsTests.swift`、`ExtractionStepsTests.swift`、`StructureSummaryTests.swift`
+比對，差異的封閉清單在規格 `proposition-extraction`、`manuscript-audit`、`ledger-migration` 與 `paragraph-moves`；還沒有用參考稿件比對過。
+
 **propositions plugin 的共用函式（7 個）**，都在 `plugins/propositions/scripts/_lib/`：
 `latex_env_parser.py`、`link_catalog.py`、`move_metrics.py`、`move_vocabulary.py`、`normalize.py`、
 `structure_io.py`、`structure_tree.py`
