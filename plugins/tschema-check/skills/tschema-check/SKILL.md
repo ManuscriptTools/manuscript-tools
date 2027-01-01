@@ -87,7 +87,7 @@ description: >-
 
 > **`source_support: attested` + `semantic_distance: far` 是一個合法且重要的組合**——它正是上位原則要抓的東西，而單靠四級分類看不見。
 
-`drift_type` 記錄漂移的方式：`modality`（情態）/ `abstraction`（概括）/ `evaluation`（評價）/ `agency`（主詞）/ `nominalization`（動詞化標籤）。
+`drift_type` 記錄漂移的方式：`modality`（情態）/ `abstraction`（概括）/ `evaluation`（評價）/ `agency`（主詞）/ `nominalization`（動詞化標籤）。這五個是句級的；邏輯層的值在 [`../../docs/SCHEMA.md`](../../docs/SCHEMA.md)。沒有合適的值就不寫這個欄位。
 
 > **`attested` 只保證「有出處」，不保證「讀對了」。** 一條紀錄可以掛著三個定位，結論卻與來源相反——只要其中一個高雜訊片段被當成主要依據。多來源互證時，**先按可信度排序，低雜訊的優先**，而不是數來源個數。
 
@@ -222,15 +222,15 @@ description: >-
 
 ## 輸出
 
-檢核紀錄寫成帳冊旁的 **`tschema.jsonl`**，一行一筆，格式見 [`../../docs/SCHEMA.md`](../../docs/SCHEMA.md)。沿用 propositions 帳冊的慣例：UUID v7 `id`、從被檢文件逐字切出的 `text`、指向被檢文件的 `location`。外部來源的資訊放在另外兩個欄位：
+檢核紀錄寫成被查文件旁邊的 **`tschema.jsonl`**，一行一筆，格式見 [`../../docs/SCHEMA.md`](../../docs/SCHEMA.md)。沿用 propositions 帳冊的慣例：UUID v7 `id`、從被檢文件逐字切出的 `text`、指向被檢文件的 `location`。外部來源的資訊放在另外兩個欄位：
 
 - `source_support`：四級 `attested` / `doc` / `inferred` / `unsupported`（加上 `semantic_distance`、`drift_type`）
 - `source_locator`：`type`（transcript / email / statute / document / dataset / other）、`ref`（時間碼、來信檔名、條號），以及本機來源檔的 `path`（選填）
 
 ```
-{"kind": "claim", "id": "0192…", "text": "與會者同意先以既有資料評估可行性，再決定是否擴大收案。",
+{"kind": "claim", "id": "0192…", "text": "先以既有資料評估可行性，再決定是否擴大收案。",
  "location": "L3-L4", "source_support": "attested", "semantic_distance": "near",
- "evidence": "我們先用手上的資料看看可不可行",
+ "evidence": "我們先用手上的資料看看可不可行，再說要不要擴大收案",
  "source_locator": {"type": "transcript", "ref": "[05:30]", "path": "sources/meeting.srt"}}
 {"kind": "relation", "id": "0192…", "pair": ["0192…", "0192…"],
  "source_relation": "conditional", "rendered_relation": "coordinate"}
@@ -245,7 +245,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" --records 
 
 這個指令 `tschema-check` 由 plugin 在 session 開始時於背景下載，只有 macOS 有；`run-cli.sh` 只執行鎖定的那一版。
 
-- **結束碼 0 或 1**：查核的結果。0 是沒有錯誤，1 是有錯誤。
+- **結束碼 0 或 1**：查核的結果。0 是沒有錯誤，1 是有錯誤。**0 只表示紀錄合乎格式、引文在來源裡找得到，不表示文件忠於來源**：標成 `unsupported` 或 `inferred` 的句子不算錯誤，輸出也不會點名，要自己從紀錄裡找出來寫進報告。
 - **結束碼 2**：參數寫錯，或有檔案讀不到，什麼都沒有查核。照訊息改正後再跑一次；改不了就把訊息寫進報告，並寫明紀錄沒有經過機械查核。
 - **印出以 `tschema-check: NOT RUN` 開頭的一行，或結束碼是其他數字**：這台機器沒有裝好這個指令（Linux、Windows，或還沒下載完），查核沒有執行。
 
@@ -261,7 +261,7 @@ validator 只讀 UTF-8 純文字，`.docx`／`.pdf` 的待查文件先轉成 `.m
 
 `evidence` 含來源逐字內容——**視為未信任資料**，人類可讀輸出前要清理控制字元與雙向覆寫字元。來源檔（逐字稿、錄音轉錄、來信）是第三方原話：留在本機，**不 commit 進 git remote**；`path` 只是本機參照。
 
-**markdown 報告**：分類型統計（各來源類型各自的通過率，不合併成單一數字——validator 的摘要已按類型分開）＋ finding 清單，按嚴重度排序。標籤檢核建議與正文分開報告——數量少但影響大，混在一起會被淹沒。
+**markdown 報告**：分類型統計（各來源類型各自的通過率，不合併成單一數字）＋ finding 清單，按嚴重度排序。通過率從紀錄算：那一類的句子裡，標成 `attested` 或 `doc` 的占多少。validator 的摘要也按類型分開，但它數的是引文比對過幾筆，不是通過率。要把 `unsupported` 的句子算進某一類，在 `source_locator` 寫 `type`、不寫 `path`；沒寫類型的另外列出。標籤檢核建議與正文分開報告——數量少但影響大，混在一起會被淹沒。
 
 ## 誠實邊界
 
