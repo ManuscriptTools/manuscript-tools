@@ -9,6 +9,15 @@ history and the issues they name.
 
 ## [Unreleased]
 
+## [0.28.0] - 2027-01-01
+
+The command-line tools 0.11.0 were published on the same day (`propositions-cli-v0.11.0`), and this release pins them.
+The plugins need no Python any more. No skill is added, removed or renamed.
+
+The `flow` plugin (`plugins/flow/`) is 0.5.0 with this release, and pins the same tool. The `tschema-check`
+plugin (`plugins/tschema-check/`) is 0.2.0 with this release, and runs its command only. The `cite-check`
+plugin (`plugins/cite-check/`) is 0.2.0 with this release.
+
 Pinned entry-point contract changed: the nine paths under the root `scripts/` stay, and each now runs a command of the
 `propositions` command-line tool (#328). Each point names what a pinned workflow has to change before it moves its pin.
 
