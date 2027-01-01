@@ -423,7 +423,7 @@ struct LocationsTests {
         case ..<82: return dice.one(of: delimiters) + " " + text + dice.one(of: ["\n", "  "]) + dice.one(of: delimiters)
         case ..<86: return text.replacingOccurrences(of: " ", with: "  ")
         case ..<89: return " " + text + "\n\n"
-        case ..<92: return text.components(separatedBy: "\n").filter { !$0.contains("label") && !$0.contains("%") }.joined(separator: "\n")
+        case ..<92: return text.feedLines.filter { !$0.contains("label") && !$0.contains("%") }.joined(separator: "\n")
         case ..<97: return text.unicodeScalars.dropFirst().map { $0 }.asText
         default: return dice.one(of: ["", " ", "%", "$$", "\\[ \\]", "nowhere", "\\", "a"])
         }

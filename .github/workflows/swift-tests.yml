@@ -34,3 +34,21 @@ jobs:
         run: swift build --build-tests
       - name: Run the tests
         run: swift test --skip-build
+
+  linux:
+    name: swift test (Linux)
+    # Foundation does not do the same on both systems, so the released Linux binaries need the tests too (issue 337).
+    # The image has a Swift toolchain of 6.2 or later, and the tests do not run as root, whom no permission stops.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Versions
+        run: swift --version
+      - name: Build the package and its tests
+        run: swift build --build-tests
+      - name: Run the tests
+        run: swift test --skip-build

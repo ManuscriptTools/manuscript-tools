@@ -287,7 +287,7 @@ struct MigrationsTests {
         // The input is deleted after the others were written.
         #expect(place.run("json-to-jsonl", "main.json", "--write", "--replace", "--delete-input").stdout.last == "✓ deleted main.json")
         let after = try place.files()
-        #expect(after["main.json"] == nil && after["main.jsonl"]?.components(separatedBy: "\n").count == 7 && after["_meta.json"] != nil)
+        #expect(after["main.json"] == nil && after["main.jsonl"]?.feedLines.count == 7 && after["_meta.json"] != nil)
     }
 
     // spec-example: ledger-migration / one file under two names

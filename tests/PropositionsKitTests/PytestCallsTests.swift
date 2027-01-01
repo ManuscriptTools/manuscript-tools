@@ -184,6 +184,6 @@ struct PytestCallsTests {
             "audit-code-manuscript.py": 18, "structure-explain.py": 17, "proofread-to-verification.py": 17,
         ])
         let named = Set(Self.calls.flatMap { $0.examples ?? [] })
-        for example in Self.examples.components(separatedBy: "\n") { #expect(named.contains(example.replacing("// spec-example: ", with: "")), "\(example)") }
+        for example in Self.examples.feedLines { #expect(named.contains(example.replacing("// spec-example: ", with: "")), "\(example)") }
     }
 }

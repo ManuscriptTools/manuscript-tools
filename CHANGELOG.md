@@ -9,6 +9,20 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Added
+
+- A release of the command-line tools holds them for Linux too (#337), on x86-64 and on ARM64, each as
+  `<tool>-linux-<architecture>.gz` with the SHA-256 of the unpacked file. They are linked statically and run on every
+  distribution and in WSL. `scripts/release-signed.sh` builds them on the Mac with the Static Linux SDK of swift.org,
+  which the new variable `LINUX_SWIFT` names the version of, and runs each once in Linux before anything is published.
+  They come with 0.12.0. The plugins do not fetch them yet.
+
+### Fixed
+
+- On Linux, a file with the line ends of Windows (CRLF) is split into lines as on macOS (#337). Foundation splits such a
+  text there into one line only, so `propositions obligations` could not read a ledger of that kind and looked for the
+  environments of a manuscript of that kind in one line. Nothing changes on macOS.
+
 ## [0.28.0] - 2027-01-01
 
 The command-line tools 0.11.0 were published on the same day (`propositions-cli-v0.11.0`), and this release pins them.

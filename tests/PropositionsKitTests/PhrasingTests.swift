@@ -88,7 +88,7 @@ struct PhrasingTests {
         _ = try box.write("not json", to: "paper/propositions/article.json")
         #expect(write(WriteRewriteTests.prepare, in: box).exitCode == 0)
         try rewrite.rewrite(box)
-        let lines = try String(contentsOf: box.url.appendingPathComponent("stage/manuscript/main.tex"), encoding: .utf8).components(separatedBy: "\n")
+        let lines = try String(contentsOf: box.url.appendingPathComponent("stage/manuscript/main.tex"), encoding: .utf8).feedLines
         let line = lines.firstIndex { $0.contains("confounded spacing") }! + 1
         let check = write(["check", "--stage", "stage"], in: box)
         #expect(check.exitCode == 1)

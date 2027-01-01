@@ -39,7 +39,7 @@ struct WriteRewriteTests {
                                     with: "Future studies could test a longer interval.")
         }
         try edit(box, "stage/ledger/main.jsonl") { text in
-            var lines = text.components(separatedBy: "\n").filter { !$0.isEmpty }
+            var lines = text.feedLines.filter { !$0.isEmpty }
             let i = lines.firstIndex { $0.contains(Self.old) }!
             lines[i] = String(lines[i].dropLast()) + #", "retired": {"since": "2026-11-21", "mechanism": "removed", "match": "exact", "reason": "rewritten", "replaced_by": ["\#(Self.new)"]}}"#
             lines.swapAt(0, 1)
@@ -62,7 +62,7 @@ struct WriteRewriteTests {
         #expect(committed.exitCode == 0)
         #expect(try String(contentsOf: box.url.appendingPathComponent("paper/main.tex"), encoding: .utf8).contains("Future studies could test a longer interval."))
         let trace = try String(contentsOf: box.url.appendingPathComponent("paper/outline/outline-trace.jsonl"), encoding: .utf8)
-        #expect(trace.components(separatedBy: "\n").filter { !$0.isEmpty } == [
+        #expect(trace.feedLines.filter { !$0.isEmpty } == [
             #"{"outline": "p-1", "first_prop": "019a3c5e-7a00-7000-8000-000000000001", "section": "s-a", "approval_line": 1}"#,
             #"{"outline": "p-2", "first_prop": "\#(Self.new)", "section": "s-a", "approval_line": 1}"#,
         ])
@@ -160,7 +160,7 @@ struct WriteRewriteTests {
         #expect(run(Self.prepare, in: box).exitCode == 0)
         try rewrite(box, map: [#"{"outline": "p-2", "first_prop": "\#(Self.new)"}"#])
         try edit(box, "stage/ledger/main.jsonl") { text in
-            var lines = text.components(separatedBy: "\n").filter { !$0.isEmpty }
+            var lines = text.feedLines.filter { !$0.isEmpty }
             lines.removeAll { $0.contains("019a3c5e-7a00-7000-8000-000000000002") }
             return lines.joined(separator: "\n").replacingOccurrences(of: "Spaced review", with: "Spacing") + "\n"
         }
@@ -233,7 +233,7 @@ struct WriteRewriteTests {
         let ledger = try Data(contentsOf: box.url.appendingPathComponent("stage/ledger/main.jsonl"))
         let onDisk = try String(contentsOf: main, encoding: .utf8)
         // The bytes handed to the check put the new proposition mid-paragraph; the file on disk does not.
-        var lines = onDisk.components(separatedBy: "\n")
+        var lines = onDisk.feedLines
         lines[28] = "Joined to the paragraph."
         let handed = lines.joined(separator: "\n")
         let reader: (URL) -> String? = { $0.lastPathComponent == "main.tex" ? handed : try? String(contentsOf: $0, encoding: .utf8) }
@@ -376,7 +376,7 @@ struct WriteRewriteTests {
         let payload = try WriteParagraph.load(manifest)
         // After load, the staged main file changes on disk so that the new proposition is mid-paragraph.
         try edit(box, "stage/manuscript/main.tex") { text in
-            var lines = text.components(separatedBy: "\n")
+            var lines = text.feedLines
             lines[28] = "Joined to the paragraph."
             return lines.joined(separator: "\n")
         }
@@ -416,7 +416,7 @@ struct WriteRewriteTests {
         #expect(check.exitCode == 0, "\(check)")
         #expect(run(["commit", "--stage", "stage"], in: box).exitCode == 0)
         let ledger = try String(contentsOf: box.url.appendingPathComponent("paper/propositions/main.jsonl"), encoding: .utf8)
-        let earlier = try #require(ledger.components(separatedBy: "\n").first { $0.hasPrefix(#"{"id": "earlier""#) })
+        let earlier = try #require(ledger.feedLines.first { $0.hasPrefix(#"{"id": "earlier""#) })
         #expect(earlier.hasSuffix(#""reason": "rewritten", "replaced_by": ["\#(Self.new)"]}}"#), "\(earlier)")
     }
 
@@ -496,7 +496,7 @@ struct WriteRewriteTests {
         #expect(run(Self.prepare, in: box).exitCode == 0)
         try rewrite(box)
         try edit(box, "stage/ledger/main.jsonl") { text in
-            text.components(separatedBy: "\n").map { line in
+            text.feedLines.map { line in
                 line.contains(#""id": "019a3c5e-7a00-7000-8000-000000000001""#) ? line.replacingOccurrences(of: #""location": "main.tex:L"#, with: #""location": "nowhere:X"#) : line
             }.joined(separator: "\n")
         }

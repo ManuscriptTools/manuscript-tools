@@ -67,7 +67,7 @@ struct VerificationParityTests {
         for (index, box) in boxes.enumerated() {
             let swift = PropositionsCLI.run(["validate", "verification"] + arguments, workingDirectory: box.box.root.appendingPathComponent("paper/ledger"))
             // The words of Python's JSON reader after `malformed JSON` are not repeated.
-            let old = python[index].out.components(separatedBy: "\n").dropLast()
+            let old = python[index].out.feedLines.dropLast()
                 .map { $0.replacingOccurrences(of: "malformed JSON: .*", with: "malformed JSON", options: .regularExpression) }
             #expect(swift.stdout.filter { !$0.hasPrefix("[not-refuted]") } == old.filter { !$0.hasPrefix("[WARN] disagreement") }, "\(cases[index])")
             #expect(Int(swift.exitCode) == python[index].code && swift.stderr.isEmpty)

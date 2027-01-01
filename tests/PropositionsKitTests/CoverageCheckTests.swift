@@ -143,8 +143,9 @@ struct CoverageCheckTests {
         var texts = Self.pieces + ["", " ", "\\", "%", "% no line end", "a.  Bcd:\tx", "Bcd: x: y", "ab: x", "A\(String(repeating: "b", count: 31)): x", "α≤·", "\\text{a\\}b}"]
         for _ in 0..<400 { texts.append((0..<dice.number(2...12)).map { _ in dice.one(of: Self.pieces) }.joined()) }
         let fixtures = repositoryRoot.appendingPathComponent("tests/fixtures/_smoke_tests")
-        for name in try FileManager.default.contentsOfDirectory(atPath: fixtures.path) where name.hasSuffix(".tex") {
-            texts.append(try String(contentsOf: fixtures.appendingPathComponent(name), encoding: .utf8))
+        // In the order of the recording: a directory has none of its own, and another on each system.
+        for name in ["rollback_60", "conditional_60_path_c", "rollback_60_real", "duplicate_id", "missing_cite"] {
+            texts.append(try String(contentsOf: fixtures.appendingPathComponent(name + ".tex"), encoding: .utf8))
         }
         let answer = try RecordedPython.value("normalize_with_map", texts)
         for (text, row) in zip(texts, try #require(answer as? [[Any]])) {

@@ -83,3 +83,10 @@ enum Platform {
         0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
     ]
 }
+
+extension String {
+    /// The parts of the text between its line feeds. A carriage return before a line feed stays in its part.
+    /// `components(separatedBy:)` does this on macOS; on Linux it finds no line feed in CRLF, which is one
+    /// character there, and gives the whole text as one part (issue 337).
+    var feedLines: [String] { unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false).map { String($0) } }
+}

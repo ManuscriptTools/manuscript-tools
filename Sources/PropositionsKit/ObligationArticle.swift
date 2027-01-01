@@ -113,7 +113,7 @@ struct ObligationArticle {
 
         // The propositions.
         var objects: [(line: Int, value: JSONValue)] = [], unread: [Int] = []
-        for (index, raw) in ledgerText.components(separatedBy: "\n").enumerated() {
+        for (index, raw) in ledgerText.feedLines.enumerated() {
             let line = PythonText.stripped(raw)
             if line.isEmpty || line.unicodeScalars.starts(with: "//".unicodeScalars) { continue }
             if let value = try? JSONValue.parse(line), value.isObject { objects.append((index + 1, value)) } else { unread.append(index + 1) }
@@ -153,7 +153,7 @@ struct ObligationArticle {
         } catch { throw Stop(message: CiteOrder.visible("\(error)")) }
         tree = try FilesRead.tree(order, main: url(paths.tex), given: paths.tex).map { shown, url in
             guard let data = files.data(url), let text = LedgerInput.text(data) else { throw Stop(message: "cannot read \(CiteOrder.visible(shown))") }
-            return (File(shown: shown, place: ObligationArticle.place(url), sha256: CheckReport.digest(data)), text.components(separatedBy: "\n"))
+            return (File(shown: shown, place: ObligationArticle.place(url), sha256: CheckReport.digest(data)), text.feedLines)
         }
         unfollowed = ObligationArticle.unfollowed(order, main: url(paths.tex), files)
 

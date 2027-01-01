@@ -148,7 +148,7 @@ struct LedgerValidatorTests {
     // spec-example: ledger-validation / R9 names what it did not examine
     @Test func `R9 lists each proposition it did not examine with the reason`() throws {
         let test = try #require(Case.all.first { $0.name == "R9 every way past it" })
-        let lines = try test.run().stdout.components(separatedBy: "\n")
+        let lines = try test.run().stdout.feedLines
         let start = try #require(lines.firstIndex { $0.hasSuffix("not a mismatch):") })
         #expect(lines[start] == "[summary] R9 — 12 prop(s) not examined (skipped from env check, not a mismatch):")
         #expect(Array(lines[(start + 1)...(start + 12)]) == [
@@ -215,7 +215,7 @@ struct LedgerValidatorTests {
         #expect(blocks.skipped.last?.reason == "the environment around the label of its containing_block 'thm:c' has another label before it")
         let far = Case(name: "", ledger: [Case.row(1, ["containing_block": #""thm:far""#]), Case.row(1, ["containing_block": #""eq:far""#])],
                        tex: Case.manuscript + "\\begin{theorem}\n\n\n\\label{thm:far}\n\\end{theorem}\n")
-        let lines = try far.run().stdout.components(separatedBy: "\n")
+        let lines = try far.run().stdout.feedLines
         #expect(lines.contains("    line 1 — the label of its containing_block 'thm:far' stands more than two lines after the \\begin of the environment around it"))
     }
 
@@ -274,7 +274,7 @@ struct LedgerValidatorTests {
         }
         let output = try test.run().stdout
         for severity in ["error", "warning"] {
-            let printed = output.components(separatedBy: "\n").first { $0.hasSuffix(" \(severity.uppercased())(s) ===") }?.dropFirst(4).prefix { $0.isNumber }
+            let printed = output.feedLines.first { $0.hasSuffix(" \(severity.uppercased())(s) ===") }?.dropFirst(4).prefix { $0.isNumber }
             // The report also names the propositions on a circle that the lines do not name.
             let found = report.rules.flatMap(\.findings).filter { $0.severity == severity && !$0.message.hasPrefix("on a cycle of citations among") }
             #expect(found.count == printed.flatMap { Int($0) } ?? 0, "\(test.name): \(severity)")

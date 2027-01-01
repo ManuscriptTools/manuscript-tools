@@ -43,7 +43,7 @@ struct ReviseLedgerTests {
         #expect(try Data(contentsOf: file) == before)
         let written = run(Self.retireArguments + ["--write"], in: box)
         #expect(written.exitCode == 0)
-        let lines = String(decoding: try Data(contentsOf: file), as: UTF8.self).components(separatedBy: "\n")
+        let lines = String(decoding: try Data(contentsOf: file), as: UTF8.self).feedLines
         let block = #""retired": {"since": "2026-11-21", "mechanism": "removed", "match": "exact", "reason": "revised draft", "replaced_by": "#
         #expect(lines[1] == String(Self.rows[1].dropLast()) + ", " + block + #"["b", "c"]}}"#)
         #expect(lines[5] == String(Self.rows[5].dropLast()) + ", " + block + "[]}}")
@@ -107,7 +107,7 @@ struct ReviseLedgerTests {
     @Test func `Redirecting follows the replacements, keeps only those before the citing proposition`() throws {
         let (box, file) = try ledger()
         #expect(run(Self.retireArguments + ["--write"], in: box).exitCode == 0)
-        let lines = { String(decoding: try Data(contentsOf: file), as: UTF8.self).components(separatedBy: "\n") }
+        let lines = { String(decoding: try Data(contentsOf: file), as: UTF8.self).feedLines }
         let retiredLines = try lines()
         let result = run(["redirect", "--jsonl", "main.jsonl", "--tex", "main.tex", "--write"], in: box)
         #expect(result.stdout == [
@@ -155,7 +155,7 @@ struct ReviseLedgerTests {
                                       Self.row("c", "L3", "Third.", cites: ["old", "b", "old"])])
         let result = run(["redirect", "--jsonl", "main.jsonl", "--tex", "main.tex", "--write"], in: box)
         #expect(result.exitCode == 0)
-        let lines = String(decoding: try Data(contentsOf: file), as: UTF8.self).components(separatedBy: "\n")
+        let lines = String(decoding: try Data(contentsOf: file), as: UTF8.self).feedLines
         #expect(lines[3] == Self.row("c", "L3", "Third.", cites: ["a", "b"]))
         let (bad, badFile) = try ledger([retired, Self.row("a", "L1", "First."), Self.row("b", "L2", "Second."),
                                          "{\"id\": \"c\", \"text\": \"Third.\", \"location\": \"L3\", \"cites\": [\"old\", 17]}"])

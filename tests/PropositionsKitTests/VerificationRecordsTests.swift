@@ -160,7 +160,7 @@ struct VerificationRecordsTests {
 
     @Test func `The records of the document are in the format`() throws {
         let document = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/docs/VERIFICATION.md"), encoding: .utf8)
-        let lines = try document.components(separatedBy: "\n").filter { $0.hasPrefix("{\"prop_id\"") }.map(JSONValue.parse)
+        let lines = try document.feedLines.filter { $0.hasPrefix("{\"prop_id\"") }.map(JSONValue.parse)
         let records = lines.filter { $0.has("method") }, verdicts = lines.filter { !$0.has("method") }
         // The verdicts that the document shows for `records verdicts` are ones it takes.
         let ledger = try VerificationLedger(Data(verdicts.map { "{\"id\": \"\($0["prop_id"]!.string!)\"}\n" }.joined().utf8))
@@ -176,7 +176,7 @@ struct VerificationRecordsTests {
     @Test(.enabled(if: FileManager.default.isExecutableFile(atPath: "/usr/bin/jq")))
     func `The command of the document gives the digest of a proposition`() throws {
         let document = try String(contentsOf: repositoryRoot.appendingPathComponent("plugins/propositions/docs/VERIFICATION.md"), encoding: .utf8)
-        let program = try #require(document.components(separatedBy: "\n").first { $0.hasPrefix("jq -jcS ") })
+        let program = try #require(document.feedLines.first { $0.hasPrefix("jq -jcS ") })
         let box = try Case(records: [])
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/bash")

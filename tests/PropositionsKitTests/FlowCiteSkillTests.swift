@@ -76,7 +76,7 @@ struct FlowCiteSkillTests {
 
     /// The decisions shown in the skill have the two lists the command reads.
     @Test func `The decisions shown in the skill are in the form the command reads`() throws {
-        let line = try #require(try Self.skill().components(separatedBy: "\n").first { $0.hasPrefix("{\"apply\"") })
+        let line = try #require(try Self.skill().feedLines.first { $0.hasPrefix("{\"apply\"") })
         let value = try JSONValue.parse(line)
         #expect(value["apply"]?.array?.compactMap(\.string) == ["K3.2"] && value["leave"]?.array?.first?["why"]?.string != nil)
     }

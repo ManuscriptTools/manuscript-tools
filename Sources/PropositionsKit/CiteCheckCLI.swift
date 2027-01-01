@@ -10,11 +10,11 @@ public enum CiteCheckCLI {
             if let list = command as? CiteCheckListOptions { return try self.list(list, workingDirectory) }
             if let pages = command as? CiteCheckPagesOptions { return try self.pages(pages, workingDirectory) }
             if let check = command as? CiteCheckCheckOptions { return try self.check(check, workingDirectory) }
-            return CommandResult(stdout: CiteCheckRoot.helpMessage().components(separatedBy: "\n"), exitCode: 0)
+            return CommandResult(stdout: CiteCheckRoot.helpMessage().feedLines, exitCode: 0)
         } catch let failure as Audit.Failure {
             return CommandResult(stderr: ["error: \(failure.message)"], exitCode: 2)
         } catch {
-            let message = CiteCheckRoot.fullMessage(for: error).components(separatedBy: "\n")
+            let message = CiteCheckRoot.fullMessage(for: error).feedLines
             let done = CiteCheckRoot.exitCode(for: error) == .success  // --help, --version
             return done ? CommandResult(stdout: message, exitCode: 0) : CommandResult(stderr: message, exitCode: 2)
         }

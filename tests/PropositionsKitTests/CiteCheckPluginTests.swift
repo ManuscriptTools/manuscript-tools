@@ -14,7 +14,7 @@ struct CiteCheckPluginTests {
 
     @Test(arguments: ["source-reader", "verdict-challenger"])
     func `An agent has the name of its file and can only read`(name: String) throws {
-        let lines = try Self.text(Self.root + "agents/\(name).md").components(separatedBy: "\n")
+        let lines = try Self.text(Self.root + "agents/\(name).md").feedLines
         let front = lines.dropFirst().prefix { $0 != "---" }
         #expect(front.contains("name: \(name)"))
         #expect(front.filter { $0.hasPrefix("tools:") } == ["tools: Read, Grep"])

@@ -3,7 +3,7 @@ import Testing
 @testable import PropositionsKit
 
 /// The gates of scripts/release-signed.sh that need no signing identity, run with stand-ins
-/// for swift, git, codesign, xcrun, ditto and gh. Nothing is signed, tagged or published.
+/// for swift, swiftly, container, git, codesign, xcrun, ditto and gh. Nothing is signed, tagged or published.
 struct ReleaseScriptTests {
     let script = repositoryRoot.appendingPathComponent("scripts/release-signed.sh").path
 
@@ -14,12 +14,18 @@ struct ReleaseScriptTests {
     }
 
     static let binaries = ["propositions", "tschema-check", "cite-check"]
+    static let architectures = ["x86_64", "aarch64"]
+    static let linuxSwift = "6.4.1"
+    static let linuxSDK = "swift-6.4.1-RELEASE_static-linux-0.1.0"
 
     /// Runs the script with stand-in tools. `notary` is the status the stand-in notarytool reports,
     /// for the binary `refused` only when it is given. The stand-in build leaves out `unbuilt`, and
     /// `stale` reports another version. `old` is there before the build, with the right version.
+    /// The stand-in Linux build leaves out `unbuiltLinux`, and the stand-in Linux reports another version
+    /// for `staleLinux`; both are written `<architecture>/<binary>`.
     /// Each stand-in binary has its own content, so that one in the place of another shows.
     func run(version: String?, notary: String = "Accepted", refused: String = "", unbuilt: String = "", stale: String = "", old: String = "",
+             unbuiltLinux: String = "", staleLinux: String = "", linuxSwift: String? = linuxSwift, linuxSDK: String = linuxSDK,
              dirty: Bool = false, tagElsewhere: Bool = false,
              developerID: String? = "TESTID") throws -> Outcome {
         let fm = FileManager.default
@@ -48,6 +54,25 @@ struct ReleaseScriptTests {
                     done ;;
                 esac
                 """,
+            // The last argument names the version of Swift. A build is stripped into another file.
+            "swiftly": """
+                echo "swiftly $*" >> "\(log)"
+                case "$*" in *x86_64-swift-linux-musl*) a=x86_64 ;; *aarch64-swift-linux-musl*) a=aarch64 ;; *) a= ;; esac
+                case "$*" in
+                  "run swift sdk list"*) echo swift-6.4.0-RELEASE_static-linux-0.1.0; echo "\(linuxSDK)" ;;
+                  *--show-bin-path*) echo "\(built.path)/$a" ;;
+                  "run swift build"*) mkdir -p "\(built.path)/$a"; for name in \(Self.binaries.joined(separator: " ")); do
+                      [ "$a/$name" = "\(unbuiltLinux)" ] || printf 'debug\n# %s %s\n' "$a" "$name" > "\(built.path)/$a/$name"
+                    done ;;
+                  "run llvm-objcopy --strip-all"*) sed 1d "$4" > "$5" ;;
+                esac
+                """,
+            // container run --rm --arch <machine> -v <directory>:/built <image> /built/<binary> --version
+            "container": """
+                echo "container $4 $7 ${8##*/} $9" >> "\(log)"
+                [ "${8%/*}" = /built ] && a=$(sed -n "s/^# \\(.*\\) ${8##*/}$/\\1/p" "${6%:/built}/${8##*/}") || exit 1
+                [ "$a/${8##*/}" = "\(staleLinux)" ] && echo 0.0.1 || echo "\(current)"
+                """,
             "git": """
                 echo "git $*" >> "\(log)"
                 case "$1" in
@@ -71,6 +96,8 @@ struct ReleaseScriptTests {
                 for a in "$@"; do
                   [ -f "$a" ] || continue
                   echo "asset ${a##*/}" >> "\(log)"
+                  case "$a" in *.gz) hash=$(gzip -dc "$a" | shasum -a 256); hash=${hash%% *}
+                    [ "$hash" != "$(cat "${a%.gz}.sha256")" ] || echo "packed $(gzip -dc "$a") ${a##*/} $hash" >> "\(log)" ;; esac
                   [ -f "$a.sha256" ] || continue
                   hash=$(shasum -a 256 "$a"); hash=${hash%% *}
                   [ "$hash" != "$(cat "$a.sha256")" ] || echo "hash $(sed -n 's/^# //p' "$a") ${a##*/} $hash" >> "\(log)"
@@ -89,6 +116,7 @@ struct ReleaseScriptTests {
                            "HOME": box.path, "TMPDIR": box.path]
         if let version { environment["VERSION"] = version }
         if let developerID { environment["DEVELOPER_ID"] = developerID }
+        if let linuxSwift { environment["LINUX_SWIFT"] = linuxSwift }
         if dirty { environment["STUB_DIRTY"] = "1" }
         if tagElsewhere { environment["STUB_TAG_ELSEWHERE"] = "1" }
         process.environment = environment
@@ -120,7 +148,7 @@ struct ReleaseScriptTests {
         let outcome = try run(version: PropositionsVersion.current, notary: "Invalid")
         #expect(outcome.exitCode == 1)
         #expect(outcome.output.contains("the notarization of propositions was not accepted (status: Invalid)"))
-        let calls = outcome.calls.components(separatedBy: "\n")
+        let calls = outcome.calls.feedLines
         let test = try #require(calls.firstIndex { $0.hasPrefix("swift test") })
         let build = try #require(calls.firstIndex { $0.hasPrefix("swift build") })
         let notarize = try #require(calls.firstIndex { $0.hasPrefix("xcrun notarytool submit") })
@@ -134,7 +162,7 @@ struct ReleaseScriptTests {
     @Test func `An accepted notarization is tagged and published`() throws {
         let outcome = try run(version: PropositionsVersion.current, notary: "Accepted")
         #expect(outcome.exitCode == 0)
-        let calls = outcome.calls.components(separatedBy: "\n")
+        let calls = outcome.calls.feedLines
         let test = try #require(calls.firstIndex { $0.hasPrefix("swift test") })
         let notarize = try #require(calls.lastIndex { $0.hasPrefix("xcrun notarytool submit") })
         let tag = try #require(calls.firstIndex { $0.hasPrefix("git tag propositions-cli-v\(PropositionsVersion.current)") })
@@ -146,9 +174,25 @@ struct ReleaseScriptTests {
             #expect(calls.contains("xcrun notarytool submit \(name)-notarize.zip"), "\(name)")
             // The asset is this binary, its .sha256 is that of the asset, and the script printed the same.
             let hash = try #require(calls.first { $0.hasPrefix("hash \(name) \(name) ") }, "\(name)").suffix(64)
-            #expect(outcome.output.components(separatedBy: "\n").contains("  \(name) sha256=\(hash)"), "\(name)")
+            #expect(outcome.output.feedLines.contains("  \(name) sha256=\(hash)"), "\(name)")
         }
-        #expect(calls.filter { $0.hasPrefix("asset ") } == Self.binaries.flatMap { ["asset \($0)", "asset \($0).sha256"] })
+        // Each Linux one was built with the version of Swift that was given, ran in Linux on its own
+        // architecture, and is in the release, compressed, with the hash of the unpacked file.
+        for architecture in Self.architectures {
+            let options = "--swift-sdk \(Self.linuxSDK) --triple \(architecture)-swift-linux-musl"
+            #expect(calls.contains { $0.hasPrefix("swiftly run swift build -c release \(options) ")
+                && $0.hasSuffix(" --only-use-versions-from-resolved-file +\(Self.linuxSwift)") }, "\(architecture)")
+            for name in Self.binaries {
+                let ran = "container \(architecture == "aarch64" ? "arm64" : "amd64") docker.io/library/alpine:3 \(name) --version"
+                #expect(try #require(calls.firstIndex(of: ran), "\(ran)") < tag)
+                let asset = "\(name)-linux-\(architecture)"
+                let hash = try #require(calls.first { $0.hasPrefix("packed # \(architecture) \(name) \(asset).gz ") }, "\(asset)").suffix(64)
+                #expect(outcome.output.feedLines.contains("  \(asset) sha256=\(hash)"), "\(asset)")
+            }
+        }
+        let assets = Self.binaries.flatMap { [$0, "\($0).sha256"] }
+            + Self.architectures.flatMap { a in Self.binaries.flatMap { ["\($0)-linux-\(a).gz", "\($0)-linux-\(a).sha256"] } }
+        #expect(calls.filter { $0.hasPrefix("asset ") } == assets.map { "asset \($0)" })
     }
 
     // spec-example: citation-order / one of the three binaries is not good
@@ -161,6 +205,18 @@ struct ReleaseScriptTests {
                                    (try run(version: current, notary: "Invalid", refused: name), "the notarization of \(name) was not accepted (status: Invalid)")] {
             #expect(outcome.exitCode == 1 && outcome.output.contains(message), "\(outcome.output)")
             for call in ["git tag", "git push", "gh release"] { #expect(!outcome.calls.contains(call), "\(message): \(call)") }
+        }
+    }
+
+    // spec-example: citation-order / one of the Linux binaries is not good
+    @Test(arguments: architectures.flatMap { a in binaries.map { "\(a)/\($0)" } })
+    func `Nothing is published when a Linux one is missing or reports another version in Linux`(one: String) throws {
+        let current = PropositionsVersion.current
+        let parts = one.components(separatedBy: "/")
+        for (outcome, message) in [(try run(version: current, unbuiltLinux: one), "the build for Linux \(parts[0]) did not produce"),
+                                   (try run(version: current, staleLinux: one), "in Linux \(parts[0]), \(parts[1]) reports 0.0.1, not \(current)")] {
+            #expect(outcome.exitCode == 1 && outcome.output.contains(message), "\(outcome.output)")
+            for call in ["xcrun", "git tag", "git push", "gh release"] { #expect(!outcome.calls.contains(call), "\(message): \(call)") }
         }
     }
 
@@ -182,5 +238,15 @@ struct ReleaseScriptTests {
         #expect(unsigned.exitCode != 0)
         #expect(unsigned.output.contains("DEVELOPER_ID is required"))
         #expect(unsigned.calls.isEmpty)
+
+        let noLinux = try run(version: PropositionsVersion.current, linuxSwift: nil)
+        #expect(noLinux.exitCode != 0)
+        #expect(noLinux.output.contains("LINUX_SWIFT is required"))
+        #expect(noLinux.calls.isEmpty)
+
+        let noSDK = try run(version: PropositionsVersion.current, linuxSDK: "swift-6.4.10-RELEASE_static-linux-0.1.0")
+        #expect(noSDK.exitCode == 1)
+        #expect(noSDK.output.contains("there is no Static Linux SDK of Swift 6.4.1 on this Mac"))
+        #expect(!noSDK.calls.contains("--triple") && !noSDK.calls.contains("git tag") && !noSDK.calls.contains("gh release"))
     }
 }

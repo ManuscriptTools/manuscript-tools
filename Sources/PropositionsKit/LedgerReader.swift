@@ -32,7 +32,7 @@ public struct Ledger: Sendable {
         var propositions: [LedgerProposition] = []
         var unreadable: [String] = []
         var unreadLines: [(line: Int, reason: String)] = []
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").feedLines
         for (index, line) in lines.enumerated() {
             let number = index + 1
             // Empty lines and lines that begin with `//` are skipped, as docs/SCHEMA.md has it.

@@ -15,7 +15,7 @@ enum CatalogFile {
     /// key without a value may have keys of its own below it, after six spaces.
     static func parse(_ text: String, nested: Bool = false) throws -> JSONValue {
         var lists: [(key: String, items: [[JSONMember]]?, closed: Bool)] = []
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").feedLines
         for (index, line) in lines.enumerated() {
             func fail(_ what: String) -> Failure { Failure(message: "line \(index + 1): \(what)") }
             let scalars = line.unicodeScalars

@@ -139,7 +139,7 @@ struct OutlineLengthTests {
         _ = try box.write(Self.section("s-a") + "\n", to: "paper/outline/outline-sections.jsonl")
         _ = try box.write(Self.paragraph("p-1", "s-a") + "\n" + Self.paragraph("p-2", "s-a") + "\n", to: "paper/outline/outline-paragraphs.jsonl")
         // Propositions 1 and 2 of the fixture stand in the same paragraph.
-        let ledger = try String(contentsOf: box.url.appendingPathComponent("paper/propositions/main.jsonl"), encoding: .utf8).components(separatedBy: "\n")
+        let ledger = try String(contentsOf: box.url.appendingPathComponent("paper/propositions/main.jsonl"), encoding: .utf8).feedLines
         func location(_ line: String) throws -> Location {
             let text = try JSONValue.parse(line)["location"]?.string
             return try #require(text.flatMap(Location.parse))

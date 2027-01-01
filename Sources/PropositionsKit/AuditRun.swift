@@ -151,7 +151,7 @@ public enum AuditRun {
                 out.append("- **Proposed fix**: \(finding.proposedFix)")
                 // A fence longer than any run of backticks in the context, and a space before a line
                 // that starts with `#`, so that no line of the manuscript reads as a heading of the report.
-                let lines = finding.context.components(separatedBy: "\n").map { $0.hasPrefix("#") ? " " + $0 : $0 }
+                let lines = finding.context.feedLines.map { $0.hasPrefix("#") ? " " + $0 : $0 }
                 var run = 0, most = 0
                 for ch in finding.context { run = ch == "`" ? run + 1 : 0; most = max(most, run) }
                 let fence = String(repeating: "`", count: max(3, most + 1))
