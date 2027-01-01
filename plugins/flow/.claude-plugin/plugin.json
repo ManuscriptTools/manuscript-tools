@@ -1,6 +1,6 @@
 {
   "name": "flow",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Plan an article as a flow, before its sentences or from a draft: the sequence of steps a reader takes, ideas in reading order, each with one point and the positions that carry it. Eight skills lay out a flow, make its next version from the author's comments, record the author's approval, report which version it is at and what is missing, write the sentences of the article from it, bring it into line with its manuscript after the text was edited, put its position ids back in reading order, and check its citations against the full texts of the works. Judging a flow, and whether a manuscript still says what its flow says, is done by propositions:prop-proofread. Fetches the command-line tool of this repository in the background when a session starts, on macOS, for the renumbering.",
   "author": {
     "name": "Che Cheng"

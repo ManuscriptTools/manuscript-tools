@@ -774,7 +774,7 @@ For every command of `propositions`, a group of commands included, `propositions
 
 The plugins `tschema-check` and `cite-check` SHALL each have in `hooks/` a `hooks.json` that is byte for byte that of the `propositions` plugin, and a `fetch-cli.sh` and a `run-cli.sh` that are those of the `propositions` plugin with four things changed and nothing else: the name of the plugin; the name of the binary, installed as `bin/<binary>-<sha256>`; the name of the asset that is downloaded from the release `propositions-cli-v<version>`; and the words of the comment that say what the script decides nothing about. What the requirement on the session-start hook says of the hook and the launcher holds for these copies with those names in place. A test SHALL compare the copies. The copy in the `flow` plugin, which runs the `propositions` binary, is stated in the specification `flow-skills`.
 
-Each of the two plugins has a `cli.lock` of its own, which holds the SHA-256 of its own asset. Until a release has that asset, the lock SHALL be the three lines `version=unreleased`, `sha256=` and `team=6W377FS7BS`. That is a form both scripts refuse: the hook makes no download and says in its one line that the lock has no usable version, and the launcher runs nothing and exits with 3. The version of the plugin SHALL NOT change while its lock is in this form.
+Each of the two plugins has a `cli.lock` of its own, which holds the SHA-256 of its own asset. The lock of a plugin whose asset is in no release yet SHALL be the three lines `version=unreleased`, `sha256=` and `team=6W377FS7BS`. That is a form both scripts refuse: the hook makes no download and says in its one line that the lock has no usable version, and the launcher runs nothing and exits with 3. The version of the plugin SHALL NOT change while its lock is in this form.
 
 #### Scenario: A session before the first release of the command
 
@@ -803,7 +803,7 @@ Each of the two plugins has a `cli.lock` of its own, which holds the SHA-256 of 
 
 - **GIVEN** `plugins/tschema-check/hooks/cli.lock` and `plugins/cite-check/hooks/cli.lock` of the repository
 - **WHEN** each is read
-- **THEN** it has the three fields of a usable lock with the team `6W377FS7BS`, or it waits for a release and the version of its plugin is still 0.1.1 for `tschema-check` and 0.0.0 for `cite-check`
+- **THEN** it has the three fields of a usable lock with the team `6W377FS7BS`
 
 <!-- @trace
 source: idd-239-220-executables

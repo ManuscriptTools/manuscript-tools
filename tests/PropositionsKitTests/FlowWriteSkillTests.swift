@@ -23,7 +23,10 @@ struct FlowWriteSkillTests {
             "Write only after the author agrees in the current message, and only what was shown",
             "name the agreement check of propositions:prop-proofread over the ideas of the section",
             "It is then a working draft", "It changes no file of the flow",
+            "before a row says so, look for its content on the other side", "compare every body by reading, byte for byte, and say so in the report",
+            "compared by flow environments | no command compared them",
         ], in: text).map { "flow-write does not say '\($0)'" }
+        problems += FlowPlugin.writeLines.filter { !text.contains($0 + "\n") }.map { "flow-write does not give '\($0)'" }
         #expect(problems.isEmpty, "\(problems)")
         let before = try SecondReading.specExample("flow-skills", "before the first sentence")
         #expect(before.count == 5 && before.filter { $0.last?.hasPrefix("nothing:") == true }.count == 2, "\(before)")
