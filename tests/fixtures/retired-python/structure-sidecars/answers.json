@@ -1,0 +1,1540 @@
+{
+ "cases": [
+  {
+   "files": {
+    "discourse.jsonl": 1,
+    "main.jsonl": 0,
+    "other/discourse.jsonl": 3,
+    "other/structure.json": 4,
+    "structure.json": 2,
+    "vocabulary.yaml": 5
+   },
+   "name": "article 0",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000002",
+      "--order",
+      "kind"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 2/30  #2 01910b9c-d4f0-7000-8000-000000000002\nsection: sec-1 \"Introduction\" (introduction)\nparagraph: p-1 (root not written yet)\nrelation: consequence\nright frontier: #2 | p-1 > sec-1\npending (the next proposition is usually their head): #1, #2\nopen commitments (kind order):\n  1. c-1  announcement  opened at #2 (0 since)  scope sec-1/p-1\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000002",
+      "--order",
+      "scope"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 2/30  #2 01910b9c-d4f0-7000-8000-000000000002\nsection: sec-1 \"Introduction\" (introduction)\nparagraph: p-1 (root not written yet)\nrelation: consequence\nright frontier: #2 | p-1 > sec-1\npending (the next proposition is usually their head): #1, #2\nopen commitments (scope order):\n  1. c-1  announcement  opened at #2 (0 since)  scope sec-1/p-1\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000016",
+      "--order",
+      "kind"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 16/30  #16 01910b9c-d4f0-7000-8000-000000000016\nsection: sec-2-1 \"參與者\" (method)\nparagraph: p-4 (root #15)\nrelation: basis\nright frontier: #16 > #15 | p-4 > sec-2-1 > sec-2\npending (the next proposition is usually their head): #16\nopen commitments (kind order):\n  1. c-1  announcement  opened at #2 (14 since)  scope sec-1/p-1\n  2. c-4  announcement  opened at #6 (10 since)  scope sec-1/p-2\n  3. c-9  question  opened at #6 (10 since)  scope sec-1/p-2\n  4. c-6  aim  opened at #9 (7 since)  scope sec-1/p-2\nfuture work (not kept in this article):\n  - c-10  opened at #10\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000016",
+      "--order",
+      "scope"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 16/30  #16 01910b9c-d4f0-7000-8000-000000000016\nsection: sec-2-1 \"參與者\" (method)\nparagraph: p-4 (root #15)\nrelation: basis\nright frontier: #16 > #15 | p-4 > sec-2-1 > sec-2\npending (the next proposition is usually their head): #16\nopen commitments (scope order):\n  1. c-1  announcement  opened at #2 (14 since)  scope sec-1/p-1\n  2. c-4  announcement  opened at #6 (10 since)  scope sec-1/p-2\n  3. c-9  question  opened at #6 (10 since)  scope sec-1/p-2\n  4. c-6  aim  opened at #9 (7 since)  scope sec-1/p-2\nfuture work (not kept in this article):\n  - c-10  opened at #10\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000029",
+      "--order",
+      "kind"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 29/30  #29 01910b9c-d4f0-7000-8000-000000000029\nsection: sec-3 \"Results\" (results)\nparagraph: p-6 (root #29)\nrelation: root\nright frontier: #29 | p-6 > sec-3\nopen commitments (kind order):\n  1. c-3  announcement  opened at #21 (8 since)  scope sec-2-1/p-5\n  2. c-7  aim  opened at #23 (6 since)  scope sec-2-1/p-5\nfuture work (not kept in this article):\n  - c-10  opened at #10\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000029",
+      "--order",
+      "scope"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 29/30  #29 01910b9c-d4f0-7000-8000-000000000029\nsection: sec-3 \"Results\" (results)\nparagraph: p-6 (root #29)\nrelation: root\nright frontier: #29 | p-6 > sec-3\nopen commitments (scope order):\n  1. c-3  announcement  opened at #21 (8 since)  scope sec-2-1/p-5\n  2. c-7  aim  opened at #23 (6 since)  scope sec-2-1/p-5\nfuture work (not kept in this article):\n  - c-10  opened at #10\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000030",
+      "--order",
+      "kind"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 30/30  #30 01910b9c-d4f0-7000-8000-000000000030\nsection: sec-3 \"Results\" (results)\nparagraph: p-6 (root #29)\nrelation: None\nright frontier: #30 > #29 | p-6 > sec-3\npending (the next proposition is usually their head): #30\nopen commitments: none\nfuture work (not kept in this article):\n  - c-10  opened at #10\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000030",
+      "--order",
+      "scope"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 30/30  #30 01910b9c-d4f0-7000-8000-000000000030\nsection: sec-3 \"Results\" (results)\nparagraph: p-6 (root #29)\nrelation: None\nright frontier: #30 > #29 | p-6 > sec-3\npending (the next proposition is usually their head): #30\nopen commitments: none\nfuture work (not kept in this article):\n  - c-10  opened at #10\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--compare-moves",
+      "other"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 30, paragraphs 6, sections 4\nsentence arcs: 23, crossing 7 (30.4%)\nparagraph arcs: 2, crossing 0 (0.0%)\nright frontier (sentence part): median 1.0, mean 1.4333, max 3\nheads: before 9, after 14, pending 1, roots 6\nrelations: continue 0, restatement 1, specification 3, instance 2, addition 1, contrast 4, reason 4, consequence 2, sequence 2, basis 4; also 3\nS8 warnings: 4\nordering kind: 16/28 hits\nordering scope: 12/28 hits\nmoves labelled: 27 propositions (90.0%), 4 paragraphs (66.7%)\nmove counts: define 1, preview 9, state-baseline 5, state-concern 6, state-goal 5, state-result 1\ntype counts: gap 2, goal-summary 2\nCramér's V: move and claim_type 0.4267, move and relation 0.7097\nnext relation, top-3 leaving one paragraph out (n 27): given the move 41%, no condition 52%\nnext move, top-3 leaving one paragraph out (n 24): given the move 42%, no condition 38%\nagreement on moves: n 27, raw agreement 0.81, Cohen's kappa 0.75\nagreement on types: n 4, raw agreement 1.00, Cohen's kappa 1.00\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 30, paragraphs 6, sections 4\nsentence arcs: 23, crossing 7 (30.4%)\nparagraph arcs: 2, crossing 0 (0.0%)\nright frontier (sentence part): median 1.0, mean 1.4333, max 3\nheads: before 9, after 14, pending 1, roots 6\nrelations: continue 0, restatement 1, specification 3, instance 2, addition 1, contrast 4, reason 4, consequence 2, sequence 2, basis 4; also 3\nS8 warnings: 4\nordering kind: 16/28 hits\nordering scope: 12/28 hits\nmoves labelled: 27 propositions (90.0%), 4 paragraphs (66.7%)\nmove counts: define 1, preview 9, state-baseline 5, state-concern 6, state-goal 5, state-result 1\ntype counts: gap 2, goal-summary 2\nCramér's V: move and claim_type 0.4267, move and relation 0.7097\nnext relation, top-3 leaving one paragraph out (n 27): given the move 41%, no condition 52%\nnext move, top-3 leaving one paragraph out (n 24): given the move 42%, no condition 38%\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-1  Introduction（introduction）\np-1  未標\n    #1  說目的  對照 #3（contrast）  Sentence 1, é 句.\n  #2  預告  推出結果 #5（consequence）  Sentence 2, é 句.\n    另：接續 #3（continue）\n  #3  預告  對照 #5（contrast）  Sentence 3, é 句.\n    #4  說對照基準  接著下一步 #3（sequence）  Sentence 4, é 句.\n#5  說對照基準  段根  Sentence 5, é 句.\n\np-2  目的總結段  說明理由 p-1（reason）\n    #6  說對照基準  舉例說明 #10（instance）  Sentence 6, é 句.\n  #7  預告  具體說明 #9（specification）  Sentence 7, é 句.\n    #8  說目的  接著下一步 #10（sequence）  Sentence 8, é 句.\n#9  說關注點  段根  Sentence 9, é 句.\n  #10  說關注點  對照 #9（contrast）  Sentence 10, é 句.\n\n== sec-2  Méthode（method）\np-3  指出缺口段\n    #11  預告  具體說明 #14（specification）  Sentence 11, é 句.\n#12  定義  段根  Sentence 12, é 句.\n  #13  預告  用到 #12（basis）  Sentence 13, é 句.\n  #14  未標  舉例說明 #12（instance）  Sentence 14, é 句.\n\n== sec-2-1  參與者（method）\np-4  目的總結段\n#15  說關注點  段根  Sentence 15, é 句.\n    #16  說目的  用到 #19（basis）  Sentence 16, é 句.\n    #17  預告  用到 #19（basis）  Sentence 17, é 句.\n  #18  說關注點  對照 #15（contrast）  Sentence 18, é 句.\n  #19  未標  說明理由 #15（reason）  Sentence 19, é 句.\n\np-5  指出缺口段  補充 p-4（addition）\n  #20  說關注點  補充 #23（addition）  Sentence 20, é 句.\n  #21  未標  用到 #23（basis）  Sentence 21, é 句.\n    #22  預告  說明理由 #21（reason）  Sentence 22, é 句.\n      另：對照 #23（contrast）\n#23  陳述結果  段根  Sentence 23, é 句.\n  #24  說目的  說明理由 #23（reason）  Sentence 24, é 句.\n    #25  預告  推出結果 #24（consequence）  Sentence 25, é 句.\n\n== sec-3  Results（results）\np-6  未標\n    #26  預告  說明理由 #27（reason）  Sentence 26, é 句.\n  #27  說目的  換句話說 #29（restatement）  Sentence 27, é 句.\n  #28  說關注點  具體說明 #29（specification）  Sentence 28, é 句.\n#29  說對照基準  段根  Sentence 29, é 句.\n  另：換句話說 #28（restatement）\n  #30  說對照基準  等待後面的句子當頭  Sentence 30, é 句.\n\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--section",
+      "sec-3",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-3  Results（results）\np-6  未標\n    #26  預告  說明理由 #27（reason）  Sentence 26, é 句.\n  #27  說目的  換句話說 #29（restatement）  Sentence 27, é 句.\n  #28  說關注點  具體說明 #29（specification）  Sentence 28, é 句.\n#29  說對照基準  段根  Sentence 29, é 句.\n  另：換句話說 #28（restatement）\n  #30  說對照基準  等待後面的句子當頭  Sentence 30, é 句.\n\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--paragraph",
+      "p-2",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-1  Introduction（introduction）\np-2  目的總結段  說明理由 p-1（reason）\n    #6  說對照基準  舉例說明 #10（instance）  Sentence 6, é 句.\n  #7  預告  具體說明 #9（specification）  Sentence 7, é 句.\n    #8  說目的  接著下一步 #10（sequence）  Sentence 8, é 句.\n#9  說關注點  段根  Sentence 9, é 句.\n  #10  說關注點  對照 #9（contrast）  Sentence 10, é 句.\n\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "1",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#1  說目的（state-goal）  p-1 未標  sec-1\n    Sentence 1, é 句.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #2  預告（preview）  它以推出結果（consequence）相接  同一段  Sentence 2, é 句.\n  head      本句掛在  #3  預告（preview）  對照（contrast）  同一段  Sentence 3, é 句.\n連入（上一句，以及依賴本句的）：\n  next      上一句  段落開頭  本句以對照（contrast）相接  同一段\n  cites     引用本句  #13  預告（preview）  他節  Sentence 13, é 句.\n  cites     引用本句  #29  說對照基準（state-baseline）  他節  Sentence 29, é 句.\n  cites     引用本句  #3  預告（preview）  同一段  Sentence 3, é 句.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "7",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#7  預告（preview）  p-2 目的總結段（goal-summary）  sec-1\n    Sentence 7, é 句.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #8  說目的（state-goal）  它以接著下一步（sequence）相接  同一段  Sentence 8, é 句.\n  head      本句掛在  #9  說關注點（state-concern）  具體說明（specification）  同一段  Sentence 9, é 句.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #6  說對照基準（state-baseline）  本句以具體說明（specification）相接  同一段  Sentence 6, é 句.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "15",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#15  說關注點（state-concern）  p-4 目的總結段（goal-summary）  sec-2-1\n    Sentence 15, é 句.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #16  說目的（state-goal）  它以用到（basis）相接  同一段  Sentence 16, é 句.\n  discharge 本句兌現  #10  說關注點（state-concern）  承諾種類 aim  他節  Sentence 10, é 句.\n連入（上一句，以及依賴本句的）：\n  next      上一句  段落開頭  本句是段根  同一段\n  head      掛在本句  #18  說關注點（state-concern）  對照（contrast）  同一段  Sentence 18, é 句.\n  head      掛在本句  #19  未標  說明理由（reason）  同一段  Sentence 19, é 句.\n  cites     引用本句  #28  說關注點（state-concern）  他節  Sentence 28, é 句.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "30",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#30  說對照基準（state-baseline）  p-6 未標  sec-3\n    Sentence 30, é 句.\n連出（下一句，以及本句依賴的）：\n  next      下一句  段落結束  同一段\n  discharge 本句兌現  #21  未標  承諾種類 announcement  他節  Sentence 21, é 句.\n  discharge 本句兌現  #23  陳述結果（state-result）  承諾種類 aim  他節  Sentence 23, é 句.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #29  說對照基準（state-baseline）  本句以pending相接  同一段  Sentence 29, é 句.\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000002",
+      "--order",
+      "kind",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 2,\n \"total\": 30,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\",\n \"relation\": \"consequence\",\n \"section\": {\n  \"id\": \"sec-1\",\n  \"heading\": \"Introduction\",\n  \"role\": \"introduction\"\n },\n \"paragraph\": {\n  \"id\": \"p-1\",\n  \"root\": null\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 2,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-1\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-1\"\n  }\n ],\n \"pending\": [\n  {\n   \"position\": 1,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"position\": 2,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  }\n ],\n \"open_commitments\": [\n  {\n   \"id\": \"c-1\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 2,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000002\",\n   \"since\": 0,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  }\n ],\n \"future_work\": [],\n \"thesis_seen\": true,\n \"order\": \"kind\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000002",
+      "--order",
+      "scope",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 2,\n \"total\": 30,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\",\n \"relation\": \"consequence\",\n \"section\": {\n  \"id\": \"sec-1\",\n  \"heading\": \"Introduction\",\n  \"role\": \"introduction\"\n },\n \"paragraph\": {\n  \"id\": \"p-1\",\n  \"root\": null\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 2,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-1\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-1\"\n  }\n ],\n \"pending\": [\n  {\n   \"position\": 1,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"position\": 2,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  }\n ],\n \"open_commitments\": [\n  {\n   \"id\": \"c-1\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 2,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000002\",\n   \"since\": 0,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  }\n ],\n \"future_work\": [],\n \"thesis_seen\": true,\n \"order\": \"scope\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000016",
+      "--order",
+      "kind",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 16,\n \"total\": 30,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\",\n \"relation\": \"basis\",\n \"section\": {\n  \"id\": \"sec-2-1\",\n  \"heading\": \"參與者\",\n  \"role\": \"method\"\n },\n \"paragraph\": {\n  \"id\": \"p-4\",\n  \"root\": {\n   \"position\": 15,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 16,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000016\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 15,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000015\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-4\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-2-1\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-2\"\n  }\n ],\n \"pending\": [\n  {\n   \"position\": 16,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\"\n  }\n ],\n \"open_commitments\": [\n  {\n   \"id\": \"c-1\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 2,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000002\",\n   \"since\": 14,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-4\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 6,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000006\",\n   \"since\": 10,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-9\",\n   \"kind\": \"question\",\n   \"opened_at\": 6,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000006\",\n   \"since\": 10,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-6\",\n   \"kind\": \"aim\",\n   \"opened_at\": 9,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000009\",\n   \"since\": 7,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 10,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000010\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"kind\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000016",
+      "--order",
+      "scope",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 16,\n \"total\": 30,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\",\n \"relation\": \"basis\",\n \"section\": {\n  \"id\": \"sec-2-1\",\n  \"heading\": \"參與者\",\n  \"role\": \"method\"\n },\n \"paragraph\": {\n  \"id\": \"p-4\",\n  \"root\": {\n   \"position\": 15,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 16,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000016\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 15,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000015\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-4\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-2-1\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-2\"\n  }\n ],\n \"pending\": [\n  {\n   \"position\": 16,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\"\n  }\n ],\n \"open_commitments\": [\n  {\n   \"id\": \"c-1\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 2,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000002\",\n   \"since\": 14,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-4\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 6,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000006\",\n   \"since\": 10,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-9\",\n   \"kind\": \"question\",\n   \"opened_at\": 6,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000006\",\n   \"since\": 10,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-6\",\n   \"kind\": \"aim\",\n   \"opened_at\": 9,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000009\",\n   \"since\": 7,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 10,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000010\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"scope\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000029",
+      "--order",
+      "kind",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 29,\n \"total\": 30,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\",\n \"relation\": \"root\",\n \"section\": {\n  \"id\": \"sec-3\",\n  \"heading\": \"Results\",\n  \"role\": \"results\"\n },\n \"paragraph\": {\n  \"id\": \"p-6\",\n  \"root\": {\n   \"position\": 29,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 29,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000029\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-6\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-3\"\n  }\n ],\n \"pending\": [],\n \"open_commitments\": [\n  {\n   \"id\": \"c-3\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 21,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000021\",\n   \"since\": 8,\n   \"scope\": {\n    \"paragraph\": \"p-5\",\n    \"section\": \"sec-2-1\"\n   }\n  },\n  {\n   \"id\": \"c-7\",\n   \"kind\": \"aim\",\n   \"opened_at\": 23,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000023\",\n   \"since\": 6,\n   \"scope\": {\n    \"paragraph\": \"p-5\",\n    \"section\": \"sec-2-1\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 10,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000010\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"kind\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000029",
+      "--order",
+      "scope",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 29,\n \"total\": 30,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\",\n \"relation\": \"root\",\n \"section\": {\n  \"id\": \"sec-3\",\n  \"heading\": \"Results\",\n  \"role\": \"results\"\n },\n \"paragraph\": {\n  \"id\": \"p-6\",\n  \"root\": {\n   \"position\": 29,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 29,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000029\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-6\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-3\"\n  }\n ],\n \"pending\": [],\n \"open_commitments\": [\n  {\n   \"id\": \"c-3\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 21,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000021\",\n   \"since\": 8,\n   \"scope\": {\n    \"paragraph\": \"p-5\",\n    \"section\": \"sec-2-1\"\n   }\n  },\n  {\n   \"id\": \"c-7\",\n   \"kind\": \"aim\",\n   \"opened_at\": 23,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000023\",\n   \"since\": 6,\n   \"scope\": {\n    \"paragraph\": \"p-5\",\n    \"section\": \"sec-2-1\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 10,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000010\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"scope\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000030",
+      "--order",
+      "kind",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 30,\n \"total\": 30,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\",\n \"relation\": null,\n \"section\": {\n  \"id\": \"sec-3\",\n  \"heading\": \"Results\",\n  \"role\": \"results\"\n },\n \"paragraph\": {\n  \"id\": \"p-6\",\n  \"root\": {\n   \"position\": 29,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 30,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000030\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 29,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000029\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-6\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-3\"\n  }\n ],\n \"pending\": [\n  {\n   \"position\": 30,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\"\n  }\n ],\n \"open_commitments\": [],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 10,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000010\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"kind\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000030",
+      "--order",
+      "scope",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 30,\n \"total\": 30,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\",\n \"relation\": null,\n \"section\": {\n  \"id\": \"sec-3\",\n  \"heading\": \"Results\",\n  \"role\": \"results\"\n },\n \"paragraph\": {\n  \"id\": \"p-6\",\n  \"root\": {\n   \"position\": 29,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 30,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000030\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 29,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000029\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-6\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-3\"\n  }\n ],\n \"pending\": [\n  {\n   \"position\": 30,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\"\n  }\n ],\n \"open_commitments\": [],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 10,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000010\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"scope\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--compare-moves",
+      "other",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"propositions\": 30,\n \"paragraphs\": 6,\n \"sections\": 4,\n \"arcs\": {\n  \"sentence\": {\n   \"total\": 23,\n   \"crossing\": 7,\n   \"proportion\": 0.3043\n  },\n  \"paragraph\": {\n   \"total\": 2,\n   \"crossing\": 0,\n   \"proportion\": 0.0\n  }\n },\n \"frontier\": {\n  \"median\": 1.0,\n  \"mean\": 1.4333,\n  \"max\": 3\n },\n \"heads\": {\n  \"before\": 9,\n  \"after\": 14,\n  \"pending\": 1,\n  \"roots\": 6\n },\n \"relations\": {\n  \"continue\": 0,\n  \"restatement\": 1,\n  \"specification\": 3,\n  \"instance\": 2,\n  \"addition\": 1,\n  \"contrast\": 4,\n  \"reason\": 4,\n  \"consequence\": 2,\n  \"sequence\": 2,\n  \"basis\": 4\n },\n \"also\": 3,\n \"s8_warnings\": 4,\n \"ordering\": {\n  \"kind\": {\n   \"evaluated\": 28,\n   \"hits\": 16\n  },\n  \"scope\": {\n   \"evaluated\": 28,\n   \"hits\": 12\n  }\n },\n \"moves\": {\n  \"labelled_propositions\": 27,\n  \"proposition_share\": 0.9,\n  \"labelled_paragraphs\": 4,\n  \"paragraph_share\": 0.6667,\n  \"counts\": {\n   \"define\": 1,\n   \"preview\": 9,\n   \"state-baseline\": 5,\n   \"state-concern\": 6,\n   \"state-goal\": 5,\n   \"state-result\": 1\n  },\n  \"type_counts\": {\n   \"gap\": 2,\n   \"goal-summary\": 2\n  },\n  \"association\": {\n   \"claim_type\": 0.4267,\n   \"relation\": 0.7097\n  },\n  \"next_relation\": {\n   \"evaluated\": 27,\n   \"current_move\": 0.4074,\n   \"no_condition\": 0.5185\n  },\n  \"next_move\": {\n   \"evaluated\": 24,\n   \"current_move\": 0.4167,\n   \"no_condition\": 0.375\n  },\n  \"agreement\": {\n   \"moves\": {\n    \"n\": 27,\n    \"raw\": 0.8148,\n    \"kappa\": 0.7518\n   },\n   \"types\": {\n    \"n\": 4,\n    \"raw\": 1.0,\n    \"kappa\": 1.0\n   }\n  }\n }\n}\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"propositions\": 30,\n \"paragraphs\": 6,\n \"sections\": 4,\n \"arcs\": {\n  \"sentence\": {\n   \"total\": 23,\n   \"crossing\": 7,\n   \"proportion\": 0.3043\n  },\n  \"paragraph\": {\n   \"total\": 2,\n   \"crossing\": 0,\n   \"proportion\": 0.0\n  }\n },\n \"frontier\": {\n  \"median\": 1.0,\n  \"mean\": 1.4333,\n  \"max\": 3\n },\n \"heads\": {\n  \"before\": 9,\n  \"after\": 14,\n  \"pending\": 1,\n  \"roots\": 6\n },\n \"relations\": {\n  \"continue\": 0,\n  \"restatement\": 1,\n  \"specification\": 3,\n  \"instance\": 2,\n  \"addition\": 1,\n  \"contrast\": 4,\n  \"reason\": 4,\n  \"consequence\": 2,\n  \"sequence\": 2,\n  \"basis\": 4\n },\n \"also\": 3,\n \"s8_warnings\": 4,\n \"ordering\": {\n  \"kind\": {\n   \"evaluated\": 28,\n   \"hits\": 16\n  },\n  \"scope\": {\n   \"evaluated\": 28,\n   \"hits\": 12\n  }\n },\n \"moves\": {\n  \"labelled_propositions\": 27,\n  \"proposition_share\": 0.9,\n  \"labelled_paragraphs\": 4,\n  \"paragraph_share\": 0.6667,\n  \"counts\": {\n   \"define\": 1,\n   \"preview\": 9,\n   \"state-baseline\": 5,\n   \"state-concern\": 6,\n   \"state-goal\": 5,\n   \"state-result\": 1\n  },\n  \"type_counts\": {\n   \"gap\": 2,\n   \"goal-summary\": 2\n  },\n  \"association\": {\n   \"claim_type\": 0.4267,\n   \"relation\": 0.7097\n  },\n  \"next_relation\": {\n   \"evaluated\": 27,\n   \"current_move\": 0.4074,\n   \"no_condition\": 0.5185\n  },\n  \"next_move\": {\n   \"evaluated\": 24,\n   \"current_move\": 0.4167,\n   \"no_condition\": 0.375\n  }\n }\n}\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--all",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"section\": \"sec-1\",\n   \"section_heading\": \"Introduction\",\n   \"section_role\": \"introduction\",\n   \"type\": null,\n   \"type_zh\": null,\n   \"head\": null,\n   \"relation\": null,\n   \"relation_gloss\": null,\n   \"propositions\": [\n    {\n     \"position\": 1,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n     \"depth\": 2,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 3,\n     \"relation\": \"contrast\",\n     \"relation_gloss\": \"對照\",\n     \"also\": [],\n     \"text\": \"Sentence 1, é 句.\"\n    },\n    {\n     \"position\": 2,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\",\n     \"depth\": 1,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 5,\n     \"relation\": \"consequence\",\n     \"relation_gloss\": \"推出結果\",\n     \"also\": [\n      {\n       \"to\": 3,\n       \"relation\": \"continue\",\n       \"relation_gloss\": \"接續\"\n      }\n     ],\n     \"text\": \"Sentence 2, é 句.\"\n    },\n    {\n     \"position\": 3,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\",\n     \"depth\": 1,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 5,\n     \"relation\": \"contrast\",\n     \"relation_gloss\": \"對照\",\n     \"also\": [],\n     \"text\": \"Sentence 3, é 句.\"\n    },\n    {\n     \"position\": 4,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\",\n     \"depth\": 2,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": 3,\n     \"relation\": \"sequence\",\n     \"relation_gloss\": \"接著下一步\",\n     \"also\": [],\n     \"text\": \"Sentence 4, é 句.\"\n    },\n    {\n     \"position\": 5,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\",\n     \"depth\": 0,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 5, é 句.\"\n    }\n   ]\n  },\n  {\n   \"id\": \"p-2\",\n   \"section\": \"sec-1\",\n   \"section_heading\": \"Introduction\",\n   \"section_role\": \"introduction\",\n   \"type\": \"goal-summary\",\n   \"type_zh\": \"目的總結段\",\n   \"head\": \"p-1\",\n   \"relation\": \"reason\",\n   \"relation_gloss\": \"說明理由\",\n   \"propositions\": [\n    {\n     \"position\": 6,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\",\n     \"depth\": 2,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": 10,\n     \"relation\": \"instance\",\n     \"relation_gloss\": \"舉例說明\",\n     \"also\": [],\n     \"text\": \"Sentence 6, é 句.\"\n    },\n    {\n     \"position\": 7,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\",\n     \"depth\": 1,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 9,\n     \"relation\": \"specification\",\n     \"relation_gloss\": \"具體說明\",\n     \"also\": [],\n     \"text\": \"Sentence 7, é 句.\"\n    },\n    {\n     \"position\": 8,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\",\n     \"depth\": 2,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 10,\n     \"relation\": \"sequence\",\n     \"relation_gloss\": \"接著下一步\",\n     \"also\": [],\n     \"text\": \"Sentence 8, é 句.\"\n    },\n    {\n     \"position\": 9,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\",\n     \"depth\": 0,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 9, é 句.\"\n    },\n    {\n     \"position\": 10,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 9,\n     \"relation\": \"contrast\",\n     \"relation_gloss\": \"對照\",\n     \"also\": [],\n     \"text\": \"Sentence 10, é 句.\"\n    }\n   ]\n  },\n  {\n   \"id\": \"p-3\",\n   \"section\": \"sec-2\",\n   \"section_heading\": \"Méthode\",\n   \"section_role\": \"method\",\n   \"type\": \"gap\",\n   \"type_zh\": \"指出缺口段\",\n   \"head\": null,\n   \"relation\": null,\n   \"relation_gloss\": null,\n   \"propositions\": [\n    {\n     \"position\": 11,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\",\n     \"depth\": 2,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 14,\n     \"relation\": \"specification\",\n     \"relation_gloss\": \"具體說明\",\n     \"also\": [],\n     \"text\": \"Sentence 11, é 句.\"\n    },\n    {\n     \"position\": 12,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\",\n     \"depth\": 0,\n     \"move\": \"define\",\n     \"move_zh\": \"定義\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 12, é 句.\"\n    },\n    {\n     \"position\": 13,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\",\n     \"depth\": 1,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 12,\n     \"relation\": \"basis\",\n     \"relation_gloss\": \"用到\",\n     \"also\": [],\n     \"text\": \"Sentence 13, é 句.\"\n    },\n    {\n     \"position\": 14,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000014\",\n     \"depth\": 1,\n     \"move\": null,\n     \"move_zh\": null,\n     \"head\": 12,\n     \"relation\": \"instance\",\n     \"relation_gloss\": \"舉例說明\",\n     \"also\": [],\n     \"text\": \"Sentence 14, é 句.\"\n    }\n   ]\n  },\n  {\n   \"id\": \"p-4\",\n   \"section\": \"sec-2-1\",\n   \"section_heading\": \"參與者\",\n   \"section_role\": \"method\",\n   \"type\": \"goal-summary\",\n   \"type_zh\": \"目的總結段\",\n   \"head\": null,\n   \"relation\": null,\n   \"relation_gloss\": null,\n   \"propositions\": [\n    {\n     \"position\": 15,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\",\n     \"depth\": 0,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 15, é 句.\"\n    },\n    {\n     \"position\": 16,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\",\n     \"depth\": 2,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 19,\n     \"relation\": \"basis\",\n     \"relation_gloss\": \"用到\",\n     \"also\": [],\n     \"text\": \"Sentence 16, é 句.\"\n    },\n    {\n     \"position\": 17,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000017\",\n     \"depth\": 2,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 19,\n     \"relation\": \"basis\",\n     \"relation_gloss\": \"用到\",\n     \"also\": [],\n     \"text\": \"Sentence 17, é 句.\"\n    },\n    {\n     \"position\": 18,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000018\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 15,\n     \"relation\": \"contrast\",\n     \"relation_gloss\": \"對照\",\n     \"also\": [],\n     \"text\": \"Sentence 18, é 句.\"\n    },\n    {\n     \"position\": 19,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000019\",\n     \"depth\": 1,\n     \"move\": null,\n     \"move_zh\": null,\n     \"head\": 15,\n     \"relation\": \"reason\",\n     \"relation_gloss\": \"說明理由\",\n     \"also\": [],\n     \"text\": \"Sentence 19, é 句.\"\n    }\n   ]\n  },\n  {\n   \"id\": \"p-5\",\n   \"section\": \"sec-2-1\",\n   \"section_heading\": \"參與者\",\n   \"section_role\": \"method\",\n   \"type\": \"gap\",\n   \"type_zh\": \"指出缺口段\",\n   \"head\": \"p-4\",\n   \"relation\": \"addition\",\n   \"relation_gloss\": \"補充\",\n   \"propositions\": [\n    {\n     \"position\": 20,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000020\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 23,\n     \"relation\": \"addition\",\n     \"relation_gloss\": \"補充\",\n     \"also\": [],\n     \"text\": \"Sentence 20, é 句.\"\n    },\n    {\n     \"position\": 21,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\",\n     \"depth\": 1,\n     \"move\": null,\n     \"move_zh\": null,\n     \"head\": 23,\n     \"relation\": \"basis\",\n     \"relation_gloss\": \"用到\",\n     \"also\": [],\n     \"text\": \"Sentence 21, é 句.\"\n    },\n    {\n     \"position\": 22,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000022\",\n     \"depth\": 2,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 21,\n     \"relation\": \"reason\",\n     \"relation_gloss\": \"說明理由\",\n     \"also\": [\n      {\n       \"to\": 23,\n       \"relation\": \"contrast\",\n       \"relation_gloss\": \"對照\"\n      }\n     ],\n     \"text\": \"Sentence 22, é 句.\"\n    },\n    {\n     \"position\": 23,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000023\",\n     \"depth\": 0,\n     \"move\": \"state-result\",\n     \"move_zh\": \"陳述結果\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 23, é 句.\"\n    },\n    {\n     \"position\": 24,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000024\",\n     \"depth\": 1,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 23,\n     \"relation\": \"reason\",\n     \"relation_gloss\": \"說明理由\",\n     \"also\": [],\n     \"text\": \"Sentence 24, é 句.\"\n    },\n    {\n     \"position\": 25,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\",\n     \"depth\": 2,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 24,\n     \"relation\": \"consequence\",\n     \"relation_gloss\": \"推出結果\",\n     \"also\": [],\n     \"text\": \"Sentence 25, é 句.\"\n    }\n   ]\n  },\n  {\n   \"id\": \"p-6\",\n   \"section\": \"sec-3\",\n   \"section_heading\": \"Results\",\n   \"section_role\": \"results\",\n   \"type\": null,\n   \"type_zh\": null,\n   \"head\": null,\n   \"relation\": null,\n   \"relation_gloss\": null,\n   \"propositions\": [\n    {\n     \"position\": 26,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\",\n     \"depth\": 2,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 27,\n     \"relation\": \"reason\",\n     \"relation_gloss\": \"說明理由\",\n     \"also\": [],\n     \"text\": \"Sentence 26, é 句.\"\n    },\n    {\n     \"position\": 27,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\",\n     \"depth\": 1,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 29,\n     \"relation\": \"restatement\",\n     \"relation_gloss\": \"換句話說\",\n     \"also\": [],\n     \"text\": \"Sentence 27, é 句.\"\n    },\n    {\n     \"position\": 28,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 29,\n     \"relation\": \"specification\",\n     \"relation_gloss\": \"具體說明\",\n     \"also\": [],\n     \"text\": \"Sentence 28, é 句.\"\n    },\n    {\n     \"position\": 29,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\",\n     \"depth\": 0,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [\n      {\n       \"to\": 28,\n       \"relation\": \"restatement\",\n       \"relation_gloss\": \"換句話說\"\n      }\n     ],\n     \"text\": \"Sentence 29, é 句.\"\n    },\n    {\n     \"position\": 30,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\",\n     \"depth\": 1,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": \"pending\",\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 30, é 句.\"\n    }\n   ]\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--section",
+      "sec-3",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"paragraphs\": [\n  {\n   \"id\": \"p-6\",\n   \"section\": \"sec-3\",\n   \"section_heading\": \"Results\",\n   \"section_role\": \"results\",\n   \"type\": null,\n   \"type_zh\": null,\n   \"head\": null,\n   \"relation\": null,\n   \"relation_gloss\": null,\n   \"propositions\": [\n    {\n     \"position\": 26,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\",\n     \"depth\": 2,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 27,\n     \"relation\": \"reason\",\n     \"relation_gloss\": \"說明理由\",\n     \"also\": [],\n     \"text\": \"Sentence 26, é 句.\"\n    },\n    {\n     \"position\": 27,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\",\n     \"depth\": 1,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 29,\n     \"relation\": \"restatement\",\n     \"relation_gloss\": \"換句話說\",\n     \"also\": [],\n     \"text\": \"Sentence 27, é 句.\"\n    },\n    {\n     \"position\": 28,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 29,\n     \"relation\": \"specification\",\n     \"relation_gloss\": \"具體說明\",\n     \"also\": [],\n     \"text\": \"Sentence 28, é 句.\"\n    },\n    {\n     \"position\": 29,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\",\n     \"depth\": 0,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [\n      {\n       \"to\": 28,\n       \"relation\": \"restatement\",\n       \"relation_gloss\": \"換句話說\"\n      }\n     ],\n     \"text\": \"Sentence 29, é 句.\"\n    },\n    {\n     \"position\": 30,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\",\n     \"depth\": 1,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": \"pending\",\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 30, é 句.\"\n    }\n   ]\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--paragraph",
+      "p-2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"paragraphs\": [\n  {\n   \"id\": \"p-2\",\n   \"section\": \"sec-1\",\n   \"section_heading\": \"Introduction\",\n   \"section_role\": \"introduction\",\n   \"type\": \"goal-summary\",\n   \"type_zh\": \"目的總結段\",\n   \"head\": \"p-1\",\n   \"relation\": \"reason\",\n   \"relation_gloss\": \"說明理由\",\n   \"propositions\": [\n    {\n     \"position\": 6,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\",\n     \"depth\": 2,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": 10,\n     \"relation\": \"instance\",\n     \"relation_gloss\": \"舉例說明\",\n     \"also\": [],\n     \"text\": \"Sentence 6, é 句.\"\n    },\n    {\n     \"position\": 7,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\",\n     \"depth\": 1,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 9,\n     \"relation\": \"specification\",\n     \"relation_gloss\": \"具體說明\",\n     \"also\": [],\n     \"text\": \"Sentence 7, é 句.\"\n    },\n    {\n     \"position\": 8,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\",\n     \"depth\": 2,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 10,\n     \"relation\": \"sequence\",\n     \"relation_gloss\": \"接著下一步\",\n     \"also\": [],\n     \"text\": \"Sentence 8, é 句.\"\n    },\n    {\n     \"position\": 9,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\",\n     \"depth\": 0,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 9, é 句.\"\n    },\n    {\n     \"position\": 10,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 9,\n     \"relation\": \"contrast\",\n     \"relation_gloss\": \"對照\",\n     \"also\": [],\n     \"text\": \"Sentence 10, é 句.\"\n    }\n   ]\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "1",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 1,\n \"move\": \"state-goal\",\n \"move_zh\": \"說目的\",\n \"text\": \"Sentence 1, é 句.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n \"paragraph\": \"p-1\",\n \"paragraph_type\": null,\n \"paragraph_type_zh\": null,\n \"section\": \"sec-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 2,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 2, é 句.\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": \"START\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"out\",\n   \"position\": 3,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 3, é 句.\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"in\",\n   \"position\": 13,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 13, é 句.\",\n   \"relation\": \"\",\n   \"scope\": \"article\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"in\",\n   \"position\": 29,\n   \"move\": \"state-baseline\",\n   \"move_zh\": \"說對照基準\",\n   \"text\": \"Sentence 29, é 句.\",\n   \"relation\": \"\",\n   \"scope\": \"article\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"in\",\n   \"position\": 3,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 3, é 句.\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "7",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 7,\n \"move\": \"preview\",\n \"move_zh\": \"預告\",\n \"text\": \"Sentence 7, é 句.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\",\n \"paragraph\": \"p-2\",\n \"paragraph_type\": \"goal-summary\",\n \"paragraph_type_zh\": \"目的總結段\",\n \"section\": \"sec-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 8,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 8, é 句.\",\n   \"relation\": \"sequence\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": 6,\n   \"move\": \"state-baseline\",\n   \"move_zh\": \"說對照基準\",\n   \"text\": \"Sentence 6, é 句.\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"out\",\n   \"position\": 9,\n   \"move\": \"state-concern\",\n   \"move_zh\": \"說關注點\",\n   \"text\": \"Sentence 9, é 句.\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "15",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 15,\n \"move\": \"state-concern\",\n \"move_zh\": \"說關注點\",\n \"text\": \"Sentence 15, é 句.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\",\n \"paragraph\": \"p-4\",\n \"paragraph_type\": \"goal-summary\",\n \"paragraph_type_zh\": \"目的總結段\",\n \"section\": \"sec-2-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 16,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 16, é 句.\",\n   \"relation\": \"basis\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": \"START\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"in\",\n   \"position\": 18,\n   \"move\": \"state-concern\",\n   \"move_zh\": \"說關注點\",\n   \"text\": \"Sentence 18, é 句.\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"in\",\n   \"position\": 19,\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"Sentence 19, é 句.\",\n   \"relation\": \"reason\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"in\",\n   \"position\": 28,\n   \"move\": \"state-concern\",\n   \"move_zh\": \"說關注點\",\n   \"text\": \"Sentence 28, é 句.\",\n   \"relation\": \"\",\n   \"scope\": \"article\"\n  },\n  {\n   \"kind\": \"discharge\",\n   \"direction\": \"out\",\n   \"position\": 10,\n   \"move\": \"state-concern\",\n   \"move_zh\": \"說關注點\",\n   \"text\": \"Sentence 10, é 句.\",\n   \"relation\": \"aim\",\n   \"scope\": \"article\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "30",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 30,\n \"move\": \"state-baseline\",\n \"move_zh\": \"說對照基準\",\n \"text\": \"Sentence 30, é 句.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\",\n \"paragraph\": \"p-6\",\n \"paragraph_type\": null,\n \"paragraph_type_zh\": null,\n \"section\": \"sec-3\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": \"END\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": 29,\n   \"move\": \"state-baseline\",\n   \"move_zh\": \"說對照基準\",\n   \"text\": \"Sentence 29, é 句.\",\n   \"relation\": \"pending\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"discharge\",\n   \"direction\": \"out\",\n   \"position\": 21,\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"Sentence 21, é 句.\",\n   \"relation\": \"announcement\",\n   \"scope\": \"article\"\n  },\n  {\n   \"kind\": \"discharge\",\n   \"direction\": \"out\",\n   \"position\": 23,\n   \"move\": \"state-result\",\n   \"move_zh\": \"陳述結果\",\n   \"text\": \"Sentence 23, é 句.\",\n   \"relation\": \"aim\",\n   \"scope\": \"article\"\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 7,
+    "main.jsonl": 6,
+    "other/discourse.jsonl": 9,
+    "other/structure.json": 10,
+    "structure.json": 8,
+    "vocabulary.yaml": 5
+   },
+   "name": "article 3",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000016",
+      "--order",
+      "kind"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 16/31  #16 01910b9c-d4f0-7000-8000-000000000016\nsection: sec-2 \"Méthode\" (method)\nparagraph: p-3 (root #11)\nrelation: addition\nright frontier: #16 > #14 > #12 > #15 > #11 | p-3 > sec-2\nopen commitments (kind order):\n  1. c-1  announcement  opened at #1 (15 since)  scope sec-1/p-1\n  2. c-4  announcement  opened at #5 (11 since)  scope sec-1/p-2\n  3. c-5  aim  opened at #11 (5 since)  scope sec-2/p-3\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000016",
+      "--order",
+      "scope"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 16/31  #16 01910b9c-d4f0-7000-8000-000000000016\nsection: sec-2 \"Méthode\" (method)\nparagraph: p-3 (root #11)\nrelation: addition\nright frontier: #16 > #14 > #12 > #15 > #11 | p-3 > sec-2\nopen commitments (scope order):\n  1. c-1  announcement  opened at #1 (15 since)  scope sec-1/p-1\n  2. c-4  announcement  opened at #5 (11 since)  scope sec-1/p-2\n  3. c-5  aim  opened at #11 (5 since)  scope sec-2/p-3\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000031",
+      "--order",
+      "kind"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 31/31  #31 01910b9c-d4f0-7000-8000-000000000031\nsection: sec-3 \"Results\" (results)\nparagraph: p-6 (root #26)\nrelation: None\nright frontier: #31 > #26 | p-6 > sec-3\npending (the next proposition is usually their head): #31\nopen commitments (kind order):\n  1. c-4  announcement  opened at #5 (26 since)  scope sec-1/p-2\n  2. c-6  aim  opened at #26 (5 since)  scope sec-3/p-6\nfuture work (not kept in this article):\n  - c-10  opened at #19\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000031",
+      "--order",
+      "scope"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 31/31  #31 01910b9c-d4f0-7000-8000-000000000031\nsection: sec-3 \"Results\" (results)\nparagraph: p-6 (root #26)\nrelation: None\nright frontier: #31 > #26 | p-6 > sec-3\npending (the next proposition is usually their head): #31\nopen commitments (scope order):\n  1. c-4  announcement  opened at #5 (26 since)  scope sec-1/p-2\n  2. c-6  aim  opened at #26 (5 since)  scope sec-3/p-6\nfuture work (not kept in this article):\n  - c-10  opened at #19\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--compare-moves",
+      "other"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 31, paragraphs 6, sections 4\nsentence arcs: 24, crossing 18 (75.0%)\nparagraph arcs: 2, crossing 0 (0.0%)\nright frontier (sentence part): median 2, mean 2, max 5\nheads: before 16, after 8, pending 1, roots 6\nrelations: continue 2, restatement 2, specification 2, instance 2, addition 6, contrast 3, reason 1, consequence 3, sequence 1, basis 2; also 7\nS8 warnings: 2\nordering kind: 11/30 hits\nordering scope: 12/30 hits\nmoves labelled: 30 propositions (96.8%), 5 paragraphs (83.3%)\nmove counts: define 3, preview 6, state-baseline 8, state-concern 10, state-goal 3\ntype counts: gap 2, goal-summary 3\nCramér's V: move and claim_type 0.364, move and relation 0.535\nnext relation, top-3 leaving one paragraph out (n 30): given the move 20%, no condition 30%\nnext move, top-3 leaving one paragraph out (n 30): given the move 70%, no condition 73%\nagreement on moves: n 30, raw agreement 0.83, Cohen's kappa 0.79\nagreement on types: n 5, raw agreement 0.60, Cohen's kappa 0.17\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 31, paragraphs 6, sections 4\nsentence arcs: 24, crossing 18 (75.0%)\nparagraph arcs: 2, crossing 0 (0.0%)\nright frontier (sentence part): median 2, mean 2, max 5\nheads: before 16, after 8, pending 1, roots 6\nrelations: continue 2, restatement 2, specification 2, instance 2, addition 6, contrast 3, reason 1, consequence 3, sequence 1, basis 2; also 7\nS8 warnings: 2\nordering kind: 11/30 hits\nordering scope: 12/30 hits\nmoves labelled: 30 propositions (96.8%), 5 paragraphs (83.3%)\nmove counts: define 3, preview 6, state-baseline 8, state-concern 10, state-goal 3\ntype counts: gap 2, goal-summary 3\nCramér's V: move and claim_type 0.364, move and relation 0.535\nnext relation, top-3 leaving one paragraph out (n 30): given the move 20%, no condition 30%\nnext move, top-3 leaving one paragraph out (n 30): given the move 70%, no condition 73%\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--section",
+      "sec-3",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-3  Results（results）\np-6  目的總結段\n#26  說關注點  段根  Sentence 26, é 句.\n  另：接續 #29（continue）\n    #27  預告  接續 #29（continue）  Sentence 27, é 句.\n  #28  說對照基準  推出結果 #26（consequence）  Sentence 28, é 句.\n  #29  說關注點  對照 #26（contrast）  Sentence 29, é 句.\n    另：說明理由 #27（reason）\n      #30  說關注點  接續 #27（continue）  Sentence 30, é 句.\n  #31  說對照基準  等待後面的句子當頭  Sentence 31, é 句.\n\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--paragraph",
+      "p-2",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-1  Introduction（introduction）\np-2  未標  推出結果 p-1（consequence）\n    #5  說關注點  補充 #10（addition）  Sentence 5, é 句.\n      另：說明理由 #6（reason）\n#6  預告  段根  Sentence 6, é 句.\n    #7  說對照基準  用到 #9（basis）  Sentence 7, é 句.\n      #8  說目的  換句話說 #5（restatement）  Sentence 8, é 句.\n  #9  說對照基準  具體說明 #6（specification）  Sentence 9, é 句.\n  #10  說關注點  說明理由 #6（reason）  Sentence 10, é 句.\n\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "21",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#21  未標  p-5 指出缺口段（gap）  sec-2-1\n    Sentence 21, é 句.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #22  預告（preview）  它是段根  同一段  Sentence 22, é 句.\n  head      本句掛在  #22  預告（preview）  接著下一步（sequence）  同一段  Sentence 22, é 句.\n連入（上一句，以及依賴本句的）：\n  next      上一句  段落開頭  本句以接著下一步（sequence）相接  同一段\n  head      掛在本句  #23  定義（define）  舉例說明（instance）  同一段  Sentence 23, é 句.\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000016",
+      "--order",
+      "kind",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 16,\n \"total\": 31,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\",\n \"relation\": \"addition\",\n \"section\": {\n  \"id\": \"sec-2\",\n  \"heading\": \"Méthode\",\n  \"role\": \"method\"\n },\n \"paragraph\": {\n  \"id\": \"p-3\",\n  \"root\": {\n   \"position\": 11,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 16,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000016\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 14,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000014\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 12,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000012\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 15,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000015\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 11,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000011\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-3\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-2\"\n  }\n ],\n \"pending\": [],\n \"open_commitments\": [\n  {\n   \"id\": \"c-1\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 1,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000001\",\n   \"since\": 15,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-4\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 5,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"since\": 11,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-5\",\n   \"kind\": \"aim\",\n   \"opened_at\": 11,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000011\",\n   \"since\": 5,\n   \"scope\": {\n    \"paragraph\": \"p-3\",\n    \"section\": \"sec-2\"\n   }\n  }\n ],\n \"future_work\": [],\n \"thesis_seen\": true,\n \"order\": \"kind\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000016",
+      "--order",
+      "scope",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 16,\n \"total\": 31,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\",\n \"relation\": \"addition\",\n \"section\": {\n  \"id\": \"sec-2\",\n  \"heading\": \"Méthode\",\n  \"role\": \"method\"\n },\n \"paragraph\": {\n  \"id\": \"p-3\",\n  \"root\": {\n   \"position\": 11,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 16,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000016\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 14,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000014\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 12,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000012\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 15,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000015\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 11,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000011\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-3\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-2\"\n  }\n ],\n \"pending\": [],\n \"open_commitments\": [\n  {\n   \"id\": \"c-1\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 1,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000001\",\n   \"since\": 15,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-4\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 5,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"since\": 11,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-5\",\n   \"kind\": \"aim\",\n   \"opened_at\": 11,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000011\",\n   \"since\": 5,\n   \"scope\": {\n    \"paragraph\": \"p-3\",\n    \"section\": \"sec-2\"\n   }\n  }\n ],\n \"future_work\": [],\n \"thesis_seen\": true,\n \"order\": \"scope\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000031",
+      "--order",
+      "kind",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 31,\n \"total\": 31,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000031\",\n \"relation\": null,\n \"section\": {\n  \"id\": \"sec-3\",\n  \"heading\": \"Results\",\n  \"role\": \"results\"\n },\n \"paragraph\": {\n  \"id\": \"p-6\",\n  \"root\": {\n   \"position\": 26,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 31,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000031\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 26,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000026\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-6\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-3\"\n  }\n ],\n \"pending\": [\n  {\n   \"position\": 31,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000031\"\n  }\n ],\n \"open_commitments\": [\n  {\n   \"id\": \"c-4\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 5,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"since\": 26,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-6\",\n   \"kind\": \"aim\",\n   \"opened_at\": 26,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000026\",\n   \"since\": 5,\n   \"scope\": {\n    \"paragraph\": \"p-6\",\n    \"section\": \"sec-3\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 19,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000019\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"kind\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000031",
+      "--order",
+      "scope",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 31,\n \"total\": 31,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000031\",\n \"relation\": null,\n \"section\": {\n  \"id\": \"sec-3\",\n  \"heading\": \"Results\",\n  \"role\": \"results\"\n },\n \"paragraph\": {\n  \"id\": \"p-6\",\n  \"root\": {\n   \"position\": 26,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 31,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000031\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 26,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000026\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-6\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-3\"\n  }\n ],\n \"pending\": [\n  {\n   \"position\": 31,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000031\"\n  }\n ],\n \"open_commitments\": [\n  {\n   \"id\": \"c-4\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 5,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"since\": 26,\n   \"scope\": {\n    \"paragraph\": \"p-2\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-6\",\n   \"kind\": \"aim\",\n   \"opened_at\": 26,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000026\",\n   \"since\": 5,\n   \"scope\": {\n    \"paragraph\": \"p-6\",\n    \"section\": \"sec-3\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 19,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000019\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"scope\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--compare-moves",
+      "other",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"propositions\": 31,\n \"paragraphs\": 6,\n \"sections\": 4,\n \"arcs\": {\n  \"sentence\": {\n   \"total\": 24,\n   \"crossing\": 18,\n   \"proportion\": 0.75\n  },\n  \"paragraph\": {\n   \"total\": 2,\n   \"crossing\": 0,\n   \"proportion\": 0.0\n  }\n },\n \"frontier\": {\n  \"median\": 2,\n  \"mean\": 2,\n  \"max\": 5\n },\n \"heads\": {\n  \"before\": 16,\n  \"after\": 8,\n  \"pending\": 1,\n  \"roots\": 6\n },\n \"relations\": {\n  \"continue\": 2,\n  \"restatement\": 2,\n  \"specification\": 2,\n  \"instance\": 2,\n  \"addition\": 6,\n  \"contrast\": 3,\n  \"reason\": 1,\n  \"consequence\": 3,\n  \"sequence\": 1,\n  \"basis\": 2\n },\n \"also\": 7,\n \"s8_warnings\": 2,\n \"ordering\": {\n  \"kind\": {\n   \"evaluated\": 30,\n   \"hits\": 11\n  },\n  \"scope\": {\n   \"evaluated\": 30,\n   \"hits\": 12\n  }\n },\n \"moves\": {\n  \"labelled_propositions\": 30,\n  \"proposition_share\": 0.9677,\n  \"labelled_paragraphs\": 5,\n  \"paragraph_share\": 0.8333,\n  \"counts\": {\n   \"define\": 3,\n   \"preview\": 6,\n   \"state-baseline\": 8,\n   \"state-concern\": 10,\n   \"state-goal\": 3\n  },\n  \"type_counts\": {\n   \"gap\": 2,\n   \"goal-summary\": 3\n  },\n  \"association\": {\n   \"claim_type\": 0.364,\n   \"relation\": 0.535\n  },\n  \"next_relation\": {\n   \"evaluated\": 30,\n   \"current_move\": 0.2,\n   \"no_condition\": 0.3\n  },\n  \"next_move\": {\n   \"evaluated\": 30,\n   \"current_move\": 0.7,\n   \"no_condition\": 0.7333\n  },\n  \"agreement\": {\n   \"moves\": {\n    \"n\": 30,\n    \"raw\": 0.8333,\n    \"kappa\": 0.7863\n   },\n   \"types\": {\n    \"n\": 5,\n    \"raw\": 0.6,\n    \"kappa\": 0.1667\n   }\n  }\n }\n}\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"propositions\": 31,\n \"paragraphs\": 6,\n \"sections\": 4,\n \"arcs\": {\n  \"sentence\": {\n   \"total\": 24,\n   \"crossing\": 18,\n   \"proportion\": 0.75\n  },\n  \"paragraph\": {\n   \"total\": 2,\n   \"crossing\": 0,\n   \"proportion\": 0.0\n  }\n },\n \"frontier\": {\n  \"median\": 2,\n  \"mean\": 2,\n  \"max\": 5\n },\n \"heads\": {\n  \"before\": 16,\n  \"after\": 8,\n  \"pending\": 1,\n  \"roots\": 6\n },\n \"relations\": {\n  \"continue\": 2,\n  \"restatement\": 2,\n  \"specification\": 2,\n  \"instance\": 2,\n  \"addition\": 6,\n  \"contrast\": 3,\n  \"reason\": 1,\n  \"consequence\": 3,\n  \"sequence\": 1,\n  \"basis\": 2\n },\n \"also\": 7,\n \"s8_warnings\": 2,\n \"ordering\": {\n  \"kind\": {\n   \"evaluated\": 30,\n   \"hits\": 11\n  },\n  \"scope\": {\n   \"evaluated\": 30,\n   \"hits\": 12\n  }\n },\n \"moves\": {\n  \"labelled_propositions\": 30,\n  \"proposition_share\": 0.9677,\n  \"labelled_paragraphs\": 5,\n  \"paragraph_share\": 0.8333,\n  \"counts\": {\n   \"define\": 3,\n   \"preview\": 6,\n   \"state-baseline\": 8,\n   \"state-concern\": 10,\n   \"state-goal\": 3\n  },\n  \"type_counts\": {\n   \"gap\": 2,\n   \"goal-summary\": 3\n  },\n  \"association\": {\n   \"claim_type\": 0.364,\n   \"relation\": 0.535\n  },\n  \"next_relation\": {\n   \"evaluated\": 30,\n   \"current_move\": 0.2,\n   \"no_condition\": 0.3\n  },\n  \"next_move\": {\n   \"evaluated\": 30,\n   \"current_move\": 0.7,\n   \"no_condition\": 0.7333\n  }\n }\n}\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--section",
+      "sec-3",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"paragraphs\": [\n  {\n   \"id\": \"p-6\",\n   \"section\": \"sec-3\",\n   \"section_heading\": \"Results\",\n   \"section_role\": \"results\",\n   \"type\": \"goal-summary\",\n   \"type_zh\": \"目的總結段\",\n   \"head\": null,\n   \"relation\": null,\n   \"relation_gloss\": null,\n   \"propositions\": [\n    {\n     \"position\": 26,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\",\n     \"depth\": 0,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [\n      {\n       \"to\": 29,\n       \"relation\": \"continue\",\n       \"relation_gloss\": \"接續\"\n      }\n     ],\n     \"text\": \"Sentence 26, é 句.\"\n    },\n    {\n     \"position\": 27,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\",\n     \"depth\": 2,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 29,\n     \"relation\": \"continue\",\n     \"relation_gloss\": \"接續\",\n     \"also\": [],\n     \"text\": \"Sentence 27, é 句.\"\n    },\n    {\n     \"position\": 28,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\",\n     \"depth\": 1,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": 26,\n     \"relation\": \"consequence\",\n     \"relation_gloss\": \"推出結果\",\n     \"also\": [],\n     \"text\": \"Sentence 28, é 句.\"\n    },\n    {\n     \"position\": 29,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 26,\n     \"relation\": \"contrast\",\n     \"relation_gloss\": \"對照\",\n     \"also\": [\n      {\n       \"to\": 27,\n       \"relation\": \"reason\",\n       \"relation_gloss\": \"說明理由\"\n      }\n     ],\n     \"text\": \"Sentence 29, é 句.\"\n    },\n    {\n     \"position\": 30,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\",\n     \"depth\": 3,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 27,\n     \"relation\": \"continue\",\n     \"relation_gloss\": \"接續\",\n     \"also\": [],\n     \"text\": \"Sentence 30, é 句.\"\n    },\n    {\n     \"position\": 31,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000031\",\n     \"depth\": 1,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": \"pending\",\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 31, é 句.\"\n    }\n   ]\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--paragraph",
+      "p-2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"paragraphs\": [\n  {\n   \"id\": \"p-2\",\n   \"section\": \"sec-1\",\n   \"section_heading\": \"Introduction\",\n   \"section_role\": \"introduction\",\n   \"type\": null,\n   \"type_zh\": null,\n   \"head\": \"p-1\",\n   \"relation\": \"consequence\",\n   \"relation_gloss\": \"推出結果\",\n   \"propositions\": [\n    {\n     \"position\": 5,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\",\n     \"depth\": 2,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 10,\n     \"relation\": \"addition\",\n     \"relation_gloss\": \"補充\",\n     \"also\": [\n      {\n       \"to\": 6,\n       \"relation\": \"reason\",\n       \"relation_gloss\": \"說明理由\"\n      }\n     ],\n     \"text\": \"Sentence 5, é 句.\"\n    },\n    {\n     \"position\": 6,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\",\n     \"depth\": 0,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 6, é 句.\"\n    },\n    {\n     \"position\": 7,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\",\n     \"depth\": 2,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": 9,\n     \"relation\": \"basis\",\n     \"relation_gloss\": \"用到\",\n     \"also\": [],\n     \"text\": \"Sentence 7, é 句.\"\n    },\n    {\n     \"position\": 8,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\",\n     \"depth\": 3,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 5,\n     \"relation\": \"restatement\",\n     \"relation_gloss\": \"換句話說\",\n     \"also\": [],\n     \"text\": \"Sentence 8, é 句.\"\n    },\n    {\n     \"position\": 9,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\",\n     \"depth\": 1,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": 6,\n     \"relation\": \"specification\",\n     \"relation_gloss\": \"具體說明\",\n     \"also\": [],\n     \"text\": \"Sentence 9, é 句.\"\n    },\n    {\n     \"position\": 10,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 6,\n     \"relation\": \"reason\",\n     \"relation_gloss\": \"說明理由\",\n     \"also\": [],\n     \"text\": \"Sentence 10, é 句.\"\n    }\n   ]\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "21",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 21,\n \"move\": null,\n \"move_zh\": null,\n \"text\": \"Sentence 21, é 句.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\",\n \"paragraph\": \"p-5\",\n \"paragraph_type\": \"gap\",\n \"paragraph_type_zh\": \"指出缺口段\",\n \"section\": \"sec-2-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 22,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 22, é 句.\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": \"START\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"sequence\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"out\",\n   \"position\": 22,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 22, é 句.\",\n   \"relation\": \"sequence\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"in\",\n   \"position\": 23,\n   \"move\": \"define\",\n   \"move_zh\": \"定義\",\n   \"text\": \"Sentence 23, é 句.\",\n   \"relation\": \"instance\",\n   \"scope\": \"paragraph\"\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 12,
+    "main.jsonl": 11,
+    "other/discourse.jsonl": 14,
+    "other/structure.json": 15,
+    "structure.json": 13,
+    "vocabulary.yaml": 5
+   },
+   "name": "article 6",
+   "runs": [
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000015",
+      "--order",
+      "kind"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 15/28  #15 01910b9c-d4f0-7000-8000-000000000015\nsection: sec-2 \"Méthode\" (method)\nparagraph: p-3 (root #13)\nrelation: restatement\nright frontier: #15 > #11 > #13 | p-3 > sec-2\nopen commitments (kind order):\n  1. c-3  announcement  opened at #5 (10 since)  scope sec-1/p-1\n  2. c-9  question  opened at #4 (11 since)  scope sec-1/p-1\nfuture work (not kept in this article):\n  - c-10  opened at #4\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000015",
+      "--order",
+      "scope"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 15/28  #15 01910b9c-d4f0-7000-8000-000000000015\nsection: sec-2 \"Méthode\" (method)\nparagraph: p-3 (root #13)\nrelation: restatement\nright frontier: #15 > #11 > #13 | p-3 > sec-2\nopen commitments (scope order):\n  1. c-3  announcement  opened at #5 (10 since)  scope sec-1/p-1\n  2. c-9  question  opened at #4 (11 since)  scope sec-1/p-1\nfuture work (not kept in this article):\n  - c-10  opened at #4\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000027",
+      "--order",
+      "kind"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 27/28  #27 01910b9c-d4f0-7000-8000-000000000027\nsection: sec-3 \"Results\" (results)\nparagraph: p-6 (root #26)\nrelation: instance\nright frontier: #27 > #26 | p-6 > sec-3\nopen commitments (kind order):\n  1. c-2  announcement  opened at #17 (10 since)  scope sec-2-1/p-4\nfuture work (not kept in this article):\n  - c-10  opened at #4\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000027",
+      "--order",
+      "scope"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "position: 27/28  #27 01910b9c-d4f0-7000-8000-000000000027\nsection: sec-3 \"Results\" (results)\nparagraph: p-6 (root #26)\nrelation: instance\nright frontier: #27 > #26 | p-6 > sec-3\nopen commitments (scope order):\n  1. c-2  announcement  opened at #17 (10 since)  scope sec-2-1/p-4\nfuture work (not kept in this article):\n  - c-10  opened at #4\nthesis: stated\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--compare-moves",
+      "other"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 28, paragraphs 6, sections 4\nsentence arcs: 21, crossing 8 (38.1%)\nparagraph arcs: 2, crossing 0 (0.0%)\nright frontier (sentence part): median 1.0, mean 1.6429, max 4\nheads: before 10, after 11, pending 1, roots 6\nrelations: continue 1, restatement 3, specification 0, instance 4, addition 4, contrast 1, reason 2, consequence 2, sequence 3, basis 1; also 2\nS8 warnings: 1\nordering kind: 7/26 hits\nordering scope: 8/26 hits\nmoves labelled: 27 propositions (96.4%), 5 paragraphs (83.3%)\nmove counts: preview 8, state-baseline 4, state-concern 6, state-goal 9\ntype counts: gap 2, goal-summary 3\nCramér's V: move and claim_type 0.4085, move and relation 0.6789\nnext relation, top-3 leaving one paragraph out (n 27): given the move 63%, no condition 44%\nnext move, top-3 leaving one paragraph out (n 26): given the move 69%, no condition 50%\nagreement on moves: n 27, raw agreement 0.67, Cohen's kappa 0.58\nagreement on types: n 5, raw agreement 1.00, Cohen's kappa 1.00\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "propositions 28, paragraphs 6, sections 4\nsentence arcs: 21, crossing 8 (38.1%)\nparagraph arcs: 2, crossing 0 (0.0%)\nright frontier (sentence part): median 1.0, mean 1.6429, max 4\nheads: before 10, after 11, pending 1, roots 6\nrelations: continue 1, restatement 3, specification 0, instance 4, addition 4, contrast 1, reason 2, consequence 2, sequence 3, basis 1; also 2\nS8 warnings: 1\nordering kind: 7/26 hits\nordering scope: 8/26 hits\nmoves labelled: 27 propositions (96.4%), 5 paragraphs (83.3%)\nmove counts: preview 8, state-baseline 4, state-concern 6, state-goal 9\ntype counts: gap 2, goal-summary 3\nCramér's V: move and claim_type 0.4085, move and relation 0.6789\nnext relation, top-3 leaving one paragraph out (n 27): given the move 63%, no condition 44%\nnext move, top-3 leaving one paragraph out (n 26): given the move 69%, no condition 50%\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--section",
+      "sec-3",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-3  Results（results）\np-6  目的總結段\n  #25  說對照基準  推出結果 #26（consequence）  Sentence 25, é 句.\n#26  說目的  段根  Sentence 26, é 句.\n  #27  說目的  舉例說明 #26（instance）  Sentence 27, é 句.\n  #28  說關注點  等待後面的句子當頭  Sentence 28, é 句.\n\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--paragraph",
+      "p-2",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "== sec-1  Introduction（introduction）\np-2  目的總結段  具體說明 p-1（specification）\n  #7  預告  說明理由 #10（reason）  Sentence 7, é 句.\n  #8  說關注點  換句話說 #10（restatement）  Sentence 8, é 句.\n  #9  說關注點  接著下一步 #10（sequence）  Sentence 9, é 句.\n#10  說目的  段根  Sentence 10, é 句.\n  另：換句話說 #9（restatement）\n\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "21",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#21  預告（preview）  p-5 未標  sec-2-1\n    Sentence 21, é 句.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #22  預告（preview）  它以說明理由（reason）相接  同一段  Sentence 22, é 句.\n  head      本句掛在  #24  說目的（state-goal）  對照（contrast）  同一段  Sentence 24, é 句.\n  cites     本句引用  #16  說目的（state-goal）  同一節  Sentence 16, é 句.\n連入（上一句，以及依賴本句的）：\n  next      上一句  段落開頭  本句以對照（contrast）相接  同一段\n  head      掛在本句  #22  預告（preview）  說明理由（reason）  同一段  Sentence 22, é 句.\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000015",
+      "--order",
+      "kind",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 15,\n \"total\": 28,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\",\n \"relation\": \"restatement\",\n \"section\": {\n  \"id\": \"sec-2\",\n  \"heading\": \"Méthode\",\n  \"role\": \"method\"\n },\n \"paragraph\": {\n  \"id\": \"p-3\",\n  \"root\": {\n   \"position\": 13,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 15,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000015\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 11,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000011\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 13,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000013\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-3\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-2\"\n  }\n ],\n \"pending\": [],\n \"open_commitments\": [\n  {\n   \"id\": \"c-3\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 5,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"since\": 10,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-9\",\n   \"kind\": \"question\",\n   \"opened_at\": 4,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"since\": 11,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 4,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"kind\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000015",
+      "--order",
+      "scope",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 15,\n \"total\": 28,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\",\n \"relation\": \"restatement\",\n \"section\": {\n  \"id\": \"sec-2\",\n  \"heading\": \"Méthode\",\n  \"role\": \"method\"\n },\n \"paragraph\": {\n  \"id\": \"p-3\",\n  \"root\": {\n   \"position\": 13,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 15,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000015\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 11,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000011\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 13,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000013\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-3\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-2\"\n  }\n ],\n \"pending\": [],\n \"open_commitments\": [\n  {\n   \"id\": \"c-3\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 5,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"since\": 10,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  },\n  {\n   \"id\": \"c-9\",\n   \"kind\": \"question\",\n   \"opened_at\": 4,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"since\": 11,\n   \"scope\": {\n    \"paragraph\": \"p-1\",\n    \"section\": \"sec-1\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 4,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"scope\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000027",
+      "--order",
+      "kind",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 27,\n \"total\": 28,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\",\n \"relation\": \"instance\",\n \"section\": {\n  \"id\": \"sec-3\",\n  \"heading\": \"Results\",\n  \"role\": \"results\"\n },\n \"paragraph\": {\n  \"id\": \"p-6\",\n  \"root\": {\n   \"position\": 26,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 27,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000027\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 26,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000026\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-6\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-3\"\n  }\n ],\n \"pending\": [],\n \"open_commitments\": [\n  {\n   \"id\": \"c-2\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 17,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000017\",\n   \"since\": 10,\n   \"scope\": {\n    \"paragraph\": \"p-4\",\n    \"section\": \"sec-2-1\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 4,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"kind\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "state",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "01910b9c-d4f0-7000-8000-000000000027",
+      "--order",
+      "scope",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 27,\n \"total\": 28,\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\",\n \"relation\": \"instance\",\n \"section\": {\n  \"id\": \"sec-3\",\n  \"heading\": \"Results\",\n  \"role\": \"results\"\n },\n \"paragraph\": {\n  \"id\": \"p-6\",\n  \"root\": {\n   \"position\": 26,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\"\n  }\n },\n \"frontier\": [\n  {\n   \"level\": \"sentence\",\n   \"position\": 27,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000027\"\n  },\n  {\n   \"level\": \"sentence\",\n   \"position\": 26,\n   \"id\": \"01910b9c-d4f0-7000-8000-000000000026\"\n  },\n  {\n   \"level\": \"paragraph\",\n   \"id\": \"p-6\"\n  },\n  {\n   \"level\": \"section\",\n   \"id\": \"sec-3\"\n  }\n ],\n \"pending\": [],\n \"open_commitments\": [\n  {\n   \"id\": \"c-2\",\n   \"kind\": \"announcement\",\n   \"opened_at\": 17,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000017\",\n   \"since\": 10,\n   \"scope\": {\n    \"paragraph\": \"p-4\",\n    \"section\": \"sec-2-1\"\n   }\n  }\n ],\n \"future_work\": [\n  {\n   \"id\": \"c-10\",\n   \"opened_at\": 4,\n   \"opened_by\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  }\n ],\n \"thesis_seen\": true,\n \"order\": \"scope\",\n \"warnings\": []\n}\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--compare-moves",
+      "other",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"propositions\": 28,\n \"paragraphs\": 6,\n \"sections\": 4,\n \"arcs\": {\n  \"sentence\": {\n   \"total\": 21,\n   \"crossing\": 8,\n   \"proportion\": 0.381\n  },\n  \"paragraph\": {\n   \"total\": 2,\n   \"crossing\": 0,\n   \"proportion\": 0.0\n  }\n },\n \"frontier\": {\n  \"median\": 1.0,\n  \"mean\": 1.6429,\n  \"max\": 4\n },\n \"heads\": {\n  \"before\": 10,\n  \"after\": 11,\n  \"pending\": 1,\n  \"roots\": 6\n },\n \"relations\": {\n  \"continue\": 1,\n  \"restatement\": 3,\n  \"specification\": 0,\n  \"instance\": 4,\n  \"addition\": 4,\n  \"contrast\": 1,\n  \"reason\": 2,\n  \"consequence\": 2,\n  \"sequence\": 3,\n  \"basis\": 1\n },\n \"also\": 2,\n \"s8_warnings\": 1,\n \"ordering\": {\n  \"kind\": {\n   \"evaluated\": 26,\n   \"hits\": 7\n  },\n  \"scope\": {\n   \"evaluated\": 26,\n   \"hits\": 8\n  }\n },\n \"moves\": {\n  \"labelled_propositions\": 27,\n  \"proposition_share\": 0.9643,\n  \"labelled_paragraphs\": 5,\n  \"paragraph_share\": 0.8333,\n  \"counts\": {\n   \"preview\": 8,\n   \"state-baseline\": 4,\n   \"state-concern\": 6,\n   \"state-goal\": 9\n  },\n  \"type_counts\": {\n   \"gap\": 2,\n   \"goal-summary\": 3\n  },\n  \"association\": {\n   \"claim_type\": 0.4085,\n   \"relation\": 0.6789\n  },\n  \"next_relation\": {\n   \"evaluated\": 27,\n   \"current_move\": 0.6296,\n   \"no_condition\": 0.4444\n  },\n  \"next_move\": {\n   \"evaluated\": 26,\n   \"current_move\": 0.6923,\n   \"no_condition\": 0.5\n  },\n  \"agreement\": {\n   \"moves\": {\n    \"n\": 27,\n    \"raw\": 0.6667,\n    \"kappa\": 0.5752\n   },\n   \"types\": {\n    \"n\": 5,\n    \"raw\": 1.0,\n    \"kappa\": 1.0\n   }\n  }\n }\n}\n"
+    },
+    {
+     "call": [
+      "metrics",
+      "--jsonl",
+      "main.jsonl",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"propositions\": 28,\n \"paragraphs\": 6,\n \"sections\": 4,\n \"arcs\": {\n  \"sentence\": {\n   \"total\": 21,\n   \"crossing\": 8,\n   \"proportion\": 0.381\n  },\n  \"paragraph\": {\n   \"total\": 2,\n   \"crossing\": 0,\n   \"proportion\": 0.0\n  }\n },\n \"frontier\": {\n  \"median\": 1.0,\n  \"mean\": 1.6429,\n  \"max\": 4\n },\n \"heads\": {\n  \"before\": 10,\n  \"after\": 11,\n  \"pending\": 1,\n  \"roots\": 6\n },\n \"relations\": {\n  \"continue\": 1,\n  \"restatement\": 3,\n  \"specification\": 0,\n  \"instance\": 4,\n  \"addition\": 4,\n  \"contrast\": 1,\n  \"reason\": 2,\n  \"consequence\": 2,\n  \"sequence\": 3,\n  \"basis\": 1\n },\n \"also\": 2,\n \"s8_warnings\": 1,\n \"ordering\": {\n  \"kind\": {\n   \"evaluated\": 26,\n   \"hits\": 7\n  },\n  \"scope\": {\n   \"evaluated\": 26,\n   \"hits\": 8\n  }\n },\n \"moves\": {\n  \"labelled_propositions\": 27,\n  \"proposition_share\": 0.9643,\n  \"labelled_paragraphs\": 5,\n  \"paragraph_share\": 0.8333,\n  \"counts\": {\n   \"preview\": 8,\n   \"state-baseline\": 4,\n   \"state-concern\": 6,\n   \"state-goal\": 9\n  },\n  \"type_counts\": {\n   \"gap\": 2,\n   \"goal-summary\": 3\n  },\n  \"association\": {\n   \"claim_type\": 0.4085,\n   \"relation\": 0.6789\n  },\n  \"next_relation\": {\n   \"evaluated\": 27,\n   \"current_move\": 0.6296,\n   \"no_condition\": 0.4444\n  },\n  \"next_move\": {\n   \"evaluated\": 26,\n   \"current_move\": 0.6923,\n   \"no_condition\": 0.5\n  }\n }\n}\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--section",
+      "sec-3",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"paragraphs\": [\n  {\n   \"id\": \"p-6\",\n   \"section\": \"sec-3\",\n   \"section_heading\": \"Results\",\n   \"section_role\": \"results\",\n   \"type\": \"goal-summary\",\n   \"type_zh\": \"目的總結段\",\n   \"head\": null,\n   \"relation\": null,\n   \"relation_gloss\": null,\n   \"propositions\": [\n    {\n     \"position\": 25,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\",\n     \"depth\": 1,\n     \"move\": \"state-baseline\",\n     \"move_zh\": \"說對照基準\",\n     \"head\": 26,\n     \"relation\": \"consequence\",\n     \"relation_gloss\": \"推出結果\",\n     \"also\": [],\n     \"text\": \"Sentence 25, é 句.\"\n    },\n    {\n     \"position\": 26,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\",\n     \"depth\": 0,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 26, é 句.\"\n    },\n    {\n     \"position\": 27,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\",\n     \"depth\": 1,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": 26,\n     \"relation\": \"instance\",\n     \"relation_gloss\": \"舉例說明\",\n     \"also\": [],\n     \"text\": \"Sentence 27, é 句.\"\n    },\n    {\n     \"position\": 28,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": \"pending\",\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [],\n     \"text\": \"Sentence 28, é 句.\"\n    }\n   ]\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "explain",
+      "--jsonl",
+      "main.jsonl",
+      "--paragraph",
+      "p-2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"paragraphs\": [\n  {\n   \"id\": \"p-2\",\n   \"section\": \"sec-1\",\n   \"section_heading\": \"Introduction\",\n   \"section_role\": \"introduction\",\n   \"type\": \"goal-summary\",\n   \"type_zh\": \"目的總結段\",\n   \"head\": \"p-1\",\n   \"relation\": \"specification\",\n   \"relation_gloss\": \"具體說明\",\n   \"propositions\": [\n    {\n     \"position\": 7,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\",\n     \"depth\": 1,\n     \"move\": \"preview\",\n     \"move_zh\": \"預告\",\n     \"head\": 10,\n     \"relation\": \"reason\",\n     \"relation_gloss\": \"說明理由\",\n     \"also\": [],\n     \"text\": \"Sentence 7, é 句.\"\n    },\n    {\n     \"position\": 8,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 10,\n     \"relation\": \"restatement\",\n     \"relation_gloss\": \"換句話說\",\n     \"also\": [],\n     \"text\": \"Sentence 8, é 句.\"\n    },\n    {\n     \"position\": 9,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\",\n     \"depth\": 1,\n     \"move\": \"state-concern\",\n     \"move_zh\": \"說關注點\",\n     \"head\": 10,\n     \"relation\": \"sequence\",\n     \"relation_gloss\": \"接著下一步\",\n     \"also\": [],\n     \"text\": \"Sentence 9, é 句.\"\n    },\n    {\n     \"position\": 10,\n     \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\",\n     \"depth\": 0,\n     \"move\": \"state-goal\",\n     \"move_zh\": \"說目的\",\n     \"head\": null,\n     \"relation\": null,\n     \"relation_gloss\": null,\n     \"also\": [\n      {\n       \"to\": 9,\n       \"relation\": \"restatement\",\n       \"relation_gloss\": \"換句話說\"\n      }\n     ],\n     \"text\": \"Sentence 10, é 句.\"\n    }\n   ]\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "21",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 21,\n \"move\": \"preview\",\n \"move_zh\": \"預告\",\n \"text\": \"Sentence 21, é 句.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\",\n \"paragraph\": \"p-5\",\n \"paragraph_type\": null,\n \"paragraph_type_zh\": null,\n \"section\": \"sec-2-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 22,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 22, é 句.\",\n   \"relation\": \"reason\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": \"START\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"out\",\n   \"position\": 24,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 24, é 句.\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"in\",\n   \"position\": 22,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 22, é 句.\",\n   \"relation\": \"reason\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"out\",\n   \"position\": 16,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 16, é 句.\",\n   \"relation\": \"\",\n   \"scope\": \"section\"\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 16,
+    "main.jsonl": 17,
+    "structure.json": 18,
+    "vocabulary.yaml": 5
+   },
+   "name": "the links of every kind",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "1",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#1  預告（preview）  p-1 目的總結段（goal-summary）  sec-1\n    Sentence 1.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #2  說目的（state-goal）  它以具體說明（specification）相接  同一段  Sentence 2.\n連入（上一句，以及依賴本句的）：\n  next      上一句  段落開頭  本句是段根  同一段\n  head      掛在本句  #2  說目的（state-goal）  具體說明（specification）  同一段  Sentence 2.\n  discharge 兌現本句開的承諾  #6  陳述結果（state-result）  承諾種類 announcement  他節  Sentence 6.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#2  說目的（state-goal）  p-1 目的總結段（goal-summary）  sec-1\n    Sentence 2.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #3  說對照基準（state-baseline）  它以接續（continue）相接  同一段  Sentence 3.\n  head      本句掛在  #1  預告（preview）  具體說明（specification）  同一段  Sentence 1.\n  also      本句另有關係  #3  說對照基準（state-baseline）  對照（contrast）  同一段  Sentence 3.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #1  預告（preview）  本句以具體說明（specification）相接  同一段  Sentence 1.\n  head      掛在本句  #3  說對照基準（state-baseline）  接續（continue）  同一段  Sentence 3.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "3",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#3  說對照基準（state-baseline）  p-1 目的總結段（goal-summary）  sec-1\n    Sentence 3.\n連出（下一句，以及本句依賴的）：\n  next      下一句  段落結束  同一段\n  head      本句掛在  #2  說目的（state-goal）  接續（continue）  同一段  Sentence 2.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #2  說目的（state-goal）  本句以接續（continue）相接  同一段  Sentence 2.\n  also      另有關係指向本句  #2  說目的（state-goal）  對照（contrast）  同一段  Sentence 2.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "4",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#4  定義（define）  p-2 指出缺口段（gap）  sec-1\n    Sentence 4.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #5  說關注點（state-concern）  它以換句話說（restatement）相接  同一段  Sentence 5.\n連入（上一句，以及依賴本句的）：\n  next      上一句  段落開頭  本句是段根  同一段\n  head      掛在本句  #5  說關注點（state-concern）  換句話說（restatement）  同一段  Sentence 5.\n  cites     引用本句  #5  說關注點（state-concern）  同一段  Sentence 5.\n  cites     引用本句  #6  陳述結果（state-result）  他節  Sentence 6.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "5",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#5  說關注點（state-concern）  p-2 指出缺口段（gap）  sec-1\n    Sentence 5.\n連出（下一句，以及本句依賴的）：\n  next      下一句  段落結束  同一段\n  head      本句掛在  #4  定義（define）  換句話說（restatement）  同一段  Sentence 4.\n  cites     本句引用  #4  定義（define）  同一段  Sentence 4.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #4  定義（define）  本句以換句話說（restatement）相接  同一段  Sentence 4.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "6",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#6  陳述結果（state-result）  p-3 未標  sec-2\n    Sentence 6.\n連出（下一句，以及本句依賴的）：\n  next      下一句  #7  未標  它以推出結果（consequence）相接  同一段  Sentence 7.\n  cites     本句引用  #4  定義（define）  他節  Sentence 4.\n  discharge 本句兌現  #1  預告（preview）  承諾種類 announcement  他節  Sentence 1.\n連入（上一句，以及依賴本句的）：\n  next      上一句  段落開頭  本句是段根  同一段\n  head      掛在本句  #7  未標  推出結果（consequence）  同一段  Sentence 7.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "7",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "#7  未標  p-3 未標  sec-2\n    Sentence 7.\n連出（下一句，以及本句依賴的）：\n  next      下一句  段落結束  同一段\n  head      本句掛在  #6  陳述結果（state-result）  推出結果（consequence）  同一段  Sentence 6.\n連入（上一句，以及依賴本句的）：\n  next      上一句  #6  陳述結果（state-result）  本句以推出結果（consequence）相接  同一段  Sentence 6.\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "1",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 1,\n \"move\": \"preview\",\n \"move_zh\": \"預告\",\n \"text\": \"Sentence 1.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n \"paragraph\": \"p-1\",\n \"paragraph_type\": \"goal-summary\",\n \"paragraph_type_zh\": \"目的總結段\",\n \"section\": \"sec-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 2,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 2.\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": \"START\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"in\",\n   \"position\": 2,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 2.\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"discharge\",\n   \"direction\": \"in\",\n   \"position\": 6,\n   \"move\": \"state-result\",\n   \"move_zh\": \"陳述結果\",\n   \"text\": \"Sentence 6.\",\n   \"relation\": \"announcement\",\n   \"scope\": \"article\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "2",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 2,\n \"move\": \"state-goal\",\n \"move_zh\": \"說目的\",\n \"text\": \"Sentence 2.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\",\n \"paragraph\": \"p-1\",\n \"paragraph_type\": \"goal-summary\",\n \"paragraph_type_zh\": \"目的總結段\",\n \"section\": \"sec-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 3,\n   \"move\": \"state-baseline\",\n   \"move_zh\": \"說對照基準\",\n   \"text\": \"Sentence 3.\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": 1,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 1.\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"out\",\n   \"position\": 1,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 1.\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"in\",\n   \"position\": 3,\n   \"move\": \"state-baseline\",\n   \"move_zh\": \"說對照基準\",\n   \"text\": \"Sentence 3.\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"also\",\n   \"direction\": \"out\",\n   \"position\": 3,\n   \"move\": \"state-baseline\",\n   \"move_zh\": \"說對照基準\",\n   \"text\": \"Sentence 3.\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "3",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 3,\n \"move\": \"state-baseline\",\n \"move_zh\": \"說對照基準\",\n \"text\": \"Sentence 3.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\",\n \"paragraph\": \"p-1\",\n \"paragraph_type\": \"goal-summary\",\n \"paragraph_type_zh\": \"目的總結段\",\n \"section\": \"sec-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": \"END\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": 2,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 2.\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"out\",\n   \"position\": 2,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 2.\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"also\",\n   \"direction\": \"in\",\n   \"position\": 2,\n   \"move\": \"state-goal\",\n   \"move_zh\": \"說目的\",\n   \"text\": \"Sentence 2.\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "4",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 4,\n \"move\": \"define\",\n \"move_zh\": \"定義\",\n \"text\": \"Sentence 4.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\",\n \"paragraph\": \"p-2\",\n \"paragraph_type\": \"gap\",\n \"paragraph_type_zh\": \"指出缺口段\",\n \"section\": \"sec-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 5,\n   \"move\": \"state-concern\",\n   \"move_zh\": \"說關注點\",\n   \"text\": \"Sentence 5.\",\n   \"relation\": \"restatement\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": \"START\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"in\",\n   \"position\": 5,\n   \"move\": \"state-concern\",\n   \"move_zh\": \"說關注點\",\n   \"text\": \"Sentence 5.\",\n   \"relation\": \"restatement\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"in\",\n   \"position\": 5,\n   \"move\": \"state-concern\",\n   \"move_zh\": \"說關注點\",\n   \"text\": \"Sentence 5.\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"in\",\n   \"position\": 6,\n   \"move\": \"state-result\",\n   \"move_zh\": \"陳述結果\",\n   \"text\": \"Sentence 6.\",\n   \"relation\": \"\",\n   \"scope\": \"article\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "5",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 5,\n \"move\": \"state-concern\",\n \"move_zh\": \"說關注點\",\n \"text\": \"Sentence 5.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\",\n \"paragraph\": \"p-2\",\n \"paragraph_type\": \"gap\",\n \"paragraph_type_zh\": \"指出缺口段\",\n \"section\": \"sec-1\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": \"END\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": 4,\n   \"move\": \"define\",\n   \"move_zh\": \"定義\",\n   \"text\": \"Sentence 4.\",\n   \"relation\": \"restatement\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"out\",\n   \"position\": 4,\n   \"move\": \"define\",\n   \"move_zh\": \"定義\",\n   \"text\": \"Sentence 4.\",\n   \"relation\": \"restatement\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"out\",\n   \"position\": 4,\n   \"move\": \"define\",\n   \"move_zh\": \"定義\",\n   \"text\": \"Sentence 4.\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "6",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 6,\n \"move\": \"state-result\",\n \"move_zh\": \"陳述結果\",\n \"text\": \"Sentence 6.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\",\n \"paragraph\": \"p-3\",\n \"paragraph_type\": null,\n \"paragraph_type_zh\": null,\n \"section\": \"sec-2\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": 7,\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"Sentence 7.\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": \"START\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"in\",\n   \"position\": 7,\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"Sentence 7.\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"cites\",\n   \"direction\": \"out\",\n   \"position\": 4,\n   \"move\": \"define\",\n   \"move_zh\": \"定義\",\n   \"text\": \"Sentence 4.\",\n   \"relation\": \"\",\n   \"scope\": \"article\"\n  },\n  {\n   \"kind\": \"discharge\",\n   \"direction\": \"out\",\n   \"position\": 1,\n   \"move\": \"preview\",\n   \"move_zh\": \"預告\",\n   \"text\": \"Sentence 1.\",\n   \"relation\": \"announcement\",\n   \"scope\": \"article\"\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "sentence",
+      "--jsonl",
+      "main.jsonl",
+      "--at",
+      "7",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"position\": 7,\n \"move\": null,\n \"move_zh\": null,\n \"text\": \"Sentence 7.\",\n \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\",\n \"paragraph\": \"p-3\",\n \"paragraph_type\": null,\n \"paragraph_type_zh\": null,\n \"section\": \"sec-2\",\n \"links\": [\n  {\n   \"kind\": \"next\",\n   \"direction\": \"out\",\n   \"position\": \"END\",\n   \"move\": null,\n   \"move_zh\": null,\n   \"text\": \"\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"next\",\n   \"direction\": \"in\",\n   \"position\": 6,\n   \"move\": \"state-result\",\n   \"move_zh\": \"陳述結果\",\n   \"text\": \"Sentence 6.\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\"\n  },\n  {\n   \"kind\": \"head\",\n   \"direction\": \"out\",\n   \"position\": 6,\n   \"move\": \"state-result\",\n   \"move_zh\": \"陳述結果\",\n   \"text\": \"Sentence 6.\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\"\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "a/discourse.jsonl": 19,
+    "a/main.jsonl": 0,
+    "a/structure.json": 2,
+    "vocabulary.yaml": 5
+   },
+   "name": "a list and what it answers",
+   "runs": [
+    {
+     "call": [
+      "catalog",
+      "--sidecars",
+      "x=a",
+      "--sidecars",
+      "y=a",
+      "--out",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "links left out (an end has no move or type): x 19, y 19\nwritten: links.csv\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds from state-goal（類型：全部；標籤：全部）：18 次觀察\n  total  x  y  kind  to  relation  scope\n  4  2  2  next  preview  consequence  paragraph\n  2  1  1  next  preview  basis  paragraph\n  2  1  1  next  state-concern  ROOT  paragraph\n  2  1  1  next  state-concern  specification  paragraph\n  2  1  1  head  preview  contrast  paragraph\n  2  1  1  head  state-baseline  restatement  paragraph\n  2  1  1  head  state-concern  sequence  paragraph\n  2  1  1  head  state-result  reason  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--kind",
+      "head"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "head to state-goal（類型：全部；標籤：全部）：4 次觀察\n  total  x  y  kind  from  relation  scope\n  2  1  1  head  preview  consequence  paragraph\n  2  1  1  head  preview  reason  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--kind",
+      "next",
+      "--unseen"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "next from preview（類型：全部；標籤：全部）：16 次觀察\n  total  x  y  kind  to  relation  scope\n  2  1  1  next  END  -  paragraph\n  2  1  1  next  define  ROOT  paragraph\n  2  1  1  next  preview  contrast  paragraph\n  2  1  1  next  state-baseline  sequence  paragraph\n  2  1  1  next  state-concern  contrast  paragraph\n  2  1  1  next  state-goal  restatement  paragraph\n  2  1  1  next  state-goal  sequence  paragraph\n  2  1  1  next  state-result  ROOT  paragraph\n沒看過（0）：無\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "gap",
+      "--kind",
+      "paragraph"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "paragraph from gap（類型：全部；標籤：全部）：2 次觀察\n  total  x  y  kind  to  relation  scope\n  2  1  1  paragraph  goal-summary  addition  section\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-baseline",
+      "--label",
+      "x",
+      "--type",
+      "gap"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds to state-baseline（類型：gap；標籤：x）：3 次觀察\n  total  x  kind  from  relation  scope\n  1  1  cites  define  -  article\n  1  1  discharge  preview  announcement  article\n  1  1  discharge  preview  question  article\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"preview\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 2,\n    \"y\": 2\n   },\n   \"total\": 4\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"preview\",\n   \"relation\": \"basis\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-concern\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-concern\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"head\",\n   \"to\": \"preview\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"head\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"restatement\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"head\",\n   \"to\": \"state-concern\",\n   \"relation\": \"sequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"head\",\n   \"to\": \"state-result\",\n   \"relation\": \"reason\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--kind",
+      "head",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"state-goal\",\n  \"kind\": \"head\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"head\",\n   \"from\": \"preview\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"preview\",\n   \"relation\": \"reason\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"preview\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"define\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"preview\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"sequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-concern\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-goal\",\n   \"relation\": \"restatement\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-goal\",\n   \"relation\": \"sequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-result\",\n   \"relation\": \"ROOT\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  }\n ],\n \"unseen\": []\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "gap",
+      "--kind",
+      "paragraph",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"gap\",\n  \"kind\": \"paragraph\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"paragraph\",\n   \"to\": \"goal-summary\",\n   \"relation\": \"addition\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"x\": 1,\n    \"y\": 1\n   },\n   \"total\": 2\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-baseline",
+      "--label",
+      "x",
+      "--type",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"state-baseline\",\n  \"kind\": null,\n  \"type\": \"gap\",\n  \"label\": \"x\"\n },\n \"seen\": [\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"x\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"discharge\",\n   \"from\": \"preview\",\n   \"relation\": \"announcement\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"x\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"discharge\",\n   \"from\": \"preview\",\n   \"relation\": \"question\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"x\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {
+    "links.csv": "kind,paragraph_type,from,to,relation,scope,label,count\nnext,,START,preview,reason,paragraph,x,1\nnext,,START,preview,reason,paragraph,y,1\nnext,,START,state-goal,contrast,paragraph,x,1\nnext,,START,state-goal,contrast,paragraph,y,1\nnext,,preview,preview,contrast,paragraph,x,1\nnext,,preview,preview,contrast,paragraph,y,1\nnext,,preview,state-baseline,sequence,paragraph,x,1\nnext,,preview,state-baseline,sequence,paragraph,y,1\nnext,,preview,state-goal,restatement,paragraph,x,1\nnext,,preview,state-goal,restatement,paragraph,y,1\nnext,,state-baseline,END,,paragraph,x,2\nnext,,state-baseline,END,,paragraph,y,2\nnext,,state-baseline,state-baseline,ROOT,paragraph,x,1\nnext,,state-baseline,state-baseline,ROOT,paragraph,y,1\nnext,,state-baseline,state-baseline,reason,paragraph,x,1\nnext,,state-baseline,state-baseline,reason,paragraph,y,1\nnext,,state-concern,state-baseline,ROOT,paragraph,x,1\nnext,,state-concern,state-baseline,ROOT,paragraph,y,1\nnext,,state-goal,preview,consequence,paragraph,x,1\nnext,,state-goal,preview,consequence,paragraph,y,1\nnext,,state-goal,state-concern,specification,paragraph,x,1\nnext,,state-goal,state-concern,specification,paragraph,y,1\nnext,gap,START,preview,specification,paragraph,x,1\nnext,gap,START,preview,specification,paragraph,y,1\nnext,gap,START,state-concern,addition,paragraph,x,1\nnext,gap,START,state-concern,addition,paragraph,y,1\nnext,gap,define,preview,basis,paragraph,x,1\nnext,gap,define,preview,basis,paragraph,y,1\nnext,gap,preview,END,,paragraph,x,1\nnext,gap,preview,END,,paragraph,y,1\nnext,gap,preview,define,ROOT,paragraph,x,1\nnext,gap,preview,define,ROOT,paragraph,y,1\nnext,gap,preview,state-result,ROOT,paragraph,x,1\nnext,gap,preview,state-result,ROOT,paragraph,y,1\nnext,gap,state-goal,preview,consequence,paragraph,x,1\nnext,gap,state-goal,preview,consequence,paragraph,y,1\nnext,gap,state-result,state-goal,reason,paragraph,x,1\nnext,gap,state-result,state-goal,reason,paragraph,y,1\nnext,goal-summary,START,state-baseline,instance,paragraph,x,1\nnext,goal-summary,START,state-baseline,instance,paragraph,y,1\nnext,goal-summary,START,state-concern,ROOT,paragraph,x,1\nnext,goal-summary,START,state-concern,ROOT,paragraph,y,1\nnext,goal-summary,preview,state-concern,contrast,paragraph,x,1\nnext,goal-summary,preview,state-concern,contrast,paragraph,y,1\nnext,goal-summary,preview,state-goal,sequence,paragraph,x,1\nnext,goal-summary,preview,state-goal,sequence,paragraph,y,1\nnext,goal-summary,state-baseline,preview,specification,paragraph,x,1\nnext,goal-summary,state-baseline,preview,specification,paragraph,y,1\nnext,goal-summary,state-concern,END,,paragraph,x,1\nnext,goal-summary,state-concern,END,,paragraph,y,1\nnext,goal-summary,state-concern,state-concern,contrast,paragraph,x,1\nnext,goal-summary,state-concern,state-concern,contrast,paragraph,y,1\nnext,goal-summary,state-concern,state-goal,basis,paragraph,x,1\nnext,goal-summary,state-concern,state-goal,basis,paragraph,y,1\nnext,goal-summary,state-goal,preview,basis,paragraph,x,1\nnext,goal-summary,state-goal,preview,basis,paragraph,y,1\nnext,goal-summary,state-goal,state-concern,ROOT,paragraph,x,1\nnext,goal-summary,state-goal,state-concern,ROOT,paragraph,y,1\nhead,,preview,state-baseline,consequence,paragraph,x,1\nhead,,preview,state-baseline,consequence,paragraph,y,1\nhead,,preview,state-baseline,contrast,paragraph,x,1\nhead,,preview,state-baseline,contrast,paragraph,y,1\nhead,,preview,state-goal,reason,paragraph,x,1\nhead,,preview,state-goal,reason,paragraph,y,1\nhead,,state-baseline,preview,sequence,paragraph,x,1\nhead,,state-baseline,preview,sequence,paragraph,y,1\nhead,,state-baseline,state-baseline,reason,paragraph,x,1\nhead,,state-baseline,state-baseline,reason,paragraph,y,1\nhead,,state-concern,state-baseline,specification,paragraph,x,1\nhead,,state-concern,state-baseline,specification,paragraph,y,1\nhead,,state-goal,preview,contrast,paragraph,x,1\nhead,,state-goal,preview,contrast,paragraph,y,1\nhead,,state-goal,state-baseline,restatement,paragraph,x,1\nhead,,state-goal,state-baseline,restatement,paragraph,y,1\nhead,gap,preview,define,basis,paragraph,x,1\nhead,gap,preview,define,basis,paragraph,y,1\nhead,gap,preview,state-goal,consequence,paragraph,x,1\nhead,gap,preview,state-goal,consequence,paragraph,y,1\nhead,gap,state-concern,state-result,addition,paragraph,x,1\nhead,gap,state-concern,state-result,addition,paragraph,y,1\nhead,gap,state-goal,state-result,reason,paragraph,x,1\nhead,gap,state-goal,state-result,reason,paragraph,y,1\nhead,goal-summary,preview,state-concern,specification,paragraph,x,1\nhead,goal-summary,preview,state-concern,specification,paragraph,y,1\nhead,goal-summary,state-baseline,state-concern,instance,paragraph,x,1\nhead,goal-summary,state-baseline,state-concern,instance,paragraph,y,1\nhead,goal-summary,state-concern,state-concern,contrast,paragraph,x,2\nhead,goal-summary,state-concern,state-concern,contrast,paragraph,y,2\nhead,goal-summary,state-goal,state-concern,sequence,paragraph,x,1\nhead,goal-summary,state-goal,state-concern,sequence,paragraph,y,1\nalso,,preview,preview,continue,paragraph,x,1\nalso,,preview,preview,continue,paragraph,y,1\nalso,,state-baseline,state-concern,restatement,paragraph,x,1\nalso,,state-baseline,state-concern,restatement,paragraph,y,1\nalso,gap,preview,state-result,contrast,paragraph,x,1\nalso,gap,preview,state-result,contrast,paragraph,y,1\ncites,,preview,state-goal,,paragraph,x,1\ncites,,preview,state-goal,,paragraph,y,1\ncites,,state-baseline,preview,,paragraph,x,2\ncites,,state-baseline,preview,,paragraph,y,2\ncites,,state-baseline,state-goal,,article,x,1\ncites,,state-baseline,state-goal,,article,y,1\ncites,,state-concern,state-concern,,article,x,1\ncites,,state-concern,state-concern,,article,y,1\ncites,gap,define,state-baseline,,article,x,1\ncites,gap,define,state-baseline,,article,y,1\ncites,gap,preview,state-concern,,article,x,1\ncites,gap,preview,state-concern,,article,y,1\ncites,gap,preview,state-goal,,article,x,1\ncites,gap,preview,state-goal,,article,y,1\ndischarge,,state-baseline,state-result,aim,article,x,1\ndischarge,,state-baseline,state-result,aim,article,y,1\ndischarge,,state-concern,state-concern,announcement,article,x,1\ndischarge,,state-concern,state-concern,announcement,article,y,1\ndischarge,gap,preview,preview,announcement,article,x,1\ndischarge,gap,preview,preview,announcement,article,y,1\ndischarge,gap,preview,state-baseline,announcement,article,x,1\ndischarge,gap,preview,state-baseline,announcement,article,y,1\ndischarge,gap,preview,state-baseline,question,article,x,1\ndischarge,gap,preview,state-baseline,question,article,y,1\ndischarge,gap,preview,state-concern,question,paragraph,x,1\ndischarge,gap,preview,state-concern,question,paragraph,y,1\ndischarge,goal-summary,state-concern,state-concern,aim,article,x,1\ndischarge,goal-summary,state-concern,state-concern,aim,article,y,1\nparagraph,,gap,goal-summary,addition,section,x,1\nparagraph,,gap,goal-summary,addition,section,y,1\n"
+   }
+  }
+ ],
+ "texts": [
+  "{\"id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"text\": \"Sentence 1, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"text\": \"Sentence 2, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"text\": \"Sentence 3, é 句.\", \"claim_type\": \"interpretation\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000001\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"text\": \"Sentence 4, é 句.\", \"claim_type\": \"definition\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000003\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"text\": \"Sentence 5, é 句.\", \"claim_type\": \"interpretation\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000003\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"text\": \"Sentence 6, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"text\": \"Sentence 7, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"text\": \"Sentence 8, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"text\": \"Sentence 9, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"text\": \"Sentence 10, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"text\": \"Sentence 11, é 句.\", \"claim_type\": \"interpretation\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000010\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"text\": \"Sentence 12, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000004\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"text\": \"Sentence 13, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000001\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"text\": \"Sentence 14, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"text\": \"Sentence 15, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"text\": \"Sentence 16, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"text\": \"Sentence 17, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"text\": \"Sentence 18, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"text\": \"Sentence 19, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"text\": \"Sentence 20, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"text\": \"Sentence 21, é 句.\", \"claim_type\": \"interpretation\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000010\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"text\": \"Sentence 22, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000021\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"text\": \"Sentence 23, é 句.\", \"claim_type\": \"definition\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000019\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"text\": \"Sentence 24, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"text\": \"Sentence 25, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"text\": \"Sentence 26, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"text\": \"Sentence 27, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"text\": \"Sentence 28, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000015\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000029\", \"text\": \"Sentence 29, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000001\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000030\", \"text\": \"Sentence 30, é 句.\", \"claim_type\": \"interpretation\"}\n",
+  "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"contrast\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"consequence\", \"move\": \"preview\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"continue\"}], \"opens\": [{\"id\": \"c-1\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"contrast\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"sequence\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"instance\", \"move\": \"state-baseline\", \"opens\": [{\"id\": \"c-4\", \"kind\": \"announcement\"}, {\"id\": \"c-9\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"specification\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"sequence\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-6\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"contrast\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-5\", \"kind\": \"aim\"}, {\"id\": \"c-10\", \"kind\": \"future_work\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"head\": \"01910b9c-d4f0-7000-8000-000000000014\", \"relation\": \"specification\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"move\": \"define\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"head\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"basis\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"head\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"instance\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"move\": \"state-concern\", \"discharges\": [\"c-5\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"head\": \"01910b9c-d4f0-7000-8000-000000000019\", \"relation\": \"basis\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"head\": \"01910b9c-d4f0-7000-8000-000000000019\", \"relation\": \"basis\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"contrast\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"reason\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"addition\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-2\", \"kind\": \"announcement\"}, {\"id\": \"c-8\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"basis\", \"opens\": [{\"id\": \"c-3\", \"kind\": \"announcement\"}], \"discharges\": [\"c-6\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"head\": \"01910b9c-d4f0-7000-8000-000000000021\", \"relation\": \"reason\", \"move\": \"preview\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"contrast\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"move\": \"state-result\", \"opens\": [{\"id\": \"c-7\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"reason\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"head\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"consequence\", \"move\": \"preview\", \"discharges\": [\"c-1\", \"c-4\", \"c-8\", \"c-9\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"head\": \"01910b9c-d4f0-7000-8000-000000000027\", \"relation\": \"reason\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"restatement\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"specification\", \"move\": \"state-concern\", \"discharges\": [\"c-2\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\", \"move\": \"state-baseline\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000028\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\", \"head\": \"pending\", \"move\": \"state-baseline\", \"discharges\": [\"c-3\", \"c-7\"]}\n",
+  "{\"structure_version\": \"2.0\", \"thesis\": [\"01910b9c-d4f0-7000-8000-000000000001\"], \"sections\": [{\"id\": \"sec-1\", \"heading\": \"Introduction\", \"role\": \"introduction\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"}, {\"id\": \"sec-2\", \"heading\": \"Méthode\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\"}, {\"id\": \"sec-2-1\", \"heading\": \"參與者\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000015\", \"parent\": \"sec-2\"}, {\"id\": \"sec-3\", \"heading\": \"Results\", \"role\": \"results\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000026\"}], \"paragraphs\": [{\"id\": \"p-1\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"}, {\"id\": \"p-2\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"p-1\", \"relation\": \"reason\", \"type\": \"goal-summary\"}, {\"id\": \"p-3\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\", \"type\": \"gap\"}, {\"id\": \"p-4\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000015\", \"type\": \"goal-summary\"}, {\"id\": \"p-5\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"p-4\", \"relation\": \"addition\", \"type\": \"gap\"}, {\"id\": \"p-6\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000026\"}]}",
+  "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"contrast\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"consequence\", \"move\": \"preview\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"continue\"}], \"opens\": [{\"id\": \"c-1\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"contrast\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"sequence\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"instance\", \"move\": \"state-baseline\", \"opens\": [{\"id\": \"c-4\", \"kind\": \"announcement\"}, {\"id\": \"c-9\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"specification\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"sequence\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-6\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"contrast\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-5\", \"kind\": \"aim\"}, {\"id\": \"c-10\", \"kind\": \"future_work\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"head\": \"01910b9c-d4f0-7000-8000-000000000014\", \"relation\": \"specification\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"head\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"basis\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"head\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"instance\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"move\": \"state-concern\", \"discharges\": [\"c-5\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"head\": \"01910b9c-d4f0-7000-8000-000000000019\", \"relation\": \"basis\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"head\": \"01910b9c-d4f0-7000-8000-000000000019\", \"relation\": \"basis\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"contrast\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"reason\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"addition\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-2\", \"kind\": \"announcement\"}, {\"id\": \"c-8\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"basis\", \"opens\": [{\"id\": \"c-3\", \"kind\": \"announcement\"}], \"discharges\": [\"c-6\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"head\": \"01910b9c-d4f0-7000-8000-000000000021\", \"relation\": \"reason\", \"move\": \"preview\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"contrast\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"move\": \"state-result\", \"opens\": [{\"id\": \"c-7\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"reason\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"head\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"consequence\", \"move\": \"preview\", \"discharges\": [\"c-1\", \"c-4\", \"c-8\", \"c-9\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"head\": \"01910b9c-d4f0-7000-8000-000000000027\", \"relation\": \"reason\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"restatement\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"specification\", \"move\": \"preview\", \"discharges\": [\"c-2\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\", \"move\": \"state-goal\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000028\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\", \"head\": \"pending\", \"move\": \"preview\", \"discharges\": [\"c-3\", \"c-7\"]}\n",
+  "{\"structure_version\": \"2.0\", \"thesis\": [\"01910b9c-d4f0-7000-8000-000000000001\"], \"sections\": [{\"id\": \"sec-1\", \"heading\": \"Introduction\", \"role\": \"introduction\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"}, {\"id\": \"sec-2\", \"heading\": \"Méthode\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\"}, {\"id\": \"sec-2-1\", \"heading\": \"參與者\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000015\", \"parent\": \"sec-2\"}, {\"id\": \"sec-3\", \"heading\": \"Results\", \"role\": \"results\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000026\"}], \"paragraphs\": [{\"id\": \"p-1\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\", \"type\": \"gap\"}, {\"id\": \"p-2\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"p-1\", \"relation\": \"reason\", \"type\": \"goal-summary\"}, {\"id\": \"p-3\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\", \"type\": \"gap\"}, {\"id\": \"p-4\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000015\", \"type\": \"goal-summary\"}, {\"id\": \"p-5\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"p-4\", \"relation\": \"addition\", \"type\": \"gap\"}, {\"id\": \"p-6\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000026\"}]}",
+  "moves:\n  - id: preview\n    does: A sentence.\n    zh: 預告\n  - id: state-goal\n    does: A sentence.\n    zh: 說目的\n  - id: state-baseline\n    does: A sentence.\n    zh: 說對照基準\n  - id: state-concern\n    does: A sentence.\n    zh: 說關注點\n  - id: define\n    does: A sentence.\n    zh: 定義\n  - id: state-result\n    does: A sentence.\n    zh: 陳述結果\nparagraph_types:\n  - id: goal-summary\n    does: A sentence.\n    zh: 目的總結段\n  - id: gap\n    does: A sentence.\n    zh: 指出缺口段\n",
+  "{\"id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"text\": \"Sentence 1, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"text\": \"Sentence 2, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"text\": \"Sentence 3, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000002\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"text\": \"Sentence 4, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"text\": \"Sentence 5, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000004\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"text\": \"Sentence 6, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"text\": \"Sentence 7, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"text\": \"Sentence 8, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"text\": \"Sentence 9, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"text\": \"Sentence 10, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"text\": \"Sentence 11, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"text\": \"Sentence 12, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"text\": \"Sentence 13, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"text\": \"Sentence 14, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"text\": \"Sentence 15, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"text\": \"Sentence 16, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"text\": \"Sentence 17, é 句.\", \"claim_type\": \"interpretation\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000015\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"text\": \"Sentence 18, é 句.\", \"claim_type\": \"interpretation\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000009\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"text\": \"Sentence 19, é 句.\", \"claim_type\": \"definition\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000009\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"text\": \"Sentence 20, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"text\": \"Sentence 21, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"text\": \"Sentence 22, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000017\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"text\": \"Sentence 23, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"text\": \"Sentence 24, é 句.\", \"claim_type\": \"definition\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000018\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"text\": \"Sentence 25, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"text\": \"Sentence 26, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"text\": \"Sentence 27, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"text\": \"Sentence 28, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000029\", \"text\": \"Sentence 29, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000030\", \"text\": \"Sentence 30, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000031\", \"text\": \"Sentence 31, é 句.\", \"claim_type\": \"interpretation\"}\n",
+  "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"restatement\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-1\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"basis\", \"move\": \"state-baseline\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"consequence\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"addition\", \"move\": \"define\", \"opens\": [{\"id\": \"c-7\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"addition\", \"move\": \"state-concern\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000006\", \"relation\": \"reason\"}], \"opens\": [{\"id\": \"c-4\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"basis\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"restatement\", \"move\": \"state-goal\", \"discharges\": [\"c-7\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"head\": \"01910b9c-d4f0-7000-8000-000000000006\", \"relation\": \"specification\", \"move\": \"state-baseline\", \"opens\": [{\"id\": \"c-2\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"head\": \"01910b9c-d4f0-7000-8000-000000000006\", \"relation\": \"reason\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"move\": \"define\", \"opens\": [{\"id\": \"c-5\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"specification\", \"move\": \"state-concern\", \"discharges\": [\"c-2\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"addition\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"head\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"addition\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"head\": \"01910b9c-d4f0-7000-8000-000000000011\", \"relation\": \"contrast\", \"move\": \"state-concern\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"basis\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"head\": \"01910b9c-d4f0-7000-8000-000000000014\", \"relation\": \"addition\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"head\": \"01910b9c-d4f0-7000-8000-000000000020\", \"relation\": \"addition\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"head\": \"01910b9c-d4f0-7000-8000-000000000017\", \"relation\": \"contrast\", \"move\": \"state-baseline\", \"discharges\": [\"c-1\"], \"opens\": [{\"id\": \"c-10\", \"kind\": \"future_work\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"01910b9c-d4f0-7000-8000-000000000017\", \"relation\": \"consequence\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"01910b9c-d4f0-7000-8000-000000000022\", \"relation\": \"sequence\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-9\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"head\": \"01910b9c-d4f0-7000-8000-000000000021\", \"relation\": \"instance\", \"move\": \"define\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"head\": \"01910b9c-d4f0-7000-8000-000000000022\", \"relation\": \"instance\", \"move\": \"state-concern\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000025\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"head\": \"01910b9c-d4f0-7000-8000-000000000022\", \"relation\": \"consequence\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"move\": \"state-concern\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"continue\"}], \"opens\": [{\"id\": \"c-3\", \"kind\": \"announcement\"}, {\"id\": \"c-6\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"continue\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-8\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"head\": \"01910b9c-d4f0-7000-8000-000000000026\", \"relation\": \"consequence\", \"move\": \"state-baseline\", \"discharges\": [\"c-9\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\", \"head\": \"01910b9c-d4f0-7000-8000-000000000026\", \"relation\": \"contrast\", \"move\": \"state-concern\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000027\", \"relation\": \"reason\"}], \"discharges\": [\"c-5\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\", \"head\": \"01910b9c-d4f0-7000-8000-000000000027\", \"relation\": \"continue\", \"move\": \"state-concern\", \"discharges\": [\"c-3\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000031\", \"head\": \"pending\", \"move\": \"state-baseline\", \"discharges\": [\"c-8\"]}\n",
+  "{\"structure_version\": \"2.0\", \"thesis\": [\"01910b9c-d4f0-7000-8000-000000000001\"], \"sections\": [{\"id\": \"sec-1\", \"heading\": \"Introduction\", \"role\": \"introduction\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"}, {\"id\": \"sec-2\", \"heading\": \"Méthode\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\"}, {\"id\": \"sec-2-1\", \"heading\": \"參與者\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000017\", \"parent\": \"sec-2\"}, {\"id\": \"sec-3\", \"heading\": \"Results\", \"role\": \"results\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000026\"}], \"paragraphs\": [{\"id\": \"p-1\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\", \"type\": \"goal-summary\"}, {\"id\": \"p-2\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"p-1\", \"relation\": \"consequence\"}, {\"id\": \"p-3\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\", \"type\": \"goal-summary\"}, {\"id\": \"p-4\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000017\", \"type\": \"gap\"}, {\"id\": \"p-5\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"p-4\", \"relation\": \"basis\", \"type\": \"gap\"}, {\"id\": \"p-6\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000026\", \"type\": \"goal-summary\"}]}",
+  "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"restatement\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-1\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"basis\", \"move\": \"state-baseline\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"consequence\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"addition\", \"move\": \"define\", \"opens\": [{\"id\": \"c-7\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"addition\", \"move\": \"state-concern\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000006\", \"relation\": \"reason\"}], \"opens\": [{\"id\": \"c-4\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"basis\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"restatement\", \"move\": \"state-goal\", \"discharges\": [\"c-7\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"head\": \"01910b9c-d4f0-7000-8000-000000000006\", \"relation\": \"specification\", \"move\": \"state-baseline\", \"opens\": [{\"id\": \"c-2\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"head\": \"01910b9c-d4f0-7000-8000-000000000006\", \"relation\": \"reason\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"move\": \"define\", \"opens\": [{\"id\": \"c-5\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"specification\", \"move\": \"state-concern\", \"discharges\": [\"c-2\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"addition\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"head\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"addition\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"head\": \"01910b9c-d4f0-7000-8000-000000000011\", \"relation\": \"contrast\", \"move\": \"state-concern\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"basis\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"head\": \"01910b9c-d4f0-7000-8000-000000000014\", \"relation\": \"addition\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"head\": \"01910b9c-d4f0-7000-8000-000000000020\", \"relation\": \"addition\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"head\": \"01910b9c-d4f0-7000-8000-000000000017\", \"relation\": \"contrast\", \"move\": \"define\", \"discharges\": [\"c-1\"], \"opens\": [{\"id\": \"c-10\", \"kind\": \"future_work\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"01910b9c-d4f0-7000-8000-000000000017\", \"relation\": \"consequence\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"01910b9c-d4f0-7000-8000-000000000022\", \"relation\": \"sequence\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"move\": \"state-result\", \"opens\": [{\"id\": \"c-9\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"head\": \"01910b9c-d4f0-7000-8000-000000000021\", \"relation\": \"instance\", \"move\": \"define\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"head\": \"01910b9c-d4f0-7000-8000-000000000022\", \"relation\": \"instance\", \"move\": \"state-baseline\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000025\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"head\": \"01910b9c-d4f0-7000-8000-000000000022\", \"relation\": \"consequence\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"move\": \"preview\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"continue\"}], \"opens\": [{\"id\": \"c-3\", \"kind\": \"announcement\"}, {\"id\": \"c-6\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"continue\", \"move\": \"state-goal\", \"opens\": [{\"id\": \"c-8\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"head\": \"01910b9c-d4f0-7000-8000-000000000026\", \"relation\": \"consequence\", \"move\": \"state-baseline\", \"discharges\": [\"c-9\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\", \"head\": \"01910b9c-d4f0-7000-8000-000000000026\", \"relation\": \"contrast\", \"move\": \"state-concern\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000027\", \"relation\": \"reason\"}], \"discharges\": [\"c-5\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\", \"head\": \"01910b9c-d4f0-7000-8000-000000000027\", \"relation\": \"continue\", \"move\": \"state-concern\", \"discharges\": [\"c-3\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000031\", \"head\": \"pending\", \"move\": \"state-baseline\", \"discharges\": [\"c-8\"]}\n",
+  "{\"structure_version\": \"2.0\", \"thesis\": [\"01910b9c-d4f0-7000-8000-000000000001\"], \"sections\": [{\"id\": \"sec-1\", \"heading\": \"Introduction\", \"role\": \"introduction\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"}, {\"id\": \"sec-2\", \"heading\": \"Méthode\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\"}, {\"id\": \"sec-2-1\", \"heading\": \"參與者\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000017\", \"parent\": \"sec-2\"}, {\"id\": \"sec-3\", \"heading\": \"Results\", \"role\": \"results\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000026\"}], \"paragraphs\": [{\"id\": \"p-1\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\", \"type\": \"gap\"}, {\"id\": \"p-2\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"p-1\", \"relation\": \"consequence\"}, {\"id\": \"p-3\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\", \"type\": \"goal-summary\"}, {\"id\": \"p-4\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000017\", \"type\": \"gap\"}, {\"id\": \"p-5\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"p-4\", \"relation\": \"basis\", \"type\": \"goal-summary\"}, {\"id\": \"p-6\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000026\", \"type\": \"goal-summary\"}]}",
+  "{\"id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"text\": \"Sentence 1, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"text\": \"Sentence 2, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"text\": \"Sentence 3, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"text\": \"Sentence 4, é 句.\", \"claim_type\": \"interpretation\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000002\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"text\": \"Sentence 5, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000003\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"text\": \"Sentence 6, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"text\": \"Sentence 7, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"text\": \"Sentence 8, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"text\": \"Sentence 9, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"text\": \"Sentence 10, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"text\": \"Sentence 11, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"text\": \"Sentence 12, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"text\": \"Sentence 13, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"text\": \"Sentence 14, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"text\": \"Sentence 15, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"text\": \"Sentence 16, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"text\": \"Sentence 17, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"text\": \"Sentence 18, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"text\": \"Sentence 19, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"text\": \"Sentence 20, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"text\": \"Sentence 21, é 句.\", \"claim_type\": \"definition\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000016\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"text\": \"Sentence 22, é 句.\", \"claim_type\": \"interpretation\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"text\": \"Sentence 23, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"text\": \"Sentence 24, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"text\": \"Sentence 25, é 句.\", \"claim_type\": \"claim\", \"cites\": [\"01910b9c-d4f0-7000-8000-000000000023\"]}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"text\": \"Sentence 26, é 句.\", \"claim_type\": \"definition\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"text\": \"Sentence 27, é 句.\", \"claim_type\": \"claim\"}\n{\"id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"text\": \"Sentence 28, é 句.\", \"claim_type\": \"definition\"}\n",
+  "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"addition\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"move\": \"state-goal\", \"opens\": [{\"id\": \"c-8\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"instance\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"addition\", \"move\": \"state-goal\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"addition\"}], \"discharges\": [\"c-8\"], \"opens\": [{\"id\": \"c-9\", \"kind\": \"question\"}, {\"id\": \"c-10\", \"kind\": \"future_work\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"instance\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-3\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"sequence\", \"opens\": [{\"id\": \"c-6\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"reason\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"restatement\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"sequence\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-5\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"move\": \"state-goal\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"head\": \"01910b9c-d4f0-7000-8000-000000000013\", \"relation\": \"basis\", \"move\": \"state-concern\", \"discharges\": [\"c-6\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"addition\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-7\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"head\": \"01910b9c-d4f0-7000-8000-000000000011\", \"relation\": \"addition\", \"move\": \"preview\", \"discharges\": [\"c-5\", \"c-7\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"head\": \"01910b9c-d4f0-7000-8000-000000000011\", \"relation\": \"restatement\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"head\": \"01910b9c-d4f0-7000-8000-000000000018\", \"relation\": \"instance\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-1\", \"kind\": \"announcement\"}, {\"id\": \"c-2\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"head\": \"01910b9c-d4f0-7000-8000-000000000017\", \"relation\": \"consequence\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-4\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"head\": \"01910b9c-d4f0-7000-8000-000000000020\", \"relation\": \"restatement\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"01910b9c-d4f0-7000-8000-000000000017\", \"relation\": \"continue\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"contrast\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"head\": \"01910b9c-d4f0-7000-8000-000000000021\", \"relation\": \"reason\", \"move\": \"preview\", \"discharges\": [\"c-9\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"head\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"sequence\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"move\": \"state-goal\", \"discharges\": [\"c-1\", \"c-4\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"head\": \"01910b9c-d4f0-7000-8000-000000000026\", \"relation\": \"consequence\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"move\": \"state-goal\", \"discharges\": [\"c-3\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"head\": \"01910b9c-d4f0-7000-8000-000000000026\", \"relation\": \"instance\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"head\": \"pending\", \"move\": \"state-concern\", \"discharges\": [\"c-2\"]}\n",
+  "{\"structure_version\": \"2.0\", \"thesis\": [\"01910b9c-d4f0-7000-8000-000000000001\"], \"sections\": [{\"id\": \"sec-1\", \"heading\": \"Introduction\", \"role\": \"introduction\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"}, {\"id\": \"sec-2\", \"heading\": \"Méthode\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\"}, {\"id\": \"sec-2-1\", \"heading\": \"參與者\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000016\", \"parent\": \"sec-2\"}, {\"id\": \"sec-3\", \"heading\": \"Results\", \"role\": \"results\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000025\"}], \"paragraphs\": [{\"id\": \"p-1\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\", \"type\": \"gap\"}, {\"id\": \"p-2\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"p-1\", \"relation\": \"specification\", \"type\": \"goal-summary\"}, {\"id\": \"p-3\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\", \"type\": \"goal-summary\"}, {\"id\": \"p-4\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000016\", \"type\": \"gap\"}, {\"id\": \"p-5\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"p-4\", \"relation\": \"basis\"}, {\"id\": \"p-6\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000025\", \"type\": \"goal-summary\"}]}",
+  "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"addition\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"move\": \"state-goal\", \"opens\": [{\"id\": \"c-8\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"instance\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"addition\", \"move\": \"state-goal\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"addition\"}], \"discharges\": [\"c-8\"], \"opens\": [{\"id\": \"c-9\", \"kind\": \"question\"}, {\"id\": \"c-10\", \"kind\": \"future_work\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"instance\", \"move\": \"define\", \"opens\": [{\"id\": \"c-3\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"sequence\", \"opens\": [{\"id\": \"c-6\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"reason\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"restatement\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"sequence\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-5\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"move\": \"state-goal\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"head\": \"01910b9c-d4f0-7000-8000-000000000013\", \"relation\": \"basis\", \"move\": \"state-result\", \"discharges\": [\"c-6\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"addition\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-7\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"head\": \"01910b9c-d4f0-7000-8000-000000000011\", \"relation\": \"addition\", \"move\": \"preview\", \"discharges\": [\"c-5\", \"c-7\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"head\": \"01910b9c-d4f0-7000-8000-000000000011\", \"relation\": \"restatement\", \"move\": \"state-result\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"head\": \"01910b9c-d4f0-7000-8000-000000000018\", \"relation\": \"instance\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-1\", \"kind\": \"announcement\"}, {\"id\": \"c-2\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"head\": \"01910b9c-d4f0-7000-8000-000000000017\", \"relation\": \"consequence\", \"move\": \"preview\", \"opens\": [{\"id\": \"c-4\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"head\": \"01910b9c-d4f0-7000-8000-000000000020\", \"relation\": \"restatement\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"01910b9c-d4f0-7000-8000-000000000017\", \"relation\": \"continue\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"contrast\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"head\": \"01910b9c-d4f0-7000-8000-000000000021\", \"relation\": \"reason\", \"move\": \"state-result\", \"discharges\": [\"c-9\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"head\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"sequence\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"move\": \"state-goal\", \"discharges\": [\"c-1\", \"c-4\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"head\": \"01910b9c-d4f0-7000-8000-000000000026\", \"relation\": \"consequence\", \"move\": \"define\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"move\": \"define\", \"discharges\": [\"c-3\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"head\": \"01910b9c-d4f0-7000-8000-000000000026\", \"relation\": \"instance\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"head\": \"pending\", \"move\": \"state-concern\", \"discharges\": [\"c-2\"]}\n",
+  "{\"structure_version\": \"2.0\", \"thesis\": [\"01910b9c-d4f0-7000-8000-000000000001\"], \"sections\": [{\"id\": \"sec-1\", \"heading\": \"Introduction\", \"role\": \"introduction\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"}, {\"id\": \"sec-2\", \"heading\": \"Méthode\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\"}, {\"id\": \"sec-2-1\", \"heading\": \"參與者\", \"role\": \"method\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000016\", \"parent\": \"sec-2\"}, {\"id\": \"sec-3\", \"heading\": \"Results\", \"role\": \"results\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000025\"}], \"paragraphs\": [{\"id\": \"p-1\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\", \"type\": \"gap\"}, {\"id\": \"p-2\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"p-1\", \"relation\": \"specification\", \"type\": \"goal-summary\"}, {\"id\": \"p-3\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\", \"type\": \"goal-summary\"}, {\"id\": \"p-4\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000016\", \"type\": \"gap\"}, {\"id\": \"p-5\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"p-4\", \"relation\": \"basis\", \"type\": \"goal-summary\"}, {\"id\": \"p-6\", \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000025\", \"type\": \"goal-summary\"}]}",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"consequence\"}\n",
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"text\":\"Sentence 4.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"text\":\"Sentence 5.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"text\":\"Sentence 6.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"text\":\"Sentence 7.\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"head\":\"p-1\",\"id\":\"p-2\",\"relation\":\"contrast\",\"type\":\"gap\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"id\":\"p-3\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"results\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"contrast\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"consequence\", \"move\": \"preview\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"continue\"}], \"opens\": [{\"id\": \"c-1\", \"kind\": \"announcement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"contrast\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"sequence\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"move\": \"state-baseline\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"instance\", \"move\": \"state-baseline\", \"opens\": [{\"id\": \"c-4\", \"kind\": \"announcement\"}, {\"id\": \"c-9\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"specification\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\", \"head\": \"01910b9c-d4f0-7000-8000-000000000010\", \"relation\": \"sequence\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-6\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"contrast\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-5\", \"kind\": \"aim\"}, {\"id\": \"c-10\", \"kind\": \"future_work\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\", \"head\": \"01910b9c-d4f0-7000-8000-000000000014\", \"relation\": \"specification\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\", \"move\": \"define\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000013\", \"head\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"basis\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000014\", \"head\": \"01910b9c-d4f0-7000-8000-000000000012\", \"relation\": \"instance\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000015\", \"move\": \"state-concern\", \"discharges\": [\"c-5\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000016\", \"head\": \"01910b9c-d4f0-7000-8000-000000000019\", \"relation\": \"basis\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000017\", \"head\": \"01910b9c-d4f0-7000-8000-000000000019\", \"relation\": \"basis\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000018\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"contrast\", \"move\": \"state-concern\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000019\", \"head\": \"01910b9c-d4f0-7000-8000-000000000015\", \"relation\": \"reason\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000020\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"addition\", \"move\": \"state-concern\", \"opens\": [{\"id\": \"c-2\", \"kind\": \"announcement\"}, {\"id\": \"c-8\", \"kind\": \"question\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000021\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"basis\", \"opens\": [{\"id\": \"c-3\", \"kind\": \"announcement\"}], \"discharges\": [\"c-6\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000022\", \"head\": \"01910b9c-d4f0-7000-8000-000000000021\", \"relation\": \"reason\", \"move\": \"preview\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"contrast\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000023\", \"move\": \"state-result\", \"opens\": [{\"id\": \"c-7\", \"kind\": \"aim\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000024\", \"head\": \"01910b9c-d4f0-7000-8000-000000000023\", \"relation\": \"reason\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000025\", \"head\": \"01910b9c-d4f0-7000-8000-000000000024\", \"relation\": \"consequence\", \"move\": \"preview\", \"discharges\": [\"c-1\", \"c-4\", \"c-8\", \"c-9\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000026\", \"head\": \"01910b9c-d4f0-7000-8000-000000000027\", \"relation\": \"reason\", \"move\": \"preview\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000027\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"restatement\", \"move\": \"state-goal\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000028\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"specification\", \"move\": \"state-concern\", \"discharges\": [\"c-2\"]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000029\", \"move\": \"state-baseline\", \"also\": [{\"to\": \"01910b9c-d4f0-7000-8000-000000000028\", \"relation\": \"restatement\"}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000030\", \"head\": \"01910b9c-d4f0-7000-8000-000000000029\", \"relation\": \"reason\", \"move\": \"state-baseline\", \"discharges\": [\"c-3\", \"c-7\"]}\n"
+ ]
+}

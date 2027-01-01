@@ -124,6 +124,7 @@ struct StructureDifferencesTests {
             (10, test.files, [:], list + ["main.jsonl", "--vocabulary", RecordedPython.catalog("vocabulary.yaml")], "main.jsonl"),
             (10, test.files.merging(["notes": "mine"]) { $1 }, [:], list + ["notes", "--vocabulary", RecordedPython.catalog("vocabulary.yaml")], "notes"),
             (10, test.files, ["soft.csv": "gone.csv"], list + ["soft.csv", "--vocabulary", RecordedPython.catalog("vocabulary.yaml")], "gone.csv"),
+            (10, test.files, [:], list + ["/dev/null", "--vocabulary", RecordedPython.catalog("vocabulary.yaml")], nil),
             (11, Self.old().merging(["out/x": ""]) { $1 }, ["out/structure.json": "../gone.json"], Self.migrate, "gone.json"),
             (12, version, [:], ["metrics"] + Self.ledger, nil),
         ]

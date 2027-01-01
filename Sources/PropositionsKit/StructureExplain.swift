@@ -194,6 +194,7 @@ struct StructureExplainOptions: ResultCommand {
         guard [paragraph != nil, section != nil, all, containing != nil].filter({ $0 }).count == 1 else {
             throw ValidationError("give exactly one of --paragraph, --section, --all and --containing")
         }
+        if containing == "" { throw ValidationError("--containing names no phrase") }
         if containing != nil, noText || format == .json { throw ValidationError("--containing prints lines of its own; give it without --no-text and --format json") }
     }
 

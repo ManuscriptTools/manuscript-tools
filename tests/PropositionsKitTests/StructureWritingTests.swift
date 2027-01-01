@@ -50,7 +50,7 @@ struct StructureWritingTests {
         let input = "the command reads this file", other = "the file that is there is not a list of links", symbolic = "it is a symbolic link"
         var cases = [
             ("a/main.jsonl", input), ("./a//discourse.jsonl", input), ("a/structure.json", input), ("voc.yaml", input), ("soft.csv", input), ("hard.csv", input),
-            ("README.md", other), ("almost.csv", other), ("nowhere.csv", symbolic), ("notes.csv", symbolic), ("dir", "Is a directory"), ("gone/new.csv", "No such file or directory"),
+            ("README.md", other), ("almost.csv", other), ("nowhere.csv", symbolic), ("notes.csv", symbolic), ("dir", "Is a directory"), ("/dev/null", "it is not a regular file"), ("gone/new.csv", "No such file or directory"),
         ]
         // On a disk that takes a name in any letter case.
         if FileManager.default.fileExists(atPath: box.root.path + "/A/Main.JSONL") { cases.append(("A/Main.JSONL", input)) }
@@ -201,6 +201,10 @@ struct StructureWritingTests {
         }
         // The characters are compared as they are written.
         #expect(Runs.swift(["explain", "--jsonl", "main.jsonl", "--containing", "e\u{301}"], in: box.root).stdout.isEmpty)
+        for call in [["--containing", ""], ["--containing="]] {
+            let answer = Runs.swift(["explain", "--jsonl", "main.jsonl"] + call, in: box.root)
+            #expect(answer.exit == 2 && answer.stdout.isEmpty && !answer.stderr.isEmpty, "\(call)\n\(answer)")
+        }
         try "{}".write(to: box.root.appendingPathComponent("structure.json"), atomically: true, encoding: .utf8)
         #expect(Runs.swift(["explain", "--jsonl", "main.jsonl", "--containing", "x"], in: box.root).exit == 2)
     }
@@ -217,7 +221,7 @@ struct StructureWritingTests {
             let box = try Manuscript(test.files)
             let all = Runs.swift(["explain", "--jsonl", "main.jsonl", "--all", "--format", "json", "--vocabulary", "vocabulary.yaml"], in: box.root)
             try #require(all.exit == 0, "\(all)")
-            for phrase in ["Sentence", "Sentence 2", "e\u{301}", "\u{E9}", "a \n", " ", "$x$", "", "nobody"] {
+            for phrase in ["Sentence", "Sentence 2", "e\u{301}", "\u{E9}", "a \n", " ", "$x$", "nobody"] {
                 input.append([phrase, all.stdout])
                 let answer = Runs.swift(["explain", "--jsonl", "main.jsonl", "--containing", phrase], in: box.root)
                 #expect(answer.exit == 0 && answer.stderr.isEmpty)

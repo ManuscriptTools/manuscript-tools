@@ -604,10 +604,10 @@ These are the differences, and the list is closed. It holds for all seven comman
 7. A count of the link catalog, and a sum of them, has to fit in 64 bits.
 8. `metrics --compare-moves` refuses a `paragraphs` of the other labelling that is not a list of objects.
 9. `catalog` and `migrate` print one line more, which begins with `about to write `, before they write.
-10. `catalog` refuses, with exit code 2, to write over a file that it reads, under whatever name or link `--out` leads to it; over a file that is not empty and does not begin with the header of a list of links; and over a symbolic link, whatever it leads to. The script writes over each of them, and through the link. When the file cannot be written, the old one stays as it was; the script leaves it cut off.
+10. `catalog` refuses, with exit code 2, to write over a file that it reads, under whatever name or link `--out` leads to it; over a file that is not empty and does not begin with the header of a list of links; over a symbolic link, whatever it leads to; and over what is no regular file, such as `/dev/null`. It also refuses to replace a file whose directory takes no new file, because the list is first written beside its place. The script writes to each of them, and through the link. When the file cannot be written, the old one stays as it was; the script leaves it cut off.
 11. For `migrate`, a symbolic link of the name of one of the three files counts as a file that is there, also when it leads nowhere; the script writes through such a link. `migrate` puts all three files in place or none, and takes away the directories that it made when it puts none; the script leaves the files that it had written.
 12. Where a message sends the reader to another tool, it names the command: `propositions validate structure` where the script has `validate-structure.py`, and `propositions structure migrate` where it has `migrate-structure-v2.py`.
-13. `explain` has the option `--containing <phrase>`, which the script does not have. It prints one line for each paragraph with a sentence whose `text` holds the phrase, character for character: the id of the paragraph, the id of its section and the heading of the section. It prints nothing and exits with 0 when there is none, needs no `--vocabulary`, and is not given together with `--paragraph`, `--section`, `--all`, `--no-text` or `--format json`. Step E2 of `/propositions:prop-structure` uses it.
+13. `explain` has the option `--containing <phrase>`, which the script does not have. It prints one line for each paragraph with a sentence whose `text` holds the phrase, character for character: the id of the paragraph, the id of its section and the heading of the section. It prints nothing and exits with 0 when there is none, needs no `--vocabulary`, refuses an empty phrase with exit code 2, and is not given together with `--paragraph`, `--section`, `--all`, `--no-text` or `--format json`. Step E2 of `/propositions:prop-structure` uses it.
 
 #### Scenario: A change to a command
 
@@ -622,13 +622,13 @@ These are the differences, and the list is closed. It holds for all seven comman
 
 ##### Example: what the scripts answered
 
-- **GIVEN** the records of more than 300 calls of the six scripts, with the files that each was given
+- **GIVEN** the records of more than 300 calls of the six scripts, with the files that each was given; for each command that reads and each format several answers, among them the five kinds of links between sentences in both directions, numbers of articles with crossing arcs and a second labelling, heads that are pending, and open commitments in both orders
 - **WHEN** the commands run on the same files
 - **THEN** they answer and write as the records say, apart from the differences above, also on a machine without Python
 
 ##### Example: what the list of links is not written over
 
-- **GIVEN** the ledger, a sidecar and the vocabulary that `propositions structure catalog` reads, one of them also as a symbolic link, as a hard link and in other letter case; a file of notes; a file whose first line only begins like the header; a link that leads nowhere; and a directory
+- **GIVEN** the ledger, a sidecar and the vocabulary that `propositions structure catalog` reads, one of them also as a symbolic link, as a hard link and in other letter case; a file of notes; a file whose first line only begins like the header; a link that leads nowhere; a directory; and `/dev/null`
 - **WHEN** `--out` names each in turn
 - **THEN** the command prints how many links were left out, says on standard error `error: cannot write `, the path and the reason, exits with 2, and changes nothing
 
