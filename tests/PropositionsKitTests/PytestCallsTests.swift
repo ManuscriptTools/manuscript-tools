@@ -93,6 +93,8 @@ struct PytestCallsTests {
         default: break
         }
         for pattern in dropped { answer.stdout = answer.stdout.replacingOccurrences(of: pattern, with: "", options: .regularExpression) }
+        // The command names the entries of a bibliography that it cannot read.
+        if tool == "audit-code-manuscript.py" { answer.stderr = answer.stderr.replacing(#/warning: not read: [^\n]* no key that can be read\n/#, with: "") }
         // How the arguments were wrong is said in other words.
         if answer.exit == 2, answer.stderr.contains(#/(?m)^(usage|Usage): /#) { answer.stderr = "wrong arguments" }
         return answer

@@ -120,6 +120,7 @@ struct ObligationCase {
         for n in cited { try add("cited_proposition", n) }
         for path in named.keys.sorted() {
             var content: String? = sidecars[path] ?? files[path.replacingOccurrences(of: "../../", with: "")]
+            if path == "../refs.bib" { content = files["manuscript/refs.bib"] }
             if path == "../main.tex" { content = tex }
             let text = try #require(content, "\(path)")
             all.append(["kind": named[path]!, "ref": path, "sha256": CheckReport.digest(Data(text.utf8))])

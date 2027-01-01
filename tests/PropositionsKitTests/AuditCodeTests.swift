@@ -29,7 +29,8 @@ struct AuditCodeTests {
 
     /// The run without what the specification lists as different: the two keys that name the tool, the last
     /// line end of JSON, the words after the line of a syntax error, and, with `sorted`, the order of the
-    /// names that one script defines, which Python takes from a set.
+    /// names that one script defines, which Python takes from a set; and the entries without an end or a key, which
+    /// Python does not name.
     static func comparable(_ run: Runs.Run, sorted: Bool) -> [String] {
         var text = run.stdout.replacing(#/"tool": "[^"]*",\n  "version": "[^"]*"/#, with: "")
         while text.hasSuffix("\n") { text.removeLast() }
@@ -40,7 +41,7 @@ struct AuditCodeTests {
             // The first block is the head, and stays; so does the count of each heading, at the end of a block.
             blocks = [blocks[0]] + blocks.dropFirst().map { $0.replacingOccurrences(of: "\n  ]\n}", with: "") }.sorted()
         }
-        return blocks + [run.stderr.replacing(#/(syntax error at line \w+): .*/#) { String($0.output.1) }, "exit \(run.exit)"]
+        return blocks + [run.stderr.replacing(#/warning: not read: [^\n]* no key that can be read\n?/#, with: "").replacing(#/(syntax error at line \w+): .*/#) { String($0.output.1) }, "exit \(run.exit)"]
     }
 
     static func compare(_ cases: [(name: String, box: Manuscript, arguments: [String])], sorted: Bool, codes: Set<Int32>) throws {

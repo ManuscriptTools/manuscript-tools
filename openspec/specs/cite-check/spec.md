@@ -69,6 +69,8 @@ With `--records` it SHALL print instead one record for each entry and each citat
 
 What an entry prints is its text as it is listed, with each name of `@string` in it replaced by what the bibliography gives for the name, and after it, in the same form, the entries that its fields `crossref`, `xdata` and `entryset` name, and those that they name. A value that takes one field from another entry (`xdata=<key>-<field>` in biblatex) is not followed. For a `\bibitem` it is the optional label and the text up to the next `\bibitem` or the end of the list. The `entry_sha256` of a citation whose key has no entry is empty.
 
+Strings that use one another can double at each step, and entries can take in one another, so what an entry prints SHALL be built only up to a limit: 100,000 bytes for the value of one string, 1,000,000 for an entry with the entries it takes in, and 100,000,000 for the bibliography, each in UTF-8 with the white space that is written. For the bibliography three things count, each once: the value of each `@string`; what each entry prints, with the entries it takes in; and the key of each entry that another one names in these fields. A name that a field repeats, or for which the bibliography has no entry, counts for nothing beyond the text of the field. The length SHALL be counted before the text is built. A text over its limit SHALL NOT be built, nor SHALL one that uses it, and the entry has no digest: its `entry_sha256` is empty in every record. When the bibliography is over the limit, no entry of a bibliography file has one.
+
 What the manuscript holds and the command does not read, or cannot tell that it has read, SHALL be named with its place, each in a line on standard error that begins `[warn] not read:`:
 
 - a file: the forms of `\input` and `\include` and the other commands that the specification `placeholders` lists as not read, a remote bibliography, `\nobibliography`, `\defaultbibliography`, a command `\bibliography<name>` (package `multibib`) that names a file, and a command that declares a bibliography and names none;
@@ -76,7 +78,12 @@ What the manuscript holds and the command does not read, or cannot tell that it 
 - a citation command in the definition of a macro whose uses are not listed. The uses are listed when the name of the macro is that of a citation command and the only key in its definition is the parameter that stands in the first `{…}` of a use;
 - a citation command, a `\bibitem` or a command that declares a bibliography which the audit leaves out and the reading of the specification `placeholders`, which leaves out only what is surely a comment or printed as it is written, does not;
 - a second entry with the key of a `\bibitem`, because LaTeX prints both;
+- an entry of a bibliography file that has no end, or no key that can be read, with the file and the line; the records after it are read, however many such entries there are;
+- an `@string`, `@comment` or `@preamble` that has no end, in the same way; it is named by its kind, because it is no entry;
+- a string that is over the limit, an entry that is over it, or that uses such a string or takes in such an entry, each with the reason; and, when the bibliography is over the limit, its files in one line instead;
 - the manuscript, when it has no entry and no citation and nothing else is named.
+
+One fact can hold for thousands of entries, and a name can be as long as a file. So of the strings or the entries with the same reason 100 SHALL be named, and one line SHALL say how many more there are. In every message of `list` and `check` a key, an optional argument, the name of a command, a string or a file, and any other text of the manuscript or its bibliography SHALL be cut after 80 characters, with `…` after them. A character of several code points is one, and is not divided; a text whose first 80 characters have more than 4000 bytes is cut before that. The entries and citations that `list` prints, its records, and the table of `check` have these texts whole.
 
 Exit codes: 0, everything was read; 1, something was not read; 2, an input cannot be read or an argument is wrong.
 
@@ -134,6 +141,46 @@ Exit codes: 0, everything was read; 1, something was not read; 2, an input canno
 - **GIVEN** the manuscript of the example "what is not read"
 - **WHEN** one of these is added: `\Verb|50%| \cite{K}`, `\cite<see>[p.~4]{K}`, `\citeA<compare>{K}`, `\newcite{K}`, `\textcquote[4]{K}{text}`, `\foreigntextcquote{german}[4]{K}{text}`, `\begin{displaycquote}[4]{K}`, a `lstlisting` whose caption holds `\cite{K}`, `\begin{comment} old \end{comment}` on one line and `\cite{K}` on the next
 - **THEN** the citation is listed, and `check` asks for its record with `C3`
+
+##### Example: a string in two encodings
+
+- **GIVEN** `refs.bib` with a string `j` whose value is `Café`, the `é` written as `e` and a combining accent; then `@article{tide,journal=j}`; and then `j` again, the `é` written as one code point
+- **WHEN** `list --records` runs
+- **THEN** the digest of `tide` is that of the entry with the first value, byte for byte
+
+#### Scenario: What an entry prints is too long
+
+- **WHEN** a string, an entry with the entries it takes in, or the whole bibliography is over its limit
+- **THEN** `list` and `check` exit with 1, `check` prints a line `[C6]` for each and is not clear, and no digest of a part of the text is given
+
+##### Example: what an entry prints is too long
+
+- **GIVEN** `refs.bib` with `@string{s0 = {0123456789}}` on line 1 and, on lines 2 to 19, `s1` to `s18`, each the string before it twice; then `@article{tide, journal = s18}` on line 20 and `@article{ebb, journal = s2}` on line 21; and a manuscript that cites `tide`
+- **WHEN** `list --records` runs, and then `check` on records of `tide` with any digest
+- **THEN** both name `the string s13 at refs.bib:14, which is longer than 100000 bytes` and `the entry tide at refs.bib:20, which uses the string s13 at refs.bib:14`; the two records of `tide` have an empty `entry_sha256` and that of `ebb` has its digest; and `check` ends with `cite-check: STOP`. The same holds for an entry that inherits from such an entry, and, with `which prints more than 1000000 bytes with what it takes in`, for one that names twelve parents or set members of 90,000 bytes each
+
+##### Example: many entries use one string with a long name
+
+- **GIVEN** `refs.bib` with a string of more than 100,000 bytes whose name has 20,000 letters, and a string `c` that is this one, and then 150 entries that use `c`
+- **WHEN** `list` runs
+- **THEN** it names the string, its name cut after 80 letters, and the first 100 entries with that string as their reason; and then `50 more entries, each of which uses the string`, with the name cut in the same way and the place
+
+#### Scenario: An entry that cannot be read
+
+- **WHEN** an entry of a bibliography file has no closing brace or parenthesis, or no key that can be read
+- **THEN** `list` and `check` exit with 1 and name it with its file and line, and the entries after it are read
+
+##### Example: an entry without its end or without a key
+
+- **GIVEN** `refs.bib` with `@misc{ebb, title = {Ebb}}`, `@misc{, title = {No key}}`, `@misc{no key, title = {Two words}}`, `@misc{tide, title = {Tides}}` and `@misc(open, title = {Open}` on lines 1 to 5
+- **WHEN** `list --records` runs, and then `check` on those records
+- **THEN** the entries are `ebb` and `tide`, each with its digest; both name `the entry at refs.bib:2, which has no end or no key that can be read`, and the same for the lines 3 and 5; and `check` ends with `cite-check: STOP`
+
+##### Example: a directive without its end
+
+- **GIVEN** `refs.bib` with `@Comment{ open`, `@preamble{"x"`, `@string(j = {a}` and `@comment text` on the lines 2 to 5, after a whole entry
+- **WHEN** `list` runs
+- **THEN** it names `the @comment at refs.bib:2, which has no end`, `the @preamble at refs.bib:3, which has no end` and `the @string at refs.bib:4, which has no end`, and nothing for line 5
 
 
 <!-- @trace

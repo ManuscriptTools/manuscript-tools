@@ -241,6 +241,11 @@ The three outline files (`outline-sections.jsonl`, `outline-paragraphs.jsonl`, `
 so most fixtures omit it. Keep it in `_meta.json` only when there is a curated
 ordering or annotation not reproducible from the JSONL itself.
 
+An item of `axioms` is the id of a proposition of this ledger. To annotate one, write an
+object in the place of the id, `{"id": "<UUID>", "note": "<text>"}`; the validator does not
+read `axioms`. When `propositions migrate ids` gives a ledger new ids, it changes the id in
+either form and keeps the `note`.
+
 ## `main.jsonl` schema (per-line propositions)
 
 Each line is a complete proposition JSON object (no enclosing array, no

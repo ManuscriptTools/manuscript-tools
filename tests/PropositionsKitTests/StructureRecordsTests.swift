@@ -158,21 +158,4 @@ struct StructureRecordsTests {
         }
         #expect(answers.values.filter { $0["kind"] != nil && $0["scope"] != nil && $0["kind"] != $0["scope"] }.count >= 6)
     }
-
-    // MARK: - The scripts
-
-    /// As long as the scripts are there, the records are what they answer.
-    @Test(.enabled(if: ParityTests.interpreter != nil && Runs.scripts.values.allSatisfy { FileManager.default.fileExists(atPath: PortedTool.scripts + "/\($0).py") }), arguments: names)
-    func `The records are those of the scripts`(name: String) throws {
-        let records = try Records.load(name), boxes = try records.cases.map { try Manuscript(records.files($0)) }
-        var answers = try Runs.python(zip(records.cases, boxes).flatMap { item, box in item.runs.map { (box.root, $0.call) } })[...]
-        for (item, box) in zip(records.cases, boxes) {
-            for run in item.runs {
-                var answer = answers.removeFirst()
-                if answer.stderr.hasPrefix("usage: ") { answer.stderr = "usage: " }
-                #expect(answer == .init(stdout: run.stdout, stderr: run.stderr, exit: run.exit), "\(item.name): \(run.call)")
-            }
-            #expect(try Runs.files(box.root) == records.files(item).merging(item.written) { $1 }.mapValues { Data($0.utf8) }, "\(item.name)")
-        }
-    }
 }

@@ -48,7 +48,7 @@ struct CiteCheckTests {
         guard let manuscript = try? CitationPlaces(main: main) else { return lines }
         return lines.map { line in
             guard line.hasSuffix("}"), let record = try? JSONValue.parse(line), let key = record["key"]?.string else { return line }
-            var wordings: [(key: String, digest: String)] = manuscript.entries.first { $0.key == key }.map { [(CiteCheck.entryWording, CitationPlaces.digest($0))] } ?? []
+            var wordings: [(key: String, digest: String)] = manuscript.entries.first { $0.key == key }.flatMap(CitationPlaces.digest).map { [(CiteCheck.entryWording, $0)] } ?? []
             if case let .number(number)? = record["line"] {
                 wordings += manuscript.places.first { $0.key == key && $0.file == record["file"]?.string && String($0.line) == number.literal }
                     .map { [(CiteCheck.paragraphWording, $0.paragraph)] } ?? []
@@ -212,7 +212,7 @@ struct CiteCheckTests {
         func problem(_ name: String, _ text: String) throws -> String? {
             _ = try box.write(text, to: name)
             var texts = CiteCheck.FullTexts(directory: box.url.path)
-            return texts.problem(name)
+            return texts.problem(name).map(\.screen)
         }
         #expect(try problem("scan.txt", " \n\u{0C}\n\u{0C}") == "fulltext scan.txt holds no text")
         #expect(try problem("a.json", #"{"pages": [{"page": 2, "text": "x"}]}"#) == "fulltext a.json cannot be read as text")
@@ -345,7 +345,7 @@ struct CiteCheckTests {
         let box = try Box()
         for (name, text) in files { _ = try box.write(text, to: name) }
         let manuscript = try CitationPlaces(main: box.url.appendingPathComponent("main.tex"))
-        return (CitationPlaces.digest(manuscript.entries.first { $0.key == "tide" }!), manuscript.places[0].paragraph)
+        return (CitationPlaces.digest(manuscript.entries.first { $0.key == "tide" }!)!, manuscript.places[0].paragraph)
     }
 
     // spec-example: cite-check / what a comment changes

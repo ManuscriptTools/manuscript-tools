@@ -164,11 +164,18 @@ enum LatexText {
 
     /// Splits a file's text into what TeX reads as source and what it prints as it is written. The
     /// options of an environment whose body is printed are in neither, and are given on their own.
-    static func tokenize(_ text: [Character]) -> (code: Audit.Piece, displayed: [Audit.Piece], options: [Audit.Piece]) {
+    static func tokenize(_ text: [Character]) -> (code: Audit.Piece, displayed: [Audit.Piece], options: [Audit.Piece]) { tokenize(text, depth: 0) }
+
+    /// How deep options are read in options: each level holds a copy of its text. TeX has none of these.
+    private static let deepest = 5
+
+    private static func tokenize(_ text: [Character], depth: Int) -> (code: Audit.Piece, displayed: [Audit.Piece], options: [Audit.Piece]) {
         var code = Audit.Piece()
         var displayed: [Audit.Piece] = []
         var options: [Audit.Piece] = []
         let count = text.count
+        // Environments with no end on a line of its own from here on: it is looked for once, not for each of them.
+        var withoutOwnEnd: Set<String> = []
         func show(_ range: Range<Int>) {
             var piece = Audit.Piece()
             piece.take(text, range)
@@ -222,7 +229,8 @@ enum LatexText {
                     var open = body
                     while open < count, text[open] == " " || text[open] == "\t" { open += 1 }
                     if open < count, text[open] == "[", let group = group(text, at: open) {
-                        var piece = tokenize(Array(text[group.range])).code
+                        var piece = Audit.Piece()
+                        if depth < deepest { piece = tokenize(Array(text[group.range]), depth: depth + 1).code } else { piece.take(Array(text[group.range]), 0..<group.range.count) }
                         piece.offsets = piece.offsets.map { $0 + group.range.lowerBound }
                         piece.comments = piece.comments.map { ($0.lowerBound + group.range.lowerBound)..<($0.upperBound + group.range.lowerBound) }
                         code.comments += piece.comments
@@ -235,8 +243,12 @@ enum LatexText {
                     if next < count, text[next] == "{", let group = group(text, at: next) { body = group.end }
                 }
                 // A comment that closes on no line of its own ends at the first end there is.
-                let close = endOfEnvironment(text, environment, from: body, ownLine: base == "comment")
-                    ?? endOfEnvironment(text, environment, from: body, ownLine: false) ?? (count, count)
+                var own: (Int, Int)?
+                if base == "comment", !withoutOwnEnd.contains(environment) {
+                    own = endOfEnvironment(text, environment, from: body, ownLine: true)
+                    if own == nil { withoutOwnEnd.insert(environment) }
+                }
+                let close = own ?? endOfEnvironment(text, environment, from: body, ownLine: false) ?? (count, count)
                 hide(at: index)
                 if printed { show(body..<close.0) }
                 if base == "comment" { code.comments.append(index..<close.1) }
@@ -326,11 +338,11 @@ enum LatexText {
         var index = start
         let marker = Array("\\end")
         while index + marker.count <= text.count {
-            if Array(text[index..<(index + marker.count)]) == marker,
+            if text[index] == "\\", text[index..<(index + marker.count)].elementsEqual(marker),
                let (found, after) = environmentName(text, from: index + marker.count), found == name {
-                var lineStart = index
-                while lineStart > 0, text[lineStart - 1] != "\n" { lineStart -= 1 }
-                if !ownLine || text[lineStart..<index].allSatisfy({ $0 == " " || $0 == "\t" }) { return (index, after) }
+                var before = index
+                while before > 0, text[before - 1] == " " || text[before - 1] == "\t" { before -= 1 }
+                if !ownLine || before == 0 || text[before - 1] == "\n" { return (index, after) }
             }
             index += 1
         }
@@ -386,16 +398,23 @@ enum LatexText {
     static func commands(_ chars: [Character]) -> [(start: Int, name: String, end: Int)] {
         var found: [(Int, String, Int)] = []
         var index = 0
-        while index < chars.count {
-            guard chars[index] == "\\" else { index += 1; continue }
-            let next = index + 1
-            guard next < chars.count else { break }
-            guard chars[next].isLetter else { index = next + 1; continue }
-            var end = next
-            while end < chars.count, chars[end].isLetter { end += 1 }
-            found.append((index, String(chars[next..<end]), end))
-            index = end
+        while let command = command(chars, from: index) {
+            found.append(command)
+            index = command.end
         }
         return found
+    }
+
+    /// The first of them at or after an index.
+    static func command(_ chars: [Character], from start: Int) -> (start: Int, name: String, end: Int)? {
+        var index = start
+        while index + 1 < chars.count {
+            guard chars[index] == "\\" else { index += 1; continue }
+            guard chars[index + 1].isLetter else { index += 2; continue }
+            var end = index + 1
+            while end < chars.count, chars[end].isLetter { end += 1 }
+            return (index, String(chars[(index + 1)..<end]), end)
+        }
+        return nil
     }
 }

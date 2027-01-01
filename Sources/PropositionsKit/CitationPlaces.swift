@@ -20,7 +20,11 @@ struct CitationPlaces {
         let offset: Int
 
         var at: String { "\(file):L\(line)" }
+        var named: Message { CitationPlaces.named(key, note) }
     }
+
+    /// A citation as a message names it: its key and its optional arguments.
+    static func named(_ key: String, _ note: String) -> Message { note.isEmpty ? "\(name: key)" : "\(name: key) \(name: note)" }
 
     /// The places in the reading order of the manuscript.
     let places: [Place]
@@ -33,7 +37,9 @@ struct CitationPlaces {
     private let everything: Bool
     /// What the manuscript holds and this command does not read, or cannot tell that it has read all
     /// of: a file, a citation or an entry. A check is not clear while there is any.
-    let notRead: [String]
+    let notRead: [Message]
+    /// The same with the number of the records of each file that have no end or no key, and not the line of each.
+    let notReadByFile: [Message]
     /// The macros of the manuscript that cite and whose uses are not listed, by their names.
     let unfollowed: Set<String>
     /// The manuscript as it was read.
@@ -93,17 +99,20 @@ struct CitationPlaces {
         self.everything = everything
         let commands = manuscript.sources.map(Self.unreadCommands)
         unfollowed = commands.reduce(into: []) { $0.formUnion($1.macros) }
-        var unread = Self.unreadFiles(manuscript) + declared.notes.map(Self.bare) + commands.flatMap(\.notes)
+        let others = Self.unreadFiles(manuscript) + declared.notes + commands.flatMap(\.notes)
+        var unread = bibliography.tooLong
         // LaTeX prints each `\bibitem`, and the entries the manuscript writes itself come first.
         var first: [JSONKey: AuditCitations.Entry] = [:]
         for entry in bibliography.entries {
             guard let earlier = first[JSONKey(entry.key)] else { first[JSONKey(entry.key)] = entry; continue }
             if earlier.isItem {
-                unread.append("a second entry \(CiteOrder.visible("\(entry.key) at \(entry.file):\(entry.line); the first is at \(earlier.file):\(earlier.line)"))")
+                unread.append("a second entry \(name: entry.key) at \(at: entry.file, entry.line); the first is at \(at: earlier.file, earlier.line)")
             }
         }
-        if unread.isEmpty, entries.isEmpty, places.isEmpty { unread = ["the manuscript, in which no entry and no citation was found"] }
-        notRead = unread
+        let records = bibliography.unread.lines
+        if others.isEmpty, records.isEmpty, unread.isEmpty, entries.isEmpty, places.isEmpty { unread = ["the manuscript, in which no entry and no citation was found"] }
+        notRead = others + records + unread
+        notReadByFile = others + bibliography.unread.byFile + unread
     }
 
     /// The optional arguments of a citation as they are written. Their delimiters stand right outside their ranges.
@@ -148,8 +157,9 @@ struct CitationPlaces {
         }
     }
 
-    /// The digest of an entry: of what it prints, each run of white space one space.
-    static func digest(_ entry: AuditCitations.Entry) -> String { CheckReport.digest(Data(entry.printed.utf8)) }
+    /// The digest of an entry: of what it prints, each run of white space one space. Nil for one whose text is over a
+    /// limit, which `notRead` names: no record can be compared with it.
+    static func digest(_ entry: AuditCitations.Entry) -> String? { entry.printed.map { CheckReport.digest(Data($0.utf8)) } }
 
     /// White space, punctuation, `~` or `$`: what stands beside a citation and says nothing.
     private static func saysNothing(_ ch: Character) -> Bool { ch.isWhitespace || ch.isPunctuation || ch == "~" || ch == "$" }
@@ -194,19 +204,19 @@ struct CitationPlaces {
     // MARK: - What is not read
 
     /// The files the manuscript names and the input tree does not hold.
-    private static func unreadFiles(_ manuscript: Audit.Manuscript) -> [String] {
-        var notes: [String] = [], places = Set<String>()
+    private static func unreadFiles(_ manuscript: Audit.Manuscript) -> [Message] {
+        var notes: [Message] = [], places = Set<String>()
         let named = Placeholders.unread(manuscript, manuscript.sources.map { Placeholders.Reading($0.lines) })
         for (index, name) in manuscript.order.files.enumerated() {
             let source = manuscript.sources[index]
             for item in named[index] {
                 let command = AuditCitations.collapsed(item.command.filter { $0 != LatexText.opaque })
-                notes.append(CiteOrder.visible("\(command) at \(source.shown):\(item.line)"))
+                notes.append("\(name: command) at \(at: source.shown, item.line)")
                 places.insert("\(name):\(item.line)")
             }
         }
         // The input tree reads line by line, and may have skipped a command that this reading takes for text.
-        return zip(manuscript.order.skippedImports, manuscript.notes).filter { !places.contains($0.0) }.map { bare($0.1) } + notes
+        return zip(manuscript.order.skippedImports, manuscript.notes).filter { !places.contains($0.0) }.map { Message(placed: bare($0.1)) } + notes
     }
 
     /// A warning of the audit without the mark it begins with.
@@ -214,13 +224,13 @@ struct CitationPlaces {
 
     /// The commands that cite or that give an entry, and that the reading of the file cannot follow, with the
     /// macros in whose definitions such a command cites.
-    private static func unreadCommands(_ source: Audit.Source) -> (notes: [String], macros: Set<String>) {
-        var notes: [String] = [], seen = Set<Int>(), unfollowed = Set<String>()
+    private static func unreadCommands(_ source: Audit.Source) -> (notes: [Message], macros: Set<String>) {
+        var notes: [Message] = [], seen = Set<Int>(), unfollowed = Set<String>()
         for piece in [source.code] + source.options {
             let chars = piece.chars, macros = definitions(chars), commands = LatexText.commands(chars)
             seen.formUnion(commands.map { piece.offsets[$0.start] })
-            func report(_ name: String, _ start: Int, _ what: String) {
-                notes.append(CiteOrder.visible("\\\(name) at \(source.shown):\(source.line(of: piece.offsets[start]))\(what)"))
+            func report(_ name: String, _ start: Int, _ what: Message) {
+                notes.append("\\\(name: name) at \(at: source.shown, source.line(of: piece.offsets[start]))\(what)")
             }
             for command in AuditCitations.commands(citingIn: chars) {
                 let macro = macros.filter { $0.body.contains(command.start) }.max { $0.body.lowerBound < $1.body.lowerBound }
@@ -231,7 +241,7 @@ struct CitationPlaces {
                     let follows = command.syntax == nil || macro?.keys.map { keys == ["#\($0)"] } == true
                     if !AuditCitations.isCitation(name) || !follows {
                         unfollowed.insert(name)
-                        report(command.name, command.start, ", in the definition of \\\(name), whose uses are not listed")
+                        report(command.name, command.start, ", in the definition of \\\(name: name), whose uses are not listed")
                     }
                 } else if keys.isEmpty || keys.contains(where: { $0.contains("#") }) {
                     report(command.name, command.start, ", which has no key that can be read")
@@ -252,7 +262,7 @@ struct CitationPlaces {
         for command in LatexText.commands(reading.masked) where !seen.contains(command.start) {
             guard AuditCitations.citing(reading.masked, command) != nil || command.name == "bibitem" || declaring.contains(command.name),
                   !LatexReading.isDefined(reading.masked, at: command.start) else { continue }
-            notes.append(CiteOrder.visible("\\\(command.name) at \(source.shown):\(reading.line(of: command.start))")
+            notes.append("\\\(name: command.name) at \(at: source.shown, reading.line(of: command.start))"
                 + ", which may stand in a comment or in text that is printed as it is written")
         }
         return (notes, unfollowed)
