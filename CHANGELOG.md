@@ -24,6 +24,7 @@ history and the issues they name.
   `extract range` and `extract merge` (steps 2 and 9 of `propositions:prop-extract`), and `structure summary` (step A5
   of `propositions:prop-annotate`). The two `migrate` commands only say what they would write until `--write` is given,
   and replace a file only with `--replace`. All are in no release yet, and no skill calls them.
+- The command-line tools build on Linux from this repository with a Swift toolchain (#328).
 
 ### Fixed
 
