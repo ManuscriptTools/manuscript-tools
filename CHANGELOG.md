@@ -9,6 +9,43 @@ history and the issues they name.
 
 ## [Unreleased]
 
+## [0.28.0] - 2027-01-01
+
+The command-line tools 0.11.0 were published on the same day (`propositions-cli-v0.11.0`), and this release pins them.
+The plugins need no Python any more. No skill is added, removed or renamed.
+
+The `flow` plugin (`plugins/flow/`) is 0.5.0 with this release, and pins the same tool. The `tschema-check`
+plugin (`plugins/tschema-check/`) is 0.2.0 with this release, and runs its command only. The `cite-check`
+plugin (`plugins/cite-check/`) is 0.2.0 with this release.
+
+Pinned entry-point contract changed: the nine paths under the root `scripts/` stay, and each now runs a command of the
+`propositions` command-line tool (#328). Each point names what a pinned workflow has to change before it moves its pin.
+
+- **What a run needs.** On macOS an entry fetches the released tool into `~/.cache/manuscript-tools` (or
+  `$XDG_CACHE_HOME`), so the runner needs the network the first time. On every other system it builds the tool from the
+  checkout, which takes some minutes: install Swift 6.2 or later in the workflow before the entry is called, and keep
+  the `.build` directory of the checkout in a cache. To do neither, build or fetch the tool once and name it in
+  `PROPOSITIONS_CLI`. The entries ending in `.py` still need a `python3` to start them, and nothing else of Python.
+- **`PROPOSITIONS_CLI`, `PROPOSITIONS_PLUGIN_DATA` and a `propositions` on the PATH** now count for every entry, not only
+  for `run-audit.sh`. A `propositions` on the PATH that is not the version in `plugins/propositions/hooks/cli.lock` is
+  passed over: install that version, or name the file in `PROPOSITIONS_CLI`.
+- **Exit codes.** 3 is new: the released tool could not be had, and nothing was checked. Input that cannot be used ends
+  with 2, also where a script ended in a traceback with 1. A workflow has to take 2 and 3 as "not checked", never as
+  findings or as passed.
+- **Arguments.** An option can no longer be shortened (`--dry` for `--dry-run`): write it in full. A value that begins
+  with `-` has to be joined to its option with `=`. Without `--jsonl`, `--json` or `--tex`, the validator and
+  `refresh-prop-locations.py` look in `manuscript/` of the working directory: run them in the manuscript's repository, or
+  name the files.
+- **`audit-symbols.py` and `audit-citations.py`** run the audit again. They only said what to use instead, and exited with
+  2. A step that calls `propositions audit symbols` or `audit citations` itself can stay as it is.
+- **`migrate-json-to-jsonl.py` and `migrate-prop-id-to-uuid.py`** only say what they would write. Add `--write`, and
+  `--replace` where a file that is there has to be replaced.
+- **Report of `run-audit.sh`.** The line `**Tool versions**` names `propositions audit symbols / citations / code` and
+  `propositions validate ledger` with one version, and the heading of R4 names the same command. A workflow that looks for
+  the names or versions of the Python files has to look for these.
+- **`plugins/propositions/scripts/` is gone.** A workflow that calls a script there has to call the entry of the same
+  name under the root `scripts/`, or the command.
+
 ### Added
 
 - `propositions structure state`, `explain`, `links sentence`, `links catalog`, `metrics`, `catalog` and `migrate` are the
@@ -16,18 +53,56 @@ history and the issues they name.
   `build-link-catalog.py` and `migrate-structure-v2.py` (#328): the same options, the same output and the same files. The
   vocabulary and the link catalog have to be named with `--vocabulary` and `--catalog`. `catalog` and `migrate` say what
   they write before they write, leave every file whole when the disk refuses one, and write over no input, no link and no
-  file of another kind; `explain --containing <phrase>` finds a paragraph by a phrase. They are in no release of the
-  command-line tool yet, and no skill calls them: the scripts stay until a release has the commands.
+  file of another kind; `explain --containing <phrase>` finds a paragraph by a phrase.
 - The command-line tool can do the work of five more scripts and of the Python blocks in two skills (#328):
   `propositions assign-ids` (`assign-prop-ids.py`), `audit theorems` (`audit-theorem-boundaries.py`), `audit all`
   (`run-audit.sh`), `migrate json-to-jsonl` and `migrate ids` (`migrate-json-to-jsonl.py`, `migrate-prop-id-to-uuid.py`),
   `extract range` and `extract merge` (steps 2 and 9 of `propositions:prop-extract`), and `structure summary` (step A5
   of `propositions:prop-annotate`). The two `migrate` commands only say what they would write until `--write` is given,
-  and replace a file only with `--replace`. All are in no release yet, and no skill calls them.
-- The command-line tools build on Linux from this repository with a Swift toolchain (#328).
+  and replace a file only with `--replace`.
+- A build of your own (#328). The release of the command-line tools is for macOS. On Linux, build them from this
+  repository at the tag of the release and put the file at `own/<command>` in the plugin's data directory; the launcher
+  of each plugin runs it where the pinned binary is not there, when it has the version the plugin needs, and says so
+  each time. The pinned binary always goes first, and a file with another SHA-256 in its place is refused as before.
+  `plugins/propositions/docs/skill-setup/scripts-and-paths.md` has the lines.
+- The package builds on Linux (#328).
+
+### Changed
+
+- Every skill, document and rule calls the command-line tool, and no Python is needed any more, nor PyYAML (#328).
+- Where the tool is not there, a skill stops or leaves out the check and says so, and says what to do: on macOS, start a
+  new session, which fetches the tool; elsewhere, build it (#328). `propositions:prop-validate`, `prop-proofread`,
+  `prop-sync`, `prop-annotate` and `tschema-check:tschema-check` ran the Python versions there before, and the other
+  skills ran them always. The outline actions keep their `jq` blocks, and `cite-check:cite-check` still checks by
+  reading.
+- `propositions:prop-audit` runs the audit with `propositions audit all`. It needs no `git` for it.
+- The root-level `scripts/` entries, which the CI of a manuscript repository may call at a tag of this repository, run
+  the command that took their place (#328): `validate-propositions.py` runs `propositions validate ledger`, `run-audit.sh`
+  runs `propositions audit all`, and so on. On macOS they fetch the pinned binary; elsewhere they build the checkout,
+  which needs a Swift toolchain. Before both they take, in this order, the file that `PROPOSITIONS_CLI` names, the
+  tool in the directory that `PROPOSITIONS_PLUGIN_DATA` names, and a `propositions` on the PATH; `run-audit.sh` looked in
+  these three places before. The one on the PATH is now used only when it has the version in
+  `plugins/propositions/hooks/cli.lock`. A `PROPOSITIONS_CLI` that names no file to run ends with exit code 2. The output and the options are those of
+  the command: `migrate json-to-jsonl` and `migrate ids` write only with `--write`. A checkout of an earlier tag keeps
+  the scripts as they were.
+- Five more groups of the obligations table name the axiom of `academic-writing` they answer to (#48): `commitment`,
+  `support`, `consistency`, `truth` and `placement`. `completeness` has none.
+
+### Removed
+
+- The Python of the plugins: `plugins/propositions/scripts/` with its 22 scripts, four of which only said what to
+  use instead, `run-audit.sh` and the shared functions, and `plugins/tschema-check/scripts/validate-tschema.py` (#328).
+- The pytest suite (#328). `swift test` runs every test, and needs no Python: what the scripts answered is kept under
+  `tests/fixtures/retired-python/`, and the tests compare the commands with it.
 
 ### Fixed
 
+- `docs/VERIFICATION.md` wrote the output of `propositions records proofread` straight into `verification.jsonl`, where the
+  line `propositions: NOT RUN` then stood when the tool was not there (#328). The records go to a temporary file now, and
+  into the sidecar only after exit code 0.
+- `propositions:prop-status` and `prop-all` take exit code 2 of a validator as "could not be read", which decides no state
+  (#328). The table of states counted it as an invalid ledger or structure.
+- `cite-check:cite-check` holds no `jq` filter (#328), and a test looks for programs in the text of all four plugins.
 - A bibliography whose strings use one another can no longer take all memory (#330). What an entry prints, from which
   `cite-check` and `propositions audit works` take `entry_sha256`, was written out without a limit, and strings that
   each use the one before twice double it at each step. Its length is now counted before it is built: 100,000 bytes for

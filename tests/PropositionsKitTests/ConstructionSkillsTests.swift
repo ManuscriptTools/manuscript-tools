@@ -170,7 +170,7 @@ struct AnnotateSkillTests {
             #expect(text.contains(command), "the skill does not run \(command)")
         }
         let flat = LedgerSkill.flat(text)
-        #expect(flat.contains("After exit 3 (`propositions: NOT RUN`, the tool is not installed), run the Python version in this step"))
+        #expect(flat.contains("`propositions: NOT RUN` (exit 3), stop: nothing is annotated without the gates"))
         // Decision 2-1 (#170): the threshold is exactly 100; "about 100" is checked as absent in FlowSecondReadingTests.
         for sentence in ["of 100 propositions or more", "the instruction to label only the tree.",
                          "It does not draft or change the tree.", "This is the one step here that changes the ledger"] {
@@ -243,8 +243,8 @@ struct WriteSkillTests {
         let text = try LedgerSkill.text("prop-write")
         let w7 = try LedgerSkill.section(text, from: "### W7 ", to: "### W8 ")
         for gate in [#""${CLI[@]}" write check --stage "$WRITE_STAGE""#,
-                     #"python3 "$VALIDATOR" --jsonl "<staged ledger>" --meta "$WRITE_STAGE/ledger/_meta.json" --tex "<staged main file>""#,
-                     "--discourse \"<staged discourse.jsonl>\" --partial",
+                     #""${CLI[@]}" validate ledger --jsonl="<staged ledger>" --meta="$WRITE_STAGE/ledger/_meta.json" --tex="<staged main file>""#,
+                     #"--discourse="<staged discourse.jsonl>" --vocabulary="$VOCABULARY" --partial"#,
                      #""${CLI[@]}" cite-order --jsonl "<staged ledger>" --tex "<staged main file>""#] {
             #expect(w7.contains(gate), "W7 does not run \(gate)")
         }
@@ -301,8 +301,8 @@ struct ReorganizeSkillTests {
 
     @Test func `Five gates run on the copies`() throws {
         let g7 = try LedgerSkill.section(try LedgerSkill.text("prop-reorganize"), from: "**G7 ", to: "**G8 ")
-        for gate in [#""${CLI[@]}" write check --stage "$WRITE_STAGE""#, #"python3 "$VALIDATOR" --jsonl "<staged ledger>""#,
-                     #"python3 "$VSTRUCT" --jsonl "<staged ledger>""#, #""${CLI[@]}" revise check --jsonl "<staged ledger>""#,
+        for gate in [#""${CLI[@]}" write check --stage "$WRITE_STAGE""#, #""${CLI[@]}" validate ledger --jsonl="<staged ledger>""#,
+                     #""${CLI[@]}" validate structure --jsonl="<staged ledger>""#, #""${CLI[@]}" revise check --jsonl "<staged ledger>""#,
                      #""${CLI[@]}" cite-order --jsonl "<staged ledger>""#] {
             #expect(g7.contains(gate), "G7 does not run \(gate)")
         }

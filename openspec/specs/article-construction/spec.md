@@ -8,7 +8,7 @@ Article construction is carried out by five skills, one for each mode this speci
 
 ### Requirement: Annotation starts from a validated, fully covered ledger
 
-In annotation mode the skill SHALL first run `validate-propositions.py` on the ledger and `check-extraction-coverage.py` on every range it will annotate. If the validator exits non-zero or any range has uncovered text that the author has not accepted in this conversation, the skill SHALL stop, report the failures, name each uncovered run the author has not accepted, and direct the user to `propositions:prop-extract`, without writing any sidecar. Only the author accepts an uncovered run; no skill accepts one on the author's behalf.
+In annotation mode the skill SHALL first run `propositions validate ledger` on the ledger and `propositions validate coverage` on every range it will annotate. If the validator exits non-zero or any range has uncovered text that the author has not accepted in this conversation, the skill SHALL stop, report the failures, name each uncovered run the author has not accepted, and direct the user to `propositions:prop-extract`, without writing any sidecar. Only the author accepts an uncovered run; no skill accepts one on the author's behalf.
 
 #### Scenario: Uncovered text stops annotation
 
@@ -42,7 +42,7 @@ tests:
 ---
 ### Requirement: Annotation writes sidecars only after validation and confirmation
 
-The skill SHALL start the paragraph plan from the output of `propositions paragraphs`, run through the plugin's launcher (when the pinned binary is not there, the skill lists the paragraphs by hand and says so), then draft `structure.json` and `discourse.jsonl` in a staging location outside the ledger directory: a head and relation for every record that is not a paragraph root, a move for every record, a head and relation for every paragraph that is not its section's root paragraph, a type for every paragraph, and a `parent` for every section that sits under another section. It SHALL run `validate-structure.py` on the staged files until it exits 0, then show the user a summary containing the count of each relation, the count of each move and each paragraph type, the number of records whose head comes before them and after them, the number of paragraphs, every commitment with the positions that open and discharge it, the section list with roles and parents, every S7 and S8 warning, and the median length of the sentence part of the right frontier reported by `structure-metrics.py`. The skill SHALL write the sidecars into the ledger directory only after the user confirms, and SHALL NOT modify `main.jsonl` at any point.
+The skill SHALL start the paragraph plan from the output of `propositions paragraphs`, run through the plugin's launcher, then draft `structure.json` and `discourse.jsonl` in a staging location outside the ledger directory: a head and relation for every record that is not a paragraph root, a move for every record, a head and relation for every paragraph that is not its section's root paragraph, a type for every paragraph, and a `parent` for every section that sits under another section. It SHALL run `propositions validate structure` on the staged files until it exits 0, then show the user a summary containing the count of each relation, the count of each move and each paragraph type, the number of records whose head comes before them and after them, the number of paragraphs, every commitment with the positions that open and discharge it, the section list with roles and parents, every S7 and S8 warning, and the median length of the sentence part of the right frontier reported by `propositions structure metrics`. The skill SHALL write the sidecars into the ledger directory only after the user confirms, and SHALL NOT modify `main.jsonl` at any point.
 
 #### Scenario: The user declines
 
@@ -70,7 +70,6 @@ The skill SHALL start the paragraph plan from the output of `propositions paragr
 source: retire-python-ports
 updated: 2026-11-21
 code:
-  - plugins/propositions/scripts/audit-citations.py
   - plugins/propositions/skills/prop-construct/references/vocabulary.md
   - plugins/propositions/.claude-plugin/plugin.json
   - tests/fixtures/retired-python/reorder-ledger/text-outside-ascii-dry-run.json
@@ -80,7 +79,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/another-file-write.json
   - tests/fixtures/retired-python/reorder-ledger/lines-that-follow-their-predecessor-write.json
   - tests/fixtures/retired-python/reorder-ledger/indented-lines-write.json
-  - plugins/propositions/scripts/derive-paragraphs.py
   - tests/fixtures/retired-python/derive-paragraphs/a-row-with-white-space-outside-json-s-before-the-object.json
   - tests/fixtures/retired-python/derive-paragraphs/a-structure-sidecar-that-starts-with-a-byte-order-mark.json
   - tests/PropositionsKitTests/RetiredPython.swift
@@ -100,7 +98,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/no-location-write.json
   - tests/fixtures/retired-python/derive-paragraphs/a-location-that-cannot-be-parsed.json
   - tests/fixtures/retired-python/reorder-ledger/a-key-written-twice-dry-run.json
-  - plugins/propositions/scripts/reorder-ledger.py
   - .claude-plugin/marketplace.json
   - tests/fixtures/retired-python/derive-paragraphs/the-main-file-written-with-a-dot-before-it.json
   - plugins/propositions/rules/manuscript-consistency-audit.md
@@ -112,9 +109,7 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/a-range-and-no-final-newline-write.json
   - tests/fixtures/retired-python/derive-paragraphs/a-location-in-another-file.json
   - tests/PropositionsKitTests/ParagraphsTests.swift
-  - plugins/propositions/scripts/run-audit.sh
   - tests/fixtures/retired-python/derive-paragraphs/a-section-start-in-another-spelling-of-the-same-letters.json
-  - tests/conftest.py
   - tests/fixtures/retired-python/reorder-ledger/two-lines-out-of-order-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/ties-and-moves-write.json
   - plugins/propositions/docs/OBLIGATIONS.md
@@ -122,8 +117,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/white-space-that-python-strips-and-does-not-split-at-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/two-lines-out-of-order-write.json
   - plugins/propositions/skills/prop-construct/SKILL.md
-  - plugins/propositions/scripts/migrate-structure-v2.py
-  - plugins/propositions/scripts/audit-symbols.py
   - tests/fixtures/retired-python/reorder-ledger/a-key-written-twice-write.json
   - tests/fixtures/retired-python/reorder-ledger/a-range-and-no-final-newline-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/an-empty-ledger-dry-run.json
@@ -153,20 +146,12 @@ code:
   - tests/fixtures/retired-python/derive-paragraphs/blank-lines-separate-paragraphs.json
   - tests/fixtures/retired-python/derive-paragraphs/a-row-that-is-white-space-outside-json-s-only.json
   - tests/fixtures/retired-python/derive-paragraphs/paragraphs-without-a-proposition-are-skipped.json
-tests:
-  - tests/test_plugin_payload_tracked.py
-  - tests/test_structure_tools.py
-  - tests/test_run_audit.sh
-  - tests/test_audit_citations.py
-  - tests/test_audit_symbols.py
-  - tests/test_root_shims.py
-  - tests/test_derive_paragraphs.py
 -->
 
 ---
 ### Requirement: Next mode proposes at most three candidates without writing
 
-In next mode the skill SHALL run `validate-structure.py --partial` and `structure-state.py --at end`, report the current section's role, the current paragraph, the right frontier, the pending records and the open commitments in the order the state query gives, and propose at most three candidate next propositions. When pending records exist, the first candidate SHALL be a proposition that serves as the head of every pending record. Each candidate SHALL state the frontier node it attaches to, or the pending records it heads, or that it starts a new paragraph; the relation and connective that join it there; which open commitment it advances, if any; its expected `claim_type`; and its expected move, which SHALL be a value from `catalog/vocabulary.yaml` or the words `none fits` with a statement of what the proposition does. The skill SHALL NOT write to the manuscript, the ledger or the sidecars in next mode.
+In next mode the skill SHALL run `propositions validate structure --partial` and `propositions structure state --at end`, report the current section's role, the current paragraph, the right frontier, the pending records and the open commitments in the order the state query gives, and propose at most three candidate next propositions. When pending records exist, the first candidate SHALL be a proposition that serves as the head of every pending record. Each candidate SHALL state the frontier node it attaches to, or the pending records it heads, or that it starts a new paragraph; the relation and connective that join it there; which open commitment it advances, if any; its expected `claim_type`; and its expected move, which SHALL be a value from `catalog/vocabulary.yaml` or the words `none fits` with a statement of what the proposition does. The skill SHALL NOT write to the manuscript, the ledger or the sidecars in next mode.
 
 #### Scenario: Pending records shape the first candidate
 
@@ -199,16 +184,13 @@ In next mode the skill SHALL run `validate-structure.py --partial` and `structur
 source: add-next-mode-move-hint
 updated: 2026-12-24
 code:
-  - plugins/propositions/scripts/structure-state.py
   - plugins/propositions/skills/prop-next/SKILL.md
-tests:
-  - tests/test_structure_links.py
 -->
 
 ---
 ### Requirement: Explain mode reads out how sentences relate
 
-When the user asks how the sentences of a paragraph or section relate, the skill SHALL run `structure-explain.py` on that paragraph or section and show its output, then say in plain language what the paragraph does and which sentence the others hang on. When the user asks about one sentence's connections, the skill SHALL run `structure-links.py sentence` on it. The skill SHALL NOT write any file in explain mode. When the requested text has no sidecars, the skill SHALL say so and offer annotation mode.
+When the user asks how the sentences of a paragraph or section relate, the skill SHALL run `propositions structure explain` on that paragraph or section and show its output, then say in plain language what the paragraph does and which sentence the others hang on. When the user asks about one sentence's connections, the skill SHALL run `propositions structure links sentence` on it. The skill SHALL NOT write any file in explain mode. When the requested text has no sidecars, the skill SHALL say so and offer annotation mode.
 
 #### Scenario: Explain mode leaves files untouched
 
@@ -223,7 +205,7 @@ When the user asks how the sentences of a paragraph or section relate, the skill
 ---
 ### Requirement: Next mode takes a move hint from the link catalog
 
-Before proposing candidates, the skill SHALL read the move of the last proposition of the draft with `structure-links.py sentence`, and SHALL run `structure-links.py catalog` on that move with `--kind next` and `--format json` and with neither `--type` nor `--label`. The skill SHALL add the observed counts per next value, with `END` counted as a value, and SHALL report up to three values with the highest totals as the hint; a tie SHALL keep the order in which the values first appear in the listing. The skill SHALL state that the hint lists observed paths and is not a rule. The hint SHALL NOT change the order of the candidates, the rule for the first candidate, the attachment of any candidate or the relation of any candidate. A candidate's move SHALL NOT be required to appear in the hint, and the skill SHALL NOT warn when it does not. `END` SHALL NOT be stated as a candidate's move, and the hint SHALL NOT constrain the move of a candidate that starts a new paragraph.
+Before proposing candidates, the skill SHALL read the move of the last proposition of the draft with `propositions structure links sentence`, and SHALL run `propositions structure links catalog` on that move with `--kind next` and `--format json` and with neither `--type` nor `--label`. The skill SHALL add the observed counts per next value, with `END` counted as a value, and SHALL report up to three values with the highest totals as the hint; a tie SHALL keep the order in which the values first appear in the listing. The skill SHALL state that the hint lists observed paths and is not a rule. The hint SHALL NOT change the order of the candidates, the rule for the first candidate, the attachment of any candidate or the relation of any candidate. A candidate's move SHALL NOT be required to appear in the hint, and the skill SHALL NOT warn when it does not. `END` SHALL NOT be stated as a candidate's move, and the hint SHALL NOT constrain the move of a candidate that starts a new paragraph.
 
 #### Scenario: The hint counts moves, not rows
 
@@ -257,7 +239,7 @@ Before proposing candidates, the skill SHALL read the move of the last propositi
 
 #### Scenario: The state query does not read the catalog
 
-- **WHEN** `structure-state.py` runs with and without `links.csv` present
+- **WHEN** `propositions structure state` runs with and without `links.csv` present
 - **THEN** its output is the same
 
 ---
@@ -267,30 +249,27 @@ source: add-next-mode-move-hint
 updated: 2026-12-24
 code:
   - plugins/propositions/catalog/links.csv
-  - plugins/propositions/scripts/structure-links.py
   - plugins/propositions/skills/prop-next/SKILL.md
-tests:
-  - tests/test_structure_links.py
 -->
 
 ---
 ### Requirement: Next mode completes without a hint
 
-When the last proposition has no move, when the catalog holds no `next` path from that move, or when either query exits non-zero, the skill SHALL say so in one line, SHALL give no hint, and SHALL complete next mode with every candidate still stating an expected move. Both queries SHALL work on a draft that passes `validate-structure.py --partial`, including a draft with records whose head is `pending`.
+When the last proposition has no move, when the catalog holds no `next` path from that move, or when either query exits non-zero, the skill SHALL say so in one line, SHALL give no hint, and SHALL complete next mode with every candidate still stating an expected move. Both queries SHALL work on a draft that passes `propositions validate structure --partial`, including a draft with records whose head is `pending`.
 
 #### Scenario: The last proposition has no move
 
-- **WHEN** `structure-links.py sentence` reports no move for the last proposition
+- **WHEN** `propositions structure links sentence` reports no move for the last proposition
 - **THEN** the skill says the hint is skipped and why, and still proposes candidates
 
 #### Scenario: A query fails
 
-- **WHEN** `structure-links.py catalog` exits 2 because `links.csv` is missing
+- **WHEN** `propositions structure links catalog` exits 2 because `links.csv` is missing
 - **THEN** the skill says the hint is skipped and why, and still proposes candidates
 
 #### Scenario: A draft with a pending record
 
-- **WHEN** `structure-links.py sentence` reads the last proposition of a draft whose last record has head `pending`
+- **WHEN** `propositions structure links sentence` reads the last proposition of a draft whose last record has head `pending`
 - **THEN** it exits 0 and reports that proposition's move
 
 ---
@@ -299,10 +278,7 @@ When the last proposition has no move, when the catalog holds no `next` path fro
 source: add-next-mode-move-hint
 updated: 2026-12-24
 code:
-  - plugins/propositions/scripts/structure-links.py
   - plugins/propositions/skills/prop-next/SKILL.md
-tests:
-  - tests/test_structure_links.py
 -->
 
 ---
@@ -514,7 +490,7 @@ code:
 
 What this specification calls annotation mode, next mode, write mode, reorganize mode and explain mode SHALL each be a skill of its own: `propositions:prop-annotate`, `propositions:prop-next`, `propositions:prop-write`, `propositions:prop-reorganize` and `propositions:prop-structure`, in that order. No skill SHALL offer two of them. In a requirement of this specification about one mode, "the skill" is the skill of that mode.
 
-`propositions:prop-annotate` SHALL take its moves-only path, which changes only `move` and `type`, when the sidecars exist, their tree is in place, and moves and types are the only thing they lack, at any length; otherwise it SHALL do everything that is missing by one full annotation, in batches when the ledger holds 100 or more propositions that are not retired or is not in reading order, and in one pass otherwise. The tree is in place when `validate-structure.py --partial` reports no error of a rule other than S9 on the sidecars, S9 being the rule on the moves and types that this path writes, and `structure-metrics.py` counts no head that is `pending`; the skill SHALL run both before it takes the moves-only path. The batch steps SHALL NOT be a skill of their own.
+`propositions:prop-annotate` SHALL take its moves-only path, which changes only `move` and `type`, when the sidecars exist, their tree is in place, and moves and types are the only thing they lack, at any length; otherwise it SHALL do everything that is missing by one full annotation, in batches when the ledger holds 100 or more propositions that are not retired or is not in reading order, and in one pass otherwise. The tree is in place when `propositions validate structure --partial` reports no error of a rule other than S9 on the sidecars, S9 being the rule on the moves and types that this path writes, and `propositions structure metrics` counts no head that is `pending`; the skill SHALL run both before it takes the moves-only path. The batch steps SHALL NOT be a skill of their own.
 
 #### Scenario: A request names one skill
 
@@ -534,7 +510,7 @@ What this specification calls annotation mode, next mode, write mode, reorganize
 #### Scenario: A long ledger is annotated in batches by the same skill
 
 - **WHEN** `propositions:prop-annotate` runs on a ledger that holds 100 or more propositions that are not retired
-- **THEN** it splits the work with `propositions structure split`, merges with `propositions structure merge`, or with the same two steps of `structure-batch.py` where the tool is not installed, and invokes no other skill of the plugin for the batches
+- **THEN** it splits the work with `propositions structure split`, merges with `propositions structure merge` and invokes no other skill of the plugin for the batches
 
 ##### Example: the batch steps of a ledger of 300 propositions
 

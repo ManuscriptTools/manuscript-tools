@@ -54,7 +54,4 @@ struct VerificationCase {
         #expect(validate(["--report", "report.json"]).stderr.isEmpty)
         return try JSONValue.parse(try String(contentsOf: box.root.appendingPathComponent("report.json"), encoding: .utf8))
     }
-
-    /// Runs a Python program from the root of the repository; what it prints is JSON.
-    static func python(_ program: String, input: Any) throws -> Any { try ParityTests().python(program, input: input) }
 }

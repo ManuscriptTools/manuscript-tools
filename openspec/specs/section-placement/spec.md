@@ -163,6 +163,6 @@ The claim types of the empirical profile, the commitment kinds and the section r
 
 ##### Example: the three vocabularies agree
 
-- **GIVEN** the vocabularies `PROFILE_VOCABULARIES["empirical"]["claim_type"]`, `KINDS` and `ROLES` of the two Python validators
+- **GIVEN** the vocabularies `PROFILE_VOCABULARIES["empirical"]["claim_type"]`, `KINDS` and `ROLES` of the two deleted Python validators
 - **WHEN** they are compared with those of the command
 - **THEN** each pair has the same values

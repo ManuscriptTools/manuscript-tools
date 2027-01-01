@@ -46,8 +46,6 @@ updated: 2026-12-24
 code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/OBLIGATIONS.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
@@ -98,14 +96,12 @@ updated: 2026-12-24
 code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/OBLIGATIONS.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
 ### Requirement: Obligations are grouped by principle
 
-`groups` SHALL list exactly these eight groups, in this order: `dependence`, `motivation`, `commitment`, `support`, `consistency`, `truth`, `placement`, `completeness`. Each group SHALL have `id`, `zh` (a Traditional Chinese label) and `does` (one English sentence saying what the group protects). `axiom` is optional and, when present, SHALL name one axiom of the che-axiom-systems plugin as `<domain>/<axiom id>`. A group SHALL name at most one axiom. The group `dependence` SHALL name `academic-writing/A1_no_forward_dependence`, and the group `motivation` SHALL name `academic-writing/A2_motivated_by_prefix` (issue 139: every example, definition or result arrives after the text before it has raised the question it answers; a property of the sequence, which no other group covers). The group `motivation` SHALL hold two obligations, whose check is the reading `proofread:motivation` of the specification `obligation-readings`: `motivation.called-for-by-prefix`, which applies to the claim types `definition`, `example` and `result`, and `motivation.claims-called-for`, which applies to the claim type `claim` in a ledger with the default profile. There a result and a step of a derivation are both `claim`, so the reader says from the text which one it is, and a step passes, because the axiom does not count it as an element. Both apply to propositions of the abstract too, because `applies` has no negation: the reading answers for them that nothing is asked there. The file SHALL NOT restate the text of an axiom.
+`groups` SHALL list exactly these eight groups, in this order: `dependence`, `motivation`, `commitment`, `support`, `consistency`, `truth`, `placement`, `completeness`. Each group SHALL have `id`, `zh` (a Traditional Chinese label) and `does` (one English sentence saying what the group protects). `axiom` is optional and, when present, SHALL name one axiom of the che-axiom-systems plugin as `<domain>/<axiom id>`. A group SHALL name at most one axiom. The group `dependence` SHALL name `academic-writing/A1_no_forward_dependence`, the group `motivation` `academic-writing/A2_motivated_by_prefix`, `commitment` `academic-writing/A16_commitment_kept`, `support` `academic-writing/A17_claim_carried_by_grounds`, `consistency` `academic-writing/A18_no_two_statements_conflict`, `truth` `academic-writing/A19_true_and_traceable` and `placement` `academic-writing/A20_content_in_its_section`; `completeness` SHALL name none, since that nothing unfinished is left is a state of the work and not a principle of writing. The group `motivation` stands for a principle of its own (issue 139: every example, definition or result arrives after the text before it has raised the question it answers; a property of the sequence, which no other group covers). The group `motivation` SHALL hold two obligations, whose check is the reading `proofread:motivation` of the specification `obligation-readings`: `motivation.called-for-by-prefix`, which applies to the claim types `definition`, `example` and `result`, and `motivation.claims-called-for`, which applies to the claim type `claim` in a ledger with the default profile. There a result and a step of a derivation are both `claim`, so the reader says from the text which one it is, and a step passes, because the axiom does not count it as an element. Both apply to propositions of the abstract too, because `applies` has no negation: the reading answers for them that nothing is asked there. The file SHALL NOT restate the text of an axiom.
 
 Every obligation entry SHALL name one of the eight groups in `group`. A precondition entry SHALL NOT have `group`.
 
@@ -124,7 +120,6 @@ Every obligation entry SHALL name one of the eight groups in `group`. A precondi
 - **GIVEN** a table whose `groups` holds the eight groups and a ninth item with the id `style`
 - **WHEN** the format check runs
 - **THEN** it reports a problem that names `style`
-
 
 <!-- @trace
 source: idd-55-141-cli-0-9-1
@@ -174,7 +169,7 @@ code:
 When the value a key needs cannot be read for a unit, the entry SHALL be `unverified` for that unit and not `not_applicable`, unless another key whose value can be read already rules the unit out. A value is read from the ledger and the sidecars themselves: no run of a validator is needed to read it, and a run that was not given a file, or that stopped before it reported anything, changes nothing about what can be read. A value can be read only under the conditions below; in every other case it cannot be read, and a condition that cannot be established counts as not holding. In these conditions a proposition is live when its ledger entry carries no `retired` key, which is the structure validator's test and is narrower than the test for a unit; and the ledger's ids are usable when each line of the ledger is a JSON object, apart from a line that is empty or starts with `//` once the white space around it is removed; every proposition in the ledger, retired or not, has an `id` that is a non-empty string, where a line that holds the `id` key twice is read with the last value, as the validators read it; and no two live propositions share an id. Two propositions that share an id leave the ids usable when at most one of them is live.
 
 - `profile`: the ledger has no `_meta.json`, or its `_meta.json` is a JSON object without a `profile` key, and the profile is then `default`; or its `_meta.json` is a JSON object with a `profile` that the ledger validator accepts, and the profile is then the one declared. The validator rejects a `profile` key that holds `null`, a name that is not one of its profiles, and a profile declared under a schema version that does not allow one; in all three the profile cannot be read.
-- `claim_type`, `evidence_class`: the field holds a value of its vocabulary for the ledger's profile; when the profile cannot be read, a value of the vocabulary of either profile can be read. A field that is left out, one that holds `null` and a misspelled value cannot be read. From schema version 1.10 on, `SCHEMA.md` requires `claim_type`, and `evidence_class` unless the `claim_type` is `connective`, `reference`, `scope_qualifier` or `commentary`; `propositions validate ledger` reports a proposition of such a ledger that leaves one out, and the Python validator reports none. Whatever the version is, a field that is left out cannot be read.
+- `claim_type`, `evidence_class`: the field holds a value of its vocabulary for the ledger's profile; when the profile cannot be read, a value of the vocabulary of either profile can be read. A field that is left out, one that holds `null` and a misspelled value cannot be read. From schema version 1.10 on, `SCHEMA.md` requires `claim_type`, and `evidence_class` unless the `claim_type` is `connective`, `reference`, `scope_qualifier` or `commentary`; `propositions validate ledger` reports a proposition of such a ledger that leaves one out. Whatever the version is, a field that is left out cannot be read.
 - `cites`: the field is absent, which reads as `absent`, or it holds a list.
 - `opens`: all of these hold: the ledger's ids are usable; the proposition is live; the discourse sidecar exists and each of its lines that is not blank is a JSON object; exactly one of its records names the proposition; and that record has no `opens` key, or its `opens` is a list in which every item is an object whose `id` and `kind` the structure validator both accepts. The value is the kinds in that list: a record without `opens`, or with an empty list, opens nothing, and that is a value. Whether the commitments are otherwise in order, for instance an id opened twice or a commitment opened inside the abstract, is asked by other entries and does not change what is read.
 - `section_role`: all of these hold: the ledger's ids are usable; the proposition is live; `structure.json` can be parsed as a JSON object and carries the structure version that the structure validator reads; and its section list is usable. The section of a proposition follows from the list and the ledger's order, so a discourse record is not needed to read `section_role`.
@@ -242,8 +237,6 @@ updated: 2026-12-24
 code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/OBLIGATIONS.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
@@ -263,12 +256,12 @@ tests:
 - `order:symbols`, the `symbol-order` command of the `propositions` command-line tool, which warns once about each symbol that a proposition uses and that neither it nor an earlier one introduces;
 - `placement:hypothesis` and `placement:interpretation`, the two findings of the `placement` command of the `propositions` command-line tool: a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`;
 - `placeholder:left`, the `placeholders` command of the `propositions` command-line tool, which lists each `{PENDING: …}` left in the manuscript;
-- `audit:R1`, `audit:R2`, `audit:R3`, the three passes of the cross-artifact audit (`propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`);
+- `audit:R1`, `audit:R2`, `audit:R3`, the three passes of the cross-artifact audit (`propositions audit symbols`, `propositions audit citations` and `propositions audit code`);
 - `works:found`, `works:named`, `works:agrees` and `works:outside`, the four rules of the `audit works` command of the `propositions` command-line tool (specification `cited-works`), which compares the records of the plugin `cite-check` with the article: whether each cited work was found, whether a proposition whose support lies outside the paper cites a work that was found, whether a cited work says what the proposition takes from it, and the same for the citations that stand in no proposition;
 - `proofread:L1` to `proofread:L5` and `proofread:E1` to `proofread:E10`, the layers listed in the per-proposition walk of the proofread skill;
 - `proofread:contradiction`, `proofread:structure`, `proofread:profile`, `proofread:data-class`, `proofread:interpretation` and `proofread:motivation`, the readings that `plugins/propositions/docs/READINGS.md` describes, each of which leaves a verification record for each proposition it asks. The first starts from the groups that the command `comparison-groups` lists; where the pinned binary does not have the command the reading is not made.
 
-The following SHALL NOT be inventory ids: the fourth pass of the cross-artifact audit (it runs the ledger validator); the theorem-boundary audit (it compares what `ledger:R9` compares; what it reports beyond R9, the environments it could not close and the propositions whose block it could not resolve, belongs to issue 68); the dry run of the location refresh (it has no rule id of its own; it searches the manuscript for each proposition's text and reports every `location` that differs from where it finds the text, which is more than `ledger:R13`, the check on that field, reports; what R13 passes over in silence belongs to issue 68); the link catalog's currency check (its subject is a file of the plugin, not a manuscript); the checks of the `tschema-check` plugin; the stumble categories that `propositions:prop-clarify` and the readability sweep of `propositions:prop-proofread` use, the counts in the summary of `propositions:prop-annotate` and the states that `propositions:prop-status` reports (none of them leaves a finding or a record for a unit under an id); the `location` layer of the proofread walk (a spot-check of the field that `ledger:R13` checks; the skill's layer table names R13 as its mechanical form); the warning of `validate-verification.py` that two methods disagree on a proposition (it has no rule id of its own, and what it reports is part of what `records:not-refuted` reports); the lines `stale` and `same-model` of the `validate verification` command (they say which records are about an earlier version and which second reading is by the model of the first; they settle no entry by themselves, and the outcome rules of issue 71 use them); and the command `comparison-groups` (it lists what is worth reading and judges nothing).
+The following SHALL NOT be inventory ids: the fourth pass of the cross-artifact audit (it runs the ledger validator); the theorem-boundary audit (it compares what `ledger:R9` compares; what it reports beyond R9, the environments it could not close and the propositions whose block it could not resolve, belongs to issue 68); the dry run of the location refresh (it has no rule id of its own; it searches the manuscript for each proposition's text and reports every `location` that differs from where it finds the text, which is more than `ledger:R13`, the check on that field, reports; what R13 passes over in silence belongs to issue 68); the link catalog's currency check (its subject is a file of the plugin, not a manuscript); the checks of the `tschema-check` plugin; the stumble categories that `propositions:prop-clarify` and the readability sweep of `propositions:prop-proofread` use, the counts in the summary of `propositions:prop-annotate` and the states that `propositions:prop-status` reports (none of them leaves a finding or a record for a unit under an id); the `location` layer of the proofread walk (a spot-check of the field that `ledger:R13` checks; the skill's layer table names R13 as its mechanical form); the lines `stale` and `same-model` of the `validate verification` command (they say which records are about an earlier version and which second reading is by the model of the first; they settle no entry by themselves, and the outcome rules of issue 71 use them); and the command `comparison-groups` (it lists what is worth reading and judges nothing).
 
 A change that implements a new check SHALL add its id to this inventory and to the guard in the same change. When `check` is `gap`, the entry SHALL have `owner`, the number of the issue in this repository that will supply the check. When `check` is an inventory id, the entry SHALL NOT have `owner`. The entry `consistency.variable-roles` SHALL have `check: proofread:E8`, `truth.composite-holds-per-component` SHALL have `check: proofread:E9` and `support.exposures-separable` SHALL have `check: proofread:E10`.
 
@@ -395,8 +388,6 @@ updated: 2026-12-24
 code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/OBLIGATIONS.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
@@ -544,7 +535,7 @@ This capability fixes seven points that those rules have to keep:
 4. Under `on_warning: info`, the warning that the entry was reviewed for is no reason against `passed` and no reason for `failed`.
 5. Under `on_warning: judge`, a warning that nobody has judged keeps the unit from `passed`.
 6. A `supported` record counts only for the checks that its reading performed.
-7. A mechanical check shows that it examined a unit only by the report of the specification `check-report` (issue 68), and a record shows it only by the fields that say which reading produced it and which version was read (issue 62). A run of a Python script, and a record without these fields, let no outcome be `passed`.
+7. A mechanical check shows that it examined a unit only by the report of the specification `check-report` (issue 68), and a record shows it only by the fields that say which reading produced it and which version was read (issue 62). A run without `--report`, and a record without these fields, let no outcome be `passed`.
 
 Three outcomes follow from the data file and from the manuscript's ledger and sidecars alone. The first of these rules that fits decides:
 
@@ -629,9 +620,9 @@ code:
 
 Where it defines the word, the document SHALL state what the word does not promise: that the article is interesting, or that its argument persuades. It SHALL say that this explains the definition and is no condition outside the table. It SHALL state that the table does not record how much the argument rests on a proposition and that no entry changes with it, with the reason: passing every entry would then mean something else in every article, and an order of work can be computed from data that exists.
 
-The document SHALL state what an article needs from outside the plugin before it can be sound: the records of the plugin `cite-check`, by which the four entries that need an outside source are decided (issue 50); and `cross_model` records, which `propositions records verdicts` writes from the verdicts of another model (issue 21), so that the reading itself is what is missing. It SHALL say that an entry whose `check` is `gap` keeps every article from being sound, and that its `owner` is the issue that will supply the check; no entry is a gap today. It SHALL say that a check states which units it examined only with `--report` (issue 68, which takes in issue 63), which the Python scripts do not have, and that a verification record says what it covers only when it has the fields of issue 62. It SHALL name the checks that cannot settle their entry for some articles: the check on the profile of a ledger without `_meta.json`; R7, R11 and R12 under a schema version below 1.2; and the reading of contradictions, which cannot settle its entry for a proposition that is in no comparison group.
+The document SHALL state what an article needs from outside the plugin before it can be sound: the records of the plugin `cite-check`, by which the four entries that need an outside source are decided (issue 50); and `cross_model` records, which `propositions records verdicts` writes from the verdicts of another model (issue 21), so that the reading itself is what is missing. It SHALL say that an entry whose `check` is `gap` keeps every article from being sound, and that its `owner` is the issue that will supply the check; no entry is a gap today. It SHALL say that a check states which units it examined only with `--report` (issue 68, which takes in issue 63), and that a verification record says what it covers only when it has the fields of issue 62. It SHALL name the checks that cannot settle their entry for some articles: the check on the profile of a ledger without `_meta.json`; R7, R11 and R12 under a schema version below 1.2; and the reading of contradictions, which cannot settle its entry for a proposition that is in no comparison group.
 
-It SHALL also state how the audit's code pass runs on a manuscript that has no analysis code: on an empty directory, as the capability `manuscript-audit` requires. It SHALL state that the pass reads only `.py` files, so that for a manuscript with analysis code in other files the entries that the pass verifies are unverified. The commands of the `propositions` command-line tool are released for macOS only; where the pinned binary is not there, the checks that need it do not run, and the entries they verify are unverified.
+It SHALL also state how the audit's code pass runs on a manuscript that has no analysis code: on an empty directory, as the capability `manuscript-audit` requires. It SHALL state that the pass reads only `.py` files, so that for a manuscript with analysis code in other files the entries that the pass verifies are unverified. The `propositions` command-line tool is released for macOS only; where neither the pinned binary nor a build of the user's own is there, no check runs, and the entries they verify are unverified.
 
 It SHALL state one limit of what the table reaches. Numbers are compared with artifacts only in a ledger with the empirical profile. No entry compares the numbers of a manuscript whose ledger has the default profile with an artifact; that is the scope the maintainer accepted on 2026-11-13. Whether a ledger's profile fits its manuscript is a precondition that a reading decides (issue 70).
 
@@ -709,7 +700,7 @@ code:
 
 The specification `obligation-outcomes` holds the rules in full; the document gives them in short and points there. No executable check for this list beyond what the guard requirement names. A search for a phrase shows that a sentence is present and not that the document explains the thing, and no such search is written for the rest of the list. An independent reader decides cases about outcomes and about the scope of the table from the data file and the document alone; the cases, the reader's answers and the commit they were decided against are recorded on issue 47. What the list asks beyond those cases is checked by review only.
 
-`plugins/propositions/docs/VERIFICATION.md` SHALL say that its description of a `supported` proofread record is of the derivation walk, that a record does not say which walk produced it, and that its rule of taking each method's latest record is for the disagreement warning only. For how a record counts toward an article being sound it SHALL point to `OBLIGATIONS.md` and state no rule of its own. It SHALL NOT change the record format. The guard checks for the three phrases that carry these statements: `derivation walk`, `for this warning only` and `OBLIGATIONS.md`.
+`plugins/propositions/docs/VERIFICATION.md` SHALL say that its description of a `supported` proofread record is of the derivation walk, and that a record without `covers` does not say which walk produced it. For how a record counts toward an article being sound it SHALL point to `OBLIGATIONS.md` and state no rule of its own. It SHALL NOT change the record format. The guard checks for two phrases that carry these statements: `derivation walk` and `OBLIGATIONS.md`.
 
 #### Scenario: A copy of the table in the document is refused
 
@@ -772,7 +763,7 @@ The guard SHALL take the vocabularies from the lists by which `propositions vali
 #### Scenario: The guard runs with the suite
 
 - **WHEN** the repository's test suite runs
-- **THEN** the cases of the guard run and pass on the committed data file and documents; none of them needs a package that the toolchain does not bring, and only the one that runs `validate-verification.py` on the records in `docs/READINGS.md` needs a Python of 3.10 or later: it is skipped, with that reason, where there is none
+- **THEN** the cases of the guard run and pass on the committed data file and documents; none of them needs a package that the toolchain does not bring, nor Python
 
 #### Scenario: The guard reads the vocabularies from their source
 
@@ -821,6 +812,4 @@ updated: 2026-12-24
 code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/OBLIGATIONS.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->

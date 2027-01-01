@@ -370,8 +370,7 @@ struct FlowPluginTreeTests {
         #expect(names.contains("propositions"), "dependencies: \(dependencies)")
     }
 
-    /// The entry is listed since the plugin ships its skills: tests/test_marketplace_entries.py
-    /// refuses an entry whose directory ships no skill and no script.
+    /// The entry is listed since the plugin ships its skills (`PluginPayloadTests`).
     @Test func `The marketplace lists flow at the version of its manifest`() throws {
         let marketplace = try Self.json(FlowPlugin.marketplace)
         let entries = marketplace["plugins"] as? [[String: Any]] ?? []
@@ -400,7 +399,7 @@ struct FlowPluginTreeTests {
     /// above cannot pass on an empty walk (T3).
     @Test func `The walk of the plugin directory finds its known files`() throws {
         let listing = FlowPlugin.listing(FlowPlugin.root)
-        let known = ["README.md", "docs/FLOW.md"] + FlowPlugin.skills.map { "skills/\($0)/SKILL.md" }
+        let known = ["README.md", "docs/FLOW.md", "docs/COMMAND-LINE-TOOL.md"] + FlowPlugin.skills.map { "skills/\($0)/SKILL.md" }
         #expect(known.filter { !listing.files.contains($0) } == [], "\(listing.files)")
         #expect(listing.problems == [])
     }

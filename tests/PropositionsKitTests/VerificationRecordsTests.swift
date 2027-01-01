@@ -259,6 +259,7 @@ struct VerificationRecordsTests {
             #expect(box.findings("not-refuted").isEmpty)
             #expect(try box.report()["rules"]?.array?.last?["skipped"]?.array?.first?["unit"]?.string == Case.a, "\(field)")
         }
+        #expect(try Case(records: [Case.record("lean", "supported", with: #""read_at": "2026-09-25""#)]).validate().exitCode == 0, "read on the day of the check")
     }
 
     // spec-example: verification-records / a record that cannot replace the one it names

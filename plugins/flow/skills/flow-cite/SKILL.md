@@ -61,7 +61,7 @@ pdftotext -layout "<full text>.pdf" "<temporary directory>/<full text>.txt"
 
 Nothing else read from a file or a message goes into a command. When a path holds a quote, a backtick, a dollar sign, a backslash or a line break, do not build a command with it: ask the author for a plain path.
 
-A line that begins `flow: NOT RUN` means that the tool is not there: it is fetched in the background after a session starts, on macOS only. Then change nothing, say so, and stop: a quotation that no command looked for is not a checked one. `cite-quotes` needs the program `pdftotext` of Poppler; when it is not installed, say so and stop before any reader is started.
+A line that begins `flow: NOT RUN` means that the tool is not there. Then change nothing, say so, say what the author can do, as `${CLAUDE_PLUGIN_ROOT}/docs/COMMAND-LINE-TOOL.md` says, and stop: a quotation that no command looked for is not a checked one. `cite-quotes` needs the program `pdftotext` of Poppler; when it is not installed, say so and stop before any reader is started.
 
 ## What it guarantees
 

@@ -16,7 +16,7 @@ Solves three problems that LaTeX-heavy academic manuscripts run into:
 
 This repo is a **self-hosted marketplace** (`manuscript-tools`) with a `plugins/` monorepo layout. It publishes four plugins: the core `propositions` plugin (validator + audit chain + manuscript-QA skills), `tschema-check` (source-fidelity review of a document against the external material it was written from — R1 generalized from the manuscript itself to an outside source), `flow` (the flow of an article, below), and `cite-check` (the citations of a manuscript against the cited works, below). Domain packs get their own `plugins/<domain>/` directory only when domain-specific content actually lands — never as an empty placeholder.
 
-The `flow` plugin (`plugins/flow/`) works on the flow of an article: its plan written as the sequence of steps a reader takes, the ideas in reading order, each with one point and the positions that carry it. Its eight skills lay out a flow (`flow:flow-draft`), make its next version from the author's comments (`flow:flow-revise`), record the author's approval (`flow:flow-approve`), say which version a flow is at and what it still lacks (`flow:flow-status`), write the sentences of the article from it (`flow:flow-write`), bring a flow into line with its manuscript after the text was edited (`flow:flow-sync`), put the position ids of an approved flow back in reading order (`flow:flow-renumber`), and check its citations against the full texts of the works, adding the ones the author decides on (`flow:flow-cite`). Judging a flow — a reading from the top by a reader who has not seen it, a check of every sentence, and the check of whether a manuscript written from it still says what it says — is not one of them: it is done by `propositions:prop-proofread`, which the `flow` plugin depends on. All but `flow:flow-renumber` check the files of a flow by reading them, and each says in its output that no command checked it. `flow:flow-renumber` runs the command-line tool, which the plugin fetches in the background when a session starts, on macOS only, as the `propositions` plugin does. It is installed from this marketplace like the others, after `propositions`; the format of a flow is in `plugins/flow/docs/FLOW.md`, and which skill answers which request in `plugins/flow/docs/SKILLS.md`.
+The `flow` plugin (`plugins/flow/`) works on the flow of an article: its plan written as the sequence of steps a reader takes, the ideas in reading order, each with one point and the positions that carry it. Its eight skills lay out a flow (`flow:flow-draft`), make its next version from the author's comments (`flow:flow-revise`), record the author's approval (`flow:flow-approve`), say which version a flow is at and what it still lacks (`flow:flow-status`), write the sentences of the article from it (`flow:flow-write`), bring a flow into line with its manuscript after the text was edited (`flow:flow-sync`), put the position ids of an approved flow back in reading order (`flow:flow-renumber`), and check its citations against the full texts of the works, adding the ones the author decides on (`flow:flow-cite`). Judging a flow — a reading from the top by a reader who has not seen it, a check of every sentence, and the check of whether a manuscript written from it still says what it says — is not one of them: it is done by `propositions:prop-proofread`, which the `flow` plugin depends on. All but `flow:flow-renumber` check the files of a flow by reading them, and each says in its output that no command checked it. `flow:flow-renumber` runs the command-line tool, which the plugin fetches in the background when a session starts, on macOS, as the `propositions` plugin does. It is installed from this marketplace like the others, after `propositions`; the format of a flow is in `plugins/flow/docs/FLOW.md`, and which skill answers which request in `plugins/flow/docs/SKILLS.md`.
 
 The `cite-check` plugin (`plugins/cite-check/`) checks the citations of a LaTeX manuscript before it is submitted or posted as a preprint, and needs no ledger. Its one skill, `cite-check:cite-check`, reads the full text of each cited work and lists the entries that differ from the work, the works that were withdrawn, retracted or corrected, the citations the work does not bear out, the works readers cannot get, and the entries and citations that do not match. `propositions:prop-audit` compares the keys and labels only and reads none of the works. The records of a check are described in `plugins/cite-check/docs/RECORDS.md`. The plugin fetches the command it uses, the executable `cite-check` of the Swift package, on macOS only; where it is not there the skill checks by reading and says so (`plugins/cite-check/README.md`).
 
@@ -116,7 +116,7 @@ the outline, a flow, verification records, the whole article), are listed in
 | Layer | Lives where | Purpose |
 |-------|-------------|---------|
 | **Discipline** | `plugins/propositions/rules/` (ships with the plugin) | per-commit sync + audit-time SOP |
-| **Tooling** | `plugins/propositions/scripts/` (root `scripts/` = forwarding shims for the pinned CI contract) | validator + locator + audit suite |
+| **Tooling** | the command-line tool `propositions`, built from the Swift package at the root (`Sources/`); the plugin's hook fetches the released binary | validator + locator + audit suite |
 | **Data** | `manuscript/propositions/main.jsonl` (your repo) | the actual propositions |
 
 ## Validator rules (R1-R13)
@@ -180,19 +180,7 @@ manuscript-tools/
 │   │   │   ├── flow-sentence-checker.md   # the sentence check of a flow, for prop-proofread; its only tool is Read
 │   │   │   ├── flow-agreement-checker.md  # the agreement check of a manuscript with its flow, for prop-proofread; its only tool is Read
 │   │   │   └── flow-text-reader.md        # reads the text written from a flow from the top, for prop-proofread; its only tool is Read
-│   │   ├── scripts/         # validator, audit, extraction and structure tooling
-│   │   │   ├── validate-propositions.py
-│   │   │   ├── refresh-prop-locations.py
-│   │   │   ├── assign-prop-ids.py, check-extraction-coverage.py
-│   │   │   ├── audit-theorem-boundaries.py
-│   │   │   ├── audit-{citations,symbols,code-manuscript}.py
-│   │   │   ├── run-audit.sh
-│   │   │   ├── validate-structure.py      # S1-S9
-│   │   │   ├── structure-{state,explain,links,metrics,batch}.py
-│   │   │   ├── build-link-catalog.py; derive-paragraphs.py, reorder-ledger.py, audit-{symbols,citations}.py (retired)
-│   │   │   ├── validate-verification.py, proofread-to-verification.py
-│   │   │   ├── migrate-{prop-id-to-uuid,json-to-jsonl,structure-v2}.py
-│   │   │   └── _lib/          # shared parsers and helpers
+│   │   ├── hooks/           # fetch-cli.sh, run-cli.sh, cli.lock: the command-line tool propositions
 │   │   ├── catalog/         # vocabulary.yaml (moves, paragraph types), links.csv (generated),
 │   │   │                    #   obligations.yaml (what a sound article has to satisfy)
 │   │   ├── rules/           # discipline rules (the skills link to these)
@@ -210,8 +198,7 @@ manuscript-tools/
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── README.md
 │   │   ├── skills/tschema-check/SKILL.md
-│   │   ├── hooks/           # fetch-cli.sh, run-cli.sh, cli.lock: the command tschema-check, on macOS
-│   │   ├── scripts/validate-tschema.py   # the same checks where the command is not there
+│   │   ├── hooks/           # fetch-cli.sh, run-cli.sh, cli.lock: the command tschema-check
 │   │   └── docs/SCHEMA.md
 │   ├── flow/                # the flow of an article; depends on propositions; its hook fetches the command-line tool
 │   │   ├── .claude-plugin/plugin.json
@@ -219,20 +206,22 @@ manuscript-tools/
 │   │   ├── skills/          # flow-draft, flow-revise, flow-approve, flow-status, flow-sync, flow-write
 │   │   ├── docs/
 │   │   │   ├── FLOW.md      # the format of a flow
+│   │   │   ├── COMMAND-LINE-TOOL.md  # what to do when the tool did not run
 │   │   │   └── SKILLS.md    # which skill answers each request about a flow
 │   │   └── templates/flow/  # a small fictional flow in that format
 │   └── cite-check/          # the citations of a manuscript against the cited works (#220); needs no ledger
 │       ├── .claude-plugin/plugin.json
 │       ├── README.md
 │       ├── skills/cite-check/SKILL.md
-│       ├── hooks/           # fetch-cli.sh, run-cli.sh, cli.lock: the command cite-check, on macOS
+│       ├── hooks/           # fetch-cli.sh, run-cli.sh, cli.lock: the command cite-check
 │       ├── agents/          # source-reader.md, verdict-challenger.md; their only tools are Read and Grep
 │       └── docs/RECORDS.md  # the format of the records, and what the command checks in them
 ├── CHANGELOG.md             # changes by version; the skills that replace the old names
 ├── CLAUDE.md                # repo-level instructions
 ├── README.md                # this file
-├── scripts/                 # forwarding shims into the plugin (pinned-CI entry points)
-├── tests/                   # pytest test suite (730+ tests)
+├── Package.swift, Sources/  # the Swift package: PropositionsKit, propositions, tschema-check, cite-check
+├── scripts/                 # entry points for the CI of manuscript repositories; release-signed.sh
+├── tests/                   # the tests of the package (swift test) and their fixtures
 └── docs/                    # repo-level docs, NOT plugin payload
     ├── SCHEMA.md            # canonical schema; each ledger carries its own copy
     ├── MIGRATION-propositions-projects.md
@@ -248,13 +237,14 @@ canonical schema contract, and `plugins/propositions/docs/SCHEMA.md` is a copy w
 
 ## Compatibility
 
-- Python 3.10+
-- pytest 7+
+- macOS: nothing to install. The plugins fetch the signed and notarized command-line tool that they need when a session starts.
+- Linux: the tool is built once from the tag of its release, with git and a Swift toolchain of version 6.2 or later; `plugins/propositions/docs/skill-setup/scripts-and-paths.md` has the lines. Windows: use WSL.
+- No Python. Until `propositions` 0.27.0 the plugins ran Python scripts (#328).
 - `jq` and `realpath`, for the commands of the outline actions only (`plugins/propositions/docs/skill-setup/outline-actions.md`, which `/propositions:prop-outline-draft`, `/propositions:prop-outline-revise`, `/propositions:prop-approve`, the premise check of `/propositions:prop-proofread` and the outline status of `/propositions:prop-status` follow), which also need `git`, as `/propositions:prop-audit` and `/propositions:prop-onboard` already do (the commands were run with jq 1.7.1 and 1.8.2 and git 2.54 and 2.55; they test for the three tools before anything else, and stop when `jq` cannot tell two long numbers apart, as versions before 1.7 cannot, when `git` is older than 2.38, or when the system's `pwd` is in neither `/usr/bin` nor `/bin`)
 - `shasum`, for the hooks of `propositions` and `flow`, and for `/flow:flow-approve`, `/flow:flow-status`, `/flow:flow-write` and `/flow:flow-renumber`, which compute the SHA-256 of `FLOW.md` and `SOURCES.md` with `shasum -a 256 FLOW.md SOURCES.md`
 - `pdftotext` of Poppler and the PDFs of the cited works, for `/flow:flow-cite` only
 - LaTeX manuscript with `manuscript/main.tex` + `manuscript/propositions/main.jsonl` layout (paths configurable via skill args)
-- Schema versions v1.0 / v1.1 / v1.2 / v1.3
+- Schema versions v1.0 to v1.10
 
 ## License
 

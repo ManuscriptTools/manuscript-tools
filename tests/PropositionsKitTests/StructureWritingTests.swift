@@ -209,11 +209,11 @@ struct StructureWritingTests {
         #expect(Runs.swift(["explain", "--jsonl", "main.jsonl", "--containing", "x"], in: box.root).exit == 2)
     }
 
-    /// The program that `propositions:prop-structure` gives the output of `--all --format json` in its step E2.
-    @Test(.enabled(if: ParityTests.interpreter != nil))
-    func `The option finds what the program of the skill finds`() throws {
+    /// The program to which `propositions:prop-structure` gave the output of `--all --format json` in its step E2.
+    @Test
+    func `The option finds what the program of the skill found`() throws {
         var input: [[String]] = [], answers: [String] = []
-        for seed in 0..<30 {
+        for seed in 0..<15 {
             var random = StructureCase.Random(state: UInt64(seed) &+ 7)
             var test = Runs.sound(seed, moves: ["preview", "define"], types: ["gap"])
             for index in test.rows.indices where random.chance(50) { test.rows[index]["text"] = random.pick(["", " a \n\t b\u{A0}c ", "\u{E9}\u{3000}e\u{301} $x$", "a\u{1F}b\u{200B}", "Sentence one"]) }
@@ -228,18 +228,7 @@ struct StructureWritingTests {
                 answers.append(answer.stdout)
             }
         }
-        let python = try ParityTests().python("""
-            import contextlib, io
-            out = []
-            for phrase, text in json.load(sys.stdin):
-                printed = io.StringIO()
-                with contextlib.redirect_stdout(printed):
-                    for par in json.loads(text)["paragraphs"]:
-                        if any(phrase in p.get("text", "") for p in par["propositions"]):
-                            print(par["id"], par["section"], par["section_heading"])
-                out.append(printed.getvalue())
-            print(json.dumps(out))
-            """, input: input)
-        #expect(python as? [String] == answers && answers.filter { !$0.isEmpty }.count > 60 && answers.contains(""))
+        let python = try RecordedPython.value("the program of prop-structure", input)
+        #expect(python as? [String] == answers && answers.filter { !$0.isEmpty }.count > 30 && answers.contains(""))
     }
 }

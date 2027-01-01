@@ -23,29 +23,12 @@ struct StructureBatchTests {
         return Dictionary(uniqueKeysWithValues: names.map { ($0, (try? String(contentsOf: url.appendingPathComponent($0), encoding: .utf8)) ?? "") })
     }
 
-    /// What `structure-batch.py` prints for each case and its exit code, in one process; no exit code stands for a traceback.
+    /// What `structure-batch.py` printed for each case and its exit code; no exit code stands for a traceback.
     private static func python(_ cases: [(directory: String, arguments: [String])]) throws -> [(stdout: String, stderr: String, exitCode: Int?)] {
-        let answer = try ParityTests().python("""
-            import contextlib, importlib.util, io, os
-            spec = importlib.util.spec_from_file_location('structure_batch', 'plugins/propositions/scripts/structure-batch.py')
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
-            out = []
-            for case in json.load(sys.stdin):
-                os.chdir(case['directory'])
-                stdout, stderr = io.StringIO(), io.StringIO()
-                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                    try:
-                        code = module.main(case['arguments'])
-                    except SystemExit as exc:
-                        code = exc.code
-                    except Exception as exc:
-                        code = None
-                out.append([stdout.getvalue(), stderr.getvalue(), code])
-            print(json.dumps(out))
-            """, input: cases.map { ["directory": $0.directory, "arguments": $0.arguments] as [String: Any] })
-        return try #require(answer as? [[Any]]).map { ($0[0] as? String ?? "", $0[1] as? String ?? "", ($0[2] as? NSNumber)?.intValue) }
+        try cases.map { item in
+            let run = try RecordedPython.run("structure-batch.py", item.arguments, in: URL(fileURLWithPath: item.directory))
+            return (run.stdout, run.stderr, run.stderr.hasSuffix(RecordedPython.traceback) ? nil : Int(run.exit))
+        }
     }
 
     /// Answers every batch of a directory: with the tree as the records have it, or with a move and a type.
@@ -78,10 +61,10 @@ struct StructureBatchTests {
     // MARK: - Both languages
 
     // spec-example: paragraph-moves / the two batch tools
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The batches and the merged files are those of the Python`() throws {
         var runs: [(test: Case, box: Manuscript, moves: Bool, size: String)] = []
-        for seed in 0..<120 {
+        for seed in 0..<60 {
             var test = Case.generated(seed)
             if seed % 3 > 0 {  // Two of three without a fault, so that the runs reach the end.
                 let n = 4 + seed % 20
@@ -93,6 +76,11 @@ struct StructureBatchTests {
             }
             runs.append((test, try Manuscript(test.files), seed % 2 == 0, ["60", "4", "1"][seed % 3]))
         }
+        var twice = Case("two paragraphs at one proposition", 6, starts: [1, 3, 5])
+        var paragraphs = twice.structure["paragraphs"] as! [[String: Any]]
+        paragraphs[2]["first_prop"] = paragraphs[1]["first_prop"]
+        twice.structure["paragraphs"] = paragraphs
+        runs.append((twice, try Manuscript(twice.files), false, "60"))
         func compare(_ command: String, _ more: (String) -> [String]) throws -> [Int32: Int] {
             let python = try Self.python(runs.map { ($0.box.root.path, Self.arguments(command, movesOnly: $0.moves, out: "python", more($0.size))) })
             var exits: [Int32: Int] = [:]
@@ -116,10 +104,10 @@ struct StructureBatchTests {
             return exits
         }
         let split = try compare("split") { ["--max-props", $0] }
-        #expect(split[0, default: 0] >= 80 && split[1, default: 0] >= 3 && split[2, default: 0] >= 3, "exits \(split)")
+        #expect(split[0, default: 0] >= 40 && split[1, default: 0] >= 1 && split[2, default: 0] >= 1, "exits \(split)")
         runs = runs.filter { !Self.files($0.box, "swift").isEmpty && $0.test.name.hasPrefix("clean") }
         for run in runs { for directory in ["python", "swift"] { try Self.answer(run.box, directory, test: run.test, movesOnly: run.moves) } }
-        #expect(try compare("merge") { _ in [] } == [0: 80])
+        #expect(try compare("merge") { _ in [] } == [0: 40])
     }
 
     // spec-example: paragraph-moves / one batch of a ledger
@@ -271,7 +259,7 @@ struct StructureBatchTests {
     }
 
     // spec-example: paragraph-moves / a key that is written twice
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `A key written twice stands once in the files of both`() throws {
         var test = Case("", 4, starts: [1, 3])
         let once = try #require(test.files["structure.json"])

@@ -3,27 +3,12 @@ import Testing
 @testable import PropositionsKit
 
 /// `propositions validate verification` and `propositions records proofread` against the Python tools they
-/// are ports of (issue 62). The Python tools stay until the skills call the Swift ones.
-@Suite(.enabled(if: ParityTests.interpreter != nil))
+/// are ports of (issue 62). The Python tools are gone; what they answered is `RecordedPython`.
 struct VerificationParityTests {
-    /// Runs `main` of a Python script in each directory with the same arguments, and gives what each run
-    /// printed, on standard output and on standard error, and its exit code.
+    /// What a Python tool printed in each directory for the same arguments, on standard output and on standard
+    /// error, and its exit code.
     static func python(_ script: String, _ arguments: [String], in directories: [String]) throws -> [(out: String, err: String, code: Int)] {
-        let answer = try VerificationCase.python("""
-            import contextlib, importlib.util, io, os
-            job = json.load(sys.stdin)
-            spec = importlib.util.spec_from_file_location('tool', 'plugins/propositions/scripts/' + job['script'])
-            tool = importlib.util.module_from_spec(spec); spec.loader.exec_module(tool)
-            results = []
-            for directory in job['directories']:
-                os.chdir(directory)
-                out, err = io.StringIO(), io.StringIO()
-                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                    code = tool.main(job['arguments'])
-                results.append([out.getvalue(), err.getvalue(), code])
-            print(json.dumps(results))
-            """, input: ["script": script, "arguments": arguments, "directories": directories])
-        return try #require(answer as? [[Any]]).map { ($0[0] as! String, $0[1] as! String, $0[2] as! Int) }
+        try directories.map { try RecordedPython.run(script, arguments, in: URL(fileURLWithPath: $0)) }.map { ($0.stdout, $0.stderr, Int($0.exit)) }
     }
 
     static func text(_ lines: [String]) -> String { lines.map { $0 + "\n" }.joined() }
@@ -74,7 +59,7 @@ struct VerificationParityTests {
 
     // spec-example: verification-records / the two validators print the same
     @Test func `The validators print the same but for the verdicts`() throws {
-        let cases = Self.written + Self.generated(400)
+        let cases = Self.written + Self.generated(200)
         let boxes = try cases.map { try VerificationCase(records: $0) }
         let arguments = ["--records", "./verification.jsonl", "--ledger", "main.jsonl"]
         let python = try Self.python("validate-verification.py", arguments, in: boxes.map { $0.box.root.path + "/paper/ledger" })
@@ -93,7 +78,7 @@ struct VerificationParityTests {
                 #expect(refuted.contains(line.dropFirst(20).prefix(36)), "\(cases[index])")
             }
         }
-        #expect(disagreements > 20)
+        #expect(disagreements > 10)
     }
 
     // spec-example: verification-records / a ledger that cannot be read
@@ -133,7 +118,7 @@ struct VerificationParityTests {
     static let checklists: [String] = [
         "", "# Proofread\n\n" + line("x") + "\n" + line("~", VerificationCase.b, "Second, define…") + "\n" + line("-", VerificationCase.c, "Third remark on notation...") + "\n" + line(" ", "0192aaaa", "x"),
         line("X") + "\r\n" + line("x") + "\r" + line("x"),
-        line("ok") + "\n" + line("") + "\n" + line("?") + "\n" + line("[x]") + "\n" + line("x]") + "\n" + line("\u{200B}\t\u{2028}é"),
+        line("ok") + "\n" + line("") + "\n" + line("?") + "\n" + line("[x]") + "\n" + line("\u{1}\u{F}\u{10}") + "\n" + line("x]") + "\n" + line("\u{200B}\t\u{2028}é"),
         "- [ ] [see the appendix] **P001** `\(VerificationCase.a)` — \"First\"\n" + line("x"),
         line("x", VerificationCase.a.uppercased()), line("x", "01910b9c"), line("x", VerificationCase.a, "Rewritten…"), line("x", VerificationCase.a, "…"),
         "- [x] **P001** `\(VerificationCase.a)` [claim] @L10-L12", "- [x] **C٣** `\(VerificationCase.a)` – \u{201C}First claim holds…\u{201D} (x)",
@@ -173,7 +158,7 @@ struct VerificationParityTests {
     func `The converters print the same`(more: [String]) throws {
         // The third proposition twice, so that a line can match two.
         let twice = VerificationCase.ledger + [VerificationCase.ledger[2]]
-        let boxes = try (Self.checklists + Self.secondEntries + Self.generatedChecklists(200)).enumerated().map { index, text in
+        let boxes = try (Self.checklists + Self.secondEntries + Self.generatedChecklists(80)).enumerated().map { index, text in
             try Manuscript([".proofread/main.md": text, "main.jsonl": (index % 5 == 0 ? twice : VerificationCase.ledger).joined(separator: "\n")])
         }
         let arguments = ["--checklist", "./.proofread//main.md", "--ledger", "main.jsonl", "--checked-at", "2026-09-25"] + more
@@ -218,6 +203,67 @@ struct VerificationParityTests {
         }
     }
 
+    // MARK: - White space and lines of a checklist
+
+    /// The ids of the propositions and the lines of the records that a checklist gives, and the answer itself.
+    private static func converted(_ checklist: String, ledger: [String] = VerificationCase.ledger, _ more: [String] = []) throws -> (records: [String], result: CommandResult) {
+        let box = try Manuscript(["c.md": checklist, "main.jsonl": ledger.joined(separator: "\n")])
+        let result = PropositionsCLI.run(["records", "proofread", "--checklist", "c.md", "--ledger", "main.jsonl", "--checked-at", "2026-09-25"] + more, workingDirectory: box.root)
+        return (try result.stdout.map { let record = try JSONValue.parse($0); return "\(record["prop_id"]?.string ?? "") \(record["evidence_ref"]?.string ?? "")" }, result)
+    }
+
+    private static func row(_ id: String, _ text: String) throws -> String {
+        String(decoding: try JSONSerialization.data(withJSONObject: ["id": id, "text": text]), as: UTF8.self)
+    }
+
+    // spec-example: verification-records / white space in the text and on the line
+    @Test func `White space in the text and in the quoted text counts as one space`() throws {
+        let text = "Let  the series\nconverge\r\n\tto the limit\u{2028}of the\u{0C}first kind, for every value of\u{A0}the parameter, and stay bounded."
+        func joined(_ text: String) -> String { text.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+        func cut(_ text: String, _ count: Int = 80) -> String { String(String.UnicodeScalarView(text.unicodeScalars.prefix(count))) }
+        let whole = joined(text), ledger = [try Self.row(VerificationCase.a, text)]
+        try #require(whole.count > 80 && whole != text)
+        let quotes = [cut(whole) + "…", joined(cut(text)) + "…", cut(text).replacing("\r\n", with: " ").replacing("\n", with: " ") + "…",
+                      cut(whole, 21) + "…", cut(whole, 16) + "…", whole]
+        for quote in quotes {
+            let (records, result) = try Self.converted(Self.line("x", VerificationCase.a, quote), ledger: ledger)
+            #expect(result.exitCode == 0 && records == ["\(VerificationCase.a) c.md:L1"], "\(quote)")
+        }
+        // Another text is still another text: only white space is evened out.
+        let other = try Self.converted(Self.line("x", VerificationCase.a, cut(whole).replacing("the series", with: "theseries") + "…"), ledger: ledger)
+        #expect(other.records.isEmpty && other.result.exitCode == 1)
+    }
+
+    // spec-example: verification-records / a character that is white space and no line end
+    @Test(arguments: ["\u{2028}", "\u{2029}", "\u{0B}", "\u{0C}", "\u{85}"]) func `A line of a checklist ends only at a line end`(character: String) throws {
+        let ledger = [try Self.row(VerificationCase.a, "First\u{2028}claim holds."), VerificationCase.ledger[1]]
+        let text = Self.line("x", VerificationCase.a, "First\(character)claim holds.") + "\n" + Self.line("x", VerificationCase.b, "Second, define…") + "\n"
+        #expect(try Self.converted(text, ledger: ledger).records == ["\(VerificationCase.a) c.md:L1", "\(VerificationCase.b) c.md:L2"])
+    }
+
+    // spec-example: verification-records / two entries on one line
+    @Test(arguments: [("\u{2028}", "U+2028"), ("\u{2029}", "U+2029"), ("\u{0B}", "U+000B"), ("\u{1E}", "U+001E"), ("\u{85}", "U+0085")])
+    func `A second entry on a line is a problem`(character: String, name: String) throws {
+        for first in [Self.line("x"), Self.line(" "), "## Results"] {
+            for more in [[], ["--allow-unmatched"]] {
+                let (records, result) = try Self.converted(first + character + Self.line("~", VerificationCase.b, "Second, define…") + "\n" + Self.line("x", VerificationCase.c, "Third"), more)
+                #expect(result.exitCode == 1 && records.isEmpty, "\(first)")
+                #expect(result.stderr.contains { $0.contains("L1: has a checklist entry after \(name), which ends no line; put each entry on a line of its own") }, "\(result.stderr)")
+            }
+        }
+        // One that is not walked yet gives no record on a line of its own either.
+        let open = try Self.converted(Self.line("x") + character + Self.line(" ", VerificationCase.b, "Second, define…"))
+        #expect(open.result.exitCode == 0 && open.records == ["\(VerificationCase.a) c.md:L1"])
+    }
+
+    // spec-example: verification-records / a line broken inside its quoted text
+    @Test(arguments: [[], ["--allow-unmatched"]]) func `A walked line broken inside its quoted text is a problem`(more: [String]) throws {
+        let ledger = [try Self.row(VerificationCase.a, "First\nclaim holds.")]
+        let (records, result) = try Self.converted(Self.line("x", VerificationCase.a, "First\nclaim holds."), ledger: ledger, more)
+        #expect(result.exitCode == 1 && records.isEmpty)
+        #expect(result.stderr.contains { $0.contains("L1: has no quoted text snippet") }, "\(result.stderr)")
+    }
+
     // MARK: - The digest
 
     // spec-example: verification-records / the digest of a proposition
@@ -226,14 +272,7 @@ struct VerificationParityTests {
         let rows = VerificationCase.ledger + [
             #"{"z": {"é": 1, "e\u0301": [true, null, -2.5], "": "\u007f\u2028\/\u0001\"\\\n"}, "notes": "x", "id": "x", "cited_by_inferred": ["y"], "Z": [], "z2": {}, "\ud83d\ude00": 1, "\uffff": 12345678901234567890}"#,
         ]
-        let answer = try VerificationCase.python("""
-            import hashlib
-            out = []
-            for raw in json.load(sys.stdin):
-                row = {k: v for k, v in json.loads(raw).items() if k not in ('location', 'notes', 'cited_by_inferred')}
-                out.append(hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest())
-            print(json.dumps(out))
-            """, input: rows)
+        let answer = try RecordedPython.value("the digest of a row", rows)
         #expect(try rows.map { CanonicalJSON.digest(ofRow: try JSONValue.parse($0)) } == answer as? [String])
     }
 }

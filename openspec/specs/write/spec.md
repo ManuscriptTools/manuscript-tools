@@ -81,8 +81,6 @@ code:
   - CLAUDE.md
   - Sources/PropositionsKit/WriteParagraph.swift
   - Sources/PropositionsKit/CLI.swift
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 <!-- @trace

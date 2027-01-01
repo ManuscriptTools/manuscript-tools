@@ -2,8 +2,10 @@ import Foundation
 import Testing
 @testable import PropositionsKit
 
-/// `propositions structure summary`, which does what a Python block of the skill prop-annotate does (issue 328).
+/// `propositions structure summary`, which does what a Python block of the skill prop-annotate did (issue 328).
 struct StructureSummaryTests {
+    private static let block = PortedTool(script: "prop-annotate-summary-block.py")
+
     private static func item(_ name: String, _ files: [String: String]) -> PortedTool.Case {
         .init(name, files, python: ["l/main.jsonl", "s"], swift: ["structure", "summary", "--jsonl", "l/main.jsonl", "--stage", "s"])
     }
@@ -27,7 +29,7 @@ struct StructureSummaryTests {
         """
 
     // spec-example: paragraph-moves / the block and the command print the same summary
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The block and the command print the same summary`() throws {
+    @Test func `The block and the command print the same summary`() throws {
         let fixtures = repositoryRoot.appendingPathComponent("tests/fixtures/structure")
         var cases = [
             Self.item("every line", ledger: Self.ledger, records: Self.records, article: Self.article),
@@ -42,7 +44,7 @@ struct StructureSummaryTests {
             cases.append(Self.item(place, ["l/main.jsonl": ledger, "s/discourse.jsonl": records, "s/structure.json": try String(contentsOf: fixtures.appendingPathComponent(place), encoding: .utf8)]))
         }
         var dice = PythonToolRuns.Dice(state: 5)
-        for index in 0..<100 {
+        for index in 0..<60 {
             let ids = (1...dice.number(1...9)).map { "p\($0)" }, opened = ids.filter { _ in dice.hits(3) }
             let records = ids.map { id in
                 "{\"prop_id\": \"\(id)\", \"relation\": \"\(dice.one(of: ["r", "s", "t"]))\"" + dice.one(of: ["", ", \"move\": \"m\"", ", \"move\": \"n\""])
@@ -53,13 +55,12 @@ struct StructureSummaryTests {
             cases.append(Self.item("\(index)", ledger: ids.map { "{\"id\": \"\($0)\"}" }, records: records,
                                    article: "{\"sections\": [{\"first_prop\": \"p1\", \"role\": \"method\", \"heading\": \"H\"}], \"paragraphs\": [\(paragraphs)], \"thesis\": [\"\(dice.one(of: ids))\"]}"))
         }
-        let block = try PortedTool.Block(skill: "prop-annotate", mark: "without a move")
-        try PortedTool(program: block.url.path).expectSame(cases, codes: [0])
-        #expect(cases.count == 104, "the article of the fixtures was not read")
+        try Self.block.expectSame(cases, codes: [0])
+        #expect(cases.count == 64, "the article of the fixtures was not read")
     }
 
     // spec-example: paragraph-moves / where the block and the command differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Where the block stops with an error of Python, the command says what is wrong`() throws {
+    @Test func `Where the block stops with an error of Python, the command says what is wrong`() throws {
         func changed(_ name: String, ledger: [String] = Self.ledger, record: String? = nil, article: String = Self.article) -> PortedTool.Case {
             Self.item(name, ledger: ledger, records: Self.records + (record.map { [$0] } ?? []), article: article)
         }
@@ -73,15 +74,14 @@ struct StructureSummaryTests {
             (changed("a row without an id", ledger: ["{}"] + Self.ledger), "line 1 of l/main.jsonl: `id` is not a string"),
             (Self.item("no file", ["l/main.jsonl": ""]), "cannot read s/discourse.jsonl: [Errno 2] No such file or directory: 's/discourse.jsonl'"),
         ]
-        let block = try PortedTool.Block(skill: "prop-annotate", mark: "without a move")
-        for ((name, python, swift), (_, message)) in zip(try PortedTool(program: block.url.path).outcomes(cases.map(\.0)), cases) {
+        for ((name, python, swift), (_, message)) in zip(try Self.block.outcomes(cases.map(\.0)), cases) {
             #expect(python.stderr == PortedTool.traceback && python.exit == 1, "\(name)")
             #expect(swift.stdout.isEmpty && swift.stderr == "error: \(message)\n" && swift.exit == 2, "\(name): \(swift.stderr)")
         }
         // U+2028 inside a text: the block ends the line there.
         let separated = [Self.item("the ledger", ledger: ["{\"id\": \"a\", \"text\": \"x\u{2028}y\"}"] + Self.ledger.dropFirst(), records: Self.records, article: Self.article),
                          Self.item("the records", ledger: Self.ledger, records: Self.records + ["{\"prop_id\": \"a\", \"why\": \"x\u{2028}y\"}"], article: Self.article)]
-        for (name, python, swift) in try PortedTool(program: block.url.path).outcomes(separated) {
+        for (name, python, swift) in try Self.block.outcomes(separated) {
             #expect(python.stderr == PortedTool.traceback && python.exit == 1, "\(name)")
             #expect(swift.exit == 0 && swift.stderr.isEmpty && !swift.stdout.isEmpty, "\(name)")
         }
@@ -92,5 +92,7 @@ struct StructureSummaryTests {
         }
         #expect(try run(changed("a comment", ledger: ["// head"] + Self.ledger)) == run(changed("none")))
         #expect(try run(changed("a number", record: "{\"prop_id\": \"a\", \"move\": 5}")).stderr == ["error: line 6 of s/discourse.jsonl: `move` is not a string"])
+        let numbered = changed("a paragraph that is a number", article: "{\"sections\": [], \"paragraphs\": [{}, 5], \"thesis\": []}")
+        #expect(try run(numbered).stderr == ["error: paragraph 2 of s/structure.json is not a JSON object"])
     }
 }

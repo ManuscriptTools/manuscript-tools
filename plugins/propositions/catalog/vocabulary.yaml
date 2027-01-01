@@ -4,7 +4,7 @@
 # A move says what the sentence does for its paragraph. How the sentence connects
 # to the others is recorded separately by `head` and `relation`; what kind of claim
 # it is, by the ledger's `claim_type`. A move that only repeats one of those adds
-# nothing, and `structure-metrics.py` reports the association so this can be seen.
+# nothing, and `propositions structure metrics` reports the association, so this can be seen.
 #
 # Allowed keys: id, does, zh, not. Never put manuscript text here.
 moves:

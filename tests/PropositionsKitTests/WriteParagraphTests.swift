@@ -183,21 +183,14 @@ struct WriteParagraphTests {
         #expect(result.stderr.first?.contains("is not empty") == true)
     }
 
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The validator passes on the staged copies`() throws {
         let box = try setUp()
         #expect(run(Self.prepare, in: box).exitCode == 0)
         try draft(box, text: "The effect was large.")
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: try #require(ParityTests.interpreter))
-        process.arguments = [repositoryRoot.appendingPathComponent("plugins/propositions/scripts/validate-propositions.py").path,
-                             "--jsonl", "stage/ledger/main.jsonl", "--meta", "stage/ledger/_meta.json", "--tex", "stage/manuscript/main.tex"]
-        process.currentDirectoryURL = box.url
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        try process.run()
-        process.waitUntilExit()
-        #expect(process.terminationStatus == 0)
+        let result = PropositionsCLI.run(["validate", "ledger", "--jsonl", "stage/ledger/main.jsonl", "--meta", "stage/ledger/_meta.json", "--tex", "stage/manuscript/main.tex"],
+                                         workingDirectory: box.url)
+        #expect(result.exitCode == 0)
     }
 
     @Test func `The commands state their interface`() throws {

@@ -25,9 +25,9 @@ A tschema check SHALL be stored as JSON Lines in `tschema.jsonl`, one record per
 source: migrate-tschema-check
 updated: 2026-12-03
 code:
-  - plugins/tschema-check/scripts/validate-tschema.py
+  - Sources/PropositionsKit/TschemaCheck.swift
 tests:
-  - tests/test_tschema_check.py
+  - tests/PropositionsKitTests/TschemaCheckTests.swift
 -->
 
 ---
@@ -45,7 +45,7 @@ tests:
 source: migrate-tschema-check
 updated: 2026-12-03
 code:
-  - plugins/tschema-check/scripts/validate-tschema.py
+  - Sources/PropositionsKit/TschemaCheck.swift
 -->
 
 ---
@@ -68,7 +68,7 @@ For every claim record without a T1 finding, the validator SHALL report T2 (erro
 source: migrate-tschema-check
 updated: 2026-12-03
 code:
-  - plugins/tschema-check/scripts/validate-tschema.py
+  - Sources/PropositionsKit/TschemaCheck.swift
 -->
 
 ---
@@ -111,9 +111,9 @@ For every claim record without a T1 finding whose `source_locator` has a `path`,
 source: migrate-tschema-check
 updated: 2026-12-03
 code:
-  - plugins/tschema-check/scripts/validate-tschema.py
+  - Sources/PropositionsKit/TschemaCheck.swift
 tests:
-  - tests/test_tschema_check.py
+  - tests/PropositionsKitTests/TschemaCheckTests.swift
 -->
 
 ---
@@ -131,9 +131,9 @@ A claim without a T1 finding whose `source_support` is `attested` SHALL have a n
 source: migrate-tschema-check
 updated: 2026-12-03
 code:
-  - plugins/tschema-check/scripts/validate-tschema.py
+  - Sources/PropositionsKit/TschemaCheck.swift
 tests:
-  - tests/test_tschema_check.py
+  - tests/PropositionsKitTests/TschemaCheckTests.swift
 -->
 
 ---
@@ -151,7 +151,7 @@ A `pair` that is not a list of two strings, or a `target` that is not a string, 
 source: migrate-tschema-check
 updated: 2026-12-03
 code:
-  - plugins/tschema-check/scripts/validate-tschema.py
+  - Sources/PropositionsKit/TschemaCheck.swift
 -->
 
 ---
@@ -169,7 +169,7 @@ The validator SHALL report T7 (warning) for each line of the checked document th
 source: migrate-tschema-check
 updated: 2026-12-03
 code:
-  - plugins/tschema-check/scripts/validate-tschema.py
+  - Sources/PropositionsKit/TschemaCheck.swift
 -->
 
 ---
@@ -186,13 +186,13 @@ The validator SHALL print, per `source_locator.type`, how many claims were machi
 source: migrate-tschema-check
 updated: 2026-12-03
 code:
-  - plugins/tschema-check/scripts/validate-tschema.py
+  - Sources/PropositionsKit/TschemaCheck.swift
 -->
 
 ---
 ### Requirement: The Swift command and the Python validator answer alike
 
-The checks of this capability are written twice: in the executable `tschema-check` of the Swift package (specification `citation-order`), and in `plugins/tschema-check/scripts/validate-tschema.py`, which stays for the systems that have no binary. For the same files the two SHALL print the same bytes on standard output and exit with the same code. A test SHALL run both on the same cases and compare them. The Python validator takes no new feature; a bug fixed in one is fixed in the other in the same change.
+The checks of this capability are made by the executable `tschema-check` of the Swift package (specification `citation-order`), the port of `validate-tschema.py`. For the same files it SHALL print the same bytes on standard output and exit with the same code. `validate-tschema.py` was deleted on 2027-01-01 (issue 328); what is said of the Python validator here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 These are the differences, and the list is closed:
 
@@ -207,15 +207,15 @@ These are the differences, and the list is closed:
 9. An argument that begins with `-` and is a negative number, as in `--document -5`, or holds a space, is the name of a file for the Python validator; the Swift command exits with 2. Both take `--document=-5`. A trailing `--` after the two files changes nothing for the Swift command; the Python validator exits with 2.
 10. A source behind a chain of more symbolic links than the system follows is T4 for the Swift command; the Python validator, which follows the links one by one, reads it.
 
-#### Scenario: A change to one validator
+#### Scenario: A change to the validator
 
-- **WHEN** a change alters what one of the two prints for a case of the test and leaves the other as it was
+- **WHEN** a change alters what the command prints for a recorded case
 - **THEN** the test fails
 
 ##### Example: the two validators print the same
 
 - **GIVEN** a record whose `id` is `x'y`, whose `source_support` is `derived` and whose `semantic_distance` is the number 3
-- **WHEN** both validators run on it
+- **WHEN** the command runs on it, as the Python did
 - **THEN** both print `[T1] L1: id "x'y" is not a UUID v7`, `[T1] L1: source_support 'derived' not in attested/doc/inferred/unsupported` and `[T1] L1: semantic_distance 3 not in verbatim/near/far`, and exit with 1
 
 ##### Example: a document read from a pipe
@@ -271,20 +271,20 @@ code:
 -->
 
 ---
-### Requirement: The skill runs the command and falls back to the Python validator
+### Requirement: The skill runs the command, and says when nothing was checked
 
-The skill `tschema-check:tschema-check` SHALL run the command `tschema-check` through `hooks/run-cli.sh` of its plugin and in no other way. When that prints a line that begins `tschema-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed, and the skill SHALL run `scripts/validate-tschema.py` of the plugin with the same arguments. The report SHALL say which of the two ran, and why when it was the Python validator. Exit codes 0 and 1 are results. Exit code 2 is a wrong argument or a file that cannot be read: nothing was checked, and the skill SHALL correct it and run again, or report that nothing was checked. When neither can run, the report SHALL say that no program checked the records, and SHALL NOT call them passed.
+The skill `tschema-check:tschema-check` SHALL run the command `tschema-check` through `hooks/run-cli.sh` of its plugin and in no other way. Exit codes 0 and 1 are results. Exit code 2 is a wrong argument or a file that cannot be read: nothing was checked, and the skill SHALL correct it and run again, or report that nothing was checked. When the launcher prints a line that begins `tschema-check: NOT RUN`, or the exit code is another than 0, 1 and 2, no program checked the records: the skill SHALL stop, give the reason, say what the user can do (on macOS a new session, which fetches the command; elsewhere a build of the user's own, specification `citation-order`), and SHALL NOT call the records checked or passed. There is no second program to fall back to; the Python validator that stood in for the command was deleted on 2027-01-01 (issue 328).
 
 #### Scenario: A system without the command
 
-- **WHEN** the skill checks its records on Linux or Windows, before the download is done, or before a release has the command
-- **THEN** the Python validator checks them, and the report says so with the reason the launcher gave
+- **WHEN** the skill checks its records on Linux or Windows without a build of the user's own, or before the download is done
+- **THEN** it says that the records were not checked, with the reason the launcher gave, and what to do
 
 ##### Example: the skill without the command
 
 - **GIVEN** the text of the skill
 - **WHEN** its command blocks are read
-- **THEN** there are two: the call of `run-cli.sh` with `--records tschema.jsonl --document minutes.md`, and after it the call of `validate-tschema.py` with the same arguments
+- **THEN** the only one that checks records is the call of `run-cli.sh` with `--records tschema.jsonl --document minutes.md`, and the plugin holds no Python file
 
 <!-- @trace
 source: idd-239-220-executables

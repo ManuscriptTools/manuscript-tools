@@ -32,21 +32,18 @@ source: idd-165-prop-skills-by-action
 updated: 2026-12-02
 code:
   - docs/SCHEMA.md
-  - plugins/propositions/scripts/validate-propositions.py
-tests:
-  - tests/test_multifile_support.py
 -->
 
 ---
 ### Requirement: Input-tree resolution from the main file
 
-The validator and the location-refresh script SHALL resolve the manuscript's file set by recursively parsing `\input{...}` and `\include{...}` from the main file (appending the `.tex` extension when omitted), up to a nesting depth of 3, ignoring occurrences on commented lines.
+Every command that reads a manuscript SHALL resolve the manuscript's file set by recursively parsing `\input{...}` and `\include{...}` from the main file (appending the `.tex` extension when omitted), up to a nesting depth of 3, ignoring occurrences on commented lines.
 
-An occurrence inside a verbatim-like environment (`verbatim`, `Verbatim`, `BVerbatim`, `lstlisting`, `minted`, `comment`, `filecontents`, each with or without a star) SHALL be ignored too. A `%` starts a comment only outside such an environment, a marker inside a comment starts no environment, an environment ends only at its own `\end`, also at one that a backslash stands before (`\\end{verbatim}`), and the text before and after an environment on the same line SHALL be read. What `\verb`, `\Verb`, `\lstinline` and `\mintinline` (after its language) quote between their delimiters, or, except for `\verb`, in braces, and the braced argument of `\url`, `\path`, `\nolinkurl` and `\href`, is text where it closes on its line, and so is the command or the character after `\string`: a command, a marker or a `%` there counts for nothing. In the Swift commands so are the two after `\let`, the name and, after an optional `=`, the meaning, because `\let` gives a meaning and carries nothing out; the names of all these commands and environments are those of the one list that the capability `location-refresh` states. The word after a line break (`\\input{a}`) is no command. An import macro that is not followed (`\subfile`, `\import`, `\subimport`, the last two with or without a star) is named in a warning, and the other includes on its line are followed. The check of which sections a proposition covers SHALL read the lines by the same rules.
+An occurrence inside a verbatim-like environment (`verbatim`, `Verbatim`, `BVerbatim`, `lstlisting`, `minted`, `comment`, `filecontents`, each with or without a star) SHALL be ignored too. A `%` starts a comment only outside such an environment, a marker inside a comment starts no environment, an environment ends only at its own `\end`, also at one that a backslash stands before (`\\end{verbatim}`), and the text before and after an environment on the same line SHALL be read. What `\verb`, `\Verb`, `\lstinline` and `\mintinline` (after its language) quote between their delimiters, or, except for `\verb`, in braces, and the braced argument of `\url`, `\path`, `\nolinkurl` and `\href`, is text where it closes on its line, and so is the command or the character after `\string`: a command, a marker or a `%` there counts for nothing. So are the two after `\let`, the name and, after an optional `=`, the meaning, because `\let` gives a meaning and carries nothing out; the names of all these commands and environments are those of the one list that the capability `location-refresh` states. The word after a line break (`\\input{a}`) is no command. An import macro that is not followed (`\subfile`, `\import`, `\subimport`, the last two with or without a star) is named in a warning, and the other includes on its line are followed. The check of which sections a proposition covers SHALL read the lines by the same rules.
 
-The Swift commands SHALL give the same tree for every case of `tests/fixtures/input-tree-cases.json`, which the tests of both read.
+The commands SHALL give the tree that is written there for every case of `tests/fixtures/input-tree-cases.json`.
 
-The known limits are these: an `\input` inside a macro definition or a conditional is followed; a marker inside a macro definition starts an environment, which hides the rest of the file when its `\end` never comes; and the text after `\end{comment}` on the same line is read, although the package `comment` wants that command on a line of its own. The Swift commands share all of them. The two readers differ in three cases: `\let\read=\input{a}` includes `a.tex` here, and there nothing, as in LaTeX; `\input{}` with no name is passed over here and stops the command there; and a form feed or another character at which only Python ends a line ends one here only.
+The known limits are these: an `\input` inside a macro definition or a conditional is followed; a marker inside a macro definition starts an environment, which hides the rest of the file when its `\end` never comes; and the text after `\end{comment}` on the same line is read, although the package `comment` wants that command on a line of its own. The reader of the Python tools, which were deleted on 2027-01-01 (issue 328), differed in three cases: it read `\let\read=\input{a}` as an include of `a.tex`, and the commands read nothing there, as LaTeX does; it passed over an `\input{}` with no name, which stops the commands; and it ended a line at a form feed and at other characters that end none for the commands.
 
 #### Scenario: one-level input tree
 
@@ -80,13 +77,13 @@ The known limits are these: an `\input` inside a macro definition or a condition
 ##### Example: an input that `\let` names
 
 - **GIVEN** a main file whose one line is `\let\read=\input{gone} \input{a}`, `\let\read\input {gone} \input{a}` or `\let\input\relax \input{a}`, and no file `gone.tex`
-- **WHEN** a Swift command reads the input tree
+- **WHEN** a command reads the input tree
 - **THEN** the tree is the main file and `a.tex`
 
 ##### Example: an import macro that is not followed is named
 
 - **GIVEN** a main file whose line 2 is `\subfile{x}`, `\import{d}{x}`, `\import*{d}{x}`, `\subimport{d}{x}` or `\subimport*{d}{x}`
-- **WHEN** the Python tools read the input tree
+- **WHEN** a command reads the input tree
 - **THEN** a warning on standard error names `main.tex:2`
 
 #### Scenario: missing input target
@@ -105,13 +102,8 @@ updated: 2026-12-24
 code:
   - CHANGELOG.md
   - Sources/PropositionsKit/ReadingOrder.swift
-  - plugins/propositions/scripts/_lib/latex_env_parser.py
-  - plugins/propositions/scripts/validate-propositions.py
   - tests/PropositionsKitTests/ReadingOrderTests.swift
   - tests/fixtures/input-tree-cases.json
-tests:
-  - tests/test_multifile_support.py
-  - tests/test_r15_multifile_coverage.py
 -->
 
 ---
@@ -170,9 +162,6 @@ code:
   - plugins/propositions/.claude-plugin/plugin.json
   - .claude-plugin/marketplace.json
   - docs/SCHEMA.md
-  - plugins/propositions/scripts/validate-propositions.py
-tests:
-  - tests/test_multifile_support.py
 -->
 <!-- @trace
 source: idd-146-fix1
@@ -180,9 +169,6 @@ updated: 2026-11-27
 code:
   - plugins/propositions/README.md
   - docs/SCHEMA.md
-  - plugins/propositions/scripts/validate-propositions.py
-tests:
-  - tests/test_multifile_support.py
 -->
 
 ---

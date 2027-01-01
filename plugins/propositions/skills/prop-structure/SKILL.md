@@ -27,18 +27,21 @@ The sidecars exist; say how the sentences of a paragraph or section relate. "這
 
 ## Resolve scripts and paths
 
-First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (the scripts, `LEDGER`
-and `MAIN`, and what to do when there is no ledger). When it cannot be read, stop and name the
+First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (what to do when the
+tool did not run, `LEDGER` and `MAIN`, and what to do when there is no ledger). When it cannot be read, stop and name the
 file that is missing; do not rebuild its text.
 
-Resolve the plugin root, then run the lines of "The scripts" in `scripts-and-paths.md` in the
-same call, with this skill's own line after them:
+Resolve the plugin root:
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-# here the lines of "The scripts" in scripts-and-paths.md, then:
-for f in "$EXPLAIN" "$LINKS"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher of the plugin's tool
+VOCABULARY="$PLUGIN_ROOT/catalog/vocabulary.yaml"
+CATALOG="$PLUGIN_ROOT/catalog/links.csv"
 ```
+
+When a call below prints a line that begins `propositions: NOT RUN` (exit 3), stop and say what the
+user can do, as "When the tool did not run" in `scripts-and-paths.md` says.
 
 Establish `LEDGER` and `MAIN` as `scripts-and-paths.md` says.
 
@@ -72,35 +75,31 @@ without markup:
 
 ```bash
 PHRASE='<short phrase of the sentence>'
-python3 "$EXPLAIN" --jsonl "$LEDGER/main.jsonl" --all --format json | python3 -c '
-import json, sys
-for par in json.load(sys.stdin)["paragraphs"]:
-    if any(sys.argv[1] in p.get("text", "") for p in par["propositions"]):
-        print(par["id"], par["section"], par["section_heading"])
-' "$PHRASE"
+"${CLI[@]}" structure explain --jsonl="$LEDGER/main.jsonl" --containing="$PHRASE"
 ```
 
+Each line gives the id of a paragraph with such a sentence, the id of its section and the heading.
 If this finds nothing, or several paragraphs and the request does not say which, ask once.
 
 ### E3 — Run the tool and show its output
 
 ```bash
 ID='<paragraph id or section id>'
-python3 "$EXPLAIN" --jsonl "$LEDGER/main.jsonl" --paragraph "$ID"   # or --section "$ID", or --all
+"${CLI[@]}" structure explain --jsonl="$LEDGER/main.jsonl" --paragraph="$ID" --vocabulary="$VOCABULARY"   # or --section="$ID", or --all
 ```
 
 Show the output as it is. Each line gives the position, what the sentence does, and what it
 hangs on with the relation in plain words and by name. Indentation is depth in the paragraph's
 tree. `段根` marks the paragraph's root, `未標` a sentence with no `move`, and `另：` an `also`
-entry. Exit 2 prints why: an unknown id, version 1.0 sidecars, sidecars that fail S1, S2, S3 or
-S5, or PyYAML missing. Report the message and do not repair anything here; `/propositions:prop-annotate`
+entry. Exit 2 prints why: an unknown id, version 1.0 sidecars, or sidecars that fail S1, S2, S3 or
+S5. Report the message and do not repair anything here; `/propositions:prop-annotate`
 converts or fixes the sidecars.
 
 For one sentence ("這句跟哪些句子有關", "what does this sentence connect to"), also run:
 
 ```bash
 POSITION='<position of the sentence>'
-python3 "$LINKS" sentence --jsonl "$LEDGER/main.jsonl" --at "$POSITION"
+"${CLI[@]}" structure links sentence --jsonl="$LEDGER/main.jsonl" --at="$POSITION" --vocabulary="$VOCABULARY"
 ```
 
 It lists every link of that sentence beyond its paragraph too: its head and the sentences that
@@ -108,8 +107,14 @@ hang on it, the sentences before and after it, `also` entries, citations both wa
 commitments it keeps or opened. Each line says the kind, the other sentence, the relation and
 whether the other end is in the same paragraph, the same section or another section. To see
 how often a move is followed by another across the reference manuscripts, and which moves have
-never been seen after it, use `python3 "$LINKS" catalog --from <move> --kind next --unseen`;
-say that these are observed counts from two manuscripts, not rules.
+never been seen after it, run:
+
+```bash
+MOVE='<the move>'
+"${CLI[@]}" structure links catalog --from="$MOVE" --kind=next --unseen --catalog="$CATALOG" --vocabulary="$VOCABULARY"
+```
+
+Say that these are observed counts from two manuscripts, not rules.
 
 ### E4 — Say it in plain language
 

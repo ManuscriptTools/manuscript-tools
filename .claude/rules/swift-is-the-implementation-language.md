@@ -1,35 +1,12 @@
-# 實作語言是 Swift：這個 repo 的工具要完全用 Swift 寫
+# 實作語言是 Swift：這個 repo 的工具完全用 Swift 寫
 
 使用者 2026-11-04（+08:00）定調：「我的這些工具想要完全用swift做，跟akashic lib一樣， 可以家入.claude/rules」。
-當時 #33 剛合併，又多了三支 Python 工具和第一個外部依賴 PyYAML。
+2027-01-01（#328）達成：plugin 裡沒有 Python，也沒有 pytest。這份檔留下仍然有效的規則、例外的封閉清單與歷次決定。
 
-**現況（2026-11-21 量）**：根目錄有一個 Swift package（#46）：`PropositionsKit`、`propositions`、`tschema-check`
-與測試 target，共 44 個 Swift 檔。`propositions` 的子命令：引用方向（`cite-order`，#46）、綱要三個檔的格式、狀態與
-來源指標（`outline check`、`status`、`locators`，#78）、帳冊的行序（`ledger-order`，#59）、段落清單（`paragraphs`，#77）
-與兩支稽核（`audit symbols`、`citations`，#69）；binary 0.2.0（2026-11-21 發布）有以上這些子命令。改版重抽的四個子命令（`revise relocate`、
-`retire`、`check`、`redirect`，#56）在 binary 0.3.0 裡（2026-11-21 發布），由 `/propositions:prop-sync` 呼叫（帳冊跟上改過的稿件）。寫入一段的
-`write prepare`、`check`、`commit`（#49）在 binary 0.4.0 裡（2026-11-21 發布），由 `/propositions:prop-write` 呼叫。照綱要寫的部分（#51：`write prepare --outline`、
-`outline trace`）在 binary 0.5.0 裡（2026-11-21 發布），也由 `prop-write` 呼叫。整份重寫的 `write prepare --rewrite`（#115）在 binary 0.6.0 裡，由 `prop-reorganize` 呼叫。全文的禁用說法（`phrasing`，#118）、承諾的規劃與比對（#116）、長度（`outline length`，#119）、沒讀的檔（#117）與多份去處（#120）在 binary 0.7.0 裡（2026-11-22 發布），由 `prop-write`、`prop-reorganize` 與 `prop-outline-draft`、`prop-outline-revise` 使用。重組只讀一次暫存位元組、巢狀的重複鍵（#131），以及 `replaced_by` 指到另一份帳冊的命題（`revise retire`、`check`、`redirect` 的 `<帳冊>#<id>` 與 `--ledger-dir`，#133）在 binary 0.8.0 裡（2026-11-23 發布）；0.8.1（同日發布）補上 `redirect` 的 `--ledger-dir`，由 `prop-reorganize` 與 `prop-sync` 使用。flow 的位置 id 重新編號（`flow renumber`、`flow renumber-check`、`flow id`，#185，規格 `flow-renumber`）、flow 的格式檢查（`flow check`，#186，規格 `flow-check`）、稿件標記的檢查（`flow markers`，#191，規格 `flow-markers`）、flow 引用查核的五步（`flow cite-split`、`cite-works`、`cite-quotes`、`cite-apply`、`cite-report`，#145，規格 `flow-citations`；PDF 的文字由外部程式 `pdftotext` 抽）、單句段落的清單（`single-sentence-paragraphs`，#219，規格 `single-sentence-paragraphs`）、討論與方法兩種章節的檢查（`placement`，#60，規格 `section-placement`）與佔位的清單（`placeholders`，#81，規格 `placeholders`）與改已退役命題的取代句（`revise repoint`，#136，規格 `revise`）在 binary 0.9.0 裡（2026-12-31 發布）。flow 的 `check`、`renumber`、`renumber-check` 與 `markers` 由 `flow:flow-renumber` 呼叫（#184），引用查核的五步由 `flow:flow-cite` 呼叫（#145）；`single-sentence-paragraphs`、`placement`、`placeholders` 由 `prop-validate` 呼叫，`revise repoint` 由 `prop-reorganize` 呼叫。同一版的 `cite-order` 多兩個選項：`--discourse`（#93，預告的引用另外計數）與 `--structure`（#235，摘要裡的引用另外計數，預設讀帳冊旁的 `structure.json`）；`prop-validate` 傳前一個。同一版的 `comparison-groups`（#61，規格 `obligation-readings`）列出值得比對有沒有矛盾的命題組，由 `prop-proofread` 呼叫。同一版的七個檢查多一個選項 `--report`（#68，規格 `check-report`），寫出每條規則檢查過與略過的單位，由 `prop-status` 傳。帳冊驗證器的 Swift 版 `validate ledger`（#68，規格 `ledger-validation`；連同 `view-ordinal`、`--report`
-與 R9 的逐筆清單 #63）也在 0.9.0 裡，由 `prop-validate` 呼叫；Python 版 `validate-propositions.py` 留著，工具沒裝時與其他 skill 的閘門呼叫它，兩版由
-`LedgerValidatorTests.swift` 逐位元組比對。驗證紀錄的兩支 Python 有了 Swift 版：`validate verification`（`validate-verification.py`）與 `records proofread`（`proofread-to-verification.py`），
-#62，規格 `verification-records`，也在 0.9.0 裡，由 `prop-validate` 與 `prop-proofread` 呼叫，工具沒裝時呼叫 Python 版。紀錄的新欄位、判定算不算數的規則與 `--report` 只有 Swift 版有；兩支 Python 留著並且凍結，兩版由 `VerificationParityTests.swift` 比對，差異的封閉清單在同一份規格。propositions plugin 在
-session 開始時用 hook 在背景取得 `hooks/cli.lock` 鎖定的版本（現在是 0.10.0）（只有 macOS；`hooks/fetch-cli.sh`），skill 經由
-`hooks/run-cli.sh` 呼叫（skill 名稱照 2026-12-02 #165 的分工）：`prop-validate` 在驗證器之後呼叫 `cite-order`，`prop-write` 與
-`prop-reorganize` 的閘門也呼叫它；`prop-annotate` 呼叫 `paragraphs`，它的分批路徑與 `prop-sync` 呼叫 `ledger-order`，`prop-audit` 讓 `run-audit.sh` 呼叫兩支稽核。綱要的 `outline check` 由 `prop-validate` 呼叫，`outline status` 與 `outline trace` 由 `prop-write` 與 `prop-reorganize` 呼叫，綱要的動作在工具是 0.9.0 以上時，用 `outline check`、`outline locators`、`outline status` 做寫入檢查、來源指標與狀態的第一段指令；同一個條件下，綱要的紀錄由 `outline edit` 照一份純文字的修改檔寫入，JSON 的跳脫由工具負責（#281），其餘的指令由 `outline begin`、`manuscript`、`ledgers`、`root`、`confirm`、`sources`、`references`、`place`、`ids`、`status --differences`、`keep`、`approve` 做（#282）；工具沒裝或較舊時用自己的 `jq` 指令，紀錄由 skill 直接寫（#102）。
-結構附檔的 S1–S9（`validate structure`，#68，規格 `article-structure`）也已移植，在 0.9.0 裡，由 `prop-validate` 呼叫：`validate-structure.py` 因為另有腳本載入它而留著、凍結，工具沒裝時與其他 skill 的閘門呼叫它；`--report` 只有 Swift 版有。
-0.10.0（2027-01-01 發布）多了稿件與 flow 的環境對照（`flow environments`，#189，規格 `flow-environments`），由 `flow:flow-write` 呼叫，沒有對應的 Python；也是第一個帶 `tschema-check` 與 `cite-check` 兩個執行檔的版本。
-0.9.1（2026-12-31 發布）多了符號先介紹再用的檢查（`symbol-order`，#55，規格 `symbol-order`），由 `prop-validate` 呼叫，與把其他方法的判定寫成驗證紀錄的 `records verdicts`（#301），還沒有 skill 呼叫；兩個都沒有對應的 Python。
-`audit works`（#50，規格 `cited-works`）把 `cite-check` 的紀錄和稿件、帳冊對起來，只有 Swift 版，也在 0.10.0 裡，由 `prop-status` 呼叫。
-義務表的結果（`propositions obligations`，#71，規格 `obligation-outcomes`）只有 Swift 版，沒有對應的 Python；它在 0.9.0 裡，由 `prop-status` 呼叫。讀 `catalog/` 兩份資料檔的嚴格讀取程式是 `CatalogFile.swift`，套件沒有 YAML 函式庫。
-被取代的四支 Python 版（`reorder-ledger.py`、`derive-paragraphs.py`、`audit-symbols.py`、`audit-citations.py`）
-2026-11-21 退役，見〈例外〉第 5 類。
-其餘受追蹤的可執行程式碼是 72 個 Python 檔、6 個 shell 檔，
-另外有 3 段寫在 SKILL.md 裡的 Python 程式（見〈既有檔〉）。skill 用 `python3 "$VALIDATOR"` 這類寫法呼叫
-plugin 內的腳本，所以使用者端要有 Python 3.10 以上；帳冊附檔用到 `move`／`type` 時還要裝 PyYAML。
-
-**目標**：和 Akashic-Library 一樣，本體是 repo 根目錄的一個 Swift package。library `PropositionsKit`
-放帳冊與附檔的型別、讀寫和各條檢查規則；executable `propositions` 是 CLI，skill 直接呼叫它的子命令；
-`tschema-check` 與 `cite-check` 是另外兩個 executable。既有的 Python 依〈移植〉換成 Swift，最後全部刪除。
+本體是 repo 根目錄的一個 Swift package。library `PropositionsKit` 放帳冊與附檔的型別、讀寫和各條檢查規則；
+executable `propositions` 是 CLI，skill 經由 `hooks/run-cli.sh` 呼叫它的子命令；`tschema-check` 與 `cite-check`
+是另外兩個 executable，各由自己的 plugin 取得。三個用同一個版本、放在同一個 release（`scripts/release-signed.sh`）。
+哪個子命令在哪一版、由哪個 skill 呼叫，寫在 `CLAUDE.md`〈Compatibility〉，這裡不重抄。
 
 ## 什麼算可執行程式碼
 
@@ -42,30 +19,34 @@ plugin 內的腳本，所以使用者端要有 Python 3.10 以上；帳冊附檔
    （例如 `docs/RELEASE-FLOW.md` 讀版本號的那兩行）是〈不適用〉第 1 類的指令列。
 
 只呼叫一個現成工具、帶參數（可以接 pipe 或重新導向）的指令列不算，見〈不適用〉第 1 類。
+SKILL.md 裡也不寫迴圈與條件（`for`、`while`、`if`）：工作要用到它們時，寫成 `propositions` 的子命令。
 
 ## 規則
 
-**新增的可執行程式碼一律寫成 Swift，並放進下表其中一處。** 下表是封閉列舉，只有五列。遇到表裡沒有的
+**可執行程式碼一律寫成 Swift，並放進下表其中一處。** 下表是封閉列舉，只有五列。遇到表裡沒有的
 情形，先在本檔加一列並寫明理由，不要從既有列推導。
 
 | 要寫的東西 | 放在哪裡 | 理由 |
 |---|---|---|
 | 帳冊與附檔的型別、讀寫、`normalize`，以及各條檢查規則（R1–R13、S1–S9、驗證紀錄） | library target `PropositionsKit` | 每條規則只有一份實作，CLI 子命令和測試都用它 |
-| skill 需要的確定性計算（驗證、行號定位、抽取前後的檢查、結構查詢、目錄產生、量測、給使用者的摘要） | `propositions` CLI 的子命令，skill 用指令呼叫 | skill 裡不再寫程式；使用者端不需要 Python |
+| skill 需要的確定性計算（驗證、行號定位、抽取前後的檢查、結構查詢、目錄產生、量測、給使用者的摘要） | `propositions` CLI 的子命令，skill 用指令呼叫 | skill 裡不寫程式；使用者端不需要 Python |
 | `tschema-check` 的驗證 | 同一個 package 裡另一個 executable product `tschema-check` | 兩個 plugin 安裝後彼此隔離，各自下載各自的 binary；共用的程式碼在建置時連結，不在執行時跨 plugin 讀取 |
 | `cite-check` 的清單與紀錄檢查（#220，規格 `cite-check`） | 同一個 package 裡另一個 executable product `cite-check` | 它的 plugin 不需要帳冊、不依賴 `propositions`，安裝後也讀不到 `propositions` 的 binary；讀引用與文獻表的程式和 `propositions audit citations` 是同一份，在建置時連結 |
 | 測試，含 repo 層級的守衛（marketplace 條目、plugin 內容有沒有被追蹤這一類） | Swift Testing target，放在 `tests/PropositionsKitTests/`（`Package.swift` 明寫路徑：repo 已有小寫的 `tests/`，在不分大小寫的檔案系統上另開 `Tests/` 會是同一個目錄） | 測試和被測程式用同一個 toolchain，版本不會歪斜 |
 
 repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；不要在 plugin 目錄或其他位置另建 package。
-三個 executable 用同一個版本、放在同一個 release（`scripts/release-signed.sh`，#239），從 0.10.0 起。
-`tschema-check` 這個 executable 做得到 plugin 的全部檢查（#96）。它的 skill 經由 `hooks/run-cli.sh` 呼叫它，沒有這個命令時
-（Linux、Windows、還沒取得）改跑 Python 版，並在報告裡說明。兩版的
-輸出由 `TschemaCheckTests.swift` 逐位元組比對，差異的封閉清單在規格 `tschema-check`。
-`cite-check` 這個 executable（#220）的 skill 也經由 `hooks/run-cli.sh` 呼叫它；沒有這個命令時靠讀檔檢查，並在報告裡說明。
+
+**每一條檢查只有一份實作**，只有例外第 4 類的綱要動作另有 `jq` 指令。沒有 binary 的平台也不例外：不在 plugin 裡放第二份（Python、shell 或 jq）當備援。
+那裡的使用者從 release 的 tag 建置同一份，或者 skill 說明那一項沒有檢查。所以 package 要能在 Linux 上建置：只有
+macOS 有的呼叫集中在 `Sources/PropositionsKit/Platform.swift`，不在別處 `import CryptoKit` 或 `Darwin`。
+
+**skill 看得到工具沒有執行。** 呼叫寫成 `"${CLI[@]}" <子命令> --選項="$值"`；輸出接到 `grep` 或寫進檔案時，讓
+`propositions: NOT RUN` 那一行仍然看得到。
 
 ## 例外：可以不是 Swift 的程式碼
 
-這是封閉列舉，只有五類，編號是 1、2、4、5、6，不得依性質相似類推出別的一類。
+這是封閉列舉，只有兩類，編號是 1、4，不得依性質相似類推出別的一類。2、3、5、6 已經退場（既有的 Python、義務表的
+pytest 守衛、退役提示、`validate-propositions.py` 的一條檢查），編號不重用：別處寫的第 4 類才會一直指到同一條。
 
 1. **Swift binary 還不存在、或使用端沒有 binary 時才需要的殼層。** 這一類只有三種：
    - plugin 取得並啟動 binary 的殼層：propositions plugin 的 `hooks/fetch-cli.sh`（SessionStart hook）與
@@ -73,31 +54,21 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
      做法見本條末段。
      **不要照抄 Akashic-Library 把它放進 plugin 的 `bin/`**；
    - 編排 `codesign`、`notarytool` 的 release 腳本，照 Akashic-Library 的 `scripts/release-signed.sh` 寫；
-   - 根目錄 `scripts/` 的轉接層，但只限於使用者依〈移植〉第 6 步決定保留它們之後，改寫成只取得並呼叫
-     binary 的版本。
+   - 根目錄 `scripts/` 的轉接層，只取得並呼叫 binary（見〈根目錄的 `scripts/`〉）。
 
    **它們只做串接**：檢查 binary 在不在、下載、依序呼叫外部 CLI。裡面一旦出現領域判斷，就把它移進
-   Swift。目前這一類有 9 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
+   Swift。目前這一類有 19 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
    `plugins/propositions/hooks/` 的 `fetch-cli.sh` 與 `run-cli.sh`，`plugins/flow/hooks/` 的同名兩支（#184，維護者 2026-12-04 決定；
    內容和前兩支只差 plugin 的名稱，有測試比對），以及 `plugins/tschema-check/hooks/`（#239）與 `plugins/cite-check/hooks/`（#220）的
-   同名各兩支（只差 plugin 的名稱、binary 的名稱與網址、一行註解，也有測試比對）。用 SessionStart hook 取得 binary 是維護者
+   同名各兩支（只差 plugin 的名稱、binary 的名稱與網址、一行註解，也有測試比對），再加上根目錄 `scripts/` 的 10 個。用 SessionStart hook 取得 binary 是維護者
    2026-11-20 定的；細節是實作時取的：`fetch-cli.sh` 在 session 開始時把 `hooks/cli.lock` 鎖定的那一版下載到
    plugin 的資料目錄（`CLAUDE_PLUGIN_DATA` 底下的 `bin/`，檔名帶鎖定的 SHA-256，每一版一個路徑；不是 plugin 目錄的 `bin/`：plugin 的目錄一旦有 `bin/`，
    claude.ai 與 Cowork 就不安裝這個 plugin，裡面的檔還會出現在 Bash 工具的 PATH 上），下載的檔要同時有鎖定的
-   SHA-256 與鎖定那個 Team 的 Developer ID 簽章才安裝。`run-cli.sh` 每次執行前再比對一次 SHA-256，只執行鎖定的
-   那一版；其他情形印出 `propositions: NOT RUN` 並以 3 結束，skill 把那一項回報成沒有檢查。skill 裡因此只有一行
+   SHA-256 與鎖定那個 Team 的 Developer ID 簽章才安裝。`run-cli.sh` 每次執行前再比對一次 SHA-256。鎖定的那一份不在時，
+   它執行使用者自己建置、放在資料目錄 `own/` 底下的那一份（#328，給沒有 binary 的 Linux）：版本要和 lock 相同，每次都說明它沒有鎖定的雜湊；
+   plugin 裡沒有任何東西會寫進 `own/`，放不放是使用者的選擇。鎖定的路徑上有東西而雜湊不對時一律拒絕，不會改用 `own/`。
+   其他情形印出 `propositions: NOT RUN` 並以 3 結束，skill 停下或把那一項回報成沒有檢查。skill 裡因此只有一行
    呼叫 `run-cli.sh` 的指令列（〈不適用〉第 1 類）。
-2. **本規則成文前就已存在的程式碼（grandfathered）**，逐項列在下方〈既有檔〉。
-   - 可以修 bug，也可以做不改變行為的小改，例如改訊息字句、補註解、重新命名區域變數。
-   - 不得在它們旁邊新增同類檔案，也不得加入下列任何一種新功能。這是封閉列舉，只有四種：
-     (a) 新的腳本、子命令或模式；(b) 新的命令列參數；(c) 新的輸出欄位或輸出格式；(d) 新的檢查規則。
-     要加這四種之一時，先依〈移植〉把那個功能所在的模組移植成 Swift，再在 Swift 版上加。
-   - 修 bug 時要補的回歸測試，加進已經涵蓋那支腳本的 pytest 檔。沒有任何 pytest 檔涵蓋它時（目前
-     `reorder-ledger.py`、`structure-batch.py` 的案例在 `test_structure_tools.py`），加進最接近的那一個；
-     不要為了它新建 `test_*.py`。
-3. （已退場，#95，2026-12-25。這一類點名的是義務表的守衛，它在 pytest 裡讀 Python 驗證器的詞彙；詞彙在 Swift 裡有了來源之後，
-   守衛搬到 `tests/PropositionsKitTests/ObligationGuard.swift` 與 `ObligationGuardTests.swift`。編號不重用，別處寫的第 4、5、6 類才會
-   一直指到同一條。）
 4. **指名的檔的指令區塊，在命令列工具涵蓋它們的工作之前。** 這是封閉清單，目前只有一份：
    - `plugins/propositions/docs/skill-setup/outline-actions.md` 的指令區塊（#75），整個區塊都算：交給 `jq` 執行的程式，
      以及同一個區塊裡把 `jq`、`git`、`realpath`、`find` 這些現成工具接起來的 shell 指令。它們做這些事：
@@ -109,40 +80,16 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
      本文整份搬成這份檔，沒有新增任何區塊。
 
    清單裡的這一份可以修改，也可以在同一份檔裡加指令區塊；不得在別的 skill 或文件裡比照新增，
-   也不得改寫成 Python、shell 的 heredoc、另外的腳本檔或其他直譯器的程式。要把別的 skill 或文件加進這份清單，
+   也不得改寫成 shell 的 heredoc、另外的腳本檔或其他直譯器的程式。要把別的 skill 或文件加進這份清單，
    先在這裡加一列、寫明它的指令做什麼，並由維護者決定。不得因為「它也是 skill 裡的 jq」或「它也只是把
    幾個工具接起來」就比照辦理。
 
    **退場條件**：`propositions` CLI 的子命令涵蓋上面列的每一項工作之後，把這份檔的指令區塊換成
    呼叫子命令，然後刪掉這一條例外。17 項裡的 16 項有子命令
    （#78、#281、#282；收回一次修改只是把副本蓋回去的 `cp`，工具裝了也用它）。工具裝了而且是 0.9.0 以上時，由子命令做；
-   那份檔的表寫明哪一段換成哪一個呼叫。原本的指令區塊仍然留著：binary 只有 macOS 版，維護者 2026-12-25 決定沒有 binary 的平台
-   繼續用 `jq`。所以退場還要
+   那份檔的表寫明哪一段換成哪一個呼叫。原本的指令區塊仍然留著：發布的 binary 只有 macOS 版，維護者 2026-12-25 決定沒有 binary 的平台
+   繼續用 `jq`（其餘的 skill 從 #328 起沒有工具就停下或略過）。所以退場還要
    另一個條件：維護者決定綱要的動作不再支援沒有 binary 的平台。
-5. **已退役的 Python 工具留下的退役提示。** 這是封閉清單，目前只有這幾個檔：
-   - `plugins/propositions/scripts/` 的 `reorder-ledger.py`、`derive-paragraphs.py`、`audit-symbols.py`、
-     `audit-citations.py`；
-   - 根目錄 `scripts/` 的 `audit-symbols.py`、`audit-citations.py`，原樣轉給上面兩支的轉接層。
-
-   每一支只做一件事：印出它已在哪天退役、改用哪個 `propositions` 子命令、去哪裡取得，然後以 2 結束。不得在裡面
-   加回任何功能，也不得在別處比照新增：再有 Python 工具被 Swift 取代時，先在這裡加一列。維護者 2026-11-21 決定：
-   「我想要python版本的直接退役，如果看到python版本的就引導升級到swift版本」。
-
-   **退場條件**：維護者決定不再需要這些提示時（例如釘著舊 tag 的稿件 repo 都已更新），刪掉它們與這一條。
-   `migrate-structure-v2.py` 原本載入 `derive-paragraphs.py`，它用到的段落函式已原樣搬進它自己的檔，不再載入退役的檔。
-6. **指名的一條檢查：`validate-propositions.py` 的 `source.parts` 快照警告（#146）。** 這是封閉清單，目前只有這一條：
-   - `main()` 裡比對 `_meta.json` 的 `source.parts` 與解析到的 `\input` 樹；有快照而不一致時，印一行
-     `[WARN] source.parts` 並計入 warning（`--strict` 因此失敗）。
-
-   它取代的是同一處既有的行為：#146 之前 validator 在不一致時改寫 `_meta.json`，比對本來就在；#146 把寫入拿掉，
-   改成回報。照第 2 類 (c)(d) 這是新的輸出與新的檢查規則，所以另記在這裡。維護者 2026-11-27 選「記一條指名的
-   例外」（#146 verify 第 1 輪第 2 列）。這一條可以修 bug；不得在它旁邊加別的檢查，也不得以「它也只是改了既有
-   比對的結果」為由比照新增。
-
-   **退場條件**：validator 移植成 Swift 之後，這條檢查搬進 `PropositionsKit`（照〈規則〉的表），然後刪掉這一條。
-   搬進去這一步做完了（#68，`LedgerFieldRules.swift` 的 `checkPartsSnapshot`）；Python 版還是 skill 呼叫的那一支，這條檢查
-   還在它裡面，所以這一條和 Python 版一起刪。
-
 ## 不適用
 
 這也是封閉列舉，只有四類。
@@ -151,53 +98,22 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
    帶參數、可以接 pipe 或重新導向的一行指令。〈什麼算可執行程式碼〉第 2 類的程式本體不屬於這一類。
 2. **被呼叫的外部工具本身**：它們用什麼語言寫，不歸本 repo 管。
 3. **使用者稿件 repo 裡的檔案**：帳冊、附檔、稿件自己的 smoke test 與 CI 設定都留在各稿件 repo。
-   本 repo 根目錄 `scripts/` 的轉接層受本 repo 追蹤，不屬於這一類，列在〈既有檔〉。
-4. **不 commit 的一次性量測腳本**：放在暫存目錄，量完就丟。要留下來重跑的（像 `structure-metrics.py`
-   那種量測）不算一次性，照〈規則〉的表寫成 Swift。
+   本 repo 根目錄 `scripts/` 受本 repo 追蹤，不屬於這一類。
+4. **不 commit 的一次性量測腳本**：放在暫存目錄，量完就丟。要留下來重跑的不算一次性，照〈規則〉的表寫成 Swift。
 
-## 移植
+## 根目錄的 `scripts/`
 
-把既有 Python 換成 Swift 時，照下面六步做，順序固定。
+`release-signed.sh` 以外的 10 個檔是稿件 repo 的 CI 用路徑呼叫的入口，改動會影響別的 repo：`run-tool.sh` 取得並執行
+`propositions`，其餘 9 個（`audit-citations.py`、`audit-code-manuscript.py`、`audit-symbols.py`、`audit-theorem-boundaries.py`、
+`migrate-json-to-jsonl.py`、`migrate-prop-id-to-uuid.py`、`refresh-prop-locations.py`、`validate-propositions.py`、`run-audit.sh`）
+各把收到的參數交給它，只在前面加上自己的子命令。`.py` 仍是 Python，因為呼叫端用 `python3 <檔>` 啟動；它只做 `os.execv`。
+不得在裡面加判斷，也不得在別處比照新增。
 
-1. **決定範圍，依賴先移植。** 一次移植的單位是一個模組（一支腳本連同它用到的 `_lib` 函式），加上
-   它依賴、但還沒移植的其他模組。腳本之間有用 importlib 互相載入的情形（2026-11-04 量）：
-   - `validate-propositions.py` 被 `refresh-prop-locations.py`、`validate-verification.py`、
-     `proofread-to-verification.py` 載入；
-   - `validate-structure.py` 被 `structure-state.py` 載入；
-   - `structure-state.py` 被 `structure-explain.py`、`structure-links.py`、`structure-metrics.py`、
-     `build-link-catalog.py` 載入；
-   - `derive-paragraphs.py` 被 `migrate-structure-v2.py` 載入；
-   - `_lib/latex_env_parser.py` 被七支腳本使用，`_lib/structure_tree.py` 被六支腳本使用。
+## 改 Swift 版的輸出之前
 
-   動手前用 `grep -n importlib` 與 `_lib` 的 import 重新量一次，上面這份清單會過期。
-2. **輸出一致才換。** 用同一組輸入比對兩個版本，輸入是 `tests/fixtures/` 與兩篇參考稿件的帳冊和附檔：
-   - 寫出的檔案要**逐位元組相同**。帳冊和附檔都在稿件 repo 裡受 git 追蹤，換一種 JSON 跳脫或鍵的
-     順序，下一次寫入就會讓整份檔案出現在 diff 裡。
-   - 輸出裡含時間或亂數的欄位（`assign-prop-ids.py` 產生的 UUID v7、`proofread-to-verification.py` 的
-     `--checked-at` 預設值），兩版用同一個固定值跑；Python 版無法固定的，比對時只遮蔽那些欄位，
-     其餘位元組仍要相同。
-   - stdout 與結束碼要相同。swift-argument-parser 的用法錯誤預設結束碼是 64，argparse 是 2，要改成
-     和 Python 版相同；做不到的列為刻意差異，並在同一個變更裡改掉所有判讀那個結束碼的呼叫端。
-   - 參考稿件在作者的私有 repo，位置不寫進這個公開 repo；需要時問使用者。
-   - 刻意的差異逐條列在該次的 issue。
-3. **先發布，再換呼叫端。** 還沒有 release 時，先依〈例外〉第 1 類建立發布腳本；plugin 怎麼取得 binary
-   照〈例外〉第 1 類末段：SessionStart hook 取得 `hooks/cli.lock` 鎖定的那一版，skill 經由 `hooks/run-cli.sh` 呼叫；
-   不在 plugin 的目錄放 `bin/`。發布之後要在同一個 plugin 變更裡改 `cli.lock`，plugin 才會換用新的 binary。發布簽過章的
-   release 會讓檔案離開這台電腦，依全域 `CLAUDE.md`〈不可逆的事 Claude 不自己做〉，先列 operation
-   格式等使用者確認。發布後用 plugin 實際取得的那份 binary 跑一次要切換的 skill。
-   **只有一次例外**：`tschema-check` 與 `cite-check` 的 skill 在它們的命令發布之前就改成呼叫命令（#239、#220）。發布之前
-   兩份 `cli.lock` 沒有版本，hook 不下載、`run-cli.sh` 不執行，兩個 skill 沒有命令也能做完並說明。發布後照
-   `docs/RELEASE-FLOW.md` 的清單，用 plugin 取得的 binary 各跑一次。別的 skill 不得比照。
-4. **同一個變更改掉所有指向舊 `.py` 的地方**：skill（含 SKILL.md 裡的程式區塊）、`plugins/*/rules/`
-   這些隨 plugin 出貨的規則、`docs/`、`openspec/specs/`、`CLAUDE.md`、README。
-5. **沒有人再載入它，才刪 Python 版。** 只要還有任何剩下的 Python 程式（腳本、`_lib`、SKILL.md 裡的
-   程式區塊、根目錄轉接層）載入它，Python 版就留著並且凍結：只修 bug，修 bug 時 Swift 版一起修，
-   兩版靠第 2 步的比對保持一致。刪除時只刪針對它的測試案例；`test_multifile_support.py`、
-   `test_structure_tools.py`、`test_root_shims.py` 這類同時涵蓋多支腳本的檔，保留其他案例。
-   刪完從〈既有檔〉拿掉。
-6. **根目錄 `scripts/` 轉接層的去留由使用者決定。** 那是稿件 repo 的 CI 釘住的入口，稿件 repo 的 CI
-   環境裡沒有 binary，改動會影響別的 repo。移植對應的腳本時，列出兩個選項（改寫成只取得並呼叫
-   binary 的轉接層，或公告退場與期限）給使用者選；不能留下一個指向已刪除檔案的轉接層。
+`tests/fixtures/retired-python/` 是已刪除的 Python 版在退役前的答案，測試用 `RecordedPython` 查它們，逐位元組比對；刻意的差異
+是封閉清單，寫在各規格裡。要改的輸出在這些答案裡時：先在規格把它加進差異，再在測試裡點名那一處，不要去改錄下的答案。
+Python 版已經沒有了，新的案例錄不出答案：新的行為寫自己的測試。
 
 ## 寫 Swift 之前
 
@@ -206,7 +122,7 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
   `apple-xcode-skills:test-modernizer`。
 - 外部套件比照 AkashicKit：YAML 用 Yams，命令列用 swift-argument-parser。package 目前沒有 Yams：要讀的 YAML 只有
   `catalog/` 的 `vocabulary.yaml`（#68）與 `obligations.yaml`（#71），由 `CatalogFile.swift` 的嚴格讀取器讀，只收這兩個檔現有的寫法，
-  其他一律連同行號拒絕，測試拿它和 PyYAML 比對。為第二個檔多收的寫法只在讀那個檔時接受；這一步維護者還沒有確認。要讀第三個
+  其他一律連同行號拒絕，測試拿它和錄下的 PyYAML 讀取結果比對。為第二個檔多收的寫法只在讀那個檔時接受；這一步維護者還沒有確認。要讀第三個
   YAML 檔時，先由維護者決定要不要加 Yams，不要把這個讀取器再改寬。
 - binary 隨 GitHub release 發布，簽章並 notarize（`scripts/release-signed.sh`，流程見 `docs/RELEASE-FLOW.md`）。
   plugin 用 SessionStart hook 取得鎖定的版本，不照 Akashic-Library 放 `bin/`（〈例外〉第 1 類末段）；發布新的
@@ -214,88 +130,14 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
   `plugin.json` 的版本和 binary 的 release tag 分開記，原因見 Akashic-Library #275：只改 plugin 外殼時
   也會升版本，但那個版本並沒有對應的 release。
 
-## 既有檔（grandfathered，2026-11-04 用 `git ls-files` 量，只計受追蹤的檔）
-
-**propositions plugin 的腳本（19 個）**，都在 `plugins/propositions/scripts/`：
-`assign-prop-ids.py`、`audit-{code-manuscript,theorem-boundaries}.py`、
-`build-link-catalog.py`、`check-extraction-coverage.py`、
-`migrate-{json-to-jsonl,prop-id-to-uuid,structure-v2}.py`、`proofread-to-verification.py`、
-`refresh-prop-locations.py`、`run-audit.sh`、
-`structure-{batch,explain,links,metrics,state}.py`、
-`validate-{propositions,structure,verification}.py`
-
-其中 `check-extraction-coverage.py`（連同它用到的 `_lib/normalize.py` 的位置對照）與 `audit-code-manuscript.py`
-已有 Swift 版（#68）：`propositions validate coverage` 與 `propositions audit code`，多一個 `--report <檔>`，列出每條規則
-檢查過、沒有東西要比與略過的單位。兩版的輸出由 `CoverageCheckTests.swift` 與 `AuditCodeTests.swift` 比對，差異的封閉
-清單在規格 `proposition-extraction` 與 `manuscript-audit`。這兩個子命令在 0.9.0 裡，`prop-status` 為了報告呼叫它們，
-抽取的閘門與 `run-audit.sh` 仍呼叫 Python 版。發布前用兩篇參考稿件比對過，兩版相同（〈移植〉第 2 步）；在長的檔上 Swift 版比較慢（#307）。
-
-其中 `refresh-prop-locations.py`（連同它用到的 `_lib/normalize.py`）已有 Swift 版（#158）：`propositions locations`。
-它和輸入樹、稽核用同一份字面命令與環境的清單（`LatexLiteral.swift`）。兩版的輸出、結束碼與寫出的帳冊由
-`LocationsTests.swift` 比對，差異的封閉清單在規格 `location-refresh`。這個子命令在 0.9.0 裡，由 `prop-sync` 呼叫，工具沒裝時呼叫 Python 版；
-發布前用兩篇參考稿件比對過，兩版相同（〈移植〉第 2 步）。
-
-其中 `structure-batch.py` 已有 Swift 版（#179）：`propositions structure split` 與 `merge`。只標 move 時（`--moves-only`），
-依存樹還沒到位就拒絕，並列出是哪幾處；Python 版不拒絕。兩版寫出的檔由 `StructureBatchTests.swift` 比對，差異的封閉清單在
-規格 `paragraph-moves`。這兩個子命令在 0.9.0 裡，由 `prop-annotate` 呼叫，工具沒裝時呼叫 Python 版；`split` 在發布前用參考稿件比對過，兩版相同（〈移植〉第 2 步）。
-
-其中 `assign-prop-ids.py`、`audit-theorem-boundaries.py`、`run-audit.sh` 與兩支 `migrate-{json-to-jsonl,prop-id-to-uuid}.py`，
-以及下面列的三段 SKILL.md 程式，也有了 Swift 版（#328）：`propositions assign-ids`、`audit theorems`、`audit all`、
-`migrate json-to-jsonl`、`migrate ids`、`extract range`、`extract merge`（`prop-extract` 的 Step 2 與 Step 9）、
-`structure summary`（`prop-annotate` 的 A5）。兩支 `migrate` 要加 `--write` 才寫檔。這些子命令還沒有發布，也還沒有 skill 呼叫它們。兩版由 `AssignIDsTests.swift`、
-`AuditTheoremsTests.swift`、`AuditAllTests.swift`、`MigrationsTests.swift`、`ExtractionStepsTests.swift`、`StructureSummaryTests.swift`
-比對，差異的封閉清單在規格 `proposition-extraction`、`manuscript-audit`、`ledger-migration` 與 `paragraph-moves`；還沒有用參考稿件比對過。
-
-其中讀附檔的六支（連同它們用到的 `_lib/link_catalog.py`、`move_metrics.py`、`structure_tree.py`）已有 Swift 版（#328）：
-`propositions structure` 的 `state`、`explain`、`links`、`metrics`、`catalog`、`migrate`，依序是 `structure-state.py`、
-`structure-explain.py`、`structure-links.py`、`structure-metrics.py`、`build-link-catalog.py`、`migrate-structure-v2.py` 的移植。
-兩版的輸出與寫出的檔由 `StructureReadingTests.swift`、`StructureCatalogTests.swift`、`StructureMigrateTests.swift` 比對，差異的封閉
-清單在規格 `article-structure`。Python 版的一部分答案已錄在 `tests/fixtures/retired-python/structure-sidecars/`，`StructureRecordsTests.swift` 不需要 Python 就能比對。還沒有發布，也還沒有 skill 呼叫它們；Python 版留著、凍結。發布前要再用兩篇參考稿件比對一次（〈移植〉第 2 步）。
-
-**propositions plugin 的共用函式（7 個）**，都在 `plugins/propositions/scripts/_lib/`：
-`latex_env_parser.py`、`link_catalog.py`、`move_metrics.py`、`move_vocabulary.py`、`normalize.py`、
-`structure_io.py`、`structure_tree.py`
-
-**SKILL.md 裡的 Python 程式區塊（3 段）**，以所在步驟指名，不用行號：
-- `plugins/propositions/skills/prop-extract/SKILL.md` 的 Step 2「Stop if the range is already extracted」
-- `plugins/propositions/skills/prop-extract/SKILL.md` 的 Step 9「Validate a merged copy」
-- `plugins/propositions/skills/prop-annotate/SKILL.md` 的 A5「Summary for the user」
-
-**SKILL.md 與 skill 共用文件裡的 shell 控制結構（12 處，2026-12-23 維護者決定列在這裡，#86）**。它們不是一行指令列，
-也不是交給直譯器的程式本體；可以修，不能在旁邊新增同類。工作要用到迴圈或判斷時，寫成 `propositions` 的子命令：
-- 確認腳本存在的 `for … do … done`，每處一行：`prop-extract`、`prop-next`、`prop-validate`、`prop-sync`、`prop-annotate`、
-  `prop-structure`、`prop-write`、`prop-reorganize` 的 SKILL.md，以及 `plugins/propositions/docs/skill-setup/scripts-and-paths.md`；
-- `prop-validate` 的 SKILL.md 依有沒有 `_meta.json` 呼叫驗證器的 `if … then … fi`；
-- `prop-audit` 的 SKILL.md 兩行 `( cd … && git … )`。
-
-**tschema-check plugin（1 個）**：`plugins/tschema-check/scripts/validate-tschema.py`。它凍結（只修 bug，Swift 版一起修），
-和 `tests/test_tschema_check.py` 一起留給沒有 binary 的平台，不在 #239 刪除：維護者 2026-12-25 對綱要的決定是沒有 binary 的平台
-繼續用原本的做法（〈例外〉第 4 類），這裡照同一個決定讀。**這是我們的解讀，待維護者確認**；#239 原本寫的是沒有人載入它之後就刪除。
-
-**根目錄轉接層（7 個）**，都在 `scripts/`：
-`audit-{code-manuscript,theorem-boundaries}.py`、`migrate-{json-to-jsonl,prop-id-to-uuid}.py`、
-`refresh-prop-locations.py`、`run-audit.sh`、`validate-propositions.py`
-
-**測試（35 個）**，都在 `tests/`：
-`conftest.py`、`link_case.py`、`structure_case.py`、`test_run_audit.sh`，以及下列 31 個 `test_*.py`：
-`assign_prop_ids`、`audit_citations`、`audit_code_manuscript`、`audit_symbols`、`audit_theorem_boundaries`、
-`build_link_catalog`、`check_extraction_coverage`、`derive_paragraphs`、`ledger_profiles`、
-`lib_latex_env_parser`、`lib_normalize`、`marketplace_entries`、`migrate_json_to_jsonl`、
-`migrate_prop_id_to_uuid`、`migrate_structure`、`move_vocabulary`、`multifile_support`、
-`plugin_payload_tracked`、`r15_multifile_coverage`、`refresh_prop_locations`、`retired_field`、`root_shims`、
-`structure_explain`、`structure_links`、`structure_metrics`、`structure_state`、`structure_tools`、
-`tschema_check`、`validate_propositions`、`validate_structure`、`verification_records`
-
-這張清單只減不增：移植成 Swift 或刪除時，從這裡拿掉；新的程式碼不得加進來。
-
 ## 為什麼
 
 1. **和 Akashic-Library 用同一套做法。** Akashic 的本體（AkashicKit、`akashic` CLI、`akashic-mcp`、
    守衛）都是 Swift。兩個 repo 用同一套 toolchain、同一條簽章與發布流程，在一邊學到的做法可以直接
    用到另一邊。
-2. **使用者端不必準備 Python 環境。** 現在每次呼叫 skill，都是在使用者的機器上跑 `python3`：
-   `CLAUDE.md` 標的相容版本是 3.10 以上；從 #33 起，用到 `move`、`type` 還要另外裝 PyYAML。本 repo 沒有
-   CI，沒有任何機制確認這些腳本在別的 Python 版本上跑得動。簽過章的 binary 不需要這些前提。
+2. **使用者端不必準備 Python 環境。** #328 之前每次呼叫 skill，都是在使用者的機器上跑 `python3`：
+   版本要 3.10 以上；從 #33 起，用到 `move`、`type` 還要另外裝 PyYAML，也沒有任何機制確認這些腳本在別的
+   Python 版本上跑得動。簽過章的 binary 不需要這些前提。
 
 ## 觸發過的實例
 
@@ -315,8 +157,4 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 | 2026-11-27 | #146 把 validator 改成只讀，`source.parts` 與 `\input` 樹不一致時改為一條計入 `--strict` 的 warning。Diagnosis 主張這只是改了既有比對的結果、不算新檢查；verify 第 1 輪的 Devil's Advocate 指出這正是第 2 類要擋的依性質相似類推 | 維護者選「記一條指名的例外」：加〈例外〉第 6 類，只涵蓋這一條。**不要因為「只是改了既有程式的結果」就認定不算新功能**：舊的比對不產生 finding、不影響結束碼，新的會 |
 | 2026-12-02 | #165 把 propositions plugin 的 skill 依使用者的請求拆開，綱要的 skill 拆成 `prop-outline-draft`、`prop-outline-revise`、`prop-approve`，前提檢查併入 `prop-proofread`，狀態留給之後的 `prop-status`。〈例外〉第 4 類點名的是那個 skill 的 SKILL.md，它一刪，那 22 段指令就得換地方 | #165 提的改法：那個 SKILL.md 的本文整份搬成 `plugins/propositions/docs/skill-setup/outline-actions.md`，拿掉 frontmatter，只改開頭、「Pick the action」那張表與已退役的 skill 名稱，指令區塊逐字不動、沒有新增；新的 skill 讀這份檔，照自己那個動作的幾節做，不各抄一份指令。第 4 類改點名這份檔，16 項工作、22 段的數目與退場條件不變，〈什麼算可執行程式碼〉第 2 類跟著改。照第 4 類，改這份清單是維護者的決定：這一列記的是 #165 的提案，維護者合併 #165 時才生效。**不要把這些指令分散到各個 skill：例外第 4 類點名的是一份檔** |
 | 2026-12-25 | #68 把驗證器移植成 Swift 之後，義務表的守衛讀的詞彙有了 Swift 的來源，〈例外〉第 3 類的退場條件成立 | 守衛與 `spec-example:` 標記搬到 Swift Testing，刪掉 pytest 的案例，第 3 類只留編號（#95）。**不要把後面幾類重新編號**：`outline-actions.md` 的說明、兩支 hook、測試與舊的留言都用編號指它們 |
-
-## 語言組成（2026-11-21 量，只計受追蹤的檔）
-
-Swift 44、Python 72（其中 6 個是〈例外〉第 5 類的退役提示）、shell 6（其中 3 個是〈例外〉第 1 類的殼層），另有 SKILL.md 裡的 Python 程式區塊 3 段。量法是用 `git ls-files` 依副檔名
-計數，再加上 `grep -n "<<'PY'"` 找到的程式區塊。這些數字會隨移植下降，引用時重新量，不要照抄這一行。
+| 2027-01-01 | #328：剩下的 Python 都有了 Swift 版，plugin 裡的 Python、pytest 與根目錄轉接層的實作一起刪除；退役前的答案錄成 `tests/fixtures/retired-python/`，測試拿它比對。沒有 binary 的平台原本靠 Python 版，現在沒有備援 | `run-cli.sh` 多了使用者自己建置的那一份（第 1 類末段），package 補到能在 Linux 建置；〈既有檔〉〈移植〉與第 2、6 類刪掉，第 5 類退場：根目錄的入口改成取得並執行 binary 的轉接層（維護者 2027-01-01 決定：「scripts 保留入口改用 Swift」）。**不要為了「還沒有 binary 的平台」加回第二份實作**：要的是讓那個平台能建置同一份 |

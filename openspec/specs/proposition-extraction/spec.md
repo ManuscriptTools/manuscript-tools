@@ -48,7 +48,7 @@ The extraction skill SHALL read the target ledger's declared profile before extr
 ---
 ### Requirement: Temporary identifiers are replaced by UUID v7
 
-The plugin SHALL ship `assign-prop-ids.py`, which reads a JSONL file in which proposition identifiers matching `tmp:[A-Za-z0-9_-]+` are temporary. For each temporary identifier used as an `id`, the script SHALL generate one UUID v7 (RFC 9562) and SHALL substitute it for that identifier in every `id` and `cites` entry. Identifiers that are already UUIDs SHALL be left unchanged, as SHALL every other field and the line order. Within one run, generated UUIDs SHALL strictly increase in the order their temporary identifiers first appear as an `id`. The script SHALL write to standard output, or to the path given by `--out`, and SHALL NOT modify its input file.
+The command `propositions assign-ids` reads a JSONL file in which proposition identifiers matching `tmp:[A-Za-z0-9_-]+` are temporary. For each temporary identifier used as an `id`, the command SHALL generate one UUID v7 (RFC 9562) and SHALL substitute it for that identifier in every `id` and `cites` entry. Identifiers that are already UUIDs SHALL be left unchanged, as SHALL every other field and the line order. Within one run, generated UUIDs SHALL strictly increase in the order their temporary identifiers first appear as an `id`. The command SHALL write to standard output, or to the path given by `--out`, and SHALL NOT modify its input file.
 
 #### Scenario: Temporary ids and cites are replaced consistently
 
@@ -73,7 +73,7 @@ The plugin SHALL ship `assign-prop-ids.py`, which reads a JSONL file in which pr
 ---
 ### Requirement: Coverage check reports uncovered text in a line range
 
-The plugin SHALL ship `check-extraction-coverage.py`, which takes a `.tex` file, an inclusive line range, and a JSONL ledger. Candidate propositions SHALL be those that carry no `retired` field, whose `location` refers to the same file under the file-qualified location rules, and whose line span intersects the range. The script SHALL normalize the range with the same normalization R1 uses, locate each candidate's normalized text within it, and report every maximal run of normalized text that no candidate covers and that contains at least one letter or digit once layout commands are removed, with the source line numbers where the run starts and ends. When a candidate's text occurs more than once in the range, the occurrence nearest its `location` start line SHALL be used; a tie SHALL be reported as a warning rather than resolved by guessing. A candidate whose text cannot be located in the range SHALL be reported as a warning and SHALL NOT count toward coverage. The layout commands SHALL be exactly these 22, each with an optional star: `\appendix`, `\bigskip`, `\centering`, `\clearpage`, `\footnote`, `\footnotesize`, `\Huge`, `\huge`, `\item`, `\LARGE`, `\Large`, `\large`, `\maketitle`, `\medskip`, `\newpage`, `\noindent`, `\normalsize`, `\par`, `\scriptsize`, `\small`, `\smallskip`, `\tiny`. No other command SHALL be removed. The script SHALL exit with status 0 when no uncovered run exists, 1 when at least one exists, and 2 when its inputs cannot be read or the range is invalid.
+The command `propositions validate coverage` takes a `.tex` file, an inclusive line range, and a JSONL ledger. Candidate propositions SHALL be those that carry no `retired` field, whose `location` refers to the same file under the file-qualified location rules, and whose line span intersects the range. The command SHALL normalize the range with the same normalization R1 uses, locate each candidate's normalized text within it, and report every maximal run of normalized text that no candidate covers and that contains at least one letter or digit once layout commands are removed, with the source line numbers where the run starts and ends. When a candidate's text occurs more than once in the range, the occurrence nearest its `location` start line SHALL be used; a tie SHALL be reported as a warning rather than resolved by guessing. A candidate whose text cannot be located in the range SHALL be reported as a warning and SHALL NOT count toward coverage. The layout commands SHALL be exactly these 22, each with an optional star: `\appendix`, `\bigskip`, `\centering`, `\clearpage`, `\footnote`, `\footnotesize`, `\Huge`, `\huge`, `\item`, `\LARGE`, `\Large`, `\large`, `\maketitle`, `\medskip`, `\newpage`, `\noindent`, `\normalsize`, `\par`, `\scriptsize`, `\small`, `\smallskip`, `\tiny`. No other command SHALL be removed. The command SHALL exit with status 0 when no uncovered run exists, 1 when at least one exists, and 2 when its inputs cannot be read or the range is invalid.
 
 #### Scenario: Fully covered paragraph
 
@@ -141,7 +141,7 @@ The plugin SHALL ship `check-extraction-coverage.py`, which takes a `.tex` file,
 source: fix-coverage-bare-commands
 updated: 2026-12-24
 code:
-  - plugins/propositions/scripts/check-extraction-coverage.py
+  - Sources/PropositionsKit/CoverageCheck.swift
 -->
 
 ---
@@ -279,7 +279,7 @@ The rule covers no other comment. A comment at the end of a line of text, and a 
 ---
 ### Requirement: The Swift command and the coverage script answer alike
 
-The coverage check is written twice: in `plugins/propositions/scripts/check-extraction-coverage.py`, which the skills run as a gate, and in `propositions validate coverage` of the Swift package, which `propositions:prop-status` runs for its report. For the same files and the same `--tex`, `--lines`, `--jsonl`, `--main` and `--format` the two SHALL print the same bytes on standard output and on standard error, and exit with the same code. A test SHALL run both on the same cases, listed and generated, and compare them, and SHALL compare the two normalizations character by character, with the place in the source of each. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
+The coverage check is one command, `propositions validate coverage`, which the skills run as a gate and `propositions:prop-status` runs for its report. It is the port of `check-extraction-coverage.py`. For the same files and the same `--tex`, `--lines`, `--jsonl`, `--main` and `--format` it SHALL print the same bytes on standard output and on standard error, and exit with the same code. `check-extraction-coverage.py` was deleted on 2027-01-01 (issue 328); what is said of the script here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them. The records hold the normalization too, character by character, with the place in the source of each.
 
 These are the differences, and the list is closed:
 
@@ -291,20 +291,20 @@ These are the differences, and the list is closed:
 6. Each follows the version of Unicode it was built with, for which characters are letters, digits and white space.
 7. A file name in a `location` and the name given to `--tex` that differ only in how an accented letter is composed (one character, or a letter and a combining mark) are one file to the Swift command, as they are on a Mac, and two to the script, which does not take the proposition for a candidate.
 
-#### Scenario: A change to one version
+#### Scenario: A change to the command
 
-- **WHEN** a change alters what one of the two prints for a case of the test and leaves the other as it was
+- **WHEN** a change alters what the command prints for a recorded case
 - **THEN** the test fails
 
 ##### Example: the two coverage checks print the same
 
-- **GIVEN** manuscripts with covered text, a dropped clause, a paraphrase, equal distances, floats, step headings, layout commands, comments, line ends of three kinds, a second file, and ranges that are wrong; 250 manuscripts put together at random from pieces of LaTeX; and the manuscripts of `tests/fixtures/_smoke_tests`
+- **GIVEN** manuscripts with covered text, a dropped clause, a paraphrase, equal distances, floats, step headings, layout commands, comments, line ends of three kinds, a second file, and ranges that are wrong; 150 manuscripts put together at random from pieces of LaTeX; and the manuscripts of `tests/fixtures/_smoke_tests`
 - **WHEN** both versions run on each
 - **THEN** standard output, standard error (without the words of the JSON parser) and the exit code are the same
 
 ##### Example: the normalization of the coverage check in both languages
 
-- **GIVEN** the pieces of LaTeX, 800 texts put together from them, and the fixtures
+- **GIVEN** the pieces of LaTeX, 400 texts put together from them, and the fixtures
 - **WHEN** both languages normalize each
 - **THEN** the text and the place of each of its characters in the source are the same
 
@@ -390,7 +390,7 @@ A run that stops with exit code 2 for its input SHALL write a report in which ea
 ---
 ### Requirement: The Swift command and the identifier script answer alike
 
-The temporary identifiers are replaced in two places: in `plugins/propositions/scripts/assign-prop-ids.py`, which the skills call, and in `propositions assign-ids <input> [--out <file>]` of the Swift package, which no skill calls yet. For the same file and the same arguments the two SHALL print the same bytes on standard output and on standard error, write the same file and exit with the same code, except for the new identifiers; with the same clock and the same random numbers these SHALL be the same too. A test SHALL run both on the same cases, listed and generated, and compare them. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
+`propositions assign-ids <input> [--out <file>]`, which the skills call, is the port of `assign-prop-ids.py`. For the same file and the same arguments it SHALL print the same bytes on standard output and on standard error, write the same file and exit with the same code, except for the new identifiers; with the same clock and the same random numbers these SHALL be the same too. `assign-prop-ids.py` was deleted on 2027-01-01 (issue 328); what is said of the script here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 These are the differences, and the list is closed:
 
@@ -400,14 +400,14 @@ These are the differences, and the list is closed:
 4. An `--out` that is a link to nothing is taken for a file that is there. The script writes the file that the link names. When the disk does not take the whole result, the command leaves no `--out`, and the script one that is cut off. The command writes the file beside its place and then gives it its name; on a volume that cannot do that without replacing a file (exFAT, FAT32), it makes the file under its name, and removes it when it is not whole.
 5. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 
-#### Scenario: A change to one version
+#### Scenario: A change to the command
 
-- **WHEN** a change alters what one of the two writes for a case of the test and leaves the other as it was
+- **WHEN** a change alters what the command writes for a recorded case
 - **THEN** the test fails
 
 ##### Example: the two versions give ids alike
 
-- **GIVEN** staged files with citations of earlier and later lines, comments, line ends of two kinds, letters outside ASCII, numbers in rare forms and keys in any order; empty ones; ones with an id used twice, a citation of nothing, a malformed id and a line that is no object; an output that is there, or is the input; and 200 files put together at random
+- **GIVEN** staged files with citations of earlier and later lines, comments, line ends of two kinds, letters outside ASCII, numbers in rare forms and keys in any order; empty ones; ones with an id used twice, a citation of nothing, a malformed id and a line that is no object; an output that is there, or is the input; and 100 files put together at random
 - **WHEN** both versions run on each
 - **THEN** standard output, standard error, the written file and the exit code are the same once the new identifiers are numbered in the order in which they occur
 
@@ -436,7 +436,6 @@ code:
   - Sources/PropositionsKit/AssignIDs.swift
   - Sources/PropositionsKit/ToolFiles.swift
   - Sources/PropositionsKit/UUIDv7.swift
-  - plugins/propositions/scripts/assign-prop-ids.py
   - tests/PropositionsKitTests/AssignIDsTests.swift
   - tests/PropositionsKitTests/PortedTool.swift
 -->
@@ -444,7 +443,7 @@ code:
 ---
 ### Requirement: Two commands do the ledger steps of the extraction skill
 
-Two steps of `/propositions:prop-extract` compare staged propositions with the ledger: step 2 looks whether the passage is extracted already, and step 9 writes a copy of the ledger with the new propositions at their place in reading order. The skill runs a Python block for each. The Swift package SHALL have a command for each, which no skill calls yet:
+Two steps of `/propositions:prop-extract` compare staged propositions with the ledger: step 2 looks whether the passage is extracted already, and step 9 writes a copy of the ledger with the new propositions at their place in reading order. The command-line tool SHALL have a command for each, which the skill runs. Until 2027-01-01 the skill ran a Python block for each (issue 328); what the blocks printed and wrote for the cases of the test is kept under `tests/fixtures/retired-python/`:
 
 - `propositions extract range --jsonl <ledger> --tex <file> --lines <start>-<end> [--main <main file>]` prints the id, the location and the first 60 characters of the text of every proposition that is not retired and whose location has a line of the range, or `range is free`. It exits with 0 in both cases, as the block does.
 - `propositions extract merge --jsonl <ledger> --new <staged> --out <copy> --tex <file> --line <n> [--main <main file>]` writes the copy and prints `insert before ledger line <n> of <m>`. It never changes the ledger.

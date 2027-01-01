@@ -14,7 +14,7 @@
 
 JSONL 結構是 **manuscript 的 structural representation** — 每個 prop 對應 main.tex 一句 / 一段論述，攜帶 `text`（verbatim from .tex）+ `location`（line range）+ `cites`（內部依賴 UUID）+ `asserts`（原子化 claim）+ `claim_type` + `evidence_class`。下游消費者包括：
 
-- `validate-propositions.py` R1-R8 audit gate（驗 verbatim match / DAG / 唯一性）
+- `propositions validate ledger` 的 R1–R13（驗 verbatim match / DAG / 唯一性）
 - `manuscript-consistency-audit.md` SOP 的 R3 code-↔-manuscript drift detection
 - 校稿 workflow（per `#107` proofread experiment）— 利用 jsonl 結構做 per-prop 檢核
 - 未來 `idd-verify` 可能讀 jsonl 做 propositional verification
@@ -39,7 +39,7 @@ JSONL 結構是 **manuscript 的 structural representation** — 每個 prop 對
 |--------|----------|
 | 找出包含該段的 prop（grep `prop.text` 與更新前段落首句相符） | ✓ |
 | Update prop.text to new wording verbatim | ✓ |
-| Re-run `python3 scripts/validate-propositions.py --jsonl ... --tex ...` 確認 R1 PASS | ✓ |
+| Re-run `propositions validate ledger --jsonl ... --tex ...` 確認 R1 PASS | ✓ |
 | Update asserts if semantic changed | conditional |
 
 ### 2. Line shift（contents 不變但 line range 改變）
@@ -48,7 +48,7 @@ JSONL 結構是 **manuscript 的 structural representation** — 每個 prop 對
 
 | Action | Required |
 |--------|----------|
-| Run `scripts/refresh-prop-locations.py --jsonl <file>` to refresh `location` fields | ✓ |
+| Run `propositions locations --jsonl <file> --tex <main.tex> --dry-run`, then without `--dry-run`, to refresh `location` fields | ✓ |
 | Validate R1 still PASS post-refresh | ✓ |
 | Update `_meta.json` line ranges if sections shifted | conditional |
 
@@ -110,8 +110,8 @@ JSONL 結構是 **manuscript 的 structural representation** — 每個 prop 對
 
 `/idd-implement` 對 manuscript edit + propositions edit 的 cluster：
 
-1. 在 staging（pre-commit）先跑 `python3 scripts/validate-propositions.py --jsonl ... --tex ...` 確認 R1 PASS
-2. 若 location shifted → 跑 `scripts/refresh-prop-locations.py --jsonl ...`（per #106 fix）
+1. 在 staging（pre-commit）先跑 `propositions validate ledger --jsonl ... --tex ...` 確認 R1 PASS
+2. 若 location shifted → 跑 `propositions locations --jsonl ... --tex ...`（per #106 fix）
 3. Commit 同時納入 main.tex changes + jsonl changes，**不**拆 2 commits（intermediate state validator FAIL）
 
 ## Verification 階段必檢
@@ -125,7 +125,7 @@ JSONL 結構是 **manuscript 的 structural representation** — 每個 prop 對
 
 ## 自動化（partial）
 
-`scripts/validate-propositions.py` 提供 mechanical-level enforcement:
+`propositions validate ledger` 提供 mechanical-level enforcement:
 
 - R1 catches text drift
 - R3 catches dangling cite from deleted props
@@ -134,7 +134,7 @@ JSONL 結構是 **manuscript 的 structural representation** — 每個 prop 對
 但**不**catch：
 
 - semantic drift（main.tex reworded but jsonl still semantically valid — only human review catches this）
-- line-anchor drift（R1 使用 substring containment over whole file，不檢查 location 字面）— per #106, 需要 `scripts/refresh-prop-locations.py` 或 future R9
+- line-anchor drift（R1 使用 substring containment over whole file，不檢查 location 字面）— per #106, 需要 `propositions locations`
 - claim_type / evidence_class 漂移 — schema-aware heuristics 需要 calibration（per #107 proofread experiment）
 
 ## 例外
@@ -172,6 +172,6 @@ JSONL 結構是 **manuscript 的 structural representation** — 每個 prop 對
 - [`manuscript-consistency-audit.md`](manuscript-consistency-audit.md) — audit-time detection SOP
 - `manuscript/propositions/SCHEMA.md` — JSONL schema reference
 - `manuscript/propositions/EXTRACTION-PROMPT.md` — prop extraction discipline
-- `scripts/validate-propositions.py` — R1-R8 mechanical gate
-- `scripts/refresh-prop-locations.py` (#106) — one-shot location refresh
+- `propositions validate ledger` — R1-R8 mechanical gate
+- `propositions locations` (#106) — one-shot location refresh
 - #107 — proofread workflow experiment (this rule's first concrete consumer beyond IDD)

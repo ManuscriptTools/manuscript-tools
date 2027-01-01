@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import Testing
 @testable import PropositionsKit
@@ -56,7 +55,7 @@ final class FlowBox {
 
     /// The SHA-256 of a file as `shasum -a 256` prints it, computed here from the bytes on disk.
     func sha(_ name: String) throws -> String {
-        SHA256.hash(data: try data(name)).map { String(format: "%02x", $0) }.joined()
+        Platform.sha256Text(try data(name))
     }
 
     /// Appends an approval entry of `version` that records the two files as they are now.

@@ -125,7 +125,7 @@ Before it proposes, the skill SHALL look for the files of an outline in the repo
 #### Scenario: an empty ledger is ready for extraction
 
 - **WHEN** the onboarding skill has scaffolded a ledger and no proposition has been extracted
-- **THEN** `validate-propositions.py` exits 0 on the empty `main.jsonl`, and `check-extraction-coverage.py` reports the manuscript's body as uncovered
+- **THEN** `propositions validate ledger` exits 0 on the empty `main.jsonl`, and `propositions validate coverage` reports the manuscript's body as uncovered
 
 <!-- @trace
 source: idd-302-cli-0-9-0

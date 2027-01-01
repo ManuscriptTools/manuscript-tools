@@ -245,6 +245,8 @@ extension LedgerValidatorCase {
             row(1, ["location": #""L90""#]), row(2, ["location": "null"]), row(3, ["location": #""L0""#]), row(4, ["location": #""x""#]), row(5, ["text": #""is""#, "location": #""L40""#]),
             row(6, ["text": #""Not there.""#]), row(7, ["text": #""%""#]),
         ], tex: manuscript + String(repeating: "This is it.\n", count: 70), prints: ["un-anchorable (skipped from drift check, not drift)", "location missing or malformed (None)", "location missing or malformed ('x')"], exit: 1),
+        Case(name: "R13 a range of a named file, whose text starts far down in it", ledger: [row(1, ["location": #""main.tex:L1-L9""#, "text": #""Far down.""#])],
+             tex: "\\section{One}\nx\nx\nx\nx\nx\nx\nFar down.\nx\n", prints: ["[PASS] R13"], exit: 1),
         Case(name: "R13 files", ledger: [
             row(1, ["location": #""parts/a.tex:L1""#]), row(2, ["location": #""L1""#]), row(3, ["location": #""parts/a.tex:L3""#]), row(4, ["location": #""parts/none.tex:L3""#, "text": #""The first claim holds.""#]),
         ], tex: two, files: ["parts/a.tex": part], prints: ["text not found in parts/a.tex named by location", "likely needs a file prefix", "(resolved tree: parts/a.tex)"], exit: 1),

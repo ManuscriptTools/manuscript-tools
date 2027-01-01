@@ -4,7 +4,7 @@ import Testing
 
 /// `write(2)`, under a name that the tests' own functions do not hide.
 private enum SystemCall {
-    static func write(_ descriptor: Int32, _ bytes: UnsafeRawPointer, _ count: Int) -> Int { Darwin.write(descriptor, bytes, count) }
+    static func write(_ descriptor: Int32, _ bytes: UnsafeRawPointer, _ count: Int) -> Int { Foundation.write(descriptor, bytes, count) }
 }
 
 /// Says once that it is the first time it is asked.

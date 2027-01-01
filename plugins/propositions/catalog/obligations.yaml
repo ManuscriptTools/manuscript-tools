@@ -35,18 +35,23 @@ groups:
   - id: commitment
     zh: 承諾
     does: Every commitment made to the reader is kept.
+    axiom: academic-writing/A16_commitment_kept
   - id: support
     zh: 支持
     does: Every claim is carried by the grounds given for it.
+    axiom: academic-writing/A17_claim_carried_by_grounds
   - id: consistency
     zh: 一致
     does: No two statements of the article conflict.
+    axiom: academic-writing/A18_no_two_statements_conflict
   - id: truth
     zh: 真實與來源
     does: What the article says is true, and its numbers and citations can be traced to a source.
+    axiom: academic-writing/A19_true_and_traceable
   - id: placement
     zh: 位置
     does: Content sits in the section whose role fits it.
+    axiom: academic-writing/A20_content_in_its_section
   - id: completeness
     zh: 完成
     does: The manuscript holds nothing left unfinished.

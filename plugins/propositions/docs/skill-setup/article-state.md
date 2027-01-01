@@ -6,14 +6,17 @@ that is `ready`. It is not a skill: each of the two skills reads it, and in this
 is the skill that reads it. `prop-status` reports the state and invokes no skill; `prop-all` acts
 on it.
 
-The skill that reads this file runs, in its own text, the lines that set `PLUGIN_ROOT`, `SCRIPTS`
+The skill that reads this file runs, in its own text, the lines that set `PLUGIN_ROOT`, `CLI`, `VOCABULARY`
 and `STATE_DIR` before the commands of this file (`README.md` of this directory says why the line that
-sets `PLUGIN_ROOT` is not here).
+sets `PLUGIN_ROOT` is not here). `CLI` is the launcher of the plugin's tool. Every state but the first is
+decided by the tool: when a call below prints a line that begins `propositions: NOT RUN` and exits 3, the
+state is not known. Stop, say so with the reason on the line, and say what the user can do, as
+`scripts-and-paths.md` of this directory says under "When the tool did not run".
 
 ## The lines that begin every call
 
 A variable that one Bash call sets is gone in the next. After the skill's block has run once, begin
-every call with its first two lines (`PLUGIN_ROOT` and `SCRIPTS`), the `STATE_DIR=` line that the block
+every call with its first three lines (`PLUGIN_ROOT`, `CLI` and `VOCABULARY`), the `STATE_DIR=` line that the block
 printed, its value between single quotes, and the paths, written out (a `'` inside a value as `'\''`):
 
 ```bash
@@ -87,15 +90,22 @@ before it are settled.
 | State | Holds when | Action |
 |---|---|---|
 | `no-ledger` | `$LEDGER/_meta.json` is missing | `/propositions:prop-onboard` |
-| `ledger-invalid` | `validate-propositions.py` exits non-zero | Stop and report; point to `/propositions:prop-validate` |
+| `ledger-invalid` | `validate ledger` exits with 1 | Stop and report; point to `/propositions:prop-validate` |
 | `ledger-incomplete` | the coverage check leaves uncovered sentences of the body | `/propositions:prop-extract`, one section at a time |
 | `no-structure` | `structure.json` or `discourse.jsonl` is missing | `/propositions:prop-annotate`, which annotates 100 propositions or more, or a ledger not in reading order, in batches, and a shorter ledger in reading order in one pass; the 100 counts only the propositions that are not retired |
-| `structure-invalid` | `validate-structure.py --partial` exits non-zero | Stop and report; point to `/propositions:prop-annotate` |
-| `no-moves` | `structure-metrics.py` has no `moves` field, or its `proposition_share` or `paragraph_share` is below 1 | `/propositions:prop-annotate`, which takes its moves-only path at any length when the tree is in place and only moves and types are missing, and otherwise does one full annotation |
+| `structure-invalid` | `validate structure --partial` exits with 1 | Stop and report; point to `/propositions:prop-annotate` |
+| `no-moves` | `structure metrics` has no `moves` field, or its `proposition_share` or `paragraph_share` is below 1 | `/propositions:prop-annotate`, which takes its moves-only path at any length when the tree is in place and only moves and types are missing, and otherwise does one full annotation |
 | `ready` | none of the above | The read-out and the report |
 
 ```bash
-python3 "$SCRIPTS/validate-propositions.py" --jsonl "$LEDGER/main.jsonl" --meta "$LEDGER/_meta.json" --tex "$MAIN"
+"${CLI[@]}" validate ledger --jsonl="$LEDGER/main.jsonl" --meta="$LEDGER/_meta.json" --tex="$MAIN"
+```
+
+Exit 0 means that the ledger is valid, and exit 1 that it is not. Exit 2, here or from `validate structure`,
+means that a file could not be read or an argument is wrong, and exit 3 that the tool did not run: neither
+decides a state. Stop there, report what was printed, and assume no state. After exit 0:
+
+```bash
 grep -n 'begin{document}\|end{document}' "$MAIN"
 ```
 
@@ -103,14 +113,14 @@ Then, with the two line numbers it printed:
 
 ```bash
 A='<line of \begin{document}>'; B='<line of \end{document}>'
-python3 "$SCRIPTS/check-extraction-coverage.py" --tex "$MAIN" --lines "$A-$B" --jsonl "$LEDGER/main.jsonl" --main "$MAIN" --format json
+"${CLI[@]}" validate coverage --tex="$MAIN" --lines="$A-$B" --jsonl="$LEDGER/main.jsonl" --main="$MAIN" --format=json
 grep -c '"id"' "$LEDGER/main.jsonl"
-python3 "$SCRIPTS/validate-structure.py" --jsonl "$LEDGER/main.jsonl" --partial
-python3 "$SCRIPTS/structure-metrics.py" --jsonl "$LEDGER/main.jsonl" --format json
+"${CLI[@]}" structure metrics --jsonl="$LEDGER/main.jsonl" --format=json
+"${CLI[@]}" validate structure --jsonl="$LEDGER/main.jsonl" --vocabulary="$VOCABULARY" --partial
 ```
 
 The states depend on exit codes, so run these without a pipe: `| tail` reports the exit code of
-`tail`. An empty `main.jsonl` passes the validator, so a freshly scaffolded ledger is
+`tail`. The call has the exit code of its last line, which is the one that decides `structure-invalid`. An empty `main.jsonl` passes the validator, so a freshly scaffolded ledger is
 `ledger-incomplete`, not `ledger-invalid`. The `grep -c` counts every line with an id, retired
 propositions included, so it is an upper bound of the number of propositions: under 100, the
 ledger holds fewer than 100. When it is 100 or more, count the propositions that are not retired
@@ -125,7 +135,7 @@ grep -cvE '^[[:space:]]*(//|$)|"retired"[[:space:]]*:' "$LEDGER/main.jsonl"
 It counts the lines that are neither empty, nor a `//` comment, nor a record with a `"retired"`
 key. In JSON only a key is followed by a colon, so a string that reads `retired` is not counted
 as one. The schema has no other object with a `retired` key, so the line test matches the
-top-level key that `structure-batch.py` tests.
+top-level key that `structure split` tests.
 
 ### Coverage: read the runs
 
@@ -153,16 +163,16 @@ conversation in which the author gave it.
 In state `ready`:
 
 ```bash
-python3 "$SCRIPTS/validate-structure.py" --jsonl "$LEDGER/main.jsonl"
-python3 "$SCRIPTS/structure-explain.py" --jsonl "$LEDGER/main.jsonl" --all > "$STATE_DIR/readout.txt"
-grep '^== ' "$STATE_DIR/readout.txt"
+"${CLI[@]}" validate structure --jsonl="$LEDGER/main.jsonl" --vocabulary="$VOCABULARY"
+"${CLI[@]}" structure explain --jsonl="$LEDGER/main.jsonl" --all --vocabulary="$VOCABULARY" > "$STATE_DIR/readout.txt"
+grep -E '^== |^propositions: NOT RUN' "$STATE_DIR/readout.txt"
 ```
 
 Then, with the id of the section to show:
 
 ```bash
 SECTION='<section id>'
-python3 "$SCRIPTS/structure-explain.py" --jsonl "$LEDGER/main.jsonl" --section "$SECTION"
+"${CLI[@]}" structure explain --jsonl="$LEDGER/main.jsonl" --section="$SECTION" --vocabulary="$VOCABULARY"
 ```
 
 The check without `--partial` asks whether the finished article has kept what it promised. Exit 1
@@ -193,7 +203,7 @@ End a run that reached `ready` with these items, in this order:
 1. The state reached and the steps run.
 2. The validator result.
 3. The uncovered runs not counted, by location, and which of them the author accepted.
-4. The sections with their roles, and the paragraph count (`paragraphs` in `structure-metrics.py`).
+4. The sections with their roles, and the paragraph count (`paragraphs` in `structure metrics`).
 5. The counts of moves and paragraph types (`counts` and `type_counts` under `moves`).
 6. The findings from the check without `--partial`.
 7. The path of the read-out.

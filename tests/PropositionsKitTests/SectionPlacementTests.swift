@@ -338,22 +338,9 @@ struct SectionPlacementTests {
     // MARK: - The vocabularies
 
     // spectra-scenario: section-placement / A vocabulary changes in a validator / the three vocabularies agree
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The three vocabularies agree`() throws {
-        let answer = try ParityTests().python("""
-            import importlib.util
-            def load(name):
-                spec = importlib.util.spec_from_file_location(name.replace('-', '_'), 'plugins/propositions/scripts/' + name + '.py')
-                module = importlib.util.module_from_spec(spec)
-                sys.modules[spec.name] = module
-                spec.loader.exec_module(module)
-                return module
-            ledger, structure = load('validate-propositions'), load('validate-structure')
-            print(json.dumps([ledger.PROFILE_VOCABULARIES['empirical']['claim_type'], structure.KINDS, structure.ROLES]))
-            """, input: [String]())
-        let lists = try #require(answer as? [[String]])
-        #expect(lists.map(Set.init) == [
-            SectionPlacement.empiricalClaimTypes, SectionPlacement.commitmentKinds, SectionPlacement.sectionRoles,
-        ])
+        #expect(SectionPlacement.empiricalClaimTypes == Set(try #require(LedgerVocabulary.profiles.first { $0.name == "empirical" }).claimTypes))
+        #expect(SectionPlacement.commitmentKinds == Set(StructureVocabulary.kinds) && SectionPlacement.sectionRoles == Set(StructureVocabulary.roles))
     }
 }

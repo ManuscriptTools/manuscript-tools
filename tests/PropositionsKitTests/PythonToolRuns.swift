@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import PropositionsKit
 
-/// Runs of a Python tool of the plugin beside the Swift command that is its port.
+/// A run of a command or of the Python tool that it is the port of, and what tests of several commands use.
 enum PythonToolRuns {
     struct Run: Equatable {
         let stdout: String
@@ -13,42 +13,6 @@ enum PythonToolRuns {
 
         init(_ result: CommandResult) {
             self.init(stdout: result.stdout.map { $0 + "\n" }.joined(), stderr: result.stderr.map { $0 + "\n" }.joined(), exit: result.exitCode)
-        }
-    }
-
-    /// What the script prints for each directory and arguments, all in one process of Python.
-    static func python(_ script: String, _ runs: [(directory: URL, arguments: [String])]) throws -> [Run] {
-        let program = """
-            import contextlib, io, json, os, runpy, sys, warnings
-            warnings.simplefilter("ignore")
-            script, out = sys.argv[1], []
-            for directory, arguments in json.load(sys.stdin):
-                os.chdir(directory)
-                sys.argv = [script] + arguments
-                o, e, code = io.StringIO(newline=""), io.StringIO(newline=""), 0
-                with contextlib.redirect_stdout(o), contextlib.redirect_stderr(e):
-                    try:
-                        runpy.run_path(script, run_name="__main__")
-                    except SystemExit as stop:
-                        code = stop.code or 0
-                out.append([o.getvalue(), e.getvalue(), code])
-            sys.__stdout__.write(json.dumps(out))
-            """
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: try #require(ParityTests.interpreter))
-        process.arguments = ["-c", program, repositoryRoot.appendingPathComponent("plugins/propositions/scripts/\(script)").path]
-        let input = Pipe(), output = Pipe()
-        process.standardInput = input
-        process.standardOutput = output
-        try process.run()
-        let data = try JSONSerialization.data(withJSONObject: runs.map { [$0.directory.path, $0.arguments] as [Any] })
-        let writer = Thread { input.fileHandleForWriting.write(data); input.fileHandleForWriting.closeFile() }
-        writer.start()
-        let printed = output.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        let rows = try #require(try JSONSerialization.jsonObject(with: printed) as? [[Any]])
-        return try rows.map { row in
-            Run(stdout: try #require(row[0] as? String), stderr: try #require(row[1] as? String), exit: Int32(try #require(row[2] as? Int)))
         }
     }
 

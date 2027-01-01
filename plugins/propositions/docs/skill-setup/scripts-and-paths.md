@@ -1,34 +1,44 @@
-# Scripts and paths
+# The tool and the paths
 
-The opening that the skills which run the plugin's scripts on a ledger share. The skill that
-reads this file has already set `PLUGIN_ROOT` in its own text (`README.md` of this directory
-says why that line is not here). Each Bash call is a new shell: run the lines below in the same
-call as the skill's `PLUGIN_ROOT` line, after it.
+The opening that the skills which run the plugin's tool on a ledger share. The skill that
+reads this file has already set `PLUGIN_ROOT` and `CLI`, the launcher of the tool, in its own text
+(`README.md` of this directory says why those lines are not here).
 
-## The scripts
+## When the tool did not run
 
-```bash
-SCRIPTS="$PLUGIN_ROOT/scripts"
-VALIDATOR="$SCRIPTS/validate-propositions.py"
-ASSIGN="$SCRIPTS/assign-prop-ids.py"
-COVERAGE="$SCRIPTS/check-extraction-coverage.py"
-REFRESH="$SCRIPTS/refresh-prop-locations.py"
-VSTRUCT="$SCRIPTS/validate-structure.py"
-STATE="$SCRIPTS/structure-state.py"
-METRICS="$SCRIPTS/structure-metrics.py"
-MIGRATE="$SCRIPTS/migrate-structure-v2.py"
-EXPLAIN="$SCRIPTS/structure-explain.py"
-LINKS="$SCRIPTS/structure-links.py"
-```
+What these skills check and compute is done by the plugin's command-line tool, and there is no other
+version of it. A call that prints a line that begins `propositions: NOT RUN` and exits 3 did nothing.
+The step then says what follows: the skill stops, or it leaves that check out and says so. Nothing of
+it is worked out by hand unless the step says how, and a check that did not run is never reported as
+passed. Tell the user the reason on the line, and what to do:
 
-Then check that the scripts the skill runs are there. The skill names them; put their variables
-in the loop in place of the two shown here:
+- **On macOS, start a new session.** The plugin fetches the tool in the background when a session
+  starts, so ask again a minute later. When it cannot be fetched, a message at the start of the session
+  says why (no network, for one).
+- **On Linux, build the tool once.** The release has no binary for Linux. It is built from the tag of
+  the release, with git and a Swift toolchain of version 6.2 or later (<https://www.swift.org/install/>).
+  The line gives the version, and the path, which ends in `own/propositions`:
 
-```bash
-for f in "$VALIDATOR" "$COVERAGE"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
-```
+  ```bash
+  VERSION='<the version on the line, without the v>'
+  OWN='<the path on the line>'
+  DIR=$(mktemp -d) &&
+  git clone --depth 1 --branch "propositions-cli-v$VERSION" https://github.com/ManuscriptTools/manuscript-tools.git "$DIR/manuscript-tools" &&
+  swift build --package-path "$DIR/manuscript-tools" -c release --product propositions &&
+  mkdir -p "$(dirname "$OWN")" &&
+  cp "$DIR/manuscript-tools/.build/release/propositions" "$OWN"
+  ```
 
-A `missing` line names a script that this copy of the plugin lacks: stop and say which.
+- **On Windows, use WSL**, which is Linux: the package is not built on Windows itself.
+
+Whether to build is the user's choice: run these lines only when the user asks for it. Nothing in the
+plugin writes to `own/`. The launcher runs that file only where the pinned binary is not there, and
+only when it has the version that the plugin needs. Its SHA-256 is not pinned, so each run prints a
+line that begins `propositions: YOUR OWN BUILD` on standard error: say once in the report that the
+results come from it. After an update of the plugin that needs another version, the line `NOT RUN` says
+so, and the tool is built again with the same lines: each run clones the release that the line names into a
+new temporary directory, so nothing of an earlier build is used and nothing is written to the repository of
+the manuscript.
 
 ## The ledger and the manuscript
 
@@ -50,7 +60,7 @@ order, with:
    MAIN='<main .tex file>'
    ```
 
-2. the skill's own block that sets `PLUGIN_ROOT`, with the lines of "The scripts" in it;
+2. the skill's own block that sets `PLUGIN_ROOT` and `CLI`;
 3. each value that an earlier call of the skill printed as `NAME=<value>`, written
    `NAME='<value>'`, and each placeholder line of an earlier block (`ID='<paragraph id>'`), with its
    value.

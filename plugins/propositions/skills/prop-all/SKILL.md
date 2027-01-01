@@ -38,9 +38,14 @@ text from memory or from another skill. In that file "the skill" is this skill.
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-SCRIPTS="$PLUGIN_ROOT/scripts"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+VOCABULARY="$PLUGIN_ROOT/catalog/vocabulary.yaml"
 STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STATE_DIR=$STATE_DIR"
 ```
+
+`CLI` is the launcher of the plugin's tool, which decides every state but the first. What to do when it
+prints `propositions: NOT RUN` (exit 3) is in the shared file and in
+`${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md`, "When the tool did not run".
 
 Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin
 every call" of the shared file says.
@@ -80,7 +85,7 @@ Stop, say the current state, and say that running this skill again resumes from 
 
 - the user declines a confirmation;
 - an invoked skill stops or fails: pass on its reason;
-- a tool exits with an error (exit 2): assume no state;
+- a tool exits with an error (exit 2), or did not run (exit 3): assume no state;
 - the state is `ledger-invalid` or `structure-invalid`: report the failures.
 
 Do not retry, and do not work around the failure. An invalid ledger or sidecar is not repaired here.
@@ -98,8 +103,8 @@ These run only when the user asks for them. In the report, say what each one not
 
 | Skill | Answers | Needs |
 |---|---|---|
-| `/propositions:prop-proofread` | Is each claim faithful to the text and supported by what it cites (the walk over the ledger)? Where does a reader stall (the readability sweep)? | for the walk over the ledger, a ledger that passes `validate-propositions.py`; the readability sweep runs in any state |
-| `/propositions:prop-audit` | Do the manuscript, ledger, code and bibliography agree? | a ledger that passes `validate-propositions.py` |
+| `/propositions:prop-proofread` | Is each claim faithful to the text and supported by what it cites (the walk over the ledger)? Where does a reader stall (the readability sweep)? | for the walk over the ledger, a ledger that passes `/propositions:prop-validate`; the readability sweep runs in any state |
+| `/propositions:prop-audit` | Do the manuscript, ledger, code and bibliography agree? | a ledger that passes `/propositions:prop-validate` |
 | `/propositions:prop-clarify` | How can a passage the author points at be rewritten so that a reader can follow it? | nothing: it runs in any state |
 
 A request for readability alone runs nothing else above: the readability sweep of

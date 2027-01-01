@@ -8,7 +8,7 @@ second model repeats it.
 
 | Reading | Check | Asked of | Can it be made now |
 |---|---|---|---|
-| [Contradictions](#contradictions) | `proofread:contradiction` | every proposition | Where the plugin's tool is installed (macOS): it starts from `propositions comparison-groups` |
+| [Contradictions](#contradictions) | `proofread:contradiction` | every proposition | Where the plugin's tool is installed: it starts from `propositions comparison-groups` |
 | [Faithful sidecars](#faithful-sidecars) | `proofread:structure` | every proposition, when the sidecars exist | Yes |
 | [The manuscript's own data](#the-manuscripts-own-data) | `proofread:profile` | every proposition of a ledger with the default profile | Yes |
 | | `proofread:data-class` | every proposition of a ledger with the empirical profile | Yes |
@@ -75,8 +75,7 @@ A reading changes no file but its replies and the records. Where a finding goes:
 ## The records
 
 One record for each proposition that the reader answered and each reader, appended to `verification.jsonl`. The skill writes it by
-hand: the converter from a checklist has no form for these readings. `propositions validate verification` checks the fields; `validate-verification.py`, which the skills run where the tool is not
-installed, checks the ones it knows and passes over the rest.
+hand: the converter from a checklist has no form for these readings. `propositions validate verification` checks the fields.
 
 | Field | What it holds |
 |---|---|
@@ -202,12 +201,13 @@ on the thesis are saved like every reply, under the names `structure-text` and `
 **The reader is given**, for step 1, the propositions of the section with a mark where each paragraph
 of `structure.json` begins, the section in the manuscript, the sections "Heads", "Relations", "Commitment kinds" and
 "Section roles" of `STRUCTURE.md`, and the sentences of earlier sections that opened a commitment, with
-its id and kind. For step 2: what `structure-explain.py --section <id> --format json` prints, which has the full
+its id and kind. For step 2: what `propositions structure explain --section <id> --format json` prints, which has the full
 ids, the `opens` and `discharges` of each record, the `role` of the section, the `head` and `relation` of its paragraphs,
 and the list `thesis` of `structure.json`.
 
 ```bash
-python3 "$PLUGIN_ROOT/scripts/structure-explain.py" --jsonl manuscript/propositions/main.jsonl --section sec-results --format json
+propositions structure explain --jsonl manuscript/propositions/main.jsonl --section sec-results --format json \
+  --vocabulary "$PLUGIN_ROOT/catalog/vocabulary.yaml"
 ```
 
 **The reader is not told**, in step 1, anything the sidecars say about this section but where its paragraphs begin; in step 2, the `note` of a

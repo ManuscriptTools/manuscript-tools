@@ -118,30 +118,8 @@ struct LedgerValidatorCase: CustomTestStringConvertible {
         return out.joined(separator: "\n")
     }
 
-    /// Runs the Python validator on many cases in one process: the arguments and the directory of each.
+    /// What the Python validator answered for each case: the arguments and the directory of each.
     static func python(_ runs: [(arguments: [String], directory: URL)]) throws -> [Output] {
-        let answer = try ParityTests().python("""
-            import contextlib, importlib.util, io, os, traceback
-            spec = importlib.util.spec_from_file_location('v', 'plugins/propositions/scripts/validate-propositions.py')
-            v = importlib.util.module_from_spec(spec); spec.loader.exec_module(v)
-            out = []
-            for arguments, directory in json.load(sys.stdin):
-                os.chdir(directory)
-                sys.argv = ['validate-propositions.py'] + arguments
-                stdout, stderr, code = io.StringIO(), io.StringIO(), 0
-                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                    try:
-                        v.main()
-                    except SystemExit as stop:
-                        code = stop.code or 0
-                    except Exception:
-                        traceback.print_exc()
-                        code = 1
-                out.append([stdout.getvalue(), stderr.getvalue(), code])
-            sys.stdout.write(json.dumps(out))
-            """, input: runs.map { [$0.arguments, $0.directory.path] as [Any] })
-        return try #require(answer as? [[Any]]).map {
-            Output(stdout: $0[0] as? String ?? "", stderr: $0[1] as? String ?? "", exit: Int32($0[2] as? Int ?? -1))
-        }
+        try runs.map { try RecordedPython.run("validate-propositions.py", $0.arguments, in: $0.directory) }.map { Output(stdout: $0.stdout, stderr: $0.stderr, exit: $0.exit) }
     }
 }

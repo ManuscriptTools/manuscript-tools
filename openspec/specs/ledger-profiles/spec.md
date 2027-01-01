@@ -104,8 +104,5 @@ updated: 2026-12-31
 code:
   - Sources/PropositionsKit/LedgerEnvironmentRule.swift
   - Sources/PropositionsKit/LedgerFieldRules.swift
-  - plugins/propositions/scripts/validate-propositions.py
   - tests/PropositionsKitTests/LedgerValidatorCases.swift
-tests:
-  - tests/test_ledger_profiles.py
 -->

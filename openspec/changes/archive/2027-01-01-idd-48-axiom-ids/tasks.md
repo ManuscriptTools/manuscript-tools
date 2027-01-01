@@ -1,0 +1,2 @@
+- [x] 1.1 The guard and its cases
+- [x] 1.2 The table, the document, the specification and the change log

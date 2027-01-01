@@ -292,10 +292,18 @@ struct ReadingOrderTests {
         }()
     }
 
-    /// `test_multifile_support.py` reads the same file: both readers have to give the same tree (#94).
-    @Test(arguments: TreeCases.all) func `The two readers give the same tree`(example: TreeCases.Case) throws {
+    // spec-example: multifile-manuscript-support / environment markers and the inputs after them
+    @Test(arguments: TreeCases.all) func `A case of the input tree gives its files`(example: TreeCases.Case) throws {
         let manuscript = try Manuscript(["main.tex": example.main, "a.tex": lines(2), "b.tex": lines(2)])
         #expect(try manuscript.order().files == example.tree)
+    }
+
+    // spec-example: multifile-manuscript-support / an import macro that is not followed is named
+    @Test(arguments: ["\\subfile{x}", "\\import{d}{x}", "\\import*{d}{x}", "\\subimport{d}{x}", "\\subimport*{d}{x}"])
+    func `An import macro that is not followed is named`(macro: String) throws {
+        let manuscript = try Manuscript(["main.tex": "One.\n\(macro)\n", "main.jsonl": ""])
+        let result = PropositionsCLI.run(["validate", "ledger", "--jsonl", "main.jsonl", "--tex", "main.tex"], workingDirectory: manuscript.root)
+        #expect(result.stderr.contains { $0.contains("main.tex:2") }, "\(result)")
     }
 
     @Test func `The file of the shared cases is read`() {

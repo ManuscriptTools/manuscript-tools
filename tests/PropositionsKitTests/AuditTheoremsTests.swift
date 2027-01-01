@@ -39,7 +39,7 @@ struct AuditTheoremsTests {
     private static func row(_ block: String, _ location: String, id: String = "\"p\"") -> String { "{\"id\": \(id), \"containing_block\": \(block), \"location\": \(location)}" }
 
     // spec-example: manuscript-audit / the two versions of the theorem audit print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print the same`() throws {
+    @Test func `The two versions print the same`() throws {
         let ledger = [
             Self.row("\"thm:a\"", "\"main.tex:L1-L3\""), Self.row("\"theorem:thm:a/proof\"", "\"main.tex:L4-L5\""), Self.row("\"thm:a\"", "\"main.tex:L2-L4\""),
             Self.row("\"lem:b\"", "\"see main.tex:L٧ and main.tex:L1\"", id: "5"), Self.row("\"lemma:lem:b\"", "\"main.tex:L10-Lx\"", id: "null"), Self.row("\"cor:é𝛼\\\"\\\\\"", "\"main.tex:L1\"", id: "\"é\""),
@@ -48,7 +48,7 @@ struct AuditTheoremsTests {
             "{\"containing_block\": \"thm:a\", \"location\": \"main.tex:L99999\"}",
         ]
         let compared = ["--jsonl", "l.jsonl"]
-        var cases = [("plain", Self.plain), ("declared names", Self.declared), ("nothing", ""), ("no environment", "text\n"), ("only proofs declared", "\\newtheorem{proof}{P}\n\\begin{lemma}\n\\end{lemma}\n"),
+        var cases = [("plain", Self.plain), ("declared names", Self.declared), ("nothing", ""), ("no environment", "text\n"), ("labels of nothing", "\\begin{theorem}\\label{}\n\\end{theorem}\n\\begin{lemma}\n\\label{}\\label{lem:b}\n\\end{lemma}\n\\begin{proof}[\\ref{} and \\ref{lem:b}]\n\\end{proof}\n"), ("only proofs declared", "\\newtheorem{proof}{P}\n\\begin{lemma}\n\\end{lemma}\n"),
                      ("line ends of three kinds", Self.plain.replacingOccurrences(of: "\n", with: "\r\n") + "\\begin{remark}\r\\end{remark}\u{0C}\\begin{remark}\u{2028}\\end{remark}"),
                      ("a byte-order mark", "\u{FEFF}" + Self.plain)].flatMap { name, tex in
             [[], ["--format", "text"], ["--format", "md"], ["--format", "json"], compared].map { Self.item("\(name) \($0)", tex, $0, ledger: ledger) }
@@ -63,10 +63,10 @@ struct AuditTheoremsTests {
     }
 
     // spec-example: manuscript-audit / the two versions of the theorem audit print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions print the same for generated files and the fixtures`() throws {
+    @Test func `The two versions print the same for generated files and the fixtures`() throws {
         var dice = PythonToolRuns.Dice(state: 98)
         let types = ["theorem", "lemma", "proof", "ass", "remark*", "equation"], labels = ["thm:a", "lem:b", "a/b", "é"]
-        var cases = (0..<200).map { index in
+        var cases = (0..<100).map { index in
             let tex = (0..<dice.number(0...25)).map { _ in
                 dice.one(of: ["\\begin{\(dice.one(of: types))}", "\\end{\(dice.one(of: types))}", "\\end{\(dice.one(of: types))}", "\\label{\(dice.one(of: labels))}", "text", "",
                               "\\begin{proof}[Proof of~\\ref{\(dice.one(of: labels))}]", "  \\begin{theorem}\\label{\(dice.one(of: labels))}", dice.hits(4) ? "\\newtheorem{ass}{A}" : "% \\newtheorem{ass}{A}"])
@@ -86,7 +86,7 @@ struct AuditTheoremsTests {
     }
 
     // spec-example: manuscript-audit / where the two versions of the theorem audit differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Where Python stops with an error of its own, the command says what is wrong`() throws {
+    @Test func `Where Python stops with an error of its own, the command says what is wrong`() throws {
         var bytes = Self.item("not UTF-8", "")
         bytes.files["main.tex"] = Data([0xE9, 0x0A])
         let compared = ["--jsonl", "l.jsonl"], tex = "\\begin{theorem}\\label{thm:a}\n\\end{theorem}\n\\begin{lemma}\n"

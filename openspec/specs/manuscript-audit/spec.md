@@ -8,11 +8,11 @@ TBD - created by archiving change 'idd-69-audits'. Update Purpose after archive.
 
 ### Requirement: The audits read the whole manuscript
 
-The command-line tool SHALL have two subcommands, `propositions audit symbols` and `propositions audit citations`, each taking `--manuscript-root <directory>`, `--tex <main file>` (by default `main.tex` in that directory) and `--report-format md|json` (by default `md`). They write no file. They are the successors of `audit-symbols.py` and `audit-citations.py`, which were retired on 2026-11-21 and now only say so, name the command to run instead and exit with 2, at their place in the plugin and as the root `scripts/` entry points. `run-audit.sh` runs the two commands for R1 and R2: the binary named by `PROPOSITIONS_CLI`, else the plugin's launcher with the data directory named by `PROPOSITIONS_PLUGIN_DATA`, else `propositions` on `PATH`; with none of them it stops with exit 2 and says how to get the tool. When the launcher runs nothing (exit 3, the pinned binary is not there), `run-audit.sh` stops with exit 2 and names each pass that did not run with the launcher's reason. The skill `manuscript-audit` runs it through the launcher only, with an inherited `PROPOSITIONS_CLI` dropped, and reports such a run as not run.
+The command-line tool SHALL have two subcommands, `propositions audit symbols` and `propositions audit citations`, each taking `--manuscript-root <directory>`, `--tex <main file>` (by default `main.tex` in that directory) and `--report-format md|json` (by default `md`). They write no file. They are the successors of `audit-symbols.py` and `audit-citations.py`, which were retired on 2026-11-21 and deleted on 2027-01-01. `propositions audit all` runs both for R1 and R2. The skill `propositions:prop-audit` runs it through the plugin's launcher only. When the launcher runs nothing (exit 3), the skill reports that no pass ran, with the reason.
 
 Both SHALL read every file of the main file's input tree, by the rules of the capability `citation-order`, and no other `.tex` file. A file is read as UTF-8; a byte-order mark is kept as the character it is. Each file is read as one stream, as TeX reads it, so that a command and its arguments may run over several lines; every finding keeps the file and line where it stands. A comment (`%` up to the end of the line, where the `%` is not escaped) is not read, and the line end it swallows does not end a word: `\cite{Doble%` followed by `Hsu2020}` cites `DobleHsu2020`. The text of `\verb` (any delimiter that is not a letter or white space, a `{` included, up to the next one on the line), of `\lstinline`, `\Verb` and `\mintinline` (after the star of `\Verb`, the options and the language of `\mintinline`, with a delimiter or braces), of the environments `verbatim`, `Verbatim`, `BVerbatim`, `lstlisting`, `minted` (after their options and the language of `minted`), `comment` and `filecontents`, starred or not, and of the braced argument of `\url`, `\path`, `\nolinkurl` and `\href` (after its options; white space and a line end may stand before the brace) is not read as source: a command written there is an example, and a `%` there is not a comment. Such a text stands in the source as one character that is neither white space nor part of a command, a key or a path, so that what is around it is not joined. After `\string`, a command, a brace or a `$` is typeset and stands in the source as that one character; any other character stays, so that `run\string_all.py` still shows its path. The two tokens after `\let` stay in the source, and neither is carried out: `\let\link=\url` hides no text after it. White space and a comment may stand between `\begin` and its brace. A `comment` environment ends at the first `\end{comment}` that begins its line and, when none does, at the first there is; the others end at their own `\end`, wherever it stands. The options of `lstlisting`, `minted`, `Verbatim` and `BVerbatim` are read as source for the citations they hold, such as one in a caption, and for nothing else.
 
-A report names each file by the manuscript directory as it was given, followed by the path from it; a file outside that directory is named by its full path. Both formats SHALL list the files that were read: the JSON report under the key `files`, after `total`; the Markdown report in a line `Files read: ` after its title. Otherwise the reports keep the layout of the Python tools: in JSON the keys `rule`, `tool`, `version`, `severity_counts` (with `definite`, `likely`, `suspicious` and `FYI`), `total` and `findings`, each finding with `rule`, `severity`, `file`, `line`, `match`, `context` and `proposed_fix`; in Markdown one section `## Definite (<n>)`, `## Likely (<n>)`, `## Suspicious (<n>)` or `## Fyi (<n>)` for each severity that has findings, which is what `run-audit.sh` reads. In the Markdown report a line of the manuscript's context that starts with `#` is written after a space, and the fence around the context is longer than any run of backticks in it, so that no line of the manuscript reads as a heading of the report or closes the fence.
+A report names each file by the manuscript directory as it was given, followed by the path from it; a file outside that directory is named by its full path. Both formats SHALL list the files that were read: the JSON report under the key `files`, after `total`; the Markdown report in a line `Files read: ` after its title. Otherwise the reports keep the layout that the Python tools had: in JSON the keys `rule`, `tool`, `version`, `severity_counts` (with `definite`, `likely`, `suspicious` and `FYI`), `total` and `findings`, each finding with `rule`, `severity`, `file`, `line`, `match`, `context` and `proposed_fix`; in Markdown one section `## Definite (<n>)`, `## Likely (<n>)`, `## Suspicious (<n>)` or `## Fyi (<n>)` for each severity that has findings. In the Markdown report a line of the manuscript's context that starts with `#` is written after a space, and the fence around the context is longer than any run of backticks in it, so that no line of the manuscript reads as a heading of the report or closes the fence.
 
 An audit exits with 0 when it finds nothing, with 1 when it finds at least one thing of any severity, and with 2, with one line on standard error that starts with `error: ` (after the warnings the audit had printed before it), when the main file or a file of the tree cannot be read, the tree cannot be resolved, a declared bibliography file cannot be read, or an argument is wrong.
 
@@ -48,7 +48,6 @@ tests:
 source: retire-python-ports-fix1
 updated: 2026-11-21
 code:
-  - plugins/propositions/scripts/run-audit.sh
   - plugins/propositions/skills/prop-construct-batch/SKILL.md
   - plugins/propositions/rules/manuscript-consistency-audit.md
   - plugins/propositions/skills/prop-manuscript-audit/SKILL.md
@@ -231,7 +230,7 @@ The code pass takes a name from a Markdown document under the manuscript's `docs
 ---
 ### Requirement: The code pass stops at a file it cannot read and knows every bibliography entry
 
-The code pass (`audit-code-manuscript.py`, rule R3) SHALL read each script in the encoding the script declares, by default UTF-8, a byte-order mark allowed, as Python does, and each Markdown document as UTF-8. When one of them cannot be read, because its bytes are not in that encoding, because the encoding is not one of text that Python knows, or because the system refuses it or does not let the pass look at it, the pass SHALL print no report, print, after any warnings, one line on standard error that starts with `error: cannot read ` and names the file, and exit with 2, so that `run-audit.sh` stops with exit 2 and writes no report that shows the pass without findings. A script that is read but is not valid Python, and a script whose name is a link to nothing, SHALL give a warning that names it, and the pass goes on with the others.
+The code pass (`propositions audit code`, rule R3) SHALL read each script in the encoding the script declares, by default UTF-8, a byte-order mark allowed, as Python does, and each Markdown document as UTF-8. When one of them cannot be read, because its bytes are not in that encoding, because the encoding is not one of text that Python knows, or because the system refuses it or does not let the pass look at it, the pass SHALL print no report, print, after any warnings, one line on standard error that starts with `error: cannot read ` and names the file, and exit with 2, so that `propositions audit all` stops with exit 2 and writes no report that shows the pass without findings. A script that is read but is not valid Python, and a script whose name is a link to nothing, SHALL give a warning that names it, and the pass goes on with the others.
 
 A key of a bibliography SHALL count for the severity FYI by the rules of `propositions audit citations`: every entry `@<type>{<key>,` or `@<type>(<key>,` counts, whatever its type, except `@string`, `@comment` and `@preamble`, and an entry written inside the body of `@comment` or inside a field is not one. An entry whose brace or parenthesis never closes is not one either, and a brace too many further on can close it there, so that the entries between are part of it. The pass reads every `.bib` file under the manuscript directory, declared or not.
 
@@ -244,7 +243,7 @@ A key of a bibliography SHALL count for the severity FYI by the rules of `propos
 
 - **GIVEN** a code directory with a script that holds the byte `0xff` and declares no encoding, or a document under `docs` that holds the byte `0xe9` alone
 - **WHEN** the code pass runs
-- **THEN** it exits with 2, prints nothing on standard output, and its one line on standard error names the file; `run-audit.sh` on the script exits with 2 and writes no report
+- **THEN** it exits with 2, prints nothing on standard output, and its one line on standard error names the file; `propositions audit all` on the script exits with 2 and writes no report
 
 ##### Example: a script in the encoding it declares is read
 
@@ -267,16 +266,13 @@ A key of a bibliography SHALL count for the severity FYI by the rules of `propos
 source: idd-225-226-code-pass
 updated: 2026-12-25
 code:
-  - plugins/propositions/scripts/audit-code-manuscript.py
   - plugins/propositions/rules/manuscript-consistency-audit.md
-tests:
-  - tests/test_audit_code_manuscript.py
 -->
 
 ---
 ### Requirement: The Swift command and the code pass answer alike
 
-The code pass (rule R3) is written twice until `run-audit.sh` calls a published binary for it: in `plugins/propositions/scripts/audit-code-manuscript.py`, which it runs now, and in `propositions audit code` of the Swift package. For the same files and the same `--manuscript-root`, `--code-root`, `--latex-source-root`, `--report-format` and `--fyi-min-length` the two SHALL print the same bytes on standard output and on standard error, and exit with the same code. A test SHALL run both on the same cases, listed and generated, and compare them. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
+The code pass (rule R3) is one command, `propositions audit code`, which `propositions audit all` runs too. It is the port of `audit-code-manuscript.py`. For the same files and the same `--manuscript-root`, `--code-root`, `--latex-source-root`, `--report-format` and `--fyi-min-length` it SHALL print the same bytes on standard output and on standard error, and exit with the same code. `audit-code-manuscript.py` was deleted on 2027-01-01 (issue 328); what is said of the Python script here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 These are the differences, and the list is closed:
 
@@ -289,14 +285,14 @@ These are the differences, and the list is closed:
 7. The words of the help and of a message about a wrong argument differ, an option of the Swift command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 8. For each entry of a `.bib` file that has no end or no key, and for each `@string`, `@comment` and `@preamble` without its end, the Swift command writes a line `warning: not read: …` on standard error, with the file and the line, 100 of them and then their number. Python says nothing of it. The keys that the two take are the same.
 
-#### Scenario: A change to one version
+#### Scenario: A change to the command
 
-- **WHEN** a change alters what one of the two prints for a case of the test and leaves the other as it was
+- **WHEN** a change alters what the command prints for a recorded case
 - **THEN** the test fails
 
 ##### Example: the two code passes print the same
 
-- **GIVEN** manuscripts and code with names on one side only, names of LaTeX, fenced code blocks, frozen records, links that lead nowhere, declared encodings, files that cannot be read and directories that are missing; 120 cases put together at random; and this repository
+- **GIVEN** manuscripts and code with names on one side only, names of LaTeX, fenced code blocks, frozen records, links that lead nowhere, declared encodings, files that cannot be read and directories that are missing; and 120 cases put together at random
 - **WHEN** both versions run on each, in both formats
 - **THEN** standard output, standard error and the exit code are the same but for the list above
 
@@ -308,8 +304,8 @@ These are the differences, and the list is closed:
 
 ##### Example: the names of a script
 
-- **GIVEN** scripts with definitions inside others, several targets of one assignment, imports with other names, lambdas, f-strings inside f-strings, statements over several lines, words that are names elsewhere, and sixteen kinds of error; the scripts of this repository; and five packages of Python's standard library
-- **WHEN** the Swift command and Python's parser read each
+- **GIVEN** scripts with definitions inside others, several targets of one assignment, imports with other names, lambdas, f-strings inside f-strings, statements over several lines, words that are names elsewhere, and sixteen kinds of error
+- **WHEN** the Swift command reads each, as Python's parser did
 - **THEN** both find the same names, or both find an error; for `a = f(b=1, 2)`, whose error only the grammar shows, the Swift command finds `a`; and it finds `a`, `d`, `g` and `h` in `lazy import a.b, c as d` and `lazy from ...e import f as g, h`
 
 ---
@@ -377,7 +373,7 @@ code:
 ---
 ### Requirement: The Swift command and the theorem script answer alike
 
-The theorem-like environments of one file are listed in two places: in `plugins/propositions/scripts/audit-theorem-boundaries.py` and in `propositions audit theorems <tex> [--format text|md|json] [--jsonl <ledger>]` of the Swift package, which no skill calls yet. With `--jsonl` they compare each `location` of the ledger with the environment that its `containing_block` names. The command SHALL take the environments from the same code as rule R9 of `propositions validate ledger`. For the same files and the same arguments the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases, listed and generated, and compare them. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
+The theorem-like environments of one file are listed by `propositions audit theorems <tex> [--format text|md|json] [--jsonl <ledger>]`, the port of `audit-theorem-boundaries.py`. With `--jsonl` it compares each `location` of the ledger with the environment that its `containing_block` names. The command SHALL take the environments from the same code as rule R9 of `propositions validate ledger`. For the same files and the same arguments it SHALL print the same bytes on standard output and on standard error and exit with the same code. `audit-theorem-boundaries.py` was deleted on 2027-01-01 (issue 328); what is said of the script here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 These are the differences, and the list is closed:
 
@@ -385,14 +381,14 @@ These are the differences, and the list is closed:
 2. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command. Both versions pass over a line of the ledger that is not JSON.
 3. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 
-#### Scenario: A change to one version
+#### Scenario: A change to the command
 
-- **WHEN** a change alters what one of the two prints for a case of the test and leaves the other as it was
+- **WHEN** a change alters what the command prints for a recorded case
 - **THEN** the test fails
 
 ##### Example: the two versions of the theorem audit print the same
 
-- **GIVEN** files with labels, proofs that name their theorem, environments of one type inside each other, a `\begin` or an `\end` alone, declared names, line ends of several kinds and no environment at all; ledgers with locations of each form, in and outside their environment; 200 files and ledgers put together at random; and the manuscripts of `tests/fixtures/_smoke_tests`
+- **GIVEN** files with labels, proofs that name their theorem, environments of one type inside each other, a `\begin` or an `\end` alone, declared names, line ends of several kinds and no environment at all; ledgers with locations of each form, in and outside their environment; 100 files and ledgers put together at random; and the manuscripts of `tests/fixtures/_smoke_tests`
 - **WHEN** both versions run on each, in each format and with the ledger
 - **THEN** standard output, standard error and the exit code are the same
 
@@ -409,7 +405,6 @@ code:
   - Sources/PropositionsKit/AuditTheorems.swift
   - Sources/PropositionsKit/TheoremEnvironments.swift
   - Sources/PropositionsKit/LedgerEnvironmentRule.swift
-  - plugins/propositions/scripts/audit-theorem-boundaries.py
   - tests/PropositionsKitTests/AuditTheoremsTests.swift
   - tests/PropositionsKitTests/PortedTool.swift
 -->
@@ -417,7 +412,7 @@ code:
 ---
 ### Requirement: One command runs the four audits
 
-`propositions audit all <manuscript directory> [--code-root <directory>]` SHALL run the symbols audit (R1), the citations audit (R2), the code pass (R3) and the ledger validator (R4) in its own process, starting no other program, and write one report, `docs/audit/audit-<date>.md` in the manuscript directory. `plugins/propositions/scripts/run-audit.sh`, which `/propositions:prop-audit` calls, does the same with Python and the command-line tool; no skill calls the command yet. For the same manuscript the two SHALL print the same lines, write the same report and exit with the same code: 0 when nothing was found, 1 for at least one finding or one error of the validator, and 2, without a report, when a directory is missing or an audit could not be done. R4 is skipped when the directory has no ledger or no `main.tex`, and the report then says so. A test SHALL run both on the same manuscripts and compare the reports.
+`propositions audit all <manuscript directory> [--code-root <directory>]` SHALL run the symbols audit (R1), the citations audit (R2), the code pass (R3) and the ledger validator (R4) in its own process, starting no other program, and write one report, `docs/audit/audit-<date>.md` in the manuscript directory. `/propositions:prop-audit` calls it. It is the port of `run-audit.sh`, which did the same with Python: for the same manuscript it SHALL print the same lines, write the same report and exit with the same code: 0 when nothing was found, 1 for at least one finding or one error of the validator, and 2, without a report, when a directory is missing or an audit could not be done. R4 is skipped when the directory has no ledger or no `main.tex`, and the report then says so. `run-audit.sh` was deleted on 2027-01-01 (issue 328); what is said of the script here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 These are the differences, and the list is closed:
 
@@ -457,6 +452,5 @@ updated: 2027-01-01
 code:
   - Sources/PropositionsKit/AuditAll.swift
   - Sources/PropositionsKit/ToolFiles.swift
-  - plugins/propositions/scripts/run-audit.sh
   - tests/PropositionsKitTests/AuditAllTests.swift
 -->

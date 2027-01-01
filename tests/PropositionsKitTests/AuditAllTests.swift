@@ -78,7 +78,11 @@ struct AuditAllTests {
             try git(["commit", "-q", "--allow-empty", "-m", "x"], in: box.root)
         }
         let tool = try commandLineTool(expected, root: root, at: box.root.appendingPathComponent("tool"))
-        let script = try run("/bin/bash", [PortedTool.scripts + "/run-audit.sh", root] + arguments, in: places[0], environment: ["PROPOSITIONS_CLI": tool, "PYTHON": ParityTests.interpreter!])
+        // The day and the commit are in the report and in its name.
+        let day = Date().formatted(.verbatim("\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)", timeZone: .current, calendar: .init(identifier: .gregorian)))
+        var variables = ["<day>": day]
+        if commit { variables["<commit>"] = try git(["rev-parse", "HEAD"], in: box.root) }
+        let script = try RecordedPython.run("run-audit.sh", [root] + arguments, in: places[0], variables: variables, environment: ["PROPOSITIONS_CLI": tool])
         let result = PythonToolRuns.Run(PropositionsCLI.run(["audit", "all", root] + arguments, workingDirectory: places[1]))
         func outcome(_ run: PythonToolRuns.Run, _ place: URL) throws -> PortedTool.Outcome {
             PortedTool.Outcome(stdout: run.stdout, stderr: run.stderr, exit: run.exit, files: try PortedTool.files(below: place))
@@ -171,7 +175,7 @@ struct AuditAllTests {
     private static let skippedInput = Expected(errors: "[warn] non-standard import macro skipped at main.tex:1 (\\subimport/\\subfile/\\import unsupported)\n")
 
     // spec-example: manuscript-audit / the script and the command write the same report
-    @Test(.enabled(if: ParityTests.interpreter != nil), arguments: [
+    @Test(arguments: [
         ("clean, without a ledger", ["m/main.tex": "Text.\n"], Int32(0), Expected(), "0 | 0 | 0 | 0"),
         ("findings of each audit", ["m/main.tex": findings, "m/refs.bib": "@book{never, title={x}}", "m/docs/a.md": "`no_such` and `key_one`\n", "code/a.py": "unused_name = 1\n"], 1, found, "4 | 0 | 2 | 1"),
         ("a ledger with errors", ["m/main.tex": findings, "m/propositions/main.jsonl": ledger, "m/propositions/_meta.json": meta], 1, foundWithoutBibliography, "2 | 0 | 2 | 0"),
@@ -198,7 +202,7 @@ struct AuditAllTests {
     }
 
     // spec-example: manuscript-audit / the script and the command write the same report
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The script and the command stop alike`() throws {
+    @Test func `The script and the command stop alike`() throws {
         let main = ["m/main.tex": "Text.\n"]
         let cases: [(String, [String: String], String, [String])] = [
             ("no manuscript directory", main, "no", ["--code-root", "code"]), ("a file in its place", main, "m/main.tex", ["--code-root", "code"]), ("no name", main, "", ["--code-root", "code"]),
@@ -213,13 +217,13 @@ struct AuditAllTests {
         }
         for arguments in [[], ["m", "--code-root"], ["m", "--code-root", "--x"], ["m", "--other"]] {
             let box = try Manuscript(["m/main.tex": ""])
-            let script = try Self.run("/bin/bash", [PortedTool.scripts + "/run-audit.sh"] + arguments, in: box.root)
+            let script = try RecordedPython.run("run-audit.sh", arguments, in: box.root)
             #expect(script.exit == 2 && PropositionsCLI.run(["audit", "all"] + arguments, workingDirectory: box.root).exitCode == 2, "\(arguments)")
         }
     }
 
     // spec-example: manuscript-audit / where the script and the command differ
-    @Test(.enabled(if: ParityTests.interpreter != nil)) func `The command says why the validator did not run`() throws {
+    @Test func `The command says why the validator did not run`() throws {
         let (script, command) = try Self.outcomes(["m/main.tex": "Text.\n", "m/propositions/main.jsonl": "[1]\n"])
         let last = "error: at least one audit pass did not run or failed with rc>=2 (R1=0 R2=0 R3=0 R4=2)\n"
         #expect(script.stderr == last && script.exit == 2)

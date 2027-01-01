@@ -3,7 +3,7 @@ import Testing
 @testable import PropositionsKit
 
 /// The port of the tschema-check validator (issue 96). The Python
-/// validator stays for systems without the command, so these cases are run through both and have to print the same bytes.
+/// validator is gone; the cases have to print the bytes that it printed (`RecordedPython`).
 struct TschemaCheckTests {
     static let one = "01920000-0000-7000-8000-000000000001"
     static let two = "01920000-0000-7000-8000-000000000002"
@@ -174,10 +174,8 @@ struct TschemaCheckTests {
         let box = try project(test)
         let result = swift(test, in: box)
         var printed = [(result.stdout, result.exitCode)]
-        if ParityTests.interpreter != nil {
-            let python = try python(test, in: box)
-            printed.append((python.output.components(separatedBy: "\n"), python.exitCode))
-        }
+        let python = try python(test, in: box)
+        printed.append((python.output.components(separatedBy: "\n"), python.exitCode))
         for (lines, exitCode) in printed {
             #expect(lines.filter { $0.hasPrefix("[") } == [
                 "[T1] L1: id \"x'y\" is not a UUID v7",
@@ -207,20 +205,11 @@ struct TschemaCheckTests {
     }
 
     func python(_ arguments: [String], in box: Project) throws -> (output: String, exitCode: Int32) {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: try #require(ParityTests.interpreter))
-        process.arguments = [repositoryRoot.appendingPathComponent("plugins/tschema-check/scripts/validate-tschema.py").path] + arguments
-        process.currentDirectoryURL = box.root
-        process.environment = ProcessInfo.processInfo.environment.merging(["PYTHONIOENCODING": "utf-8"]) { $1 }
-        let output = Pipe()
-        process.standardOutput = output
-        try process.run()
-        let printed = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-        process.waitUntilExit()
-        return (printed, process.terminationStatus)
+        let run = try RecordedPython.run("validate-tschema.py", arguments, in: box.root)
+        return (run.stdout, run.exit)
     }
 
-    @Test(.enabled(if: ParityTests.interpreter != nil), arguments: cases)
+    @Test(arguments: cases)
     func `Each case prints the same in both`(test: Case) throws {
         let box = try project(test)
         let (printed, exitCode) = try python(test, in: box)
@@ -272,9 +261,7 @@ struct TschemaCheckTests {
                                                    (["--document", "minutes.md", "--"], 0, 2)] as [([String], Int32, Int32)] {
             let arguments = ["--records", "tschema.jsonl"] + arguments
             #expect(TschemaCheckCLI.run(arguments, workingDirectory: box.root).exitCode == swiftCode, "\(arguments)")
-            if ParityTests.interpreter != nil {
-                #expect(try python(arguments, in: box).exitCode == pythonCode, "\(arguments)")
-            }
+            #expect(try python(arguments, in: box).exitCode == pythonCode, "\(arguments)")
         }
     }
 

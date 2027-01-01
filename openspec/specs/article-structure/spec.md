@@ -8,16 +8,16 @@ Article structure records how a manuscript is built as a whole: the commitments 
 
 ### Requirement: Structure sidecars sit beside the ledger without changing it
 
-Article structure SHALL be stored in two sidecar files in the ledger's directory: `structure.json` for the article level and `discourse.jsonl` for one record per proposition. Adding, changing or removing these files SHALL NOT change `main.jsonl`, and `validate-propositions.py` SHALL NOT read them.
+Article structure SHALL be stored in two sidecar files in the ledger's directory: `structure.json` for the article level and `discourse.jsonl` for one record per proposition. Adding, changing or removing these files SHALL NOT change `main.jsonl`, and `propositions validate ledger` SHALL NOT read them.
 
 #### Scenario: A ledger without sidecars validates as before
 
 - **WHEN** a ledger directory has no `structure.json` and no `discourse.jsonl`
-- **THEN** `validate-propositions.py` produces the same output and exit status as before this change
+- **THEN** `propositions validate ledger` produces the same output and exit status as before this change
 
 #### Scenario: Structure validation requires both sidecars
 
-- **WHEN** `validate-structure.py` runs on a ledger whose directory lacks `discourse.jsonl`
+- **WHEN** `propositions validate structure` runs on a ledger whose directory lacks `discourse.jsonl`
 - **THEN** it exits with status 2 and names the missing file
 
 ---
@@ -171,7 +171,7 @@ Rule S6 SHALL warn when an `announcement` commitment is first discharged neither
 ---
 ### Requirement: Structure validation reports per rule with fixed exit codes
 
-`validate-structure.py` SHALL accept `--jsonl` for the ledger, optional `--structure` and `--discourse` paths defaulting to the ledger's directory, optional `--vocabulary`, `--partial`, and `--format text|json`. It SHALL print one summary line per rule (S1 to S9) marked PASS, FAIL or WARN, followed by each problem with the proposition's position and id. It SHALL exit 0 when no rule fails, 1 when any rule fails, and 2 when an input file is missing, unreadable or not valid JSON, when `structure_version` is not `"2.0"`, or when moves or types are present and the vocabulary cannot be loaded; when `structure_version` is not `"2.0"` the message SHALL name `migrate-structure-v2.py`.
+`propositions validate structure` SHALL accept `--jsonl` for the ledger, optional `--structure` and `--discourse` paths defaulting to the ledger's directory, optional `--vocabulary`, `--partial`, and `--format text|json`. It SHALL print one summary line per rule (S1 to S9) marked PASS, FAIL or WARN, followed by each problem with the proposition's position and id. It SHALL exit 0 when no rule fails, 1 when any rule fails, and 2 when an input file is missing, unreadable or not valid JSON, when `structure_version` is not `"2.0"`, or when moves or types are present and the vocabulary cannot be loaded; when `structure_version` is not `"2.0"` the message SHALL name `propositions structure migrate`.
 
 #### Scenario: Warnings alone do not fail validation
 
@@ -186,7 +186,7 @@ Rule S6 SHALL warn when an `announcement` commitment is first discharged neither
 #### Scenario: Version 1.0 sidecars are refused
 
 - **WHEN** `structure.json` has `structure_version` set to `"1.0"`
-- **THEN** the exit status is 2 and the message names `migrate-structure-v2.py`
+- **THEN** the exit status is 2 and the message names `propositions structure migrate`
 
 #### Scenario: A broken vocabulary is an input error
 
@@ -196,7 +196,7 @@ Rule S6 SHALL warn when an `announcement` commitment is first discharged neither
 ---
 ### Requirement: The state query reports what the article owes at a position
 
-`structure-state.py` SHALL accept `--jsonl` for the ledger, `--at` with a proposition UUID or `end`, optional sidecar paths, `--order kind|scope` defaulting to `scope`, and `--format text|json`. It SHALL first apply S1 to S3 and the tree checks of S2 and S5, accepting `pending` heads as `--partial` does, and exit 1 if any fails. For position t, counting t itself, it SHALL report t's position and the total count; the section containing t with its id, heading and role; the paragraph containing t with its id and the position and id of its root, or null when the root has not appeared; t's relation, reported as `root` when t is a paragraph root; the right frontier at t; the pending records at t; every commitment opened at or before t and not discharged at or before t; the `future_work` commitments opened so far; whether any `thesis` proposition has appeared; and the ordering used. The right frontier SHALL list, in order, t and each ancestor of t reached by following heads whose position is at most t, up to the paragraph root; then the paragraph containing t and each ancestor paragraph reached by following paragraph heads, up to the section's root paragraph; then the section containing t and each ancestor section reached by following `parent`. Each frontier node SHALL give its level (`sentence`, `paragraph` or `section`) and its id, and sentence nodes also their position. The pending records SHALL be the records at or before t whose head is `pending` or lies after t. Each open commitment SHALL give its id, kind, the opening proposition's position and id, the number of propositions since it was opened, and its scope: the paragraph id and section id of the opening proposition. With `kind`, open commitments SHALL be ordered by kind as `announcement`, `hypothesis`, `plan`, `question`, `aim`, `setup`, and within a kind by the position that opened them, earliest first. With `scope`, they SHALL be ordered by kind in the same order, then by the depth of the deepest section that contains both the opening proposition and t, deepest first, then by opening position, earliest first. A section contains a proposition when the proposition lies in that section or in any section whose `parent` chain reaches it; a top-level section has depth 1, each child one more than its parent, and the depth is 0 when no section contains both. It SHALL exit 2 when the `--at` id is not a non-retired ledger proposition.
+`propositions structure state` SHALL accept `--jsonl` for the ledger, `--at` with a proposition UUID or `end`, optional sidecar paths, `--order kind|scope` defaulting to `scope`, and `--format text|json`. It SHALL first apply S1 to S3 and the tree checks of S2 and S5, accepting `pending` heads as `--partial` does, and exit 1 if any fails. For position t, counting t itself, it SHALL report t's position and the total count; the section containing t with its id, heading and role; the paragraph containing t with its id and the position and id of its root, or null when the root has not appeared; t's relation, reported as `root` when t is a paragraph root; the right frontier at t; the pending records at t; every commitment opened at or before t and not discharged at or before t; the `future_work` commitments opened so far; whether any `thesis` proposition has appeared; and the ordering used. The right frontier SHALL list, in order, t and each ancestor of t reached by following heads whose position is at most t, up to the paragraph root; then the paragraph containing t and each ancestor paragraph reached by following paragraph heads, up to the section's root paragraph; then the section containing t and each ancestor section reached by following `parent`. Each frontier node SHALL give its level (`sentence`, `paragraph` or `section`) and its id, and sentence nodes also their position. The pending records SHALL be the records at or before t whose head is `pending` or lies after t. Each open commitment SHALL give its id, kind, the opening proposition's position and id, the number of propositions since it was opened, and its scope: the paragraph id and section id of the opening proposition. With `kind`, open commitments SHALL be ordered by kind as `announcement`, `hypothesis`, `plan`, `question`, `aim`, `setup`, and within a kind by the position that opened them, earliest first. With `scope`, they SHALL be ordered by kind in the same order, then by the depth of the deepest section that contains both the opening proposition and t, deepest first, then by opening position, earliest first. A section contains a proposition when the proposition lies in that section or in any section whose `parent` chain reaches it; a top-level section has depth 1, each child one more than its parent, and the depth is 0 when no section contains both. It SHALL exit 2 when the `--at` id is not a non-retired ledger proposition.
 
 #### Scenario: An open announcement comes first
 
@@ -216,13 +216,13 @@ Rule S6 SHALL warn when an `announcement` commitment is first discharged neither
 ##### Example: Open commitments at a position
 
 - **GIVEN** a ledger of 10 propositions where position 1 opens `c-q-1` (question), position 2 opens `c-plan-1` and `c-plan-2` (plan), position 4 discharges `c-plan-1`, position 6 opens `c-ann-1` (announcement) and `c-fw-1` (future_work)
-- **WHEN** `structure-state.py --at` names position 6
+- **WHEN** `propositions structure state --at` names position 6
 - **THEN** the open commitments are, in order, `c-ann-1` (opened at 6, 0 since), `c-plan-2` (opened at 2, 4 since), `c-q-1` (opened at 1, 5 since), and `c-fw-1` appears only in the future-work list
 
 ##### Example: Right frontier inside a paragraph
 
 - **GIVEN** a paragraph holding positions 1 to 4, where 1 is the root, 2 has head 1, 3 has head 2 and 4 has head 2
-- **WHEN** `structure-state.py --at` names position 4
+- **WHEN** `propositions structure state --at` names position 4
 - **THEN** the sentence nodes of the frontier are positions 4, 2 and 1, in that order
 
 ##### Example: Scope ordering prefers the inner section
@@ -304,7 +304,7 @@ For every edge with relation `basis`, whether a record's relation to its head or
 ---
 ### Requirement: Paragraph plans are derived from the TeX source
 
-The default paragraph plan SHALL be derived by `propositions paragraphs` (the capability `paragraph-plan`), which replaced `derive-paragraphs.py` on 2026-11-21. It treats each maximal run of non-blank lines of a file of the manuscript as one paragraph, assigns each non-retired proposition to the paragraph containing the starting line of its `location`, skips paragraphs that hold no proposition, splits a paragraph wherever a section's `first_prop` falls inside it, numbers the result `p-1`, `p-2` and so on, and prints the `paragraphs` list as JSON on standard output. A location may name any file of the main file's input tree; one that names a file outside it is refused with exit 2. `derive-paragraphs.py` itself only says that it was retired and what to run instead, and exits with 2.
+The default paragraph plan SHALL be derived by `propositions paragraphs` (the capability `paragraph-plan`), which replaced `derive-paragraphs.py` on 2026-11-21. It treats each maximal run of non-blank lines of a file of the manuscript as one paragraph, assigns each non-retired proposition to the paragraph containing the starting line of its `location`, skips paragraphs that hold no proposition, splits a paragraph wherever a section's `first_prop` falls inside it, numbers the result `p-1`, `p-2` and so on, and prints the `paragraphs` list as JSON on standard output. A location may name any file of the main file's input tree; one that names a file outside it is refused with exit 2.
 
 #### Scenario: Blank lines separate paragraphs
 
@@ -331,7 +331,6 @@ The default paragraph plan SHALL be derived by `propositions paragraphs` (the ca
 source: retire-python-ports
 updated: 2026-11-21
 code:
-  - plugins/propositions/scripts/audit-citations.py
   - plugins/propositions/skills/prop-construct/references/vocabulary.md
   - plugins/propositions/.claude-plugin/plugin.json
   - tests/fixtures/retired-python/reorder-ledger/text-outside-ascii-dry-run.json
@@ -341,7 +340,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/another-file-write.json
   - tests/fixtures/retired-python/reorder-ledger/lines-that-follow-their-predecessor-write.json
   - tests/fixtures/retired-python/reorder-ledger/indented-lines-write.json
-  - plugins/propositions/scripts/derive-paragraphs.py
   - tests/fixtures/retired-python/derive-paragraphs/a-row-with-white-space-outside-json-s-before-the-object.json
   - tests/fixtures/retired-python/derive-paragraphs/a-structure-sidecar-that-starts-with-a-byte-order-mark.json
   - tests/PropositionsKitTests/RetiredPython.swift
@@ -361,7 +359,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/no-location-write.json
   - tests/fixtures/retired-python/derive-paragraphs/a-location-that-cannot-be-parsed.json
   - tests/fixtures/retired-python/reorder-ledger/a-key-written-twice-dry-run.json
-  - plugins/propositions/scripts/reorder-ledger.py
   - .claude-plugin/marketplace.json
   - tests/fixtures/retired-python/derive-paragraphs/the-main-file-written-with-a-dot-before-it.json
   - plugins/propositions/rules/manuscript-consistency-audit.md
@@ -373,9 +370,7 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/a-range-and-no-final-newline-write.json
   - tests/fixtures/retired-python/derive-paragraphs/a-location-in-another-file.json
   - tests/PropositionsKitTests/ParagraphsTests.swift
-  - plugins/propositions/scripts/run-audit.sh
   - tests/fixtures/retired-python/derive-paragraphs/a-section-start-in-another-spelling-of-the-same-letters.json
-  - tests/conftest.py
   - tests/fixtures/retired-python/reorder-ledger/two-lines-out-of-order-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/ties-and-moves-write.json
   - plugins/propositions/docs/OBLIGATIONS.md
@@ -383,8 +378,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/white-space-that-python-strips-and-does-not-split-at-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/two-lines-out-of-order-write.json
   - plugins/propositions/skills/prop-construct/SKILL.md
-  - plugins/propositions/scripts/migrate-structure-v2.py
-  - plugins/propositions/scripts/audit-symbols.py
   - tests/fixtures/retired-python/reorder-ledger/a-key-written-twice-write.json
   - tests/fixtures/retired-python/reorder-ledger/a-range-and-no-final-newline-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/an-empty-ledger-dry-run.json
@@ -414,20 +407,12 @@ code:
   - tests/fixtures/retired-python/derive-paragraphs/blank-lines-separate-paragraphs.json
   - tests/fixtures/retired-python/derive-paragraphs/a-row-that-is-white-space-outside-json-s-only.json
   - tests/fixtures/retired-python/derive-paragraphs/paragraphs-without-a-proposition-are-skipped.json
-tests:
-  - tests/test_plugin_payload_tracked.py
-  - tests/test_structure_tools.py
-  - tests/test_run_audit.sh
-  - tests/test_audit_citations.py
-  - tests/test_audit_symbols.py
-  - tests/test_root_shims.py
-  - tests/test_derive_paragraphs.py
 -->
 
 ---
 ### Requirement: Version 1.0 sidecars are migrated, not read
 
-`migrate-structure-v2.py` SHALL accept `--jsonl`, `--tex` and `--out-dir`, read version 1.0 sidecars from the ledger's directory, and write version 2.0 `structure.json` and `discourse.jsonl` into `--out-dir` together with a review report. It SHALL NOT modify `main.jsonl` or the version 1.0 sidecars. It SHALL derive paragraphs as `derive-paragraphs.py` does; make the first record of each paragraph its root; give every other record the previous record as its head, keeping the 1.0 relation when it is one of the ten values and using `continue` otherwise; make the first paragraph of each section its root paragraph and give every other paragraph the previous paragraph as its head, with the 1.0 relation of its first record when that is one of the ten values and `continue` otherwise; set each section's `parent` from the sectioning command level found in the TeX source; and list in the review report every record whose 1.0 relation was `start`, `shift` or `return`, every paragraph whose relation was replaced by `continue`, and every section whose parent could not be determined. Its output SHALL pass S1 to S6 of `validate-structure.py`. It SHALL exit 2 when the input sidecars are not version 1.0.
+`propositions structure migrate` SHALL accept `--jsonl`, `--tex` and `--out-dir`, read version 1.0 sidecars from the ledger's directory, and write version 2.0 `structure.json` and `discourse.jsonl` into `--out-dir` together with a review report. It SHALL NOT modify `main.jsonl` or the version 1.0 sidecars. It SHALL derive paragraphs as `propositions paragraphs` does; make the first record of each paragraph its root; give every other record the previous record as its head, keeping the 1.0 relation when it is one of the ten values and using `continue` otherwise; make the first paragraph of each section its root paragraph and give every other paragraph the previous paragraph as its head, with the 1.0 relation of its first record when that is one of the ten values and `continue` otherwise; set each section's `parent` from the sectioning command level found in the TeX source; and list in the review report every record whose 1.0 relation was `start`, `shift` or `return`, every paragraph whose relation was replaced by `continue`, and every section whose parent could not be determined. Its output SHALL pass S1 to S6 of `validate-structure.py`. It SHALL exit 2 when the input sidecars are not version 1.0.
 
 #### Scenario: A return is listed for review
 
@@ -447,7 +432,7 @@ tests:
 ---
 ### Requirement: Structure metrics report whether the tree fits
 
-`structure-metrics.py` SHALL accept the same inputs as the state query, exit 1 when S1 to S3 or the tree checks of S2 and S5 fail (accepting `pending` heads as `--partial` does), exit 2 on an input error, and otherwise exit 0 and report: the number of sentence arcs and paragraph arcs, the number and proportion of arcs that take part in at least one crossing, at each level; the length of the sentence part of the right frontier at every position, as median, mean and maximum; the number of records whose head comes before them and after them; the count of each relation; the number of S8 warnings; and, for each of the orderings `kind` and `scope`, the number of evaluated positions and the number of hits. A position t SHALL be evaluated when at least one commitment open at t is discharged after t; it SHALL count as a hit when the first commitment in the ordering is among the commitments first discharged at the earliest position after t at which any commitment open at t is discharged.
+`propositions structure metrics` SHALL accept the same inputs as the state query, exit 1 when S1 to S3 or the tree checks of S2 and S5 fail (accepting `pending` heads as `--partial` does), exit 2 on an input error, and otherwise exit 0 and report: the number of sentence arcs and paragraph arcs, the number and proportion of arcs that take part in at least one crossing, at each level; the length of the sentence part of the right frontier at every position, as median, mean and maximum; the number of records whose head comes before them and after them; the count of each relation; the number of S8 warnings; and, for each of the orderings `kind` and `scope`, the number of evaluated positions and the number of hits. A position t SHALL be evaluated when at least one commitment open at t is discharged after t; it SHALL count as a hit when the first commitment in the ordering is among the commitments first discharged at the earliest position after t at which any commitment open at t is discharged.
 
 #### Scenario: A hit under one ordering and a miss under the other
 
@@ -457,13 +442,13 @@ tests:
 ##### Example: Crossing proportion
 
 - **GIVEN** a paragraph with four arcs, two of which cross each other
-- **WHEN** `structure-metrics.py` runs
+- **WHEN** `propositions structure metrics` runs
 - **THEN** the sentence-level crossing proportion is 0.5
 
 ---
 ### Requirement: The Swift command and the Python validator answer alike
 
-The checks S1 to S9 are written twice: in the command `propositions validate structure` of the Swift package, which `propositions:prop-validate` runs, and in `plugins/propositions/scripts/validate-structure.py`, which it runs where the tool is not installed, which the other skills run as a gate and which other scripts load. The command SHALL take the options `--jsonl`, `--structure`, `--discourse`, `--vocabulary`, `--partial` and `--format text|json` with the meaning they have in the Python, and for the same files the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases and compare them. The Python validator takes no new feature; a bug fixed in one is fixed in the other in the same change.
+The checks S1 to S9 are made by one command, `propositions validate structure`, which `propositions:prop-validate` runs and the other skills run as a gate. It is the port of the Python validator `validate-structure.py`: it SHALL take the options `--jsonl`, `--structure`, `--discourse`, `--vocabulary`, `--partial` and `--format text|json` with the meaning they had there, and for the same files it SHALL print the same bytes on standard output and on standard error and exit with the same code. `validate-structure.py` was deleted on 2027-01-01 (issue 328); what is said of the Python here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 These are the differences, and the list is closed:
 
@@ -476,22 +461,22 @@ These are the differences, and the list is closed:
 7. Each follows the version of Unicode it was built with, so a character added to Unicode later than one of them can be written in a message in two ways.
 8. For sidecars of version 1.0 the Swift command names `propositions structure migrate`, and the Python `migrate-structure-v2.py`.
 
-#### Scenario: A change to one validator
+#### Scenario: A change to the validator
 
-- **WHEN** a change alters what one of the two prints for a case of the test and leaves the other as it was
+- **WHEN** a change alters what the command prints for a recorded case
 - **THEN** the test fails
 
 ##### Example: the two validators print the same
 
 - **GIVEN** three propositions A, B and C in one paragraph, where the record of B hangs on A by `Consequence`, the record of C is missing, and a record names `stray`
-- **WHEN** both validators run on them
+- **WHEN** the command runs on them, as the Python did
 - **THEN** both print `[FAIL] S1 records-cover-ledger (2 problem(s))` and `[FAIL] S2 paragraph-trees (1 problem(s))` with the same lines below them, and exit with 1
 
 ##### Example: the two validators on generated articles
 
-- **GIVEN** 250 articles made from fixed seeds, each with none, a few or many of these faults: rows retired or sharing an id, records missing, extra, repeated or out of order, and a value of the wrong type or outside the vocabulary in any field that a rule reads
-- **WHEN** both validators run on each, with `--format text` and with `--format json`
-- **THEN** they print the same bytes and exit with the same code, and the cases reach each of the nine rules and each of the three exit codes
+- **GIVEN** 120 articles made from fixed seeds, each with none, a few or many of these faults: rows retired or sharing an id, records missing, extra, repeated or out of order, and a value of the wrong type or outside the vocabulary in any field that a rule reads
+- **WHEN** the command runs on each, with `--format text` and with `--format json`
+- **THEN** it prints the bytes that the Python printed and exits with the same code, and the cases reach each of the nine rules and each of the three exit codes
 
 ##### Example: where the two validators differ
 
@@ -569,7 +554,7 @@ When the command stops with 2 before the rules judged anything, every block SHAL
 
 ##### Example: every unit is in one list
 
-- **GIVEN** the 250 generated articles
+- **GIVEN** the 120 generated articles
 - **WHEN** the command runs on each with `--report`
 - **THEN** in every block the three lists together name as many different units as the files hold, every finding is on an examined unit, and every printed problem of a rule is a finding of one of its blocks
 
@@ -606,7 +591,7 @@ When the command stops with 2 before the rules judged anything, every block SHAL
 ---
 ### Requirement: The commands that read the sidecars answer as the Python scripts
 
-`propositions structure state`, `explain`, `links sentence`, `links catalog`, `metrics`, `catalog` and `migrate` SHALL be the ports of `structure-state.py`, `structure-explain.py`, `structure-links.py sentence`, `structure-links.py catalog`, `structure-metrics.py`, `build-link-catalog.py` and `migrate-structure-v2.py`. Each SHALL take the options of its script with their meaning, and for the same files the two SHALL print the same bytes on standard output and on standard error, exit with the same code, and leave the same files with the same bytes. A command SHALL write a file only where its script writes one: `catalog` the file of `--out`, and nothing with `--check`; `migrate` its three files in `--out-dir`. Each SHALL say what it is about to write, and whether a file is replaced, before it writes; a file SHALL be written whole beside its place and then put there. They SHALL judge the sidecars by the rules of `propositions validate structure` and take the paragraphs of a TeX file by the rule of `propositions paragraphs`, and hold no second version of either. The scripts take no new feature; a bug fixed in one version is fixed in the other in the same change. What the scripts answered and wrote for a part of the cases SHALL be kept under `tests/fixtures/retired-python/structure-sidecars`, and a test that needs no Python SHALL compare the commands with it.
+`propositions structure state`, `explain`, `links sentence`, `links catalog`, `metrics`, `catalog` and `migrate` SHALL be the ports of `structure-state.py`, `structure-explain.py`, `structure-links.py sentence`, `structure-links.py catalog`, `structure-metrics.py`, `build-link-catalog.py` and `migrate-structure-v2.py`. Each SHALL take the options of its script with their meaning, and for the same files the two SHALL print the same bytes on standard output and on standard error, exit with the same code, and leave the same files with the same bytes. A command SHALL write a file only where its script writes one: `catalog` the file of `--out`, and nothing with `--check`; `migrate` its three files in `--out-dir`. Each SHALL say what it is about to write, and whether a file is replaced, before it writes; a file SHALL be written whole beside its place and then put there. They SHALL judge the sidecars by the rules of `propositions validate structure` and take the paragraphs of a TeX file by the rule of `propositions paragraphs`, and hold no second version of either. The scripts were deleted on 2027-01-01 (issue 328); what is said of them here is said of their last version. What they answered and wrote for a part of the cases SHALL be kept under `tests/fixtures/retired-python/structure-sidecars`, and a test that needs no Python SHALL compare the commands with it.
 
 These are the differences, and the list is closed. It holds for all seven commands:
 
@@ -622,24 +607,18 @@ These are the differences, and the list is closed. It holds for all seven comman
 10. `catalog` refuses, with exit code 2, to write over a file that it reads, under whatever name or link `--out` leads to it; over a file that is not empty and does not begin with the header of a list of links; over a symbolic link, whatever it leads to; and over what is no regular file, such as `/dev/null`. It also refuses to replace a file whose directory takes no new file, because the list is first written beside its place. The script writes to each of them, and through the link. When the file cannot be written, the old one stays as it was; the script leaves it cut off.
 11. For `migrate`, a symbolic link of the name of one of the three files counts as a file that is there, also when it leads nowhere; the script writes through such a link. `migrate` puts all three files in place or none, and takes away the directories that it made when it puts none; the script leaves the files that it had written.
 12. Where a message sends the reader to another tool, it names the command: `propositions validate structure` where the script has `validate-structure.py`, and `propositions structure migrate` where it has `migrate-structure-v2.py`.
-13. `explain` has the option `--containing <phrase>`, which the script does not have. It prints one line for each paragraph with a sentence whose `text` holds the phrase, character for character: the id of the paragraph, the id of its section and the heading of the section. It prints nothing and exits with 0 when there is none, needs no `--vocabulary`, refuses an empty phrase with exit code 2, and is not given together with `--paragraph`, `--section`, `--all`, `--no-text` or `--format json`. This is what step E2 of `/propositions:prop-structure` does with a piece of Python.
+13. `explain` has the option `--containing <phrase>`, which the script does not have. It prints one line for each paragraph with a sentence whose `text` holds the phrase, character for character: the id of the paragraph, the id of its section and the heading of the section. It prints nothing and exits with 0 when there is none, needs no `--vocabulary`, refuses an empty phrase with exit code 2, and is not given together with `--paragraph`, `--section`, `--all`, `--no-text` or `--format json`. Step E2 of `/propositions:prop-structure` uses it.
 
-#### Scenario: A change to one version
+#### Scenario: A change to a command
 
-- **WHEN** a change alters what one of the two prints or writes for a case of the tests and leaves the other as it was
+- **WHEN** a change alters what a command prints or writes for a recorded case
 - **THEN** a test fails
-
-##### Example: the tools on generated articles
-
-- **GIVEN** 240 articles made from fixed seeds, two thirds of them without a fault and with a tree that has crossing arcs, sections in sections and open commitments, with texts of every JSON type and another labelling of each
-- **WHEN** `state`, `explain`, `links sentence` and `metrics` run on each in both languages, each time with a third of the formats, orders and places
-- **THEN** they print the same bytes and exit with the same code, and each of the four answers more than 120 calls and refuses more than 30
 
 ##### Example: where the commands and the scripts differ
 
 - **GIVEN** the sidecars of an article with moves
 - **WHEN** `propositions structure explain --all` runs without `--vocabulary`
-- **THEN** it prints nothing on standard output, says on standard error that the sidecars have moves or paragraph types and that `--vocabulary` has to name their vocabulary, and exits with 2, where `structure-explain.py` reads the vocabulary of its plugin
+- **THEN** it prints nothing on standard output, says on standard error that the sidecars have moves or paragraph types and that `--vocabulary` has to name their vocabulary, and exits with 2, where `structure-explain.py` read the vocabulary of its plugin
 
 ##### Example: what the scripts answered
 
@@ -704,7 +683,7 @@ These are the differences, and the list is closed. It holds for all seven comman
 
 ##### Example: a paragraph is found by a phrase
 
-- **GIVEN** the article of seven sentences of `tests/link_case.py`, whose fourth sentence is `Ein é $x$ 句子` and whose others are `Sentence 1.` and so on
+- **GIVEN** an article of seven sentences, whose fourth sentence is `Ein é $x$ 句子` and whose others are `Sentence 1.` and so on
 - **WHEN** `propositions structure explain --containing <phrase>` runs without `--vocabulary`
 - **THEN** it prints these lines and exits with 0
 
@@ -741,14 +720,8 @@ These are the differences, and the list is closed. It holds for all seven comman
 
 #### Scenario: A version 1.0 article is migrated
 
-- **WHEN** `propositions structure migrate` and the script run on the same version 1.0 sidecars
-- **THEN** they write the same three files and leave the ledger and the version 1.0 sidecars as they were
-
-##### Example: the two migrations
-
-- **GIVEN** 200 version 1.0 articles made from fixed seeds, some with a location that cannot be used, another version, a retired proposition or a value of the wrong type, and headings of every level
-- **WHEN** both migrate each
-- **THEN** the files and what is printed are the same, or the script stops with a traceback and the command with one line and exit code 2
+- **WHEN** `propositions structure migrate` runs on recorded version 1.0 sidecars
+- **THEN** it writes the three files that the script wrote and leaves the ledger and the version 1.0 sidecars as they were
 
 ##### Example: the sidecars that migration makes
 

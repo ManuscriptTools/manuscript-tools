@@ -55,7 +55,7 @@ Audit 採 **hybrid two-layer task** model:
 2. **Pass R2**: 掃 `\cite*{}` keys + parse `refs.bib`,做 label leak detection + bib cross-check
 3. **Pass R3**(Phase 2): 比對 `analysis/*.py` AST vs `manuscript/docs/*.md` backtick code
 
-Pass 之間 independent,可 parallel 跑(`run-audit.sh` 預設 serial,簡化 output ordering)。
+Pass 之間 independent,可 parallel 跑(`propositions audit all` 依序跑,簡化 output ordering)。
 
 ### Finding-level(per detected conflict，deep dive)
 
@@ -71,7 +71,7 @@ Variable N(典型 5-30)。Pass 跑完後,**每個 definite + likely finding 開�
 
 | 階段 | Trigger | Audit 範圍 | 處理 |
 |------|---------|------------|------|
-| 大改稿後 | 手動 `./scripts/run-audit.sh manuscript/` | Full(R1 + R2 + R3) | 產生 `manuscript/docs/audit/audit-YYYY-MM-DD.md`;critical findings 開 issue |
+| 大改稿後 | 手動 `/propositions:prop-audit`,或 `propositions audit all manuscript/` | Full(R1 + R2 + R3) | 產生 `manuscript/docs/audit/audit-YYYY-MM-DD.md`;critical findings 開 issue |
 | 投稿前 | 手動同上 | Full | 同上,要求 zero definite finding 才送投 |
 | 每個 PR(touching `main.tex`/`analysis/`/`refs.bib`) | pre-commit hook(由 #44 實作) | Lightweight diff(only changed symbol cross-check) | 阻擋 commit if definite finding |
 
@@ -106,7 +106,7 @@ Variable N(典型 5-30)。Pass 跑完後,**每個 definite + likely finding 開�
 # Manuscript Consistency Audit — YYYY-MM-DD
 
 **Manuscript snapshot**: <git rev-parse HEAD of manuscript repo>
-**Audit tool versions**: propositions audit symbols / citations vX.Y / audit-code-manuscript.py vX.Y
+**Tool versions**: propositions audit symbols / citations / code, propositions validate ledger X.Y.Z
 
 ## Summary
 
@@ -156,44 +156,42 @@ cd manuscript && git pull --rebase && cd ..
 ### Run
 
 ```bash
-# Phase 1 only (Rule R1 + R2). The commands of the propositions command-line tool replaced
-# audit-symbols.py and audit-citations.py, which were retired on 2026-11-21. In a plugin session
-# the tool is in the plugin's data directory, not on PATH: run it as
+# Phase 1 only (Rule R1 + R2). In a plugin session the tool is in the plugin's data directory, not on
+# PATH: run it as
 #   bash <plugin root>/hooks/run-cli.sh <plugin data directory> audit symbols …
-# and give run-audit.sh the same directory in PROPOSITIONS_PLUGIN_DATA. Outside a session, put the
-# binary of a release on PATH or name it in PROPOSITIONS_CLI.
+# Outside a session, put the binary of a release, or one built from its tag, on PATH.
 propositions audit symbols --manuscript-root manuscript/ --report-format md
 propositions audit citations --manuscript-root manuscript/ --report-format md
 
 # Phase 2 full audit (adds R3 + R4 + orchestration):
-./scripts/run-audit.sh manuscript/
+propositions audit all manuscript/
 # → 產生 manuscript/docs/audit/audit-$(date +%F).md
 # R4 (proposition-iso) 只在 manuscript 有 propositions/main.jsonl 時才跑
 # (legacy single-file propositions/main.json 仍接受作為 fallback)
 
 # 單跑 R4 (proposition-iso bijection check, Locke project):
-python3 scripts/validate-propositions.py \
+propositions validate ledger \
   --jsonl manuscript/propositions/main.jsonl \
   --meta manuscript/propositions/_meta.json \
   --tex manuscript/main.tex
 
 # Legacy fallback (mid-migration repos still on single-file JSON):
-python3 scripts/validate-propositions.py \
+propositions validate ledger \
   --json manuscript/propositions/main.json \
   --tex manuscript/main.tex
 ```
 
-**Emit pattern**: `validate-propositions.py` 對每個 rule 印 `[PASS]` / `[WARN]` / `[SKIP]` / `[FAIL]` 標頭。R7 (UUID v7) / R11 (evidence_class enum) 有 `[SKIP] ... (schema_version < 1.2)` fallback。Audit gate 把 `[PASS]` / `[SKIP]` 視為非 blocking,`[FAIL]` 觸發 exit 1。`[WARN]` 僅 informational (e.g. R1.5 section without prop coverage)。
+**Emit pattern**: `propositions validate ledger` 對每個 rule 印 `[PASS]` / `[WARN]` / `[SKIP]` / `[FAIL]` 標頭。R7 (UUID v7) / R11 (evidence_class enum) 有 `[SKIP] ... (schema_version < 1.2)` fallback。Audit gate 把 `[PASS]` / `[SKIP]` 視為非 blocking,`[FAIL]` 觸發 exit 1。`[WARN]` 僅 informational (e.g. R1.5 section without prop coverage)。
 
 ### Three enforcement layers (#78)
 
 | Layer | When | What |
 |-------|------|------|
 | `.githooks/pre-commit` (author-side) | Per-commit, when staged paths match audit-relevant globs | Fast R1+R2+R4 (R3 too slow per-commit) |
-| `./scripts/run-audit.sh manuscript/` (manual full) | Per SOP §5 trigger (大改稿 / 投稿前 / 新階段) | Full R1+R2+R3+R4 |
+| `propositions audit all manuscript/` (manual full) | Per SOP §5 trigger (大改稿 / 投稿前 / 新階段) | Full R1+R2+R3+R4 |
 | `.github/workflows/manuscript-audit.yml` (PR-side, GitHub Actions) | Every PR + push to main, paths-filtered | Full R1+R2+R3+R4; fails on R1/R2/R4 blocking, R3 informational |
 
-CI gate (third layer) catches external contributors / forgotten pre-commit hook. The `manuscript-audit` workflow is **intentionally NOT a required status check** on `main`: bijection-spanning checks (audit R1 working-file leak, `validate-propositions.py` R13 location-anchoring) surface manuscript ↔ propositions drift, and gating merge on them would lock out collaborators who edit `main.tex` without the propositions tooling. Enforcement is visibility-first — the check reports status on the PR but never blocks merge (per the `verify-tex-prop-correspondence` soft-posture decision; on this free-tier private repo branch protection is unavailable anyway, so no check can be made required).
+CI gate (third layer) catches external contributors / forgotten pre-commit hook. The `manuscript-audit` workflow is **intentionally NOT a required status check** on `main`: bijection-spanning checks (audit R1 working-file leak, `propositions validate ledger` R13 location-anchoring) surface manuscript ↔ propositions drift, and gating merge on them would lock out collaborators who edit `main.tex` without the propositions tooling. Enforcement is visibility-first — the check reports status on the PR but never blocks merge (per the `verify-tex-prop-correspondence` soft-posture decision; on this free-tier private repo branch protection is unavailable anyway, so no check can be made required).
 
 ### Exit codes
 
@@ -303,14 +301,14 @@ R3 預設只比對 Python AST symbol,不認識這些 LaTeX-domain 名稱。
 
 **解法**(已 implement,自 v0.2):
 
-`audit-code-manuscript.py` 內建 `collect_latex_allowlist()` 自動 scan:
+`propositions audit code` 自動 scan:
 - `<manuscript-root>/**/*.tex` 的 `\label{}` 與 `\cite{}` keys
 - `<manuscript-root>/**/*.bib` 的 entry keys(每一種 type 都算,只有 `@string`/`@comment`/`@preamble` 不算,和 `propositions audit citations` 相同)
 - Sibling `<manuscript-root>/../references/**/*.tex`(working note .tex,自動發現)
 
 可額外用 `--latex-source-root <path>` 加入其他 directory(例如 Overleaf 共筆夾)。
 
-**Allowlist hit 處理**: severity 從 `definite` demoted 到 `FYI`,不開 issue,只 informational。`audit-code-manuscript.py:179-200` 內 `in_latex_domain` 判斷邏輯。
+**Allowlist hit 處理**: severity 從 `definite` demoted 到 `FYI`,不開 issue,只 informational。
 
 **Calibration baseline**: `psychophysic_representations` repo first audit 2026-05-13 在 v0.1 報 86 definite + 25 FYI;v0.2 fix 後降到 18 definite(全部都是 real drift:hallucinated label `basic_fe_phil`、stale check function references)+ 93 FYI。
 
@@ -324,7 +322,7 @@ R3 預設只比對 Python AST symbol,不認識這些 LaTeX-domain 名稱。
 
 新 manuscript 第一次跑 audit 預期 noise > 0,即使本 SOP fix 後:
 
-1. 跑 `./scripts/run-audit.sh manuscript/`
+1. 跑 `propositions audit all manuscript/`
 2. Definite 數量看 R1 + R2 + R3:
    - R1 (working-file leak):應 ≤ 2(若 > 5,review baseline manual audit)
    - R2 (label leak):應 ≤ 1(同上)

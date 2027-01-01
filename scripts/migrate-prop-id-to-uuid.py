@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Forwarding shim (umbrella-marketplace-migration): implementation lives in
-plugins/propositions/scripts/migrate-prop-id-to-uuid.py. Preserves the pinned entry-point contract."""
-import os, runpy, sys
+"""Runs `propositions migrate ids` with the arguments given (run-tool.sh). Python only because callers start it with python3."""
+import os
+import sys
 
-_target = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                       os.pardir, "plugins", "propositions", "scripts", "migrate-prop-id-to-uuid.py")
-sys.argv[0] = _target
-runpy.run_path(_target, run_name="__main__")
+tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run-tool.sh")
+os.execv("/bin/bash", ["bash", tool, "migrate", "ids", *sys.argv[1:]])

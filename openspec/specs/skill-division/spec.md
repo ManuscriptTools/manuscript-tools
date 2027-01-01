@@ -186,7 +186,7 @@ code:
 ---
 ### Requirement: One skill runs every validator
 
-`propositions:prop-validate` SHALL run, on the files that exist and in this order, ten checks of the plugin's command-line tool: the ledger validator `propositions validate ledger`, `cite-order`, the structure validator `validate structure`, `outline check`, the validator of verification records `validate verification`, `overlap`, `placement`, `placeholders`, `single-sentence-paragraphs` and `symbol-order`. Where the launcher answers that the tool is not installed (exit 3), and only then, it SHALL run the Python versions of the ledger validator, the structure validator and the validator of verification records, say in the report that it did and what they leave out, and report each of the other seven as not checked. It SHALL report each rule as the validator reports it, and SHALL change no file. No other skill SHALL be the place a user is sent to validate a file; a skill that needs a validator before it writes SHALL run that validator itself as a gate.
+`propositions:prop-validate` SHALL run, on the files that exist and in this order, ten checks of the plugin's command-line tool: the ledger validator `propositions validate ledger`, `cite-order`, the structure validator `validate structure`, `outline check`, the validator of verification records `validate verification`, `overlap`, `placement`, `placeholders`, `single-sentence-paragraphs` and `symbol-order`. Where the launcher answers that the tool is not installed (exit 3), it SHALL stop, report that nothing was checked, and say what to do. It SHALL report each rule as the validator reports it, and SHALL change no file. No other skill SHALL be the place a user is sent to validate a file; a skill that needs a validator before it writes SHALL run that validator itself as a gate.
 
 #### Scenario: The verification records are validated
 
@@ -209,7 +209,7 @@ code:
 #### Scenario: The tool is not installed
 
 - **WHEN** `propositions:prop-validate` runs where the launcher prints `propositions: NOT RUN` and exits with 3
-- **THEN** the ledger, the sidecars and the verification records are checked by the Python versions, the report says so, and it names the other seven checks as not checked, with the reason
+- **THEN** nothing is checked, and the report says so with the reason the launcher gave and what to do
 
 
 <!-- @trace

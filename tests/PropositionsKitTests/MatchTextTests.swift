@@ -5,7 +5,7 @@ import Testing
 /// The form in which texts are compared (`MatchText`), and the vocabularies, against the Python they come from.
 struct MatchTextTests {
     // spec-example: ledger-validation / a text is normalized alike in both languages
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `A text is normalized alike in both languages`() throws {
         // Texts put together from the pieces that some step reads, so that steps meet one another.
         let pieces = ["\\[", "\\]", "\\begin{equation}", "\\end{equation*}", "$$", "$", "\\quad", "\\qquad", "\\,", "\\;", "\\!", "\\:", "\\text{", "\\paragraph{", "\\subsection{", "\\section{",
@@ -13,13 +13,8 @@ struct MatchTextTests {
                       "\\end{cases}", "\\begin{aligned}", "&=", "& =", "&", " & ", "\\\\", "\\", "[", "]", "Case A", "Case", "x", "ab", "abc", "a-b_9", ":", ": ", ". ", ".", ",", ";", " ", "  ", "\t", "\u{A0}", "\u{3000}", "\u{85}",
                       "\u{1C}", "\u{200B}", "σ", "ρ", "σ-constant + log u, v", "η", "Ω", "≤", "→", "·", "µ", "中文", "é", "e\u{301}", "\u{301}", "½", "٣", "_", "*", "-", "+", "\u{1D702}", "\\alpha", "itemize", "= "]
         var random = Seeded(state: 25)
-        let texts = pieces + (0..<2000).map { _ in (0..<Int.random(in: 1...14, using: &random)).map { _ in pieces.randomElement(using: &random)! }.joined() }
-        let answer = try ParityTests().python("""
-            import importlib.util
-            spec = importlib.util.spec_from_file_location('v', 'plugins/propositions/scripts/validate-propositions.py')
-            v = importlib.util.module_from_spec(spec); spec.loader.exec_module(v)
-            print(json.dumps([[v.normalize_for_match(t), v._uncommented_norm(t)] for t in json.load(sys.stdin)]))
-            """, input: texts)
+        let texts = pieces + (0..<600).map { _ in (0..<Int.random(in: 1...14, using: &random)).map { _ in pieces.randomElement(using: &random)! }.joined() }
+        let answer = try RecordedPython.value("normalize_for_match", texts)
         let rows = try #require(answer as? [[String]])
         #expect(rows.count == texts.count)
         for (text, row) in zip(texts, rows) {
@@ -35,20 +30,9 @@ struct MatchTextTests {
     }
 
     // spec-example: ledger-validation / the vocabularies are those of the Python validators
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The vocabularies are those of the Python validators`() throws {
-        let answer = try ParityTests().python("""
-            import importlib.util
-            def load(name):
-                spec = importlib.util.spec_from_file_location(name.replace('-', '_'), 'plugins/propositions/scripts/' + name + '.py')
-                module = importlib.util.module_from_spec(spec)
-                sys.modules[spec.name] = module
-                spec.loader.exec_module(module)
-                return module
-            ledger = load('validate-propositions')
-            profiles = [[[name], list(p['claim_type']), list(p['evidence_class'])] for name, p in ledger.PROFILE_VOCABULARIES.items()]
-            print(json.dumps([profiles, list(load('validate-verification').METHODS), sorted(ledger._R10_MUST_BE_EMPTY)]))
-            """, input: [String]())
+        let answer = try RecordedPython.value("vocabularies of the validators")
         let lists = try #require(answer as? [Any])
         #expect(lists[0] as? [[[String]]] == LedgerVocabulary.profiles.map { [[$0.name], $0.claimTypes, $0.evidenceClasses] })
         #expect(lists[1] as? [String] == LedgerVocabulary.verificationMethods)

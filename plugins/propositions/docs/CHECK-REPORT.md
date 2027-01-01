@@ -11,7 +11,6 @@ A report takes the place of an earlier report only: a file that the command read
 holds something, is left as it is.
 
 The skill `propositions:prop-status` passes it when it computes the outcomes of the obligations table.
-The Python scripts of this plugin, which some skills run where the tool is not installed, do not have it.
 
 ## The file
 
@@ -132,7 +131,7 @@ leaves no report.
 {
   "report": 1,
   "tool": "propositions",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "command": "cite-order",
   "mode": {},
   "inputs": [

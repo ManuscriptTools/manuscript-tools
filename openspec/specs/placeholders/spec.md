@@ -98,6 +98,4 @@ code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/docs/OBLIGATIONS.md
   - tests/PropositionsKitTests/PlaceholdersTests.swift
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->

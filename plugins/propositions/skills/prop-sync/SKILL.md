@@ -2,7 +2,7 @@
 name: prop-sync
 description: >-
   Bring a propositions ledger up to a manuscript that changed: refresh the locations that drifted
-  after lines were added or removed in the tex (refresh-prop-locations.py, dry-run gated), or,
+  after lines were added or removed in the tex (dry-run gated), or,
   after a revision, run the revise commands of the plugin's tool (relocate, retire, redirect,
   reading order, the gates, a second reading of the claim types), each write shown as a dry run
   and made only on confirmation. Use when the manuscript changed after its ledger was extracted
@@ -27,19 +27,16 @@ says when it applies.
 
 ## Resolve scripts and paths
 
-First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (the scripts, `LEDGER`
-and `MAIN`, and what to do when there is no ledger) and
+First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (what to do when the
+tool did not run, `LEDGER` and `MAIN`, and what to do when there is no ledger) and
 `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/command-line-tool.md` (the launcher and what its exit
 status says). When either cannot be read, stop and name the file that is missing; do not rebuild
 its text.
 
-Resolve the plugin root, then run the lines of "The scripts" in `scripts-and-paths.md` in the
-same call, with this skill's own lines after them:
+Resolve the plugin root:
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-# here the lines of "The scripts" in scripts-and-paths.md, then:
-for f in "$VALIDATOR" "$COVERAGE" "$REFRESH"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
 CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher
 JSONL="$LEDGER/main.jsonl"
 TEX="$MAIN"
@@ -56,6 +53,9 @@ directory without it; a revision stops there and points to `/propositions:prop-o
 `scripts-and-paths.md` says. Each Bash call is a new shell: begin every call below with
 `LEDGER` and `MAIN`, written out, and then these lines, which use them.
 
+When a call below prints a line that begins `propositions: NOT RUN` (exit 3), stop and say what the
+user can do, as "When the tool did not run" in `scripts-and-paths.md` says.
+
 ## Refresh location drift
 
 When R1 passes but R13 warns that N props' text sits outside their declared `location`
@@ -64,10 +64,6 @@ range (typical after adding/removing lines in main.tex). **Dry-run first — nev
 ```bash
 "${CLI[@]}" locations --jsonl="$JSONL" --tex="$TEX" --dry-run
 ```
-
-After exit 3 (`propositions: NOT RUN`, the tool is not installed), run the Python version here and
-below, which gives the same report: `python3 "$REFRESH" --jsonl "$JSONL" --tex "$TEX" --dry-run`, and
-the same without `--dry-run` to write.
 
 The dry-run lists, per prop, `main.tex:L<old> → L<new>`, plus counts: `updated` (will change),
 `R1 match failed` (text not in main.tex at all — refresh cannot help, fix R1 first), and
@@ -90,7 +86,7 @@ returns `anchor_failed` rather than guessing — any uncertainty is a loud failu
 silent mis-write. Residual un-anchorable props need to be split, or to use a range-form
 `Lx-Ly` location.
 
-Exit codes of the refresh, in both versions:
+Exit codes of the refresh:
 
 - `0` — all props refreshed (or already accurate)
 - `1` — at least one prop is R1-unfixable
@@ -101,8 +97,7 @@ Exit codes of the refresh, in both versions:
 Use this when the manuscript was revised after its ledger was extracted ("改版了", "重抽",
 "the paper was rewritten"): some sentences stayed word for word, some were rewrapped, some were
 deleted or rewritten, and new text was added. The steps run the `revise` commands of the
-plugin's `propositions` tool through the launcher, which runs only the pinned binary; when it
-prints `propositions: NOT RUN` (exit 3), stop and say that a revision needs the tool (macOS).
+plugin's `propositions` tool through the launcher.
 
 Each step that writes the ledger is shown as a dry run first, and written only after the user
 confirms it (AskUserQuestion), as everywhere in this plugin.
@@ -127,7 +122,7 @@ second reading changed.
 The dry runs of `relocate`, `retire`, `redirect` and `ledger-order` exit 1 when they would change something, and
 `relocate --write` exits 1 while a proposition is ambiguous or missing: that is no failure here. Exit 2 is one, and stops the revision.
 
-**R3 in a revision.** The ranges come from `check-extraction-coverage.py` on the ledger after R1, over the lines
+**R3 in a revision.** The ranges come from `validate coverage` on the ledger after R1, over the lines
 that the ledger is meant to cover (in a file with `\begin{document}`, from there to `\end{document}`). Left out are
 the title block, and each run that the author accepted as uncovered when the text was extracted. Three steps of `/propositions:prop-extract` are read differently, because the old propositions are still live until R4:
 

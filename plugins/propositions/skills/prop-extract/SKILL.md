@@ -30,8 +30,8 @@ surfaces before it reaches the ledger:
 | Risk | Gate |
 |------|------|
 | Text was paraphrased or invented | validator R1 (`prop.text` must occur in the source) |
-| A sentence or clause was left out | `check-extraction-coverage.py` (every character in the range is covered or deliberately excluded) |
-| The model invents, duplicates or mistypes UUIDs | temporary ids `tmp:<label>`, replaced by `assign-prop-ids.py` |
+| A sentence or clause was left out | `propositions validate coverage` (every character in the range is covered or deliberately excluded) |
+| The model invents, duplicates or mistypes UUIDs | temporary ids `tmp:<label>`, replaced by `propositions assign-ids` |
 | New props collide with the ledger (duplicate ids, cite cycles) | the validator runs on a merged *copy* before anything is written |
 | A half-finished extraction lands in the ledger | all work happens in a staging directory outside the ledger; the ledger changes only after the user confirms the diff |
 
@@ -42,12 +42,12 @@ every piece of source text is in some prop. That gap is why the coverage check e
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-SCRIPTS="$PLUGIN_ROOT/scripts"
-VALIDATOR="$SCRIPTS/validate-propositions.py"
-ASSIGN="$SCRIPTS/assign-prop-ids.py"
-COVERAGE="$SCRIPTS/check-extraction-coverage.py"
-for f in "$VALIDATOR" "$ASSIGN" "$COVERAGE"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher of the plugin's tool
 ```
+
+Every gate of this skill is a command of the plugin's tool. When a call prints a line that begins
+`propositions: NOT RUN` (exit 3), stop: nothing is extracted without the gates. Say what the user can do,
+as `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` says under "When the tool did not run".
 
 Then establish, from the user's request or by asking once (AskUserQuestion, all at once):
 
@@ -75,11 +75,7 @@ If `LEDGER` has no `_meta.json`, the manuscript has not been onboarded: stop and
 
 ## Step 1 — Read the profile, load exactly one reference
 
-```bash
-python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('profile','default'))" "$LEDGER/_meta.json"
-```
-
-It prints the profile:
+Read the field `profile` of `$LEDGER/_meta.json`:
 
 - `default` (or no `profile` field) → read [`references/math.md`](references/math.md).
 - `empirical` → read [`references/empirical.md`](references/empirical.md).
@@ -95,27 +91,10 @@ they describe the schema version that ledger is on.
 Extracting over existing propositions would leave two props for the same text. Check first:
 
 ```bash
-python3 - "$LEDGER/main.jsonl" "$FILE" "$MAIN" "$A" "$B" "$SCRIPTS" <<'PY'
-import json, sys
-from pathlib import Path
-ledger, file, main, a, b, scripts = sys.argv[1:]
-sys.path.insert(0, scripts)
-from _lib.latex_env_parser import parse_location_v16
-target, mainp = Path(file).resolve(), Path(main).resolve()
-hits = []
-for line in open(ledger, encoding="utf-8"):
-    if not line.strip() or line.lstrip().startswith("//"):
-        continue
-    p = json.loads(line); loc = parse_location_v16(p.get("location", ""))
-    if not loc or "retired" in p:  # retired props no longer describe the paper
-        continue
-    rel, s, e = loc
-    named = mainp if rel is None else (mainp.parent / rel).resolve()
-    if named == target and s <= int(b) and e >= int(a):
-        hits.append(f"{p['id']}  {p['location']}  {p.get('text','')[:60]}")
-print("\n".join(hits) if hits else "range is free")
-PY
+"${CLI[@]}" extract range --jsonl="$LEDGER/main.jsonl" --tex="$FILE" --lines="$A-$B" --main="$MAIN"
 ```
+
+It prints `range is free`, or the propositions that stand in the range.
 
 If anything is listed, stop and show the list. Re-extracting a passage means marking those
 props `retired` first (see the PLAYBOOK and the ledger's `SCHEMA.md` §retired) — retired props
@@ -163,17 +142,17 @@ Write `$STAGE/new.jsonl`, one proposition per line, in reading order:
 ## Step 6 — Assign ids
 
 ```bash
-python3 "$ASSIGN" "$STAGE/new.jsonl" --out "$STAGE/new.ids.jsonl"
+"${CLI[@]}" assign-ids "$STAGE/new.jsonl" --out="$STAGE/new.ids.jsonl"
 ```
 
 Exit 1 names the problem (a cite to an undefined `tmp:` label, a duplicate label, a malformed
-`tmp:` value, bad JSON). Fix `new.jsonl` and rerun with a fresh `--out` path; the script never
+`tmp:` value, bad JSON). Fix `new.jsonl` and rerun with a fresh `--out` path; the command never
 overwrites a file.
 
 ## Step 7 — Coverage
 
 ```bash
-python3 "$COVERAGE" --tex "$FILE" --lines "$A-$B" --jsonl "$STAGE/new.ids.jsonl" --main "$MAIN"
+"${CLI[@]}" validate coverage --tex="$FILE" --lines="$A-$B" --jsonl="$STAGE/new.ids.jsonl" --main="$MAIN"
 ```
 
 - `UNCOVERED Lx-Ly: …` — text no prop covers. Either it is a unit you missed (go back to
@@ -208,52 +187,9 @@ text — the `\input` tree is expanded at the line of each `\input`, so a part's
 between the main-file lines around its `\input`, not after the whole main file.
 
 ```bash
-python3 - "$LEDGER/main.jsonl" "$STAGE/new.ids.jsonl" "$STAGE/merged.jsonl" "$FILE" "$MAIN" "$A" "$SCRIPTS" <<'PY'
-import json, re, sys
-from pathlib import Path
-ledger, new, out, file, main, a, scripts = sys.argv[1:]
-sys.path.insert(0, scripts)
-from _lib.latex_env_parser import parse_location_v16
-mainp = Path(main).resolve()
-INPUT = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
-def uncommented(line):  # drop text from a % preceded by an even number of backslashes
-    out, slashes = [], 0
-    for ch in line:
-        if ch == "%" and slashes % 2 == 0:
-            break
-        slashes = slashes + 1 if ch == "\\" else 0
-        out.append(ch)
-    return "".join(out)
-def walk(f, seq, depth=0):  # reading order: expand each \input where it occurs
-    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-        seq.append((f, n))
-        for m in INPUT.finditer(uncommented(line)) if depth < 3 else ():
-            name = m.group(1).strip()
-            child = (mainp.parent / (name if name.endswith(".tex") else name + ".tex")).resolve()
-            if child.is_file():
-                walk(child, seq, depth + 1)
-seq = []; walk(mainp, seq); rank = {k: i for i, k in enumerate(seq)}
-def key(loc):
-    parsed = parse_location_v16(loc)
-    if not parsed:
-        return None
-    rel, s, _ = parsed
-    f = mainp if rel is None else (mainp.parent / rel).resolve()
-    return rank.get((f, s))
-start = rank[(Path(file).resolve(), int(a))]
-lines = open(ledger, encoding="utf-8").read().splitlines(keepends=True)
-at = len(lines)
-for i, raw in enumerate(lines):
-    if raw.strip() and not raw.lstrip().startswith("//"):
-        k = key(json.loads(raw).get("location", ""))
-        if k is not None and k > start:
-            at = i; break
-block = open(new, encoding="utf-8").read()
-block = block if block.endswith("\n") else block + "\n"
-Path(out).write_text("".join(lines[:at]) + block + "".join(lines[at:]), encoding="utf-8")
-print(f"insert before ledger line {at + 1} of {len(lines)}")
-PY
-python3 "$VALIDATOR" --jsonl "$STAGE/merged.jsonl" --meta "$LEDGER/_meta.json" --tex "$MAIN"
+"${CLI[@]}" extract merge --jsonl="$LEDGER/main.jsonl" --new="$STAGE/new.ids.jsonl" --out="$STAGE/merged.jsonl" \
+  --tex="$FILE" --line="$A" --main="$MAIN" &&
+"${CLI[@]}" validate ledger --jsonl="$STAGE/merged.jsonl" --meta="$LEDGER/_meta.json" --tex="$MAIN"
 ```
 
 The validator must exit 0 on the copy (in a revision, `/propositions:prop-sync` says which errors are expected until R4). If it exits 1, show the failing rules and go back to

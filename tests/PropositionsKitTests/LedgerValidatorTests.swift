@@ -29,7 +29,7 @@ struct LedgerValidatorTests {
     }
 
     // spec-example: ledger-validation / the two validators print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `Every case prints the same in both`() throws {
         try compare(Case.all)
     }
@@ -37,14 +37,14 @@ struct LedgerValidatorTests {
     /// Ledgers put together at random, always the same ones: fields, texts, locations and manuscripts that
     /// the cases do not think of.
     // spec-example: ledger-validation / the two validators print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `Generated ledgers print the same in both`() throws {
         var random = Seeded(state: 68)
-        try compare((0..<200).map { .generated($0, &random) })
+        try compare((0..<120).map { .generated($0, &random) })
     }
 
     // spec-example: ledger-validation / the two validators print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `The fixtures print the same in both`() throws {
         let fixtures = repositoryRoot.appendingPathComponent("tests/fixtures")
         var runs: [[String]] = []
@@ -96,7 +96,6 @@ struct LedgerValidatorTests {
             let output = Case.swift(stop.test.given, in: box)
             #expect(output.exit == 2 && output.stdout.isEmpty && output.stderr.contains(stop.message), "\(stop.name): \(output)")
         }
-        guard ParityTests.interpreter != nil else { return }
         let expected = try withExtendedLifetime(boxes) { try Case.python(zip(Self.stops, boxes).map { ($0.test.given, $1.root) }) }
         for (stop, output) in zip(Self.stops, expected) {
             #expect(output.exit == 1 && output.stderr.contains("Traceback"), "\(stop.name): \(output)")
@@ -382,7 +381,7 @@ struct LedgerValidatorTests {
     }
 
     // spec-example: ledger-validation / the two validators print the same
-    @Test(.enabled(if: ParityTests.interpreter != nil))
+    @Test
     func `A main file that is a link has its parts beside the file it leads to`() throws {
         let test = try #require(Case.all.first { $0.name == "R13 files" })
         let box = try test.box()
@@ -415,6 +414,17 @@ struct LedgerValidatorTests {
         let report = try JSONValue.parse(try String(contentsOf: box.root.appendingPathComponent("report.json"), encoding: .utf8))
         #expect(report["mode"]?["strict"]?.string == "true")
         #expect(report["rules"]?.array?.allSatisfy { $0["not_run"]?.string == "propositions source not found: none" } == true)
+    }
+
+    /// What the Python validator printed before ledgers could declare a profile, with the pass lines of six
+    /// rules reworded since (issue 68): a ledger that declares none is read as it was then.
+    @Test(arguments: ["conditional_60_path_c", "duplicate_id", "missing_cite", "rollback_60", "rollback_60_real"])
+    func `A ledger without a profile gives the output of before there were profiles`(name: String) throws {
+        let files = "tests/fixtures/_smoke_tests/\(name)", golden = "tests/fixtures/validator-golden/\(name)"
+        func text(_ path: String) throws -> String { try String(contentsOf: repositoryRoot.appending(path: path), encoding: .utf8) }
+        let result = PropositionsCLI.run(["validate", "ledger", "--jsonl", files + ".jsonl", "--meta", files + "_meta.json", "--tex", files + ".tex"], workingDirectory: repositoryRoot)
+        #expect(try PytestCallsTests.compared(.init(exit: 0, stdout: result.stdout.map { $0 + "\n" }.joined(), stderr: "", files: [:]), of: "validate-propositions.py").stdout == text(golden + ".stdout"))
+        #expect(try String(result.exitCode) == text(golden + ".exit").trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }
 

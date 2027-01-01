@@ -94,24 +94,14 @@ struct RelocateTests {
     }
 
     // spec-example: revise / a line is written again as the Python tools write it
-    @Test(.enabled(if: ParityTests.interpreter != nil), arguments: [
+    @Test(arguments: [
         #"{"id":"a","text":"q\"\\\t\u0001é \u007f — “x”","n":[1,-2,1.5,1e-05,true,null],"o":{"k":"v"}}"#,
         #"{"id": "b", "id": "c", "location": "L1", "text": "x"}"#,
         #"{"text":"line\nbreak\r\u000b\f\b"}"#,
         "{}",
     ])
     func `A line is written again as json.dumps writes it`(line: String) throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: try #require(ParityTests.interpreter))
-        process.arguments = ["-c", "import json,sys; sys.stdout.write(json.dumps(json.loads(sys.stdin.read()), ensure_ascii=False))"]
-        let input = Pipe(), output = Pipe()
-        process.standardInput = input
-        process.standardOutput = output
-        try process.run()
-        input.fileHandleForWriting.write(Data(line.utf8))
-        input.fileHandleForWriting.closeFile()
-        let python = output.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
+        let python = Data(try #require(try RecordedPython.value("json.dumps", line) as? String).utf8)
         #expect(Data(Revise.dumps(try JSONValue.parse(line)).utf8) == python)
     }
 

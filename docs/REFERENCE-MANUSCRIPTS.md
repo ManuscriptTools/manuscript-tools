@@ -62,7 +62,7 @@ Spectra change `add-article-construction-model` 以期刊版全文做了一次�
 - **章節**：11 節。「3. Results」開頭那段講信賴區間、檢定與軟體，角色是 `method`；§1.1 雖然在引言底下，角色是 `formal_setup`。
 - **詞彙缺口**：帳冊從摘要開始，原本 9 個章節角色都不適合摘要。依設計停下來問使用者，結果是加入第 10 個角色 `abstract`：只能是第一節，節內的 proposition 不開承諾，避免和正文開出的承諾重複計算。
 
-**下一步模式的檢驗**：把帳冊截在三個位置，用 `structure-state.py` 取「最該推進的承諾」，和期刊版實際的下一句比對。
+**下一步模式的檢驗**：把帳冊截在三個位置，用 `structure-state.py`（現在是 `propositions structure state`）取「最該推進的承諾」，和期刊版實際的下一句比對。
 
 | 切點 | 最該推進的承諾 | 實際的下一句 |
 |---|---|---|
@@ -74,7 +74,7 @@ Spectra change `add-article-construction-model` 以期刊版全文做了一次�
 
 ### 格式 2.0 的依存樹（#30，2026-11-02）
 
-1.0 附檔以 `migrate-structure-v2.py` 轉成起點（S1–S8 全過；複查 30 句、16 段、3 節），再逐段重標每一句在段內的頭、每一段在節內的頭與章節的 `parent`。承諾沿用 1.0，沒有改動。`structure-metrics.py` 的結果：
+1.0 附檔以 `migrate-structure-v2.py`（現在是 `propositions structure migrate`）轉成起點（S1–S8 全過；複查 30 句、16 段、3 節），再逐段重標每一句在段內的頭、每一段在節內的頭與章節的 `parent`。承諾沿用 1.0，沒有改動。`structure-metrics.py`（現在是 `propositions structure metrics`）的結果：
 
 | 項目 | 數值 |
 |---|---|
@@ -137,7 +137,7 @@ Spectra change `add-article-construction-model` 以期刊版全文做了一次�
 **保留：**
 
 - **κ 量到的是模型之間的一致，不是人之間。** 第一輪是 Sonnet，重標是 Opus；兩者讀同一份定義與慣例。重標者只看句子，看不到依存樹、`claim_type` 與第一輪結果。
-- **κ 不等於人讀起來清楚。** 這要靠實際讀 `structure-explain.py` 的輸出。
+- **κ 不等於人讀起來清楚。** 這要靠實際讀 `propositions structure explain` 的輸出。
 - **最不穩的地方：** `recap` 和 `state-result` 的界線（尤其是結果段裡的總結），實證稿的 `derive`（7 句只有 2 句一致）與 `compare`（4 句只有 1 句一致），以及段落類型 `abstract` 和 `discussion` 的界線。
 - **樣本只有兩篇。** 留一段測試是同一篇之內，次數不是機率，也不代表其他文類。
 
@@ -156,7 +156,7 @@ Spectra change `add-article-construction-model` 以期刊版全文做了一次�
 
 - **有環：** 24 個步驟裡 21 個會接自己；15 個段落類型有 13 個在 `next` 上有環。具體句子只看 `head` 是每段一棵樹，`cites` 由 R3 保證無環，兩者混在一起才出現 2 到 3 句的小環，所以清單分種類記。
 - **引用的範圍：** 771 條引用中，同一段 363、同一節的其他段 198、其他節 210。
-- **看過與沒看過：** 表中「看過的組合」只說明兩篇用到了哪些；沒看過的由 `structure-links.py catalog --unseen` 從詞彙算出。兩篇判斷不出哪些是不可能的，所以不標。
+- **看過與沒看過：** 表中「看過的組合」只說明兩篇用到了哪些；沒看過的由 `propositions structure links catalog --unseen` 從詞彙算出。兩篇判斷不出哪些是不可能的，所以不標。
 
 ### next 模式的 `move` 提示（#36，2026-11-06）
 
@@ -178,5 +178,5 @@ Spectra change `add-article-construction-model` 以期刊版全文做了一次�
 - **規格決定第一個候選的位置很少**（9%、4%），所以提示有發揮空間；什麼都沒開著的位置樣本太小（31、16 個位置），看不出提升。
 - **跨稿件兩個方向都有提升。** 同一篇內數學稿不看條件就有 78%，換成別篇的表基準只剩 40%。
 - **關係沒有提升**（上面的表），所以提示不用來決定關係。
-- **限制：** 只有兩篇稿件，一篇實證、一篇數學；命中的是 `move`，不是句子內容；這兩張表是一次性量測，`structure-metrics.py` 不重現分組與跨稿件的數字。作者實際使用的感受還沒有資料。
+- **限制：** 只有兩篇稿件，一篇實證、一篇數學；命中的是 `move`，不是句子內容；這兩張表是一次性量測，`propositions structure metrics` 不重現分組與跨稿件的數字。作者實際使用的感受還沒有資料。
 

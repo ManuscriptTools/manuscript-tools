@@ -142,7 +142,7 @@ git commit -m "chore: bump manuscript submodule pointer (Refs #19 #22 cluster sc
 | 本規則 `code-and-manuscript-sync.md`(human-side) | Reviewer / author 自我紀律 | PR open 即被 reviewer 標 "scope split" 然後 author 補 |
 | `.githooks/pre-commit`(author-side machine) | R1 + R2 + R4 fast passes | Commit aborts(`git commit --no-verify` bypass for emergency) |
 | `.github/workflows/manuscript-audit.yml`(PR-side machine) | Full R1 + R2 + R3 + R4 on every PR | PR 紅燈 `manuscript-audit / run` = FAILURE,無法 merge |
-| `./scripts/run-audit.sh manuscript/`(on-demand) | Per SOP §5 trigger(大改稿 / 投稿前 / 新階段) | Author 自決修不修 |
+| `propositions audit all manuscript/`(on-demand,或 `/propositions:prop-audit`) | Per SOP §5 trigger(大改稿 / 投稿前 / 新階段) | Author 自決修不修 |
 
 CI gate 確保即使 author 跳過 pre-commit hook、或外部 contributor 從未裝過 hook,只要 PR open / push to main 就會被 audit。Cross-repo private submodule auth via `MANUSCRIPT_TOKEN` PAT secret(see README "CI gate" subsection)。
 

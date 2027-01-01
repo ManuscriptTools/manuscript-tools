@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import PropositionsKit
 
 /// The checking family after the division (#165): `prop-proofread` examines and records a
 /// judgment for each item and fixes nothing, `prop-fix` fixes the findings the author names,
@@ -414,12 +415,12 @@ struct AuditSkillTests {
         #expect(SkillDivision.frontmatter(try LedgerSkill.text("prop-audit"))["name"] == "prop-audit")
     }
 
-    /// Lines of the retired skill's three command blocks, moved as they were.
+    /// The lines of the command blocks up to the audit.
     static let commands = [
-        #"RUNNER="$PLUGIN_ROOT/scripts/run-audit.sh""#,
+        #"CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")"#,
         #"MANUSCRIPT_ROOT='manuscript/'      # or the directory the request names: it holds main.tex + propositions/, not a single file"#,
-        #"( cd "$MANUSCRIPT_ROOT" && git status --short )     # expect empty"#,
-        #"env -u PROPOSITIONS_CLI PROPOSITIONS_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" bash "$RUNNER" "$MANUSCRIPT_ROOT"   # R3 defaults --code-root to analysis/"#,
+        #"git -C "$MANUSCRIPT_ROOT" status --short     # expect empty"#,
+        #""${CLI[@]}" audit all "$MANUSCRIPT_ROOT"   # R3 reads analysis/"#,
     ]
 
     @Test func `It runs the pre-flight and the orchestrator as before`() throws {
@@ -435,7 +436,7 @@ struct AuditSkillTests {
     /// Exit 2 from the orchestrator means the audit did not run, not that it found nothing.
     @Test func `A missing pinned binary is reported as not run`() throws {
         let flat = LedgerSkill.flat(try LedgerSkill.text("prop-audit"))
-        #expect(flat.contains("report the audit as not run, not as clean"))
+        #expect(flat.contains("Report the audit as not run, not as clean"))
         #expect(flat.contains("`2` tool error"))
     }
 
@@ -449,11 +450,10 @@ struct AuditSkillTests {
                      "| in more than one directory | the closest directory that holds all of it, with `--code-root` |",
                      "| none, in any language | an empty directory made for the run (the second command below) |"]
         #expect(cases.filter { !step2.contains($0) } == [])
-        let run = try #require(step2.range(of: #"env -u PROPOSITIONS_CLI"#))
+        let run = try #require(step2.range(of: #""${CLI[@]}" audit all"#))
         #expect(try #require(step2.range(of: cases[0])).lowerBound < run.lowerBound, "the directory is decided after the run")
-        for line in [#"EMPTY="$(mktemp -d)" && mkdir "$EMPTY/no-analysis-code" || exit 2"#,
-                     #"bash "$RUNNER" "$MANUSCRIPT_ROOT" --code-root "$EMPTY/no-analysis-code"; RC=$?"#,
-                     #"rmdir "$EMPTY/no-analysis-code" "$EMPTY""#, "(exit $RC)"] {
+        for line in [#"EMPTY="$(mktemp -d)/no-analysis-code" && mkdir "$EMPTY" && echo "EMPTY=$EMPTY" &&"#,
+                     #""${CLI[@]}" audit all "$MANUSCRIPT_ROOT" --code-root="$EMPTY""#] {
             #expect(step2.contains(line), "Step 2 does not have \(line)")
         }
         let flat = LedgerSkill.flat(step2)
@@ -474,7 +474,7 @@ struct AuditSkillTests {
     }
 
     // spectra-scenario: manuscript-audit / A manuscript without analysis code is audited / the code pass on an empty directory
-    @Test(.enabled(if: ParityTests.interpreter != nil), arguments: [
+    @Test(arguments: [
         (nil, "", 0, []), ("note.md", "main_thm", 1, ["main_thm FYI"]), ("note.md", "fit_model", 1, ["fit_model definite"]),
         ("note.md", "simulate", 0, []), ("note.md", "fit_model()", 0, []), ("legacy/note.md", "fit_model", 0, []),
     ] as [(String?, String, Int32, [String])])
@@ -489,17 +489,9 @@ struct AuditSkillTests {
         if let document {
             try "See `\(name)`.\n".write(to: manuscript.appendingPathComponent("docs/\(document)"), atomically: true, encoding: .utf8)
         }
-        let process = Process(), output = Pipe()
-        process.executableURL = URL(fileURLWithPath: try #require(ParityTests.interpreter))
-        process.arguments = ["plugins/propositions/scripts/audit-code-manuscript.py", "--manuscript-root", manuscript.path,
-                             "--code-root", code.path, "--report-format", "json"]
-        process.currentDirectoryURL = repositoryRoot
-        process.standardOutput = output
-        try process.run()
-        let data = output.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        #expect(process.terminationStatus == exitCode)
-        let report = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let result = PropositionsCLI.run(["audit", "code", "--manuscript-root", manuscript.path, "--code-root", code.path, "--report-format", "json"], workingDirectory: box)
+        #expect(result.exitCode == exitCode)
+        let report = try #require(try JSONSerialization.jsonObject(with: Data(result.stdout.joined(separator: "\n").utf8)) as? [String: Any])
         let findings = try #require(report["findings"] as? [[String: Any]])
         #expect(findings.map { "\($0["match"] ?? "") \($0["severity"] ?? "")" } == expected)
     }

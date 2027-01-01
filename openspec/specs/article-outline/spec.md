@@ -1823,8 +1823,6 @@ code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/README.md
   - plugins/propositions/skills/prop-outline/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 <!-- @trace
@@ -1835,8 +1833,6 @@ code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/skills/prop-construct/SKILL.md
   - plugins/propositions/skills/prop-outline/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 <!-- @trace
@@ -1847,8 +1843,6 @@ code:
   - plugins/propositions/catalog/obligations.yaml
   - plugins/propositions/skills/prop-outline/SKILL.md
   - plugins/propositions/skills/prop-construct/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 <!-- @trace
@@ -1858,8 +1852,6 @@ code:
   - plugins/propositions/skills/prop-construct/SKILL.md
   - plugins/propositions/docs/OBLIGATIONS.md
   - plugins/propositions/catalog/obligations.yaml
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
