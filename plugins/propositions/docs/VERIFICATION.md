@@ -333,6 +333,8 @@ cat "$NEW" >> manuscript/propositions/verification.jsonl
 The records go to a temporary file first, and from there to the sidecar only when the command exits
 with 0. Never send the output straight to the sidecar: where the tool is not there, the line
 `propositions: NOT RUN` is what it prints, and it would stand in the author's file.
+When it exits with anything else, read `$NEW` and say what it holds: the reason of a tool that did not
+run stands there and not on the screen.
 
 `--reading` is `derivation` for a walk of Mode A, `empirical` for one of Mode B and `ledger` for the
 second walk of an empirical section. The table below says what each option writes.
@@ -443,7 +445,8 @@ cat "$NEW"
 
 It writes the `inputs` with their digests, checks the new records together with those of
 `verification.jsonl`, and prints them; when it exits with 0, append them to the sidecar yourself (`cat "$NEW" >> verification.jsonl`). One
-verdict that cannot be used stops the run, and then nothing is printed. A verdict can also have
+verdict that cannot be used stops the run, and then no record is printed. When it exits with anything
+but 0, read `$NEW` here too: the line `propositions: NOT RUN` would stand there. A verdict can also have
 `evidence_snapshot`, `inputs` (such as `["artifact=out/certificate.json"]`), `supersedes` and
 `concerns`. `propositions help records verdicts` lists the options: `cross_model` needs
 `--model`, and `human` needs `--checker`. For a second reading give each check that it repeats
