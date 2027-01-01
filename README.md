@@ -18,7 +18,7 @@ This repo is a **self-hosted marketplace** (`manuscript-tools`) with a `plugins/
 
 The `flow` plugin (`plugins/flow/`) works on the flow of an article: its plan written as the sequence of steps a reader takes, the ideas in reading order, each with one point and the positions that carry it. Its eight skills lay out a flow (`flow:flow-draft`), make its next version from the author's comments (`flow:flow-revise`), record the author's approval (`flow:flow-approve`), say which version a flow is at and what it still lacks (`flow:flow-status`), write the sentences of the article from it (`flow:flow-write`), bring a flow into line with its manuscript after the text was edited (`flow:flow-sync`), put the position ids of an approved flow back in reading order (`flow:flow-renumber`), and check its citations against the full texts of the works, adding the ones the author decides on (`flow:flow-cite`). Judging a flow — a reading from the top by a reader who has not seen it, a check of every sentence, and the check of whether a manuscript written from it still says what it says — is not one of them: it is done by `propositions:prop-proofread`, which the `flow` plugin depends on. All but `flow:flow-renumber` check the files of a flow by reading them, and each says in its output that no command checked it. `flow:flow-renumber` runs the command-line tool, which the plugin fetches in the background when a session starts, on macOS only, as the `propositions` plugin does. It is installed from this marketplace like the others, after `propositions`; the format of a flow is in `plugins/flow/docs/FLOW.md`, and which skill answers which request in `plugins/flow/docs/SKILLS.md`.
 
-The `cite-check` plugin (`plugins/cite-check/`) checks the citations of a LaTeX manuscript before it is submitted or posted as a preprint, and needs no ledger. Its one skill, `cite-check:cite-check`, reads the full text of each cited work and lists the entries that differ from the work, the works that were withdrawn, retracted or corrected, the citations the work does not bear out, the works readers cannot get, and the entries and citations that do not match. `propositions:prop-audit` compares the keys and labels only and reads none of the works. The records of a check are described in `plugins/cite-check/docs/RECORDS.md`. The plugin is not released yet, so its version is 0.0.0, and the command it uses, the executable `cite-check` of the Swift package, is in no release either: `plugins/cite-check/README.md` says how to install it from a checkout, and what the skill does without it.
+The `cite-check` plugin (`plugins/cite-check/`) checks the citations of a LaTeX manuscript before it is submitted or posted as a preprint, and needs no ledger. Its one skill, `cite-check:cite-check`, reads the full text of each cited work and lists the entries that differ from the work, the works that were withdrawn, retracted or corrected, the citations the work does not bear out, the works readers cannot get, and the entries and citations that do not match. `propositions:prop-audit` compares the keys and labels only and reads none of the works. The records of a check are described in `plugins/cite-check/docs/RECORDS.md`. The plugin is not released yet, so its version is 0.0.0, and the command it uses, the executable `cite-check` of the Swift package, is in no release either. The plugin fetches it itself once it is; until then, and on systems other than macOS, the skill checks by reading and says so (`plugins/cite-check/README.md`).
 
 ```bash
 # Add the marketplace from GitHub
@@ -210,7 +210,8 @@ manuscript-tools/
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── README.md
 │   │   ├── skills/tschema-check/SKILL.md
-│   │   ├── scripts/validate-tschema.py
+│   │   ├── hooks/           # fetch-cli.sh, run-cli.sh, cli.lock: the command tschema-check, on macOS
+│   │   ├── scripts/validate-tschema.py   # the same checks where the command is not there
 │   │   └── docs/SCHEMA.md
 │   ├── flow/                # the flow of an article; depends on propositions; its hook fetches the command-line tool
 │   │   ├── .claude-plugin/plugin.json
@@ -224,6 +225,7 @@ manuscript-tools/
 │       ├── .claude-plugin/plugin.json
 │       ├── README.md
 │       ├── skills/cite-check/SKILL.md
+│       ├── hooks/           # fetch-cli.sh, run-cli.sh, cli.lock: the command cite-check, on macOS
 │       ├── agents/          # source-reader.md, verdict-challenger.md; their only tools are Read and Grep
 │       └── docs/RECORDS.md  # the format of the records, and what the command checks in them
 ├── CHANGELOG.md             # changes by version; the skills that replace the old names

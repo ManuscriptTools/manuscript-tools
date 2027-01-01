@@ -73,7 +73,10 @@ enum LatexReading {
     /// The index after the `\fi` of an `\iffalse`, conditionals inside it counted.
     static func endOfConditional(_ code: [Character], from start: Int) -> Int {
         var depth = 1
+        var isNamed = false   // after `\newif`, whose argument only looks like a conditional
         for command in LatexText.commands(Array(code[start...])) {
+            defer { isNamed = command.name == "newif" }
+            if isNamed { continue }
             if command.name == "fi" {
                 depth -= 1
                 if depth == 0 { return start + command.end }

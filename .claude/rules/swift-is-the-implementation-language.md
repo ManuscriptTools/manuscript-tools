@@ -17,6 +17,7 @@ session 開始時用 hook 在背景取得 `hooks/cli.lock` 鎖定的版本（現
 `hooks/run-cli.sh` 呼叫（skill 名稱照 2026-12-02 #165 的分工）：`prop-validate` 在驗證器之後呼叫 `cite-order`，`prop-write` 與
 `prop-reorganize` 的閘門也呼叫它；`prop-annotate` 呼叫 `paragraphs`，它的分批路徑與 `prop-sync` 呼叫 `ledger-order`，`prop-audit` 讓 `run-audit.sh` 呼叫兩支稽核。綱要的 `outline check` 由 `prop-validate` 呼叫，`outline status` 與 `outline trace` 由 `prop-write` 與 `prop-reorganize` 呼叫，綱要的動作在工具是 0.9.0 以上時，用 `outline check`、`outline locators`、`outline status` 做寫入檢查、來源指標與狀態的第一段指令；同一個條件下，綱要的紀錄由 `outline edit` 照一份純文字的修改檔寫入，JSON 的跳脫由工具負責（#281），其餘的指令由 `outline begin`、`manuscript`、`ledgers`、`root`、`confirm`、`sources`、`references`、`place`、`ids`、`status --differences`、`keep`、`approve` 做（#282）；工具沒裝或較舊時用自己的 `jq` 指令，紀錄由 skill 直接寫（#102）。
 結構附檔的 S1–S9（`validate structure`，#68，規格 `article-structure`）也已移植，在 0.9.0 裡，由 `prop-validate` 呼叫：`validate-structure.py` 因為另有腳本載入它而留著、凍結，工具沒裝時與其他 skill 的閘門呼叫它；`--report` 只有 Swift 版有。
+0.9.1 之後、還沒發布的有稿件與 flow 的環境對照（`flow environments`，#189，規格 `flow-environments`），還沒有 skill 呼叫，沒有對應的 Python。
 0.9.1（2026-12-31 發布）多了符號先介紹再用的檢查（`symbol-order`，#55，規格 `symbol-order`），由 `prop-validate` 呼叫，與把其他方法的判定寫成驗證紀錄的 `records verdicts`（#301），還沒有 skill 呼叫；兩個都沒有對應的 Python。
 `audit works`（#50，規格 `cited-works`）把 `cite-check` 的紀錄和稿件、帳冊對起來，只有 Swift 版，還沒有發布，也沒有 skill 呼叫。
 義務表的結果（`propositions obligations`，#71，規格 `obligation-outcomes`）只有 Swift 版，沒有對應的 Python；它在 0.9.0 裡，由 `prop-status` 呼叫。讀 `catalog/` 兩份資料檔的嚴格讀取程式是 `CatalogFile.swift`，套件沒有 YAML 函式庫。
@@ -56,9 +57,12 @@ plugin 內的腳本，所以使用者端要有 Python 3.10 以上；帳冊附檔
 | 測試，含 repo 層級的守衛（marketplace 條目、plugin 內容有沒有被追蹤這一類） | Swift Testing target，放在 `tests/PropositionsKitTests/`（`Package.swift` 明寫路徑：repo 已有小寫的 `tests/`，在不分大小寫的檔案系統上另開 `Tests/` 會是同一個目錄） | 測試和被測程式用同一個 toolchain，版本不會歪斜 |
 
 repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；不要在 plugin 目錄或其他位置另建 package。
-`tschema-check` 這個 executable 做得到 plugin 的全部檢查（#96），還沒有發布，plugin 仍呼叫 Python 版。兩版的
+三個 executable 用同一個版本、放在同一個 release（`scripts/release-signed.sh`，#239）；0.9.1 只有 `propositions`，
+所以另外兩個 plugin 的 `hooks/cli.lock` 寫著 `version=unreleased`，等下一次發布填入。
+`tschema-check` 這個 executable 做得到 plugin 的全部檢查（#96）。它的 skill 經由 `hooks/run-cli.sh` 呼叫它，沒有這個命令時
+（Linux、Windows、還沒取得）改跑 Python 版，並在報告裡說明。兩版的
 輸出由 `TschemaCheckTests.swift` 逐位元組比對，差異的封閉清單在規格 `tschema-check`。
-`cite-check` 這個 executable（#220）也還沒有發布；它的 skill 在找不到這個命令時靠讀檔檢查，並在報告裡說明。
+`cite-check` 這個 executable（#220）的 skill 也經由 `hooks/run-cli.sh` 呼叫它；沒有這個命令時靠讀檔檢查，並在報告裡說明。
 
 ## 例外：可以不是 Swift 的程式碼
 
@@ -66,16 +70,18 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 
 1. **Swift binary 還不存在、或使用端沒有 binary 時才需要的殼層。** 這一類只有三種：
    - plugin 取得並啟動 binary 的殼層：propositions plugin 的 `hooks/fetch-cli.sh`（SessionStart hook）與
-     `hooks/run-cli.sh`（skill 經由它呼叫 binary），以及 flow plugin 的同一組，做法見本條末段。
+     `hooks/run-cli.sh`（skill 經由它呼叫 binary），以及 flow、tschema-check、cite-check 三個 plugin 的同一組，
+     做法見本條末段。
      **不要照抄 Akashic-Library 把它放進 plugin 的 `bin/`**；
    - 編排 `codesign`、`notarytool` 的 release 腳本，照 Akashic-Library 的 `scripts/release-signed.sh` 寫；
    - 根目錄 `scripts/` 的轉接層，但只限於使用者依〈移植〉第 6 步決定保留它們之後，改寫成只取得並呼叫
      binary 的版本。
 
    **它們只做串接**：檢查 binary 在不在、下載、依序呼叫外部 CLI。裡面一旦出現領域判斷，就把它移進
-   Swift。目前這一類有 5 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
-   `plugins/propositions/hooks/` 的 `fetch-cli.sh` 與 `run-cli.sh`，以及 `plugins/flow/hooks/` 的同名兩支（#184，維護者 2026-12-04 決定；
-   內容和前兩支只差 plugin 的名稱，有測試比對）。用 SessionStart hook 取得 binary 是維護者
+   Swift。目前這一類有 9 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
+   `plugins/propositions/hooks/` 的 `fetch-cli.sh` 與 `run-cli.sh`，`plugins/flow/hooks/` 的同名兩支（#184，維護者 2026-12-04 決定；
+   內容和前兩支只差 plugin 的名稱，有測試比對），以及 `plugins/tschema-check/hooks/`（#239）與 `plugins/cite-check/hooks/`（#220）的
+   同名各兩支（只差 plugin 的名稱、binary 的名稱與網址、一行註解，也有測試比對）。用 SessionStart hook 取得 binary 是維護者
    2026-11-20 定的；細節是實作時取的：`fetch-cli.sh` 在 session 開始時把 `hooks/cli.lock` 鎖定的那一版下載到
    plugin 的資料目錄（`CLAUDE_PLUGIN_DATA` 底下的 `bin/`，檔名帶鎖定的 SHA-256，每一版一個路徑；不是 plugin 目錄的 `bin/`：plugin 的目錄一旦有 `bin/`，
    claude.ai 與 Cowork 就不安裝這個 plugin，裡面的檔還會出現在 Bash 工具的 PATH 上），下載的檔要同時有鎖定的
@@ -180,6 +186,9 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
    不在 plugin 的目錄放 `bin/`。發布之後要在同一個 plugin 變更裡改 `cli.lock`，plugin 才會換用新的 binary。發布簽過章的
    release 會讓檔案離開這台電腦，依全域 `CLAUDE.md`〈不可逆的事 Claude 不自己做〉，先列 operation
    格式等使用者確認。發布後用 plugin 實際取得的那份 binary 跑一次要切換的 skill。
+   **只有一次例外**：`tschema-check` 與 `cite-check` 的 skill 在它們的命令發布之前就改成呼叫命令（#239、#220）。發布之前
+   兩份 `cli.lock` 沒有版本，hook 不下載、`run-cli.sh` 不執行，兩個 skill 沒有命令也能做完並說明。發布後照
+   `docs/RELEASE-FLOW.md` 的清單，用 plugin 取得的 binary 各跑一次。別的 skill 不得比照。
 4. **同一個變更改掉所有指向舊 `.py` 的地方**：skill（含 SKILL.md 裡的程式區塊）、`plugins/*/rules/`
    這些隨 plugin 出貨的規則、`docs/`、`openspec/specs/`、`CLAUDE.md`、README。
 5. **沒有人再載入它，才刪 Python 版。** 只要還有任何剩下的 Python 程式（腳本、`_lib`、SKILL.md 裡的
@@ -247,7 +256,9 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 - `prop-validate` 的 SKILL.md 依有沒有 `_meta.json` 呼叫驗證器的 `if … then … fi`；
 - `prop-audit` 的 SKILL.md 兩行 `( cd … && git … )`。
 
-**tschema-check plugin（1 個）**：`plugins/tschema-check/scripts/validate-tschema.py`
+**tschema-check plugin（1 個）**：`plugins/tschema-check/scripts/validate-tschema.py`。它凍結（只修 bug，Swift 版一起修），
+和 `tests/test_tschema_check.py` 一起留給沒有 binary 的平台，不在 #239 刪除：維護者 2026-12-25 對綱要的決定是沒有 binary 的平台
+繼續用原本的做法（〈例外〉第 4 類），這裡照同一個決定讀。**這是我們的解讀，待維護者確認**；#239 原本寫的是沒有人載入它之後就刪除。
 
 **根目錄轉接層（7 個）**，都在 `scripts/`：
 `audit-{code-manuscript,theorem-boundaries}.py`、`migrate-{json-to-jsonl,prop-id-to-uuid}.py`、
