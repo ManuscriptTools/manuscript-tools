@@ -58,7 +58,7 @@ struct PluginHookCopiesTests {
     // spec-example: citation-order / the locks of the repository
     @Test(arguments: plugins) func `The lock names a release`(plugin: String) throws {
         let lock = try Self.text("plugins/\(plugin)/hooks/cli.lock")
-        #expect(lock.wholeMatch(of: /version=[0-9]+\.[0-9]+\.[0-9]+\nsha256=[0-9a-f]{64}\nteam=6W377FS7BS\n/) != nil, "\(lock)")
+        #expect(lock.wholeMatch(of: /version=[0-9]+\.[0-9]+\.[0-9]+\nsha256=[0-9a-f]{64}\nteam=6W377FS7BS\nlinux-x86_64=[0-9a-f]{64}\nlinux-aarch64=[0-9a-f]{64}\n/) != nil, "\(lock)")
     }
 
     // spec-example: tschema-check / the skill without the command

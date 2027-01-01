@@ -1,6 +1,6 @@
 # propositions (core plugin)
 
-Version: 0.28.0
+Version: 0.29.0
 
 Author-claim infrastructure for academic LaTeX manuscripts — the **general** layer of the manuscript-tools marketplace:
 
@@ -20,7 +20,7 @@ The entries in `scripts/` at the root of the repository are for the CI of manusc
 
 ## The command-line tool
 
-On macOS a session-start hook (`hooks/fetch-cli.sh`) downloads the release that `hooks/cli.lock` names into the plugin's data directory, and installs it only when it has the SHA-256 and the signing team in the lock. The skills run it through `hooks/run-cli.sh`, which compares the SHA-256 again each time. There is no release for Linux: the tool is built once from the tag of the release and put where the launcher looks for it, which `docs/skill-setup/scripts-and-paths.md` describes ("When the tool did not run"). On Windows, use WSL. Where the tool is not there, a skill that needs it stops, or leaves the check out and says that it did not run.
+On macOS, and on Linux with an x86-64 or ARM64 processor, a session-start hook (`hooks/fetch-cli.sh`) downloads the release that `hooks/cli.lock` names into the plugin's data directory, and installs it only when it has the SHA-256 in the lock and, on macOS, the signing team in the lock. The skills run it through `hooks/run-cli.sh`, which compares the SHA-256 again each time. On Linux the tool depends on nothing of the distribution and takes about 60 MB. For any other system there is no release: the tool is built once from the tag of the release and put where the launcher looks for it, which `docs/skill-setup/scripts-and-paths.md` describes ("When the tool did not run"). On Windows, use WSL, which is Linux. Where the tool is not there, a skill that needs it stops, or leaves the check out and says that it did not run.
 
 ## Install
 

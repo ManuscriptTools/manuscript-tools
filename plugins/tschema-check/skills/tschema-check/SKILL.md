@@ -243,13 +243,13 @@ description: >-
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" --records tschema.jsonl --document minutes.md
 ```
 
-這個指令 `tschema-check` 由 plugin 在 session 開始時於背景下載（macOS）；`run-cli.sh` 只執行鎖定的那一版，沒有時執行使用者自己建置、放好的那一份，並且說明。
+這個指令 `tschema-check` 由 plugin 在 session 開始時於背景下載（macOS，以及處理器是 x86-64 或 ARM64 的 Linux）；`run-cli.sh` 只執行鎖定的那一版，沒有時執行使用者自己建置、放好的那一份，並且說明。
 
 - **結束碼 0 或 1**：查核的結果。0 是沒有錯誤，1 是有錯誤。**0 只表示紀錄合乎格式、引文在來源裡找得到，不表示文件忠於來源**：標成 `unsupported` 或 `inferred` 的句子不算錯誤，輸出也不會點名，要自己從紀錄裡找出來寫進報告。
 - **結束碼 2**：參數寫錯，或有檔案讀不到，什麼都沒有查核。照訊息改正後再跑一次；改不了就把訊息寫進報告，並寫明紀錄沒有經過機械查核。
 - **印出以 `tschema-check: NOT RUN` 開頭的一行，或結束碼是其他數字**：查核沒有執行。報告裡寫明紀錄沒有經過機械查核，附上那一行說的原因，不要寫成通過，也不要用人工比對代替；再告訴使用者可以怎麼做：
-  - **macOS**：開一個新的 session，一分鐘後再跑一次（plugin 在 session 開始時下載）。
-  - **Linux**：沒有現成的下載，要建置一次，需要 git 與 6.2 以上的 Swift toolchain（<https://www.swift.org/install/>）。那一行有版本，也有路徑，結尾是 `own/tschema-check`。使用者要求時才跑：
+  - **macOS，以及處理器是 x86-64 或 ARM64 的 Linux**：開一個新的 session，一分鐘後再跑一次（plugin 在 session 開始時下載）。
+  - **其他系統**：沒有現成的下載，要建置一次，需要 git 與 6.2 以上的 Swift toolchain（<https://www.swift.org/install/>）。那一行有版本，也有路徑，結尾是 `own/tschema-check`。使用者要求時才跑：
 
     ```bash
     VERSION='<那一行的版本，不含 v>'
@@ -261,7 +261,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" --records 
     cp "$DIR/manuscript-tools/.build/release/tschema-check" "$OWN"
     ```
 
-  - **Windows**：用 WSL，那就是 Linux。
+  - **Windows**：用 WSL，那就是 Linux，同第一項。
 
 印出以 `tschema-check: YOUR OWN BUILD` 開頭的一行時，執行的是使用者自己建置的那一份，它沒有鎖定的 SHA-256，在報告裡說一次。
 

@@ -23,9 +23,9 @@ A work whose full text was not read whole is `unconfirmed`. It is never judged f
 
 The mechanical part is the executable `cite-check` of the Swift package at the root of this repository. `cite-check list` lists every entry and every citation. `cite-check pages` prints a full text with the number of each page, for the readers. `cite-check check` says whether the records cover the manuscript, whether every passage they quote is on the page they name, and what waits for the author. It ends with a line that begins `cite-check: CLEAR` or `cite-check: STOP`. A file, a citation or an entry of the manuscript that the command cannot read is named, and the result is then always `STOP`.
 
-The plugin fetches the command itself: when a session starts, on macOS only, `hooks/fetch-cli.sh` downloads the release that `hooks/cli.lock` names into the plugin's data directory, in the background, and installs it only when it has the SHA-256 and the signing team in the lock. The skill runs it through `hooks/run-cli.sh`, which runs that file. Where it is not there (on Linux, or while the download is not done), the skill makes the same checks by reading, and says in its report that no command made them.
+The plugin fetches the command itself: when a session starts, on macOS and on Linux with an x86-64 or ARM64 processor, `hooks/fetch-cli.sh` downloads the release that `hooks/cli.lock` names into the plugin's data directory, in the background, and installs it only when it has the SHA-256 in the lock and, on macOS, the signing team in the lock. The skill runs it through `hooks/run-cli.sh`, which runs that file. Where it is not there (on another system, or while the download is not done), the skill makes the same checks by reading, and says in its report that no command made them.
 
-On Linux the command can be built once, with git and a Swift toolchain of version 6.2 or later (<https://www.swift.org/install/>). The line `cite-check: NOT RUN` gives the version, and the path, which ends in `own/cite-check`:
+On another system the command can be built once, with git and a Swift toolchain of version 6.2 or later (<https://www.swift.org/install/>). The line `cite-check: NOT RUN` gives the version, and the path, which ends in `own/cite-check`:
 
 ```bash
 VERSION='<the version on the line, without the v>'
@@ -37,7 +37,7 @@ mkdir -p "$(dirname "$OWN")" &&
 cp "$DIR/manuscript-tools/.build/release/cite-check" "$OWN"
 ```
 
-`run-cli.sh` runs that file only where the pinned one is not there, and only when it has the version in `hooks/cli.lock`. Its SHA-256 is not pinned, so each run says on standard error that it is your own build. On Windows, use WSL.
+`run-cli.sh` runs that file only where the pinned one is not there, and only when it has the version in `hooks/cli.lock`. Its SHA-256 is not pinned, so each run says on standard error that it is your own build. On Windows, use WSL, which is Linux.
 
 ## What it uses
 

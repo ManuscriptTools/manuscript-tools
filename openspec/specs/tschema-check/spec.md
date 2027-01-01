@@ -273,11 +273,11 @@ code:
 ---
 ### Requirement: The skill runs the command, and says when nothing was checked
 
-The skill `tschema-check:tschema-check` SHALL run the command `tschema-check` through `hooks/run-cli.sh` of its plugin and in no other way. Exit codes 0 and 1 are results. Exit code 2 is a wrong argument or a file that cannot be read: nothing was checked, and the skill SHALL correct it and run again, or report that nothing was checked. When the launcher prints a line that begins `tschema-check: NOT RUN`, or the exit code is another than 0, 1 and 2, no program checked the records: the skill SHALL stop, give the reason, say what the user can do (on macOS a new session, which fetches the command; elsewhere a build of the user's own, specification `citation-order`), and SHALL NOT call the records checked or passed. There is no second program to fall back to; the Python validator that stood in for the command was deleted on 2027-01-01 (issue 328).
+The skill `tschema-check:tschema-check` SHALL run the command `tschema-check` through `hooks/run-cli.sh` of its plugin and in no other way. Exit codes 0 and 1 are results. Exit code 2 is a wrong argument or a file that cannot be read: nothing was checked, and the skill SHALL correct it and run again, or report that nothing was checked. When the launcher prints a line that begins `tschema-check: NOT RUN`, or the exit code is another than 0, 1 and 2, no program checked the records: the skill SHALL stop, give the reason, say what the user can do (on macOS, and on Linux with an x86-64 or ARM64 processor, a new session, which fetches the command; elsewhere a build of the user's own, specification `citation-order`), and SHALL NOT call the records checked or passed. There is no second program to fall back to; the Python validator that stood in for the command was deleted on 2027-01-01 (issue 328).
 
 #### Scenario: A system without the command
 
-- **WHEN** the skill checks its records on Linux or Windows without a build of the user's own, or before the download is done
+- **WHEN** the skill checks its records on a system without a released binary and without a build of the user's own, or before the download is done
 - **THEN** it says that the records were not checked, with the reason the launcher gave, and what to do
 
 ##### Example: the skill without the command
@@ -287,23 +287,46 @@ The skill `tschema-check:tschema-check` SHALL run the command `tschema-check` th
 - **THEN** the only one that checks records is the call of `run-cli.sh` with `--records tschema.jsonl --document minutes.md`, and the plugin holds no Python file
 
 <!-- @trace
-source: idd-239-220-executables
+source: idd-337-linux-plugins
 updated: 2027-01-01
 code:
+  - .claude-plugin/marketplace.json
+  - CHANGELOG.md
+  - CLAUDE.md
+  - README.md
+  - docs/RELEASE-FLOW.md
+  - plugins/cite-check/.claude-plugin/plugin.json
+  - plugins/cite-check/README.md
   - plugins/cite-check/hooks/cli.lock
   - plugins/cite-check/hooks/fetch-cli.sh
-  - plugins/cite-check/hooks/hooks.json
   - plugins/cite-check/hooks/run-cli.sh
   - plugins/cite-check/skills/cite-check/SKILL.md
+  - plugins/flow/.claude-plugin/plugin.json
+  - plugins/flow/README.md
+  - plugins/flow/docs/COMMAND-LINE-TOOL.md
+  - plugins/flow/hooks/cli.lock
+  - plugins/flow/hooks/fetch-cli.sh
+  - plugins/flow/hooks/run-cli.sh
+  - plugins/propositions/.claude-plugin/plugin.json
+  - plugins/propositions/README.md
+  - plugins/propositions/docs/CHECK-REPORT.md
+  - plugins/propositions/docs/OBLIGATIONS.md
+  - plugins/propositions/docs/OUTLINE.md
+  - plugins/propositions/docs/skill-setup/command-line-tool.md
+  - plugins/propositions/docs/skill-setup/outline-actions.md
+  - plugins/propositions/docs/skill-setup/scripts-and-paths.md
+  - plugins/propositions/hooks/cli.lock
+  - plugins/propositions/hooks/fetch-cli.sh
+  - plugins/propositions/hooks/run-cli.sh
+  - plugins/tschema-check/.claude-plugin/plugin.json
+  - plugins/tschema-check/README.md
   - plugins/tschema-check/hooks/cli.lock
   - plugins/tschema-check/hooks/fetch-cli.sh
-  - plugins/tschema-check/hooks/hooks.json
   - plugins/tschema-check/hooks/run-cli.sh
   - plugins/tschema-check/skills/tschema-check/SKILL.md
-  - scripts/release-signed.sh
-  - tests/PropositionsKitTests/CiteCheckPluginTests.swift
+  - scripts/run-tool.sh
   - tests/PropositionsKitTests/FetchHookTests.swift
+  - tests/PropositionsKitTests/OwnBuildTests.swift
   - tests/PropositionsKitTests/PluginHookCopiesTests.swift
-  - tests/PropositionsKitTests/ReleaseScriptTests.swift
-  - tests/PropositionsKitTests/TschemaCheckTests.swift
+  - tests/PropositionsKitTests/RootEntriesTests.swift
 -->

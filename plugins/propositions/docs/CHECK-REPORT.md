@@ -131,7 +131,7 @@ leaves no report.
 {
   "report": 1,
   "tool": "propositions",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "command": "cite-order",
   "mode": {},
   "inputs": [

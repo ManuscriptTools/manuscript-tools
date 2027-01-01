@@ -15,7 +15,7 @@ struct OwnBuildTests {
 
     static let plugins = ["propositions": "propositions", "flow": "propositions", "tschema-check": "tschema-check", "cite-check": "cite-check"]
 
-    static func run(_ plugin: String = "propositions", pinned: Place, own: Place, ownDirectory: String = "own") throws -> (exit: Int32, out: String, err: String, path: String) {
+    static func run(_ plugin: String = "propositions", pinned: Place, own: Place, ownDirectory: String = "own", system: String? = nil) throws -> (exit: Int32, out: String, err: String, path: String) {
         let box = try Manuscript(["build": build(), "hooks/cli.lock": FetchHookTests.goodLock])
         defer { withExtendedLifetime(box) {} }
         let manager = FileManager.default, binary = try #require(plugins[plugin]), data = box.root.appending(path: "\(plugin)-test")
@@ -38,7 +38,8 @@ struct OwnBuildTests {
         let process = Process(), out = Pipe(), err = Pipe()
         process.executableURL = URL(filePath: "/bin/bash")
         process.arguments = [script.path, data.path, "validate", "a b"]
-        process.environment = ["PATH": "/usr/bin:/bin"]
+        if let system { try put(.program("#!/bin/sh\ncase \"$1\" in -s) echo \(system) ;; *) echo other ;; esac\n"), at: box.root.appending(path: "tools/uname")) }
+        process.environment = ["PATH": "\(box.root.appending(path: "tools").path):/usr/bin:/bin"]
         (process.standardOutput, process.standardError) = (out, err)
         try process.run()
         let texts = [out, err].map { String(decoding: $0.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self) }
@@ -60,7 +61,7 @@ struct OwnBuildTests {
         let refused: [(String, Place, Place, String, String)] = [
             ("another hash", .program("#!/bin/sh\necho other\n"), build, "own", "does not have the pinned SHA-256"),
             ("a link to nothing at the pinned path", .link(to: "nowhere"), build, "own", "is not installed"),
-            ("another version", .nothing, .program(Self.build("9.9.8")), "own", "v9.9.9, which this version of the plugin needs"),
+            ("another version", .nothing, .program(Self.build("9.9.8")), "own", "v9.9.9 is not installed yet; it is fetched in the background after a session starts; "),
             ("a file that cannot be run", .nothing, .program(Self.build(), mode: 0o644), "own", "is not a file of your own that can be run"),
             ("a link", .nothing, .link(to: "../../build"), "own", "is not a file of your own that can be run"),
             ("a linked directory", .nothing, build, "elsewhere", "is not a file of your own that can be run"),
@@ -71,9 +72,15 @@ struct OwnBuildTests {
         }
     }
 
+    // spec-example: citation-order / when a build of the user's own runs
+    @Test func `Where no release has a binary, a build of another version has to be built again`() throws {
+        let ran = try Self.run(pinned: .nothing, own: .program(Self.build("9.9.8")), system: "FreeBSD")
+        #expect(ran.exit == 3 && ran.out.contains("is not the command-line tool v9.9.9, which this version of the plugin needs; build it again") && ran.err.isEmpty, "\(ran)")
+    }
+
     /// What a user without the binary reads has to lead to one of the two.
     @Test(arguments: plugins.keys.sorted()) func `Without a binary the line says what to do on each system`(plugin: String) throws {
         let ran = try Self.run(plugin, pinned: .nothing, own: .nothing)
-        #expect(ran.exit == 3 && ran.out == "\(plugin): NOT RUN (the command-line tool v9.9.9 is not installed; on macOS it is fetched in the background after a session starts, on Linux build it and put it at \(ran.path))\n")
+        #expect(ran.exit == 3 && ran.out == "\(plugin): NOT RUN (the command-line tool v9.9.9 is not installed; on macOS, and on Linux with an x86-64 or ARM64 processor, it is fetched in the background after a session starts; on any other system build it and put it at \(ran.path))\n")
     }
 }
