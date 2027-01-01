@@ -48,7 +48,7 @@ at the end of a theorem's hypothesis paragraph and dropped the case enumeration 
 prose that sat before `\end{theorem}` — 60 lines of the statement went missing. The rule:
 
 1. `grep -n "\\\\begin{<env>}\\|\\\\end{<env>}"` the file (or use
-   `scripts/audit-theorem-boundaries.py`) and take the physical line range.
+   `propositions audit theorems <file>`) and take the physical line range.
 2. Put a `TARGET ENV` header naming the env, its label, and the grep-verified begin/end lines
    above the text you extract.
 3. The statement ends only at `\end{<env>}`. Enumerations, `align*` blocks and prose between

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import PropositionsKit
 
 /// The four places where a reader of the merged round 5 of #170 found two shipped sentences that
 /// give opposite outcomes for one case. Each is settled by a clause added beside the sentences,
@@ -59,11 +60,14 @@ struct Round5ReaderTests {
         #expect(!schema.contains("**格式完整**指每個欄位都合乎上表"), "docs/SCHEMA.md still says every field")
         #expect(schema.contains("`reason` 為非空白字串(只有空白的字串不算)"), "docs/SCHEMA.md does not say that a blank reason fails")
         #expect(!schema.contains("`reason` 為非空字串"), "docs/SCHEMA.md still says only that the reason is not empty")
-        let validator = try Self.text("plugins/propositions/scripts/validate-propositions.py")
-        #expect(validator.contains("RETIRED_REQUIRED_KEYS = (\"since\", \"mechanism\", \"match\", \"reason\")"),
-                "the validator no longer requires exactly these four keys")
-        for optional in ["\"ref\"", "superseded_mechanism", "replaced_by"] {
-            #expect(!validator.contains(optional), "the validator now reads \(optional); the sentence of docs/SCHEMA.md has to change")
+        let block: [(String, JSONValue)] = [("since", .string("2026-01-01")), ("mechanism", .string("removed")), ("match", .string("exact")), ("reason", .string("r"))]
+        func read(_ members: [(String, JSONValue)]) -> LedgerValidator.Retirement { LedgerValidator.retirement(.object(members.map { JSONMember(key: $0.0, value: $0.1) })) }
+        for key in block.map(\.0) {
+            #expect(read(block.filter { $0.0 != key }) == .malformed("`retired` missing required key(s): \(key)"), "the validator no longer requires \(key)")
+        }
+        for optional in ["ref", "superseded_mechanism", "replaced_by"] {
+            #expect(read(block + [(optional, .bool(true))]) == .wellFormed(mechanism: "removed", since: "2026-01-01"),
+                    "the validator now reads \(optional); the sentence of docs/SCHEMA.md has to change")
         }
     }
 

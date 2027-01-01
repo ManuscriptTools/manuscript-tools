@@ -68,6 +68,13 @@ enum FlowPlugin {
         "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh\" \"${CLAUDE_PLUGIN_DATA}\" flow " + $0
     }
     static let allowedLines = Set([shasum] + toolLines + citeLines + writeLines)
+    /// The lines that build the tool on Linux, which the author asks for: in `docs/COMMAND-LINE-TOOL.md` only.
+    static let buildLines = [
+        "VERSION='<the version on the line, without the v>'", "OWN='<the path on the line>'",
+        "git clone --depth 1 --branch \"propositions-cli-v$VERSION\" https://github.com/ManuscriptTools/manuscript-tools.git",
+        "swift build --package-path manuscript-tools -c release --product propositions", "mkdir -p \"$(dirname \"$OWN\")\"",
+        "cp manuscript-tools/.build/release/propositions \"$OWN\"",
+    ]
     /// The two readers of `flow-cite`, agents of this plugin.
     static let citationAgents = ["citation-reader", "citation-second-reader"]
     /// The two source files the plugin may hold; FlowRenumberSkillTests compares them with those of `propositions`.
@@ -451,17 +458,17 @@ enum FlowPlugin {
     /// fenced block whose info string names a shell or an interpreter is one problem as a whole,
     /// unless its only line is the allowed command; its lines are not judged one by one.
     static func commandProblems(_ text: String, file: String) -> [String] {
-        let codes = codeTexts(text)
+        let codes = codeTexts(text), allowed = file == "docs/COMMAND-LINE-TOOL.md" ? allowedLines.union(buildLines) : allowedLines
         var problems: [String] = []
         var judgedBlocks = Set<Int>()
         for code in codes {
             if let block = code.block, let language = code.language, interpreterLanguages.contains(language) {
                 guard judgedBlocks.insert(block).inserted else { continue }
                 let lines = codes.filter { $0.block == block }.map { $0.text.trimmed }.filter { !$0.isEmpty }
-                if lines.isEmpty || !lines.allSatisfy(allowedLines.contains) {
+                if lines.isEmpty || !lines.allSatisfy(allowed.contains) {
                     problems.append("\(file):\(block): a block handed to \(language): \(lines.first ?? "")")
                 }
-            } else if isCommandLine(code), !allowedLines.contains(code.text.trimmed) {
+            } else if isCommandLine(code), !allowed.contains(code.text.trimmed) {
                 problems.append("\(file):\(code.line): a command line other than `\(shasum)`: \(code.text.trimmed)")
             }
         }

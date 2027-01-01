@@ -23,7 +23,7 @@ let package = Package(
         .executableTarget(name: "propositions", dependencies: ["PropositionsKit"]),
         .executableTarget(name: "tschema-check", dependencies: ["PropositionsKit"]),
         .executableTarget(name: "cite-check", dependencies: ["PropositionsKit"]),
-        // The path is spelled out: the repository already has a lower-case `tests/` (pytest), and
+        // The path is spelled out: the repository already has a lower-case `tests/`, and
         // SwiftPM's default `Tests/` is another directory on a case-sensitive file system.
         .testTarget(name: "PropositionsKitTests", dependencies: ["PropositionsKit"],
                     path: "tests/PropositionsKitTests"),

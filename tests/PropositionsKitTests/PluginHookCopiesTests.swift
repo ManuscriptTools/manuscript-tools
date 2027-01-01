@@ -62,13 +62,11 @@ struct PluginHookCopiesTests {
     }
 
     // spec-example: tschema-check / the skill without the command
-    @Test func `The skill tschema-check calls the command first and the Python version after it`() throws {
+    @Test func `The skill tschema-check calls the command, and says what follows when it did not run`() throws {
         let skill = try Self.text("plugins/tschema-check/skills/tschema-check/SKILL.md")
-        let arguments = "--records tschema.jsonl --document minutes.md"
-        let calls = SkillShellTests.blocks(skill).map { $0.code.trimmingCharacters(in: .newlines) }
-        #expect(calls == [#"bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" "# + arguments,
-                          #"python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate-tschema.py" "# + arguments])
-        #expect(skill.contains("`tschema-check: NOT RUN`") && skill.contains("報告裡寫明是哪一個跑的"))
+        let calls = SkillShellTests.blocks(skill).map { $0.code.trimmingCharacters(in: .newlines) }.filter { $0.contains("run-cli.sh") }
+        #expect(calls == [#"bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" --records tschema.jsonl --document minutes.md"#])
+        #expect(skill.contains("`tschema-check: NOT RUN`") && skill.contains("報告裡寫明紀錄沒有經過機械查核") && skill.contains("不要寫成通過"))
         #expect(skill.contains("**結束碼 0 或 1**：查核的結果") && skill.contains("**結束碼 2**：參數寫錯，或有檔案讀不到，什麼都沒有查核"))
     }
 

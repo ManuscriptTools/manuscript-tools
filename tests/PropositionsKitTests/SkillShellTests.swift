@@ -49,12 +49,11 @@ struct SkillShellTests {
     static let given: Set<String> = ["CLAUDE_PLUGIN_ROOT", "CLAUDE_PLUGIN_DATA", "TMPDIR", "HOME"]
 
     /// The uses of a file's blocks that have no source, as `<block number> <variable>`.
-    static func withoutSource(_ text: String, known start: Set<String>, scripts: Set<String>) -> [String] {
+    static func withoutSource(_ text: String, known start: Set<String>) -> [String] {
         var known = start, missing: [String] = []
         for (index, block) in blocks(text).enumerated() {
             let own = assigned(block.code)
-            var here = known.union(own).union(given)
-            if block.code.contains(#"# here the lines of "The scripts""#) { here.formUnion(scripts) }
+            let here = known.union(own).union(given)
             missing += used(block.code).subtracting(here).sorted().map { "\(index + 1) \($0)" }
             missing += own.subtracting(known).filter { usedBeforeSet($0, in: block.code) }.sorted().map { "\(index + 1) \($0) before it is set" }
             if !block.before.contains("begin every") {  // the opening lines, which begin every later call
@@ -66,16 +65,12 @@ struct SkillShellTests {
         return missing
     }
 
-    static func scripts() throws -> Set<String> {
-        assigned(try #require(blocks(try text(root + "docs/skill-setup/scripts-and-paths.md")).first).code)
-    }
-
     // spectra-scenario: skill-division / A block uses a value of an earlier call
     @Test(arguments: files) func `Every variable of a command block has a source`(file: String) throws {
         let text = try Self.text(file)
-        let start: Set<String> = file == Self.state ? ["PLUGIN_ROOT", "SCRIPTS", "STATE_DIR", "LEDGER", "MAIN"]
+        let start: Set<String> = file == Self.state ? ["PLUGIN_ROOT", "CLI", "VOCABULARY", "STATE_DIR", "LEDGER", "MAIN"]
             : text.contains("scripts-and-paths.md") || text.contains("article-state.md") ? ["LEDGER", "MAIN"] : []
-        #expect(Self.withoutSource(text, known: start, scripts: try Self.scripts()) == [])
+        #expect(Self.withoutSource(text, known: start) == [])
     }
 
     // spectra-scenario: skill-division / A block uses a value of an earlier call
@@ -127,9 +122,9 @@ struct SkillShellTests {
 
     /// The checks above find a missing source and a directory that is not printed.
     @Test func `A block without a source is found`() {
-        #expect(Self.withoutSource("```bash\necho \"$RUN\"; RUN=$(mktemp -d)\n```\n", known: [], scripts: []) == ["1 RUN before it is set"])
+        #expect(Self.withoutSource("```bash\necho \"$RUN\"; RUN=$(mktemp -d)\n```\n", known: []) == ["1 RUN before it is set"])
         let text = "```bash\nROOT=1\n```\nbegin every call with it\n```bash\nSTAGE=$(mktemp -d)\n```\n```bash\ncat \"$ROOT\" \"$STAGE\" \"$ID\"\n```\n"
-        #expect(Self.withoutSource(text, known: [], scripts: []) == ["3 ID", "3 STAGE"])
+        #expect(Self.withoutSource(text, known: []) == ["3 ID", "3 STAGE"])
     }
 
     // spectra-scenario: skill-division / A skill runs steps of another skill

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Runs the `tschema-check` binary that this plugin version is pinned to, and no other.
+# Runs the `tschema-check` binary that this plugin version is pinned to. On a system for which no release
+# has one, it runs the binary that the user built and put in place, and says so each time.
 #
 #   bash run-cli.sh <plugin data directory> <subcommand> [arguments...]
 #
@@ -11,6 +12,12 @@
 # When the pinned binary is not there, it prints one line that starts with
 # "tschema-check: NOT RUN" and exits 3. The subcommands use 0, 1 and 2, so 3 always means that
 # the check did not run. A skill reports such a check as not run, never as passed.
+#
+# The user's own build is `own/tschema-check` in the plugin's data directory. Nothing in the plugin writes
+# there: the file is the user's choice. It runs only where nothing at all is at the pinned path, so
+# the pinned binary always goes first and a file with a wrong hash is still refused; and only when it
+# says that it has the version in cli.lock. Its hash is not checked, so a line on standard error that
+# starts with "tschema-check: YOUR OWN BUILD" goes before each run.
 #
 # One case is outside this: the pinned file is there and has the pinned hash, and the system
 # still cannot start it. Then the shell's own message is printed and the status is the shell's
@@ -45,8 +52,17 @@ WANT="${BASH_REMATCH[1]}"
 [[ "$L3" =~ ^team=([0-9A-Z]{10})$ ]] || not_run "cli.lock is unusable"
 
 BIN="$DATA/bin/tschema-check-$WANT"
+OWN="$DATA/own/tschema-check"
+if [ ! -L "$DATA/bin" ] && [ ! -e "$BIN" ] && [ ! -L "$BIN" ] && { [ -e "$OWN" ] || [ -L "$OWN" ]; }; then
+  [ ! -L "$DATA/own" ] && [ -f "$OWN" ] && [ ! -L "$OWN" ] && [ -x "$OWN" ] \
+    || not_run "$OWN is not a file of your own that can be run"
+  [ "$("$OWN" --version 2>/dev/null)" = "$VERSION" ] \
+    || not_run "$OWN is not the command-line tool v$VERSION, which this version of the plugin needs; build it again"
+  echo "tschema-check: YOUR OWN BUILD of v$VERSION runs ($OWN); it has no pinned SHA-256" >&2
+  exec "$OWN" "$@"
+fi
 [ ! -L "$DATA/bin" ] && [ -f "$BIN" ] && [ ! -L "$BIN" ] && [ -x "$BIN" ] \
-  || not_run "the command-line tool v$VERSION is not installed; it is fetched in the background after a session starts, on macOS only"
+  || not_run "the command-line tool v$VERSION is not installed; on macOS it is fetched in the background after a session starts, on Linux build it and put it at $OWN"
 [ "$(shasum -a 256 "$BIN" 2>/dev/null | cut -d' ' -f1)" = "$WANT" ] \
   || not_run "the file in the place of the command-line tool v$VERSION does not have the pinned SHA-256"
 

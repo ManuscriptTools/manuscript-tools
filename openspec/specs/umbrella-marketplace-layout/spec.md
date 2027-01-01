@@ -8,14 +8,14 @@ TBD - created by archiving change 'umbrella-marketplace-migration'. Update Purpo
 
 ### Requirement: Plugins monorepo layout with a single tool implementation
 
-The repository SHALL host all plugin content under `plugins/<name>/` directories, with `plugins/propositions/` as the core plugin (validator scripts, audit chain, and the domain-general manuscript-QA skills). `plugins/flow/` holds the skills, documents and templates for laying out, revising and approving the flow of an article and for reporting its state; it holds no tool script and depends on the core plugin, and judging a flow stays with the core plugin. `plugins/cite-check/` holds the skill, the agents and the record format for checking the citations of a manuscript against the cited works; it holds no tool script except the two hook scripts that fetch and run its command, and depends on no other plugin, because it needs no ledger. Each tool script SHALL have exactly one implementation, located under `plugins/propositions/scripts/`. Tools written in Swift are the exception to that location: they live in the one Swift package at the repository root (`Package.swift`, `Sources/`, `tests/PropositionsKitTests/`), outside every plugin directory. While the Python validators are not ported, four things the Swift commands need are written in both languages: deciding whether a `retired` block is well formed, reading a `location`, counting the lines of a manuscript file, and reading the `\input` tree. For the first the Swift code follows the ledger validator's `retired_problem`; for the second `parse_location_v16` (one difference is known: a line number too large for a 64-bit integer is refused in Swift); for the third the function `read_tex_lines` of the tool that writes `location`, `refresh-prop-locations.py`. Tests of the Swift package call the first three Python functions themselves, put the same inputs to both languages and compare the answers. Which file a name written in a `location` means is stated in the citation-order specification and follows what that tool writes. The `\input` tree is read by `resolve_input_tree` in Python and by `ReadingOrder` in Swift, by one set of rules with the differences that `multifile-manuscript-support` lists; the tests of both read the cases of `tests/fixtures/input-tree-cases.json`. A change to how that tool counts lines or names files, to `parse_location_v16`, to the validator's `retired_problem`, or to how either reader reads the tree SHALL be made in the other language in the same change. The checks of `tschema-check` are written twice as well, for the systems that have no binary (specification `tschema-check`). The hook scripts that fetch and run a binary are copied into each plugin that has a command, because an installed plugin cannot read another; tests compare the copies (specifications `citation-order` and `flow-skills`). No other logic is written twice. The repository SHALL NOT ship a plugin directory that contains no skills and no scripts.
+The repository SHALL host all plugin content under `plugins/<name>/` directories, with `plugins/propositions/` as the core plugin (the domain-general manuscript-QA skills, with their documents and data files). `plugins/flow/` holds the skills, documents and templates for laying out, revising and approving the flow of an article and for reporting its state; it holds no tool script and depends on the core plugin, and judging a flow stays with the core plugin. `plugins/cite-check/` holds the skill, the agents and the record format for checking the citations of a manuscript against the cited works; it holds no tool script except the two hook scripts that fetch and run its command, and depends on no other plugin, because it needs no ledger. Each tool SHALL have exactly one implementation, written in Swift, in the one Swift package at the repository root (`Package.swift`, `Sources/`, `tests/PropositionsKitTests/`), outside every plugin directory. No plugin SHALL hold a Python file. The Python versions that the tools are ports of were deleted on 2027-01-01 (issue 328); what they answered to the cases of the tests is kept under `tests/fixtures/retired-python/`, with a record for each tool of calls that succeed and of calls that find something, in every format, and the tests compare the commands with it and need no Python. Where a specification says that two versions run on one case, or that both print something, the second version is the record. Which file a name written in a `location` means is stated in the citation-order specification. The `\input` tree is read by `ReadingOrder`, by the rules that `multifile-manuscript-support` states, and its test reads the cases of `tests/fixtures/input-tree-cases.json`. The hook scripts that fetch and run a binary are copied into each plugin that has a command, because an installed plugin cannot read another; tests compare the copies (specifications `citation-order` and `flow-skills`). No other logic is written twice. The repository SHALL NOT ship a plugin directory that contains no skills and no scripts.
 
 
 #### Scenario: Core plugin owns the toolchain
 
-- **WHEN** a maintainer edits a validator or audit script
-- **THEN** the edit occurs in exactly one file under `plugins/propositions/scripts/`, and also in the Swift package when it changes one of the three things written in both languages
-- **AND** no second copy of that script exists elsewhere in the repository except root-level shims
+- **WHEN** a maintainer edits a validator or an audit
+- **THEN** the edit occurs in the Swift package at the root
+- **AND** no second implementation of it exists in the repository, in any language
 
 #### Scenario: Domain-general content stays in the core plugin
 
@@ -44,21 +44,21 @@ The repository SHALL host all plugin content under `plugins/<name>/` directories
 
 ##### Example: a location is read alike in both languages
 
-- **GIVEN** a list of location strings, some written as the schema writes them and some not
-- **WHEN** each is given to `parse_location_v16` and to the Swift package
-- **THEN** both refuse the same strings and give the same line numbers and file for the others
+- **GIVEN** a list of location strings, some written as the schema writes them and some not, and what `parse_location_v16` of the deleted Python validator gave for each
+- **WHEN** each is given to the Swift package
+- **THEN** it refuses the same strings and gives the same line numbers and file for the others
 
 ##### Example: lines are counted alike in both languages
 
 - **GIVEN** texts that hold line feeds, carriage returns, the two together, a form feed and a line separator
-- **WHEN** each is split into lines as `refresh-prop-locations.py` splits it and as the Swift package splits it
-- **THEN** the lines are the same
+- **WHEN** the Swift package splits each into lines
+- **THEN** the lines are those that the deleted `refresh-prop-locations.py` made of it
 
 ##### Example: a retired block is judged alike in both languages
 
 - **GIVEN** `retired` values that are well formed and values that are not
-- **WHEN** each is given to the validator's `retired_problem` and to the Swift package
-- **THEN** both take the same values for a block that retires its proposition
+- **WHEN** each is given to the Swift package
+- **THEN** it takes the values for a block that retires its proposition that `retired_problem` of the deleted Python validator took
 
 
 <!-- @trace
@@ -84,26 +84,31 @@ code:
 -->
 
 ---
-### Requirement: Root-level CI entry shims preserve the pinned path contract
+### Requirement: The root-level CI entry points say what replaced them
 
-The repository SHALL keep root-level `scripts/` entries (at minimum `run-audit.sh` and `validate-propositions.py`) as forwarding shims that delegate to the implementations under `plugins/propositions/scripts/`, forwarding argv, stdout/stderr, and exit codes byte-for-byte. The root-level `scripts/` directory MAY also hold `release-signed.sh`, the maintainer's script for releasing the Swift binary; it is not an entry point for downstream CI and forwards to nothing. The root-level `tests/` invocation (`pytest tests/`) SHALL remain green.
+The CI of a manuscript repository may check out this repository and call an entry of the root-level `scripts/` directory by its path. The repository SHALL keep these nine names there, and no other entry: `audit-citations.py`, `audit-code-manuscript.py`, `audit-symbols.py`, `audit-theorem-boundaries.py`, `migrate-json-to-jsonl.py`, `migrate-prop-id-to-uuid.py`, `refresh-prop-locations.py`, `validate-propositions.py` and `run-audit.sh`. Each SHALL print, on standard error, that it was retired and when, the `propositions` command that does its work, and where to get the tool, and SHALL exit with 2, whatever arguments it is given, so that a workflow that calls it fails and says why. It SHALL check and write nothing. An entry whose name ends in `.py` SHALL be valid Python, because its callers start it with `python3`. A checkout of a tag before this change keeps the scripts as they were.
 
-#### Scenario: Pinned CI checkout keeps working across tags
+The directory also holds `release-signed.sh`, the maintainer's script for releasing the Swift binary; it is not an entry point for the CI of others.
 
-- **WHEN** a downstream workflow checks out any tag of this repository and runs `propositions-plugin/scripts/run-audit.sh <target>`
-- **THEN** the audit chain executes identically to invoking the implementation under `plugins/propositions/scripts/` directly
-- **AND** the exit code and report output are unchanged by the shim layer
+#### Scenario: A workflow calls a retired entry
 
-#### Scenario: Shim transparency verified by smoke test
+- **WHEN** a downstream workflow checks out the newest tag of this repository and runs `propositions-plugin/scripts/run-audit.sh <target>`
+- **THEN** it exits with 2, and its log names `propositions audit all` and the page of the releases
+- **AND** nothing is written in the target
 
-- **WHEN** the test suite runs
-- **THEN** a shim smoke test asserts that root-level invocation and core-plugin invocation produce identical exit codes and equivalent output for a fixture input
+##### Example: each root-level entry names its command
 
-##### Example: the validator shim forwards its exit code and output
-
-- **GIVEN** the fixture ledger of the shim smoke test
-- **WHEN** `scripts/validate-propositions.py` at the root and the implementation under `plugins/propositions/scripts/` are each run on it
-- **THEN** both exit with the same code and print the same output
+| Entry | The command it names |
+|---|---|
+| `audit-citations.py` | `propositions audit citations` |
+| `audit-code-manuscript.py` | `propositions audit code` |
+| `audit-symbols.py` | `propositions audit symbols` |
+| `audit-theorem-boundaries.py` | `propositions audit theorems` |
+| `migrate-json-to-jsonl.py` | `propositions migrate json-to-jsonl` |
+| `migrate-prop-id-to-uuid.py` | `propositions migrate ids` |
+| `refresh-prop-locations.py` | `propositions locations` |
+| `validate-propositions.py` | `propositions validate ledger` |
+| `run-audit.sh` | `propositions audit all` |
 
 
 <!-- @trace
@@ -119,8 +124,6 @@ code:
   - scripts/refresh-prop-locations.py
   - scripts/run-audit.sh
   - scripts/validate-propositions.py
-tests:
-  - tests/test_root_shims.py
 -->
 
 ---

@@ -474,8 +474,8 @@ location in a second walk of the same section, without L4, and write it to a che
 false negative described above, so it does not replace the Mode B walk. Convert each checklist to
 verification records with the walk it holds, `--reading empirical` for the Mode B walk and
 `--reading ledger` for this one: the records then say which walk they come from, and neither hides an
-open finding of the other. Where the plugin's tool is not installed, do not convert this checklist: the
-script that is there, `proofread-to-verification.py`, writes no walk into its records, and refuses it.
+open finding of the other. Where the plugin's tool is not installed, keep the checklists and convert them
+when it is.
 
 Mark `[x]` (CLEAN on all six layers in Mode A; in Mode B, CLEAN on E1 to E10 and location;
 in the second walk of a Mode B section, CLEAN on L1, L2, L3, L5 and location), `[~]`

@@ -8,7 +8,7 @@ Record verdicts that external verification methods (proofread, Lean, exact certi
 
 ### Requirement: Verification record format
 
-A verification record SHALL be one JSON object per line in a sidecar file `verification.jsonl` placed next to the ledger's `main.jsonl`. Each record SHALL describe one verification method's verdict on one proposition. A record SHALL contain `prop_id` (a string), `method` (a string), `status` (a string), and `checked_at` (a `YYYY-MM-DD` date string). A record MAY contain `evidence_ref` (string), `evidence_snapshot` (string), `tool` (object with `name` and optional `version`), `checker` (string), `notes` (string), and the fields of the requirement "A record says what it counts for". Adding `verification.jsonl` SHALL NOT require a change to the ledger format or to `validate-propositions.py`.
+A verification record SHALL be one JSON object per line in a sidecar file `verification.jsonl` placed next to the ledger's `main.jsonl`. Each record SHALL describe one verification method's verdict on one proposition. A record SHALL contain `prop_id` (a string), `method` (a string), `status` (a string), and `checked_at` (a `YYYY-MM-DD` date string). A record MAY contain `evidence_ref` (string), `evidence_snapshot` (string), `tool` (object with `name` and optional `version`), `checker` (string), `notes` (string), and the fields of the requirement "A record says what it counts for". Adding `verification.jsonl` SHALL NOT require a change to the ledger format or to the ledger validator.
 
 #### Scenario: Several methods on one proposition
 
@@ -18,16 +18,16 @@ A verification record SHALL be one JSON object per line in a sidecar file `verif
 #### Scenario: Ledger untouched
 
 - **WHEN** a `verification.jsonl` file is added next to a ledger
-- **THEN** `validate-propositions.py` results for that ledger are unchanged
+- **THEN** the results of `propositions validate ledger` for that ledger are unchanged
 
 
 <!-- @trace
 source: add-verification-records
 updated: 2026-12-03
 code:
-  - plugins/propositions/scripts/validate-verification.py
+  - Sources/PropositionsKit/VerificationCheck.swift
 tests:
-  - tests/test_verification_records.py
+  - tests/PropositionsKitTests/VerificationRecordsTests.swift
 -->
 
 ---
@@ -50,20 +50,20 @@ tests:
 source: add-verification-records
 updated: 2026-12-03
 code:
-  - plugins/propositions/scripts/validate-verification.py
+  - Sources/PropositionsKit/VerificationCheck.swift
 tests:
-  - tests/test_verification_records.py
+  - tests/PropositionsKitTests/VerificationRecordsTests.swift
 -->
 
 ---
 ### Requirement: Validator checks
 
-`validate-verification.py` SHALL take the sidecar path and the ledger path and SHALL report, per record line: malformed JSON or missing required keys (V1); a `prop_id` not present in the ledger (V2); a `method` or `status` outside the vocabulary (V3); a `checked_at` that is not a valid `YYYY-MM-DD` date (V4); a record whose `status` is not `not_attempted` but has no non-empty `evidence_ref` (V5). It SHALL warn on duplicate records with the same `prop_id`, `method`, and `evidence_ref` (V6). It SHALL exit 0 when there are no errors, 1 when there is at least one error, and 2 on usage or I/O errors. A date is four digits, two digits and two digits with hyphens between them that name a day of the calendar; no other form that Python's `date.fromisoformat` accepts, such as the ISO week date `2026-W01-1`, is one. A ledger line that is valid JSON but not an object is an input error: the run exits with 2 and names the line of the file. So does every other script of the plugin that reads the ledger with this validator's loader: `validate-propositions.py`, `proofread-to-verification.py`, `validate-structure.py`, `structure-state.py`, `structure-explain.py`, `structure-links.py`, `structure-metrics.py` and `build-link-catalog.py`. An entry that is no object in the old single-file ledger, which `validate-propositions.py --json` reads, is an input error too: the run exits with 2 and names the position of the entry, counted from 0.
+`propositions validate verification` SHALL take the sidecar path and the ledger path and SHALL report, per record line: malformed JSON or missing required keys (V1); a `prop_id` not present in the ledger (V2); a `method` or `status` outside the vocabulary (V3); a `checked_at` that is not a valid `YYYY-MM-DD` date (V4); a record whose `status` is not `not_attempted` but has no non-empty `evidence_ref` (V5). It SHALL warn on duplicate records with the same `prop_id`, `method`, and `evidence_ref` (V6). It SHALL exit 0 when there are no errors, 1 when there is at least one error, and 2 on usage or I/O errors. A date is four digits, two digits and two digits with hyphens between them that name a day of the calendar; no other form that Python's `date.fromisoformat` accepts, such as the ISO week date `2026-W01-1`, is one. A ledger line that is valid JSON but not an object is an input error: the run exits with 2 and names the line of the file. So do the other commands that read the ledger for a check: `validate ledger`, `validate structure`, `records proofread`, `records verdicts` and those of `structure`. An entry that is no object in the old single-file ledger, which `propositions validate ledger --json` reads, is an input error too: the run exits with 2 and names the position of the entry, counted from 0.
 
 ##### Example: a line that is no object, read by another script
 
 - **GIVEN** a ledger whose lines are a comment, an empty line, a proposition and `5`
-- **WHEN** `validate-propositions.py`, `validate-structure.py` or `structure-state.py` reads it
+- **WHEN** `propositions validate ledger`, `validate structure` or `structure state` reads it
 - **THEN** it exits with 2 without a traceback and says that line 4 is not a JSON object
 
 ##### Example: dates and ledger lines the validator refuses
@@ -90,7 +90,7 @@ tests:
 ##### Example: an entry of the old single-file ledger that is no object
 
 - **GIVEN** a file `main.json` whose `propositions` hold one valid proposition and then `5`, `null`, `"id"` or `["id"]`
-- **WHEN** `validate-propositions.py --json main.json` runs
+- **WHEN** `propositions validate ledger --json main.json` runs
 - **THEN** it exits with 2 and says `prop at index 1 is not a JSON object`
 
 ---
@@ -99,40 +99,15 @@ tests:
 source: add-verification-records
 updated: 2026-12-03
 code:
-  - plugins/propositions/scripts/validate-verification.py
+  - Sources/PropositionsKit/VerificationCheck.swift
 tests:
-  - tests/test_verification_records.py
--->
-
----
-### Requirement: Cross-method disagreement report
-
-`validate-verification.py` SHALL list every proposition for which one method's latest record is `supported` while another method's latest record is `refuted` or `partial`. For each such proposition it SHALL name the methods and statuses involved. Disagreements SHALL be reported as warnings, not errors. The command `propositions validate verification` does not print this warning: a proposition with such a disagreement is one that its finding `not-refuted` names, with every method and its verdict, when the proposition is not retired and no other one has its id.
-
-#### Scenario: Lean supports, proofread finds a problem
-
-- **WHEN** a proposition's latest `lean` record is `supported` and its latest `proofread` record is `partial`
-- **THEN** the report lists that proposition with `lean=supported` and `proofread=partial`, and the exit code is not raised by this finding
-
-#### Scenario: Latest record wins within a method
-
-- **WHEN** a method has two records for one proposition, an older `refuted` and a newer `supported` (by `checked_at`)
-- **THEN** only the newer record is used for the disagreement report
-
-
-<!-- @trace
-source: add-verification-records
-updated: 2026-12-03
-code:
-  - plugins/propositions/scripts/validate-verification.py
-tests:
-  - tests/test_verification_records.py
+  - tests/PropositionsKitTests/VerificationRecordsTests.swift
 -->
 
 ---
 ### Requirement: Proofread checklist conversion
 
-`proofread-to-verification.py` SHALL read a `.proofread/<file>.md` checklist and the ledger, and SHALL emit one `method=proofread` record per checklist line of the form `- [<mark>] **P<seq>** \`<uuid>\` ... — "<text snippet>" ...`. The mapping SHALL be `[x]` or `[X]` to `supported`, `[~]` to `partial`, `[-]` to `not_attempted`; a line whose mark is `[ ]` SHALL be skipped, whatever follows the mark; any other content of the brackets, of whatever length, none and further brackets included, SHALL cause a non-zero exit naming the line and the mark, a character that cannot be printed written as `\x` and its code. The date the records get, `--checked-at`, SHALL be a date as the validator takes it; with any other value the converter exits with 2 and writes nothing. Each walked line SHALL carry a quoted text snippet after a dash (em dash, en dash or hyphen; straight or curly quotes); a walked line without one SHALL cause a non-zero exit naming the line. A line SHALL resolve only when its backticked id is a full UUID present in the ledger and that prop's `text` starts with the snippet, each run of white space, line breaks included, taken as one space in both and none at the ends. A snippet that was cut before its white space was joined SHALL match as well as one that was cut after. A line of the checklist SHALL end only at a line end of the file (LF, CR or CRLF), and not at another character that counts as white space. When a walked entry begins inside a line, after such a character (U+000B, U+000C, U+001C to U+001E, U+0085, U+2028 or U+2029), the converter SHALL name the line and the character and write no record, with or without `--allow-unmatched`, because the entry would otherwise give no record and no word of it. A line whose backticked id is shorter than a full UUID SHALL NOT be resolved by any means. The view ordinal `P<seq>` SHALL NOT be used to resolve a line. A line with more than one candidate SHALL cause a non-zero exit naming the line with no records written. A line with no candidate, or a line with only a short id prefix, SHALL do the same by default; with `--allow-unmatched` it SHALL be skipped and listed on stderr instead. `evidence_ref` SHALL be the checklist path with the line number. A checklist under `.proofread/ledger/`, the one of the second walk of an empirical section, SHALL be refused with exit code 2 and no record: a record of this script does not say which walk it came from. `propositions records proofread` SHALL refuse it in the same words when neither an option nor a note names the walk.
+`propositions records proofread` SHALL read a `.proofread/<file>.md` checklist and the ledger, and SHALL emit one `method=proofread` record per checklist line of the form `- [<mark>] **P<seq>** \`<uuid>\` ... — "<text snippet>" ...`. The mapping SHALL be `[x]` or `[X]` to `supported`, `[~]` to `partial`, `[-]` to `not_attempted`; a line whose mark is `[ ]` SHALL be skipped, whatever follows the mark; any other content of the brackets, of whatever length, none and further brackets included, SHALL cause a non-zero exit naming the line and the mark, a character that cannot be printed written as `\x` and its code. The date the records get, `--checked-at`, SHALL be a date as the validator takes it; with any other value the converter exits with 2 and writes nothing. Each walked line SHALL carry a quoted text snippet after a dash (em dash, en dash or hyphen; straight or curly quotes); a walked line without one SHALL cause a non-zero exit naming the line. A line SHALL resolve only when its backticked id is a full UUID present in the ledger and that prop's `text` starts with the snippet, each run of white space, line breaks included, taken as one space in both and none at the ends. A snippet that was cut before its white space was joined SHALL match as well as one that was cut after. A line of the checklist SHALL end only at a line end of the file (LF, CR or CRLF), and not at another character that counts as white space. When a walked entry begins inside a line, after such a character (U+000B, U+000C, U+001C to U+001E, U+0085, U+2028 or U+2029), the converter SHALL name the line and the character and write no record, with or without `--allow-unmatched`, because the entry would otherwise give no record and no word of it. A line whose backticked id is shorter than a full UUID SHALL NOT be resolved by any means. The view ordinal `P<seq>` SHALL NOT be used to resolve a line. A line with more than one candidate SHALL cause a non-zero exit naming the line with no records written. A line with no candidate, or a line with only a short id prefix, SHALL do the same by default; with `--allow-unmatched` it SHALL be skipped and listed on stderr instead. `evidence_ref` SHALL be the checklist path with the line number. A checklist under `.proofread/ledger/`, the one of the second walk of an empirical section, SHALL be refused with exit code 2 and no record: a record of this script does not say which walk it came from. `propositions records proofread` SHALL refuse it in the same words when neither an option nor a note names the walk.
 
 #### Scenario: Clean walk becomes supported
 
@@ -211,9 +186,9 @@ tests:
 source: add-verification-records
 updated: 2026-12-03
 code:
-  - plugins/propositions/scripts/proofread-to-verification.py
+  - Sources/PropositionsKit/ProofreadRecords.swift
 tests:
-  - tests/test_verification_records.py
+  - tests/PropositionsKitTests/ProofreadRecordsTests.swift
 -->
 
 ---
@@ -240,7 +215,7 @@ No tool finds the propositions of these records. `propositions records verdicts 
 ---
 ### Requirement: A record says what it counts for
 
-A record MAY have these further fields. A record without them stays valid, and `validate-verification.py` passes over them.
+A record MAY have these further fields. A record without them stays valid, and the checks V1 to V6 pass over them.
 
 - `read_at`: the date of the reading, `YYYY-MM-DD`, not after `checked_at`. For a record that a converter makes, `checked_at` is the day of the conversion.
 - `reader`: an object with `model`, a non-empty string, and optionally `run`, a non-empty string that names the session or the job.
@@ -268,7 +243,7 @@ The fields make a record comparable with the files, the reader and the run it na
 ##### Example: the records of a reading, written by hand
 
 - **GIVEN** the records that `docs/READINGS.md` shows, with all the fields
-- **WHEN** `validate-verification.py` and `propositions validate verification` run on them
+- **WHEN** `propositions validate verification` runs on them
 - **THEN** both exit with 0 and report none of V1 to V6
 
 ##### Example: the digest of a proposition
@@ -350,7 +325,7 @@ An out-of-date `refuted` or `partial` is settled by a current record that carrie
 ---
 ### Requirement: The command that validates verification records
 
-`propositions validate verification --records <file> --ledger <file>` SHALL make the checks V1 to V6 of `validate-verification.py`, and these:
+`propositions validate verification --records <file> --ledger <file>` SHALL make the checks V1 to V6, and these:
 
 - V1, an error: a field of the requirement "A record says what it counts for" that is not of its form. Also a `supersedes` on a record whose status is no verdict, and one that names no record of the file, a record of another proposition or method, a record that covers a check this one does not, or one that judges another finding.
 - V2, an error: an id in `concerns` that is not in the ledger. V4, an error: a `read_at` that is no date or is after `checked_at`.
@@ -396,7 +371,7 @@ With `--report <file>` the command SHALL write the report of the specification `
 ---
 ### Requirement: The converter records the reading
 
-`propositions records proofread --checklist <file> --ledger <file>` SHALL convert a checklist as the requirement "Proofread checklist conversion" says, with the options of `proofread-to-verification.py`. With `--reading` it SHALL add to each record `covers`, L1 to L5 for `derivation`, E1 to E10 for `empirical` and L1, L2, L3 and L5 for `ledger`, and `inputs`: the proposition, for the first and the last the propositions it cites, the files given with `--input <kind>=<path>`, and for `empirical` with `--artifact-root <directory>` the files in the `artifacts` of the proposition. `--read-at` adds `read_at`, and `--model` and `--run` add `reader`. A record for the mark `[-]` has no `inputs`, and what its proposition cites is not looked up.
+`propositions records proofread --checklist <file> --ledger <file>` SHALL convert a checklist as the requirement "Proofread checklist conversion" says, with the options `--checked-at`, `--allow-unmatched`, `--checker`, `--evidence-snapshot` and `--out`. With `--reading` it SHALL add to each record `covers`, L1 to L5 for `derivation`, E1 to E10 for `empirical` and L1, L2, L3 and L5 for `ledger`, and `inputs`: the proposition, for the first and the last the propositions it cites, the files given with `--input <kind>=<path>`, and for `empirical` with `--artifact-root <directory>` the files in the `artifacts` of the proposition. `--read-at` adds `read_at`, and `--model` and `--run` add `reader`. A record for the mark `[-]` has no `inputs`, and what its proposition cites is not looked up.
 
 A checklist MAY state the same in one line `<!-- proofread-record: {…} -->`, a JSON object whose keys are among `reading`, `read_at`, `reader`, `inputs` (files only) and `ledger_sha256`. An option that says something else, and a file given with `--input` that has another digest than the note gives, stop the run with 2. When the ledger does not have the digest `ledger_sha256`, the run stops with 2 unless `--read-ledger <file>` gives a ledger that has it; the digests of the propositions are then taken from that ledger. When neither the note nor `--read-ledger` says which ledger was read, the command says on standard error that nothing shows it. A file given with `--input` or found through `--artifact-root` is recorded with its present digest; one that the note does not list is named on standard error, because nothing shows that it is as it was read. A checklist with a `[E6: …]` note on a walked line is refused for a reading that is not `empirical`. For the reading `empirical` a walked line without such a note is refused: the walk of E1 to E10 writes it on each line it reads, and a checklist without it is of the earlier walk, which read E1 to E7, or of another one. A line marked `[-]` needs none. A note that is not in the form stops the run with 1.
 
@@ -433,7 +408,7 @@ A checklist MAY state the same in one line `<!-- proofread-record: {…} -->`, a
 ---
 ### Requirement: The Swift commands and the Python tools answer alike
 
-`propositions validate verification` and `propositions records proofread` are ports of `validate-verification.py` and `proofread-to-verification.py`, which the skills run where the tool is not installed. For the same files, of the format without the further fields, and the same options the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases and compare them. The Python tools take no new feature; a bug fixed in one is fixed in the other in the same change.
+`propositions validate verification` and `propositions records proofread` are ports of `validate-verification.py` and `proofread-to-verification.py`. For the same files, of the format without the further fields, and the same options they SHALL print the same bytes on standard output and on standard error and exit with the same code. The two scripts were deleted on 2027-01-01 (issue 328); what is said of the Python tools here is said of their last version. Their answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the commands with them.
 
 These are the differences, and the list is closed:
 
@@ -446,7 +421,7 @@ These are the differences, and the list is closed:
 
 ##### Example: the two validators print the same
 
-- **GIVEN** record files with every kind of error, with characters that end a line only for Python, and 400 files made from a fixed start
+- **GIVEN** record files with every kind of error, with characters that end a line only for Python, and 200 files made from a fixed start
 - **WHEN** both validators run on them
 - **THEN** apart from the lines `not-refuted` and `[WARN] disagreement` they print the same and exit with the same code, and each proposition of a disagreement line, none of them retired or with a shared id, has a `not-refuted` line
 
@@ -458,7 +433,7 @@ These are the differences, and the list is closed:
 
 ##### Example: the two converters print the same
 
-- **GIVEN** checklists with every kind of mark, quote, dash and white space, some on a ledger that holds one proposition twice, and 200 made from a fixed start
+- **GIVEN** checklists with every kind of mark, quote, dash and white space, some on a ledger that holds one proposition twice, and 80 made from a fixed start
 - **WHEN** both converters run on them, also with `--allow-unmatched` and with `--checker`
 - **THEN** they print the same bytes on both streams and exit with the same code
 

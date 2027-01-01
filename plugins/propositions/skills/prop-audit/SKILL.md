@@ -1,7 +1,7 @@
 ---
 name: prop-audit
 description: >-
-  Audit the whole manuscript before submission. Cross-document drift audit for a math manuscript via run-audit.sh: R1 working-file path leaks (a working filepath accidentally typeset in main.tex), R2 citation/bib drift and orphans, R3 code-vs-manuscript symbol drift, R4 proposition-iso bijection. Checks consistency across main.tex + propositions/*.jsonl + analysis/*.py + refs.bib. Use after a large rewrite, before submission, or entering a new stage (submission / major revision / camera-ready) — NOT per-PR (that's a hook + CI). Use when the user says "audit the manuscript", "manuscript audit", "run the audit", "cross-document drift", "check main.tex, the ledger, the code and the bib agree". The cross-artifact axis — distinct from /propositions:prop-validate (in-file JSONL gate) and /propositions:prop-proofread (per-prop semantic walk). R2 compares keys and labels only: whether the cited works say what the manuscript takes from them is /cite-check:cite-check. Fixing the items of the report is /propositions:prop-fix.
+  Audit the whole manuscript before submission. Cross-document drift audit for a math manuscript: R1 working-file path leaks (a working filepath accidentally typeset in main.tex), R2 citation/bib drift and orphans, R3 code-vs-manuscript symbol drift, R4 proposition-iso bijection. Checks consistency across main.tex + propositions/*.jsonl + analysis/*.py + refs.bib. Use after a large rewrite, before submission, or entering a new stage (submission / major revision / camera-ready) — NOT per-PR (that's a hook + CI). Use when the user says "audit the manuscript", "manuscript audit", "run the audit", "cross-document drift", "check main.tex, the ledger, the code and the bib agree". The cross-artifact axis — distinct from /propositions:prop-validate (in-file JSONL gate) and /propositions:prop-proofread (per-prop semantic walk). R2 compares keys and labels only: whether the cited works say what the manuscript takes from them is /cite-check:cite-check. Fixing the items of the report is /propositions:prop-fix.
 allowed-tools:
   - Read
   - Bash
@@ -15,15 +15,13 @@ allowed-tools:
 Full SOP (triggers, known patterns, report contract):
 [`../../rules/manuscript-consistency-audit.md`](../../rules/manuscript-consistency-audit.md).
 
-## Resolve the bundled orchestrator
+## Resolve the tool and the manuscript
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-RUNNER="$PLUGIN_ROOT/scripts/run-audit.sh"
-[ -f "$RUNNER" ] || { echo "run-audit.sh not found under $PLUGIN_ROOT/scripts/"; exit 2; }
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher of the plugin's tool
 
 MANUSCRIPT_ROOT='manuscript/'      # or the directory the request names: it holds main.tex + propositions/, not a single file
-[ -d "$MANUSCRIPT_ROOT" ] || { echo "manuscript root not found at $MANUSCRIPT_ROOT — name the directory"; exit 2; }
 ```
 
 Each Bash call is a new shell: begin every call below with this block. A `'` in
@@ -59,13 +57,13 @@ R1/R2/R4 are blocking (they gate the PR CI in the manuscript repo); R3 is inform
 Concurrent editing races produce phantom drift. Confirm the tree is clean first:
 
 ```bash
-( cd "$MANUSCRIPT_ROOT" && git status --short )     # expect empty
-( cd "$MANUSCRIPT_ROOT" && git submodule status )   # manuscript pointer correct
+git -C "$MANUSCRIPT_ROOT" status --short     # expect empty
+git -C "$MANUSCRIPT_ROOT" submodule status   # manuscript pointer correct
 ```
 
 If dirty, ask whether to commit/stash before running.
 
-### Step 2: Run the orchestrator
+### Step 2: Run the four passes
 
 First decide which directory R3 reads. Look at the files of the repository, and ask the author when
 they do not settle it. The cases are these four:
@@ -82,19 +80,15 @@ manuscript that has them is not one without code. Name those files in the report
 as clean.
 
 ```bash
-# R1 and R2 run on the plugin's pinned propositions binary (fetched at session start, macOS),
-# through the launcher only: an inherited PROPOSITIONS_CLI is dropped, so no other binary is used.
-env -u PROPOSITIONS_CLI PROPOSITIONS_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" bash "$RUNNER" "$MANUSCRIPT_ROOT"   # R3 defaults --code-root to analysis/
-# If code lives elsewhere: add --code-root path/to/code after "$MANUSCRIPT_ROOT".
+"${CLI[@]}" audit all "$MANUSCRIPT_ROOT"   # R3 reads analysis/
+# If the code lives elsewhere: add --code-root="path/to/code" after "$MANUSCRIPT_ROOT".
 ```
 
 A manuscript with no analysis code in any language, instead of the command above:
 
 ```bash
-EMPTY="$(mktemp -d)" && mkdir "$EMPTY/no-analysis-code" || exit 2
-env -u PROPOSITIONS_CLI PROPOSITIONS_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" bash "$RUNNER" "$MANUSCRIPT_ROOT" --code-root "$EMPTY/no-analysis-code"; RC=$?
-rmdir "$EMPTY/no-analysis-code" "$EMPTY"
-(exit $RC)
+EMPTY="$(mktemp -d)/no-analysis-code" && mkdir "$EMPTY" && echo "EMPTY=$EMPTY" &&
+"${CLI[@]}" audit all "$MANUSCRIPT_ROOT" --code-root="$EMPTY"
 ```
 
 Say in the report that the code pass ran on an empty directory because the manuscript has no
@@ -103,14 +97,14 @@ an underscore or a capital letter after the first character (`fit_model`, not `s
 `fit_model()`), as FYI when the TeX or the bibliography has the name as a label or a key. A clean
 result says that the documents hold no such name; it does not say that they refer to no code.
 
-When the pinned binary is not installed (another system than macOS, a session that could not
-fetch it), the run stops with exit 2 and names R1 and R2 as not run: report the audit as not run,
-not as clean.
+When the tool is not installed, the line `propositions: NOT RUN` is printed and the exit code is 3: none
+of the passes ran. Report the audit as not run, not as clean, and say what the user can do
+(`${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md`, "When the tool did not run").
 
-`run-audit.sh` runs R1+R2+R3+R4 in order, writes a merged report to
+`audit all` runs R1+R2+R3+R4 in order, writes a merged report to
 `$MANUSCRIPT_ROOT/docs/audit/audit-YYYY-MM-DD.md`, and exits `0` clean / `1` ≥1 finding /
-`2` tool error. The directory that R3 reads has to exist: without it nothing runs and the exit
-code is 2.
+`2` tool error. The manuscript root and the directory that R3 reads have to exist: without one of them
+nothing runs and the exit code is 2.
 
 ### Step 3: Review findings
 
@@ -138,7 +132,7 @@ False-positive suppression (per the SOP): LaTeX `\label{}` / `\cite{}` / bib key
 
 ## Report format (frozen, per SOP §7)
 
-The orchestrator emits a dated report headed by the manuscript git snapshot and per-pass exit
+The command writes a dated report headed by the manuscript git snapshot and per-pass exit
 codes, a Summary table (Definite / Likely / Suspicious / FYI counts across R1-R3, plus R4
 error/warning counts), then the full per-pass findings. Each Definite/Likely finding carries
 Rule, `file:line` location, ±2 lines of context, a proposed fix, and a tracking-issue number
@@ -148,13 +142,13 @@ if filed.
 
 | Stage | Trigger | Frequency |
 |-------|---------|-----------|
-| after a large rewrite | manual `bash run-audit.sh manuscript/` | episode-based |
+| after a large rewrite | manual: this skill | episode-based |
 | before submission | manual | episode-based |
 | per-PR touching main.tex / analysis / refs.bib | pre-commit hook (manuscript repo) | per-commit |
 | per-PR, any change | GitHub Actions CI (manuscript repo) | per-PR |
 
 The hook and CI layers live in the manuscript repo (not this plugin); this skill is the
-manual full-audit entry point that the same `run-audit.sh` backs.
+manual full-audit entry point, which runs `propositions audit all`.
 
 ## When NOT to use
 

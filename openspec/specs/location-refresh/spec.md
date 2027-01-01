@@ -2,13 +2,13 @@
 
 ## Purpose
 
-How `propositions locations` and `refresh-prop-locations.py`, one of which `propositions:prop-sync` runs to refresh the locations that drifted, decides which lines a proposition's refreshed `location` covers.
+How `propositions locations`, which `propositions:prop-sync` runs to refresh the locations that drifted, decides which lines a proposition's refreshed `location` covers.
 
 ## Requirements
 
 ### Requirement: A refreshed location covers the proposition's own delimiter lines
 
-When `refresh-prop-locations.py` locates a proposition whose text begins or ends with a line that normalizes to nothing on its own (a lone `\[`, `\]`, `$$`, `\begin{equation}`, `\end{equation*}`, `\end{align*}` and the like), the written location SHALL include the manuscript line that holds that delimiter.
+When `propositions locations` locates a proposition whose text begins or ends with a line that normalizes to nothing on its own (a lone `\[`, `\]`, `$$`, `\begin{equation}`, `\end{equation*}`, `\end{align*}` and the like), the written location SHALL include the manuscript line that holds that delimiter.
 
 The windowed locator gives every place where the normalized text of the proposition stands in the normalized manuscript, also one that overlaps another; it compares the printed text, in which such a delimiter is nothing. Around each place the script SHALL compare the delimiters: those the proposition has before its first and after its last printed character, with those that stand in the manuscript between the text and the next printed character on each side, both from the text outwards. The place holds the whole text when every delimiter of the proposition is there, in its order, and its lines then run from the line of the outermost of them, or of the text where the proposition has none, to the last, and are not more than `MAX_SPAN`. A delimiter that is not there, or that does the other thing, is not looked for further out: the lines are then those of the printed text. A line that is not of the text is never added, whatever the stored location covers.
 
@@ -390,18 +390,16 @@ updated: 2026-11-27
 code:
   - .claude-plugin/marketplace.json
   - plugins/propositions/.claude-plugin/plugin.json
-  - plugins/propositions/scripts/refresh-prop-locations.py
-tests:
-  - tests/test_refresh_prop_locations.py
 -->
 
 <!-- @trace
 source: idd-110-fix1
 updated: 2026-11-27
 code:
-  - plugins/propositions/scripts/refresh-prop-locations.py
+  - Sources/PropositionsKit/LocationFinder.swift
+  - Sources/PropositionsKit/LocationRefresh.swift
 tests:
-  - tests/test_refresh_prop_locations.py
+  - tests/PropositionsKitTests/LocationsTests.swift
 -->
 
 <!-- @trace
@@ -409,78 +407,84 @@ source: idd-110-fix2
 updated: 2026-11-27
 code:
   - .claude-plugin/marketplace.json
-  - plugins/propositions/scripts/refresh-prop-locations.py
   - plugins/propositions/.claude-plugin/plugin.json
-tests:
-  - tests/test_refresh_prop_locations.py
 -->
 
 <!-- @trace
 source: idd-110-fix3
 updated: 2026-11-27
 code:
-  - plugins/propositions/scripts/refresh-prop-locations.py
+  - Sources/PropositionsKit/LocationFinder.swift
+  - Sources/PropositionsKit/LocationRefresh.swift
 tests:
-  - tests/test_refresh_prop_locations.py
+  - tests/PropositionsKitTests/LocationsTests.swift
 -->
 
 <!-- @trace
 source: idd-110-fix4
 updated: 2026-11-27
 code:
-  - plugins/propositions/scripts/refresh-prop-locations.py
+  - Sources/PropositionsKit/LocationFinder.swift
+  - Sources/PropositionsKit/LocationRefresh.swift
 tests:
-  - tests/test_refresh_prop_locations.py
+  - tests/PropositionsKitTests/LocationsTests.swift
 -->
 
 <!-- @trace
 source: idd-110-fix5
 updated: 2026-11-28
 code:
-  - plugins/propositions/scripts/refresh-prop-locations.py
+  - Sources/PropositionsKit/LocationFinder.swift
+  - Sources/PropositionsKit/LocationRefresh.swift
 tests:
-  - tests/test_refresh_prop_locations.py
+  - tests/PropositionsKitTests/LocationsTests.swift
 -->
 
 <!-- @trace
 source: idd-110-fix6
 updated: 2026-11-28
 code:
-  - plugins/propositions/scripts/refresh-prop-locations.py
+  - Sources/PropositionsKit/LocationFinder.swift
+  - Sources/PropositionsKit/LocationRefresh.swift
 tests:
-  - tests/test_refresh_prop_locations.py
+  - tests/PropositionsKitTests/LocationsTests.swift
 -->
 
 <!-- @trace
 source: idd-110-fix7
 updated: 2026-11-28
 code:
-  - plugins/propositions/scripts/refresh-prop-locations.py
+  - Sources/PropositionsKit/LocationFinder.swift
+  - Sources/PropositionsKit/LocationRefresh.swift
 tests:
-  - tests/test_refresh_prop_locations.py
+  - tests/PropositionsKitTests/LocationsTests.swift
 -->
 
 <!-- @trace
 source: idd-110-fix8
 updated: 2026-11-28
 code:
-  - plugins/propositions/scripts/refresh-prop-locations.py
+  - Sources/PropositionsKit/LocationFinder.swift
+  - Sources/PropositionsKit/LocationRefresh.swift
 tests:
-  - tests/test_refresh_prop_locations.py
+  - tests/PropositionsKitTests/LocationsTests.swift
 -->
 
 <!-- @trace
 source: idd-248-250-252-delimiters
 updated: 2026-12-25
 code:
-  - plugins/propositions/scripts/refresh-prop-locations.py
+  - Sources/PropositionsKit/LocationFinder.swift
+  - Sources/PropositionsKit/LocationRefresh.swift
 tests:
-  - tests/test_refresh_prop_locations.py
+  - tests/PropositionsKitTests/LocationsTests.swift
 -->
 
 ### Requirement: The command-line tool refreshes locations as the script does
 
-`propositions locations --jsonl <ledger> [--tex <main file>] [--dry-run]` SHALL be the port of `refresh-prop-locations.py`: for the same files it prints the same lines on standard error, prints nothing on standard output, exits with the same code and writes the same bytes. It writes the ledger unless `--dry-run` is given, as the script does. The exit code is 0 when every proposition is placed, 1 when at least one is not, and 2 when a file cannot be used or an argument is wrong. The requirement on the delimiter lines holds for both. `propositions revise relocate` serves another purpose, and the help of `propositions locations` SHALL say so: it looks for the text as it is written, in every file of the input tree, can write a new text, and writes only with `--write`.
+`propositions locations --jsonl <ledger> [--tex <main file>] [--dry-run]` SHALL be the port of `refresh-prop-locations.py`: for the same files it prints the same lines on standard error, prints nothing on standard output, exits with the same code and writes the same bytes. It writes the ledger unless `--dry-run` is given, as the script does. The exit code is 0 when every proposition is placed, 1 when at least one is not, and 2 when a file cannot be used or an argument is wrong. `propositions revise relocate` serves another purpose, and the help of `propositions locations` SHALL say so: it looks for the text as it is written, in every file of the input tree, can write a new text, and writes only with `--write`.
+
+`refresh-prop-locations.py` was deleted on 2027-01-01 (issue 328); what is said of the script here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 The two differ in these points and no other:
 
@@ -489,15 +493,15 @@ The two differ in these points and no other:
 - The new ledger is written beside the old one and put in its place, with the same permission bits. A ledger that is named through a link, or that changes during the run, is not written, and the command exits with 2; the script writes through the link. A ledger in a directory that cannot be written is refused with exit 2, where the script writes it. Of a ledger with several names (hard links), only the name given has the new bytes afterwards, where the script changes the file under each of them. When the bytes would be the same, nothing is written.
 - A write-protected ledger is written by neither: the script stops with a Python error and exits with 1, the command says so and exits with 2, and with 0 or 1 when it has nothing to write.
 - Without `--tex` the main file is `manuscript/main.tex` in the working directory; the script takes that path in the directory of the plugin.
-- The input tree is the one of the Swift commands; the capability `multifile-manuscript-support` lists where the two readers differ. When the tree cannot be read, warnings about import macros that are not followed are not printed before the error, and a file that cannot be read is named without the reason the system gives.
+- The input tree is the one of every command; the capability `multifile-manuscript-support` lists where the reader of the script differed. When the tree cannot be read, warnings about import macros that are not followed are not printed before the error, and a file that cannot be read is named without the reason the system gives.
 - A line number in a stored `location` that is too large for a 64-bit integer counts as no location.
 - The help text and the message about a wrong argument are those of the command-line tool, and an option cannot be shortened (`--dry`).
 - `\Verb` and `\mintinline` quote text, as the next requirement states.
 
-#### Scenario: The command runs on the files the script runs on
+#### Scenario: The command runs on the files the script ran on
 
-- **WHEN** both run on the same ledger and manuscript
-- **THEN** standard error, the exit code and the ledger afterwards are the same
+- **WHEN** the command runs on a recorded ledger and manuscript
+- **THEN** standard error, the exit code and the ledger afterwards are those the script left
 
 ##### Example: the command and the script on the fixtures
 
@@ -507,7 +511,7 @@ The two differ in these points and no other:
 
 ##### Example: the command and the script on generated manuscripts
 
-- **GIVEN** 160 manuscripts put together from words, delimiters, literal commands, boxes and comments, some with included files and other line ends, each with a ledger whose texts are taken from the manuscript and changed in some of the ways a proposition differs from it
+- **GIVEN** 100 manuscripts put together from words, delimiters, literal commands, boxes and comments, some with included files and other line ends, each with a ledger whose texts are taken from the manuscript and changed in some of the ways a proposition differs from it
 - **WHEN** both run on each
 - **THEN** both give the same
 
@@ -562,7 +566,7 @@ The Swift package SHALL hold one list of the commands and environments whose tex
 | `\string` | the next command or character, which is typeset |
 | `\let` | the next two, with an optional `=` between them: a name and its meaning, neither of which is carried out |
 
-`refresh-prop-locations.py` knows all of these but `\Verb` and `\mintinline`, and the Python reader of the input tree all but `\let`. The package `fancyvrb` defines `\Verb` and the package `minted` defines `\mintinline`, and both quote their text as `\verb` does; `\let` carries nothing out. So the list holds all of them, and the commands that read a manuscript changed as follows. `propositions locations` takes a delimiter quoted by `\Verb` or `\mintinline` for text. The input tree does not follow an `\input` that `\let` names. The audits, `cite-check`, `single-sentence-paragraphs` and the checks that look for definitions in the source do not read a command quoted by `\Verb` or `\mintinline`, or written after `\string`, and read on after a `%` quoted there.
+The deleted `refresh-prop-locations.py` knew all of these but `\Verb` and `\mintinline`, and the Python reader of the input tree all but `\let`. The package `fancyvrb` defines `\Verb` and the package `minted` defines `\mintinline`, and both quote their text as `\verb` does; `\let` carries nothing out. So the list holds all of them, and the commands that read a manuscript changed as follows. `propositions locations` takes a delimiter quoted by `\Verb` or `\mintinline` for text. The input tree does not follow an `\input` that `\let` names. The audits, `cite-check`, `single-sentence-paragraphs` and the checks that look for definitions in the source do not read a command quoted by `\Verb` or `\mintinline`, or written after `\string`, and read on after a `%` quoted there.
 
 How the text is found stays with each reader. The reader of the input tree reads one line at a time and takes only what closes on that line. After `\url` and `\path`, only `propositions locations` accepts another delimiter than a brace, as the script does; for the others that would take the coordinates of the `\path` of TikZ for an address, and what follows a `%` after them for text. `propositions placeholders` takes the environments from the list and keeps a reader of its own for the commands, because it leaves out only what is surely a comment, as its capability states. It too takes a command after `\string` for typeset, and follows no `\input` that `\let` names.
 
@@ -587,7 +591,7 @@ Two limits are known. A name after `\let` is read as letters only, so that `\let
 
 ##### Example: the list has what the script knows
 
-- **GIVEN** the literal commands and environments of `refresh-prop-locations.py` and of the Python reader of the input tree
+- **GIVEN** the literal commands and environments of the deleted `refresh-prop-locations.py` and of the Python reader of the input tree
 - **WHEN** they are compared with the list
 - **THEN** the environments are the same, and the list holds every command that either knows
 

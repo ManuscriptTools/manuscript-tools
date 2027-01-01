@@ -415,7 +415,7 @@ enum ObligationGuard {
     ]
     static let entryIDsAllowed = 2
     /// What docs/VERIFICATION.md has to say about records and the obligations table.
-    static let verificationPhrases = ["OBLIGATIONS.md", "derivation walk", "for this warning only"]
+    static let verificationPhrases = ["OBLIGATIONS.md", "derivation walk"]
 
     /// Whether the text holds the term whole, not as part of a longer id, number or word.
     static func mentions(_ text: String, _ term: String) -> Bool {
@@ -448,7 +448,7 @@ enum ObligationGuard {
         return list.items
     }
 
-    /// `docs/VERIFICATION.md` sends the reader to the obligations document and keeps its own rule narrow.
+    /// `docs/VERIFICATION.md` sends the reader to the obligations document and says which walk its words are about.
     static func verificationProblems(_ text: String) -> [Problem] {
         var list = List()
         for phrase in verificationPhrases where !text.contains(phrase) { list.add(.verificationDocumentLacksPhrase, "docs/VERIFICATION.md does not say '\(phrase)'") }

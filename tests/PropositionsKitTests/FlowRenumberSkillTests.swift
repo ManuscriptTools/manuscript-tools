@@ -14,7 +14,7 @@ struct FlowRenumberSkillTests {
     @Test func `The two scripts are those of propositions with the name changed, and the lock is the same`() throws {
         let names = [("of the propositions plugin", "of the flow plugin"), ("(propositions-<marketplace>)", "(flow-<marketplace>)"),
                      ("propositions|propositions-*", "flow|flow-*"), ("say \"propositions: ", "say \"flow: "),
-                     ("propositions: NOT RUN", "flow: NOT RUN"), ("a ledger or an outline", "a flow")]
+                     ("propositions: NOT RUN", "flow: NOT RUN"), ("propositions: YOUR OWN BUILD", "flow: YOUR OWN BUILD"), ("a ledger or an outline", "a flow")]
         for script in ["fetch-cli.sh", "run-cli.sh"] {
             let expected = names.reduce(try Self.text("plugins/propositions/hooks/\(script)")) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
             #expect(try Self.text("plugins/flow/hooks/\(script)") == expected, "\(script)")
@@ -62,7 +62,7 @@ struct FlowRenumberSkillTests {
             "stop: the markers have to be put right first", "Do not write the entry while a difference is left", "Do not change `FLOW.md`",
             "leave it, and name it in the report", "ids in those words are those of the version before", "do not guess from a marker whether it was changed",
             "When the author wants the order changed first, that is `flow:flow-revise`",
-            "Then change nothing, say so, and stop. The ids are not worked out by hand",
+            "then change nothing, say so, say what the author can do",
             "The ids inside a tag `v<integer>: …` stay",
         ], in: skill) == [])
         let write = try #require(skill.range(of: "### 4. Renumber and check")), change = try #require(skill.range(of: "### 5. The other places"))

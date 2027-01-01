@@ -137,14 +137,14 @@ struct PropositionWalkTests {
         #expect(output.contains(second) && output.contains("it is converted apart from the first"), "\(output)")
         let step3 = LedgerSkill.flat(try Self.step3())
         #expect(step3.contains("`--reading empirical` for the Mode B walk and `--reading ledger` for this one"))
-        #expect(step3.contains("Where the plugin's tool is not installed, do not convert this checklist"))
+        #expect(step3.contains("Where the plugin's tool is not installed, keep the checklists and convert them when it is"))
         let source = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-fix"), from: "\n1. Findings of the per-proposition walk", to: "\n2. "))
         #expect(source.contains(second), "\(source)")
 
         let document = try String(contentsOf: repositoryRoot.appending(path: "plugins/propositions/docs/VERIFICATION.md"), encoding: .utf8)
         let conversion = LedgerSkill.flat(try LedgerSkill.section(document, from: "\n### proofread\n", to: "\n### "))
-        #expect(conversion.contains(second) && conversion.contains("Convert it with `--reading ledger`, and never with the script"), "\(conversion)")
-        #expect(conversion.contains("The script refuses a checklist under `.proofread/ledger/`"), "\(conversion)")
+        #expect(conversion.contains(second) && conversion.contains("Convert it with `--reading ledger`: the command then writes the walk into `covers`"), "\(conversion)")
+        #expect(conversion.contains("`propositions records proofread` refuses a checklist under `.proofread/ledger/`"), "\(conversion)")
         let supported = LedgerSkill.flat(try LedgerSkill.section(document, from: "\n### What proofread's `supported` means", to: "\n## "))
         #expect(supported.contains("After the empirical walk, `supported` means that the proposition passed the layers E1 to E10"), "\(supported)")
     }

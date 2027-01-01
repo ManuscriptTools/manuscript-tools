@@ -48,7 +48,7 @@ The range of the last one is the first and the last idea of `FLOW.md`, so that e
 
 Nothing else read from a file or a message goes into a command. When a path holds a quote, a backtick, a dollar sign, a backslash or a line break, do not build a command with it: ask the author for a plain path.
 
-A line that begins `flow: NOT RUN` means that the tool is not there: it is fetched in the background after a session starts, on macOS only. Then change nothing, say so, and stop. The ids are not worked out by hand: a flow can hold a thousand positions, and one wrong id points every later record at another position.
+A line that begins `flow: NOT RUN` means that the tool is not there: then change nothing, say so, say what the author can do, as `${CLAUDE_PLUGIN_ROOT}/docs/COMMAND-LINE-TOOL.md` says, and stop. The ids are not worked out by hand: a flow can hold a thousand positions, and one wrong id points every later record at another position.
 
 ## What it guarantees
 

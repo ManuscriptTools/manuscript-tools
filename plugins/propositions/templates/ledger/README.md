@@ -35,12 +35,15 @@ declarative claim 提煉成一行 JSONL，配 R1–R13 validator 保持稿件與
 
 ## 指令備忘
 
+`propositions` 是 plugin 的命令列工具。在 Claude Code 裡由括號裡的 skill 呼叫它；要在終端機自己跑，
+把 release 的 binary 放到 PATH 上。
+
 ```bash
 # 驗證（R1–R13；/propositions:prop-validate 的第一個驗證器）
-python3 <plugin>/scripts/validate-propositions.py \
+propositions validate ledger \
   --jsonl {{LEDGER_DIR}}/main.jsonl --meta {{LEDGER_DIR}}/_meta.json --tex {{TEX_PATH}}
 
 # location 漂移修復（/propositions:prop-sync；先 dry-run）
-python3 <plugin>/scripts/refresh-prop-locations.py \
+propositions locations \
   --jsonl {{LEDGER_DIR}}/main.jsonl --tex {{TEX_PATH}} --dry-run
 ```

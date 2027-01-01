@@ -204,7 +204,7 @@ problem, so never change a label to make a paragraph look like another one.
    seems to need two types, it may be making two arguments, which is a question
    for the paragraph plan.
 
-`structure-metrics.py` reports Cramér's V between move and `claim_type` and
+`propositions structure metrics` reports Cramér's V between move and `claim_type` and
 between move and relation. When moves line up almost one to one with either field,
 the move layer adds nothing and the vocabulary needs another look.
 

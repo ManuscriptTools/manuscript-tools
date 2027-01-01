@@ -48,8 +48,7 @@ truth,真假明列 out of scope。
 
 1. **正式的 `proposition.schema.json`**(JSON Schema 2020-12)。目前 schema
    契約只存在於 SCHEMA.md 散文,enum 重複硬編在
-   `validate-propositions.py`(R11 evidence_class、R12 claim_type 兩個
-   frozenset)。單一 schema 檔之後:validator 從檔案載 enum、
+   validator 的程式裡(R11 evidence_class、R12 claim_type 兩份清單)。單一 schema 檔之後:validator 從檔案載 enum、
    EXTRACTION-PROMPT 可引用、「Schema 升級走 spec 流程」終於有機器可讀的
    artifact 當改動對象。這是 PT-JSONL 的 L1 層。
 2. **Extraction 端的 ambiguity record 紀律**。PT-JSONL 的原則:parser 不確定

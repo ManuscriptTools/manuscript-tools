@@ -14,7 +14,7 @@ Propositions live in two files per scope, **not** a single wrapper JSON:
 
 Legacy single-file `main.json` (Phase 1) is deprecated; the validator reads
 both layouts during migration via `--json` (legacy) vs `--jsonl` + `--meta`
-(new). `scripts/migrate-json-to-jsonl.py` performs one-shot conversion.
+(new). `propositions migrate json-to-jsonl` performs one-shot conversion.
 
 Rationale: at Phase 2 scale (~600-900 props), a single JSON file approaches
 200KB / 60k tokens. AI maintenance (Edit / re-extraction / schema migration)
@@ -70,7 +70,7 @@ The "Vision" section below describes the **Phase 2 in-progress architecture** �
 
 ## Verification status (per #71, 2026-05-16)
 
-The validator (`scripts/validate-propositions.py`) checks `text` (R1 substring containment), `cites` (R2 resolve + R3 DAG), `location` line ranges vs theorem envs (R9), UUID format (R7), uniqueness (R8), and framework-aware boundary axioms (R4 PATTERN-A, #103). It does **NOT** check `asserts`.
+The validator (`propositions validate ledger`, a command of the plugin's command-line tool) checks `text` (R1 substring containment), `cites` (R2 resolve + R3 DAG), `location` line ranges vs theorem envs (R9), UUID format (R7), uniqueness (R8), and framework-aware boundary axioms (R4 PATTERN-A, #103). It does **NOT** check `asserts`.
 
 The `asserts` field is **author cognitive paraphrase** — "what am I asserting here" — filled by LLM during extraction and not mechanically verified. Treat as **descriptive metadata**, not validated truth.
 
@@ -103,7 +103,7 @@ Per #71 narrowed-scope audit (`_audit/asserts_baseline_2026-05-16.md`), stratifi
 
 Every declarative clause in `manuscript/main.tex` corresponds to **exactly one** proposition
 in `manuscript/propositions/main.jsonl`. The two files are **isomorphic** under
-the bijection enforced by `scripts/validate-propositions.py`. This makes the
+the bijection enforced by `propositions validate ledger`. This makes the
 manuscript's argument explicit as a DAG of cite-able atomic claims (Locke's
 *Essay* atomism + Spinoza's *Ethics* geometric build-up + Wittgenstein's
 *Tractatus* numbering, applied to a math paper).
@@ -199,9 +199,9 @@ manuscript/propositions/
 Article structure is stored in two sidecar files in the ledger's directory, next to `main.jsonl`: `structure.json` for the article level (thesis, section plan with roles and `parent`, paragraph plan) and `discourse.jsonl` for one record per non-retired proposition (its head inside the paragraph and its relation to that head, optional `also` relations, commitments opened and discharged). Both are optional. The sidecar format has its own version, `structure_version` `"2.0"` (a dependency tree in three levels: proposition, paragraph, section).
 
 - **The ledger schema does not change.** The sidecars add no field to `main.jsonl` or `_meta.json`, and adding, changing or removing them does not change `main.jsonl`. `schema_version` does not cover them, so adding them to a ledger needs no version bump or migration.
-- **`validate-propositions.py` does not read them.** R1–R13 are unchanged, and a ledger directory without the sidecars produces the same validator output and exit status as before.
-- **They have their own validator**, `plugins/propositions/scripts/validate-structure.py` (rules S1–S9). It needs both files; if either is missing it exits with status 2 and names the file. It refuses any `structure_version` other than `"2.0"` with status 2.
-- **Version 1.0 sidecars are migrated, not read.** `plugins/propositions/scripts/migrate-structure-v2.py` writes 2.0 sidecars and a review report into another directory and never touches the ledger or the 1.0 files; `propositions paragraphs` proposes the paragraph plan from the TeX source.
+- **`propositions validate ledger` does not read them.** R1–R13 are unchanged, and a ledger directory without the sidecars produces the same validator output and exit status as before.
+- **They have their own validator**, `propositions validate structure` (rules S1–S9). It needs both files; if either is missing it exits with status 2 and names the file. It refuses any `structure_version` other than `"2.0"` with status 2.
+- **Version 1.0 sidecars are migrated, not read.** `propositions structure migrate` writes 2.0 sidecars and a review report into another directory and never touches the ledger or the 1.0 files; `propositions paragraphs` proposes the paragraph plan from the TeX source.
 - **Two optional fields record what a sentence or paragraph does.** `move` on a `discourse.jsonl` record and `type` on a `structure.json` paragraph take values from the closed list in `plugins/propositions/catalog/vocabulary.yaml`. Rule S9 checks the values only and never reports the order of moves. They do not change `structure_version` (still `"2.0"`), and sidecars without them need no change. Details are in `STRUCTURE.md`.
 - **Full format**: `plugins/propositions/docs/STRUCTURE.md`.
 
@@ -212,7 +212,7 @@ This follows the precedent of `verification.jsonl` (`plugins/propositions/docs/V
 The three outline files (`outline-sections.jsonl`, `outline-paragraphs.jsonl`, `outline-approvals.jsonl`) hold what an article is planned to say before it is written, and the author's approvals of that plan. All three are optional, and a manuscript can have them without having a ledger. A fourth, `outline-choices.jsonl`, is there only while an outline has paragraphs of which only some will stay.
 
 - **The ledger schema does not change.** The outline files add no field to `main.jsonl` or `_meta.json`, and adding, changing or removing them does not change either. `schema_version` does not cover them, so adding them needs no version bump or migration. They carry no version of their own yet.
-- **`validate-propositions.py` does not read them**, and no other validator does until issue #78.
+- **`propositions validate ledger` does not read them.** `propositions outline check` checks their format.
 - **Full format**: `plugins/propositions/docs/OUTLINE.md`.
 
 ## `_meta.json` schema (root metadata)
@@ -296,7 +296,7 @@ the validator (allow hand-written comments in fixtures).
 | `id` | ✅ | **UUID v7 string (v1.2+)**. Canonical 8-4-4-4-12 hex with version field `7` (e.g. `01910b9c-d4f0-7000-8000-0123456789ab`). Stable across renumber / insertion; cite references compare by UUID equality, not by sequential ordinal. Legacy v1.1 used `P001..PNNN` / `C001..CNNN` sequential strings; migration map at `manuscript/propositions/_migration/v1.1-to-v1.2-id-map.json` records the historical correspondence |
 | `text` | ✅ | **Verbatim** sentence/clause — bijection ground truth(grep `.tex` confirm match). A line that is all comment (its first character after white space is an unescaped `%`) between two lines of the text is left out, as LaTeX reads it (#196); a ledger from before this rule may hold such a line, and the tools find both forms (`propositions revise relocate` from binary 0.9.0 on) |
 | `location` | ✅ | `main.tex:L<line>` — first line of sentence。**v1.6+** 文法擴為 `[<relpath>.tex:]L<a>[-L<b>]`:`<relpath>` 相對於主檔(`_meta.json` `source.file`)所在目錄,指向 `\input`/`\include` 樹內的檔案(如 `parts/part2-theory.tex:L123`);無前綴時語意不變 = 主檔本身。`schema_version < 1.6` 的 ledger 出現檔名前綴 → R13 FAIL 提示先升版(禁止 silent accept) |
-| `containing_block` | ✅ | Label / section context — for grouping. **Canonical form: label-only** (`thm:<label>` / `lem:<label>` / `cor:<label>` / `sec:<label>`); typed-prefix form (`theorem:thm:<label>`) **deprecated** per #113 (2026-05-18 canonicalization). Validators (`scripts/audit-theorem-boundaries.py`, `scripts/validate-propositions.py`) normalize both forms for backward-compat with pre-2026-05-18 archive fixtures; new emissions MUST use label-only form |
+| `containing_block` | ✅ | Label / section context — for grouping. **Canonical form: label-only** (`thm:<label>` / `lem:<label>` / `cor:<label>` / `sec:<label>`); typed-prefix form (`theorem:thm:<label>`) **deprecated** per #113 (2026-05-18 canonicalization). `propositions audit theorems` and `propositions validate ledger` normalize both forms for backward-compat with pre-2026-05-18 archive fixtures; new emissions MUST use label-only form |
 | `claim_type` | ✅ | See taxonomy below. From v1.10 a proposition without it is an error, see [缺欄位的命題 (v1.10+)](#缺欄位的命題-v110) |
 | `asserts` | ✅ | 1+ atomic claims in machine-friendly form(plain text,no LaTeX). Connective / reference clauses may have empty asserts (clause-level mode only) |
 | `mathematical_objects` | ⚠️ | Variables / functions / sets the prop refers to — for cross-prop lookup |
@@ -422,7 +422,7 @@ declares a branch, nothing more. #121 split all 13 such bundled props into
 header `case_split` + content `display_equation`/`claim` pairs.
 
 **Validator behaviour (#83)**: these 3 Phase 2 claim_types are members of
-`structural_leaf_types` in `scripts/validate-propositions.py:check_dag()` —
+`structural_leaf_types`, the types that R3 passes over —
 a prop with `claim_type ∈ {connective, reference, scope_qualifier}` does
 **not** trigger an R3 orphan warning when no other prop cites it (they ARE
 the cite anchors / structural glue, not derived claims). Same exemption
@@ -455,7 +455,7 @@ The five `empirical` values are defined together with proofread Mode B (`plugins
 
 那四種 `claim_type` 不主張任何內容,所以沒有證據類別可以填。欄位在、值是 `null` 不是缺欄位:v1.2 以上的帳冊,R11、R12 都報它不在詞彙裡。
 
-從 v1.10 才要求,是因為在用的帳冊有缺欄位的命題:驗證器一直沒有擋,直接要求會讓它們的檢查一次全部失敗(加了 `--strict` 時,警告也算失敗)。要採用時,先補齊欄位,再把 `_meta.json` 的 `schema_version` 改成 `"1.10"`;版本號逐段比較數字,1.10 在 1.9 之後。這兩條檢查只在 `propositions validate ledger` 裡,`validate-propositions.py` 對 v1.10 的帳冊做的檢查和 v1.9 相同(#70)。
+從 v1.10 才要求,是因為在用的帳冊有缺欄位的命題:驗證器一直沒有擋,直接要求會讓它們的檢查一次全部失敗(加了 `--strict` 時,警告也算失敗)。要採用時,先補齊欄位,再把 `_meta.json` 的 `schema_version` 改成 `"1.10"`;版本號逐段比較數字,1.10 在 1.9 之後。這兩條檢查在 `propositions validate ledger` 裡(#70)。
 
 ## Profiles (v1.7+)
 
@@ -497,7 +497,7 @@ of its own (#55).
      - Coverage proof: smoke fixtures `_smoke_tests/rollback_60.{json,tex}` (synthetic, all 3 PATTERN-A trigger conditions in ASCII asserts) + `_smoke_tests/rollback_60_real.{json,tex,md}` (real pre-#60-fix wording from `manuscript@a11db6c^`). Whitespace variants (no-space `eta(1,s)=s`, extra-space `eta ( 1 , s ) = s`) verified via ad-hoc test in commit message of #80 round 1; committed fixture for boldsymbol/math-boundary variants explicitly **deferred to #77** since those require either SAT-style abstraction or clause-level granularity to detect reliably.
    - **PATTERN-B** (#68 Track A dichotomy): **RETIRED 2026-05-14 per #73 Path A**. Originally detected "Track A" without "Track B" counterpart. After #68 main.tex cleanup + #75 docs/ sync, no remaining Track A/B references in living docs → dead-code-on-arrival. Future docs/ drift (e.g. someone re-introducing Track A/B vocab) caught by docs grep at audit chain time, not validator.
    - **Regression guard**: `_smoke_tests/rollback_60.{json,tex}` (synthetic hand-crafted) + `_smoke_tests/rollback_60_real.{json,tex,md}` (real pre-#60-fix wording per #74) both trigger PATTERN-A. Adding a new mechanical pattern should ship with a synthetic smoke test fixture.
-5. **Object-resolution** (by `propositions symbol-order` (#55); it has no R number, and neither validator makes it. In the obligations table it is the check `order:symbols` of `dependence.symbols-introduced`): every `mathematical_objects` symbol appears in the proposition's own `introduces`, in an earlier `introduces` (definition / axiom) or in an earlier `mathematical_objects` (i.e. introduced through use) — orphan symbol = warning, once, at its first use. Symbols are compared as they are written. What the abstract uses introduces nothing, and a proposition whose text holds mathematics and that has no `mathematical_objects` is not checked
+5. **Object-resolution** (by `propositions symbol-order` (#55); it has no R number, and `propositions validate ledger` does not make it. In the obligations table it is the check `order:symbols` of `dependence.symbols-introduced`): every `mathematical_objects` symbol appears in the proposition's own `introduces`, in an earlier `introduces` (definition / axiom) or in an earlier `mathematical_objects` (i.e. introduced through use) — orphan symbol = warning, once, at its first use. Symbols are compared as they are written. What the abstract uses introduces nothing, and a proposition whose text holds mathematics and that has no `mathematical_objects` is not checked
 6. **R9 env-consistency** (#100, 2026-05-18): for any prop whose `containing_block` (after type-prefix strip + sub-path normalization per #113) resolves to a known theorem-like env (`theorem` / `lemma` / `proposition` / `corollary` / `definition` / `remark` / `conjecture` declared via `\newtheorem` anywhere in the manuscript's `\input` tree — resolved per manuscript, **not** a hardcoded list; a manuscript declaring none falls back to the shipped 7+`proof` default. `proof` is always in scope as an amsthm builtin. See propositions-projects#10), the prop's `location` line range MUST fall within the env's real `\begin{<env>}` … `\end{<env>}` line range. Mismatches emit `[WARN] R9` (informational baseline, exit 0). Non-theorem-like `containing_block` (`sec:*` / `discussion/*` / `abstract`) is silently skipped. Skipped entirely when `main.tex` contains no theorem-like envs. Props whose `location` cannot be parsed — a non-`main.tex` prefix, or an inverted / zero-base range — are skipped and surfaced (not silently bypassed) in a `[summary] R9` line reporting `checked` / `skipped_non_main_tex` / `skipped_malformed_loc` counts (#116). `propositions validate ledger` also lists, below that line, each prop R9 did not examine with the reason, in the manner of R13's un-anchorable list (#63): `[summary] R9 — <n> prop(s) not examined (skipped from env check, not a mismatch):`, then one line `    <id> — <reason>` each. The reasons are: no `containing_block`; no `location`; a `location` that cannot be read; one that names a file outside the input tree, or names a file under a schema below v1.6; a `containing_block` with a type prefix, or with a label prefix of a theorem-like environment (`thm:` / `lem:` / `prop:` / `cor:` / `def:` / `rem:` / `conj:`, or the name of an environment the manuscript declares), whose label no environment has, or stands in an environment after the label that names it; one that is the label of an environment without an `\end`; and one whose label stands more than two lines after the `\begin` of an environment with no label on its first three lines; and, from the command-line tool 0.9.1 on, any other `containing_block` that is not known to name a section (#306). One is known to when its label follows a sectioning command, or when it is written with a prefix such as `sec:`, as a common part of an article (`discussion`), or as the title of a section in small letters with hyphens (`Open directions` as `open-directions`); `sec:` is the way out where a title begins with the name of an environment. A prop whose `id` another one has too is listed by its line.
 
 ### R9 policy: WARN-as-baseline (DP4)
@@ -506,7 +506,7 @@ R9 ships as **WARN-only** (does not fail the validator) to accommodate the 14 kn
 - `_stage2/theorem1.jsonl` is the acceptance gate (0 R9 warnings expected; verified post-#97 cure)
 - `main.jsonl` baseline reports 14 R9 warnings — these are the #114 cleanup targets
 
-The R9 implementation inlines the LaTeX env parser from `scripts/audit-theorem-boundaries.py` (#98) per /idd-plan #100 DP1; #115 M-5 tracks the proper shared-module refactor.
+R9 and `propositions audit theorems` find the environments with the same code (#98, #100).
 
 7. **R10 claim-type-asserts** (#90, 2026-05-18): Phase 2 LLM mistag guard. For every prop whose `claim_type` is `connective` or `reference`, the `asserts` array MUST be empty (those types are pure structural glue per Stage 2 schema). `scope_qualifier` is intentionally **exempt** — those props typically carry 1 short assert documenting the scope (e.g. `"scope: for every s in S"`). Violations emit `[FAIL] R10` with exit code 1 (FAIL severity, no WARN-as-baseline policy — `main.jsonl` + `_stage2/theorem1.jsonl` baselines were clean at ship time, so any violation signals a real mistag to fix). R3's `structural_leaf_types` exemption from the orphan check is `claim_type`-keyed and runs orthogonally; R10 catches content-bearing props that would otherwise slip past R1 + R3 due to the mistag.
 
@@ -518,9 +518,7 @@ The R9 implementation inlines the LaTeX env parser from `scripts/audit-theorem-b
 
 ### 每條規則檢查了哪些單位:`--report`
 
-`propositions validate ledger` 是 `validate-propositions.py` 的 Swift 版(#68),選項、印出的內容與結束碼相同,差異的封閉清單在規格 `ledger-validation`。`/propositions:prop-validate` 呼叫它,工具沒裝時呼叫 Python 版。
-
-加上 `--report <檔>` 時,它另外寫一份 JSON,印出的內容不變。報告逐條規則列出檢查過的單位、沒有東西要比的單位(例如不在定理類區塊裡的命題之於 R9、沒有引用的命題之於 R2)、略過的單位與原因(例如 R13 定位不到的命題、同一個 id 出現多次時 R2 與 R3 沒有讀的那幾筆),以及發現。格式、單位的寫法與三份清單的分別見 plugin 的 `docs/CHECK-REPORT.md`。
+`propositions validate ledger` 取代了 `validate-propositions.py`(#68、#328)。加上 `--report <檔>` 時,它另外寫一份 JSON,印出的內容不變。報告逐條規則列出檢查過的單位、沒有東西要比的單位(例如不在定理類區塊裡的命題之於 R9、沒有引用的命題之於 R2)、略過的單位與原因(例如 R13 定位不到的命題、同一個 id 出現多次時 R2 與 R3 沒有讀的那幾筆),以及發現。格式、單位的寫法與三份清單的分別見 plugin 的 `docs/CHECK-REPORT.md`。
 
 命題以外的單位:R1.5 是 `\section`,寫法和印出的相同(`section:<檔>:L<行>`);R4 判斷的是整份帳冊,單位是 `article`;`PROFILE` 與 `source.parts` 是 `_meta.json`。`mode` 列出改變結果的選項(`strict`)。
 
@@ -577,16 +575,12 @@ order.
 
 ```bash
 # Print full mapping (one "<display> <uuid>" line per prop, in sort order):
-python3 scripts/validate-propositions.py view-ordinal \
-  manuscript/propositions/main.jsonl
+propositions validate ledger view-ordinal manuscript/propositions/main.jsonl
 
 # Look up the display string for a specific UUID:
-python3 scripts/validate-propositions.py view-ordinal \
-  manuscript/propositions/main.jsonl \
+propositions validate ledger view-ordinal manuscript/propositions/main.jsonl \
   --uuid 01910b9c-d4f0-7037-8000-...
 ```
-
-`propositions validate ledger view-ordinal <path> [--uuid <id>]` prints the same.
 
 Validator diagnostic output also threads display ordinals through unresolved
 cite findings:
@@ -626,16 +620,16 @@ migration on the same source inputs produces identical UUIDs.
 # 5. Append to manuscript/propositions/main.jsonl (one prop per line)
 
 # Validate (on every .tex change)
-python3 scripts/validate-propositions.py \
+propositions validate ledger \
   --jsonl manuscript/propositions/main.jsonl \
   --meta manuscript/propositions/_meta.json \
   --tex manuscript/main.tex
 
 # Or simply (uses defaults):
-python3 scripts/validate-propositions.py --tex manuscript/main.tex
+propositions validate ledger --tex manuscript/main.tex
 
 # Migration helper (one-shot JSON → JSONL):
-python3 scripts/migrate-json-to-jsonl.py <input.json> [--delete-input]
+propositions migrate json-to-jsonl <input.json> [--write] [--delete-input]
 ```
 
 ## 失效情境 + recovery (Phase 1 prop-subset-check)

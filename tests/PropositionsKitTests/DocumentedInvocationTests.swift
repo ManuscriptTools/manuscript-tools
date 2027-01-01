@@ -139,7 +139,7 @@ struct DocumentedInvocationTests {
 
     @Test func `The places left out are not read`() throws {
         let gone = "propositions:prop-gone\n"
-        let paths = ["CHANGELOG.md", "openspec/specs/x/spec.md", "tests/notes.md", "scripts/tool.py", "plugins/propositions/scripts/tool.py"]
+        let paths = ["CHANGELOG.md", "openspec/specs/x/spec.md", "tests/notes.md", "scripts/tool.py"]
         let tree = try Self.repository(Dictionary(uniqueKeysWithValues: paths.map { ($0, gone) }))
         #expect(DocumentedInvocation.unresolved(root: tree.root, paths: paths) == [])
     }

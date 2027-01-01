@@ -41,9 +41,14 @@ another skill. In that file "the skill" is this skill.
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-SCRIPTS="$PLUGIN_ROOT/scripts"
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+VOCABULARY="$PLUGIN_ROOT/catalog/vocabulary.yaml"
 STATE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/analyze-XXXXXX") && echo "STATE_DIR=$STATE_DIR"
 ```
+
+`CLI` is the launcher of the plugin's tool, which decides every state but the first. What to do when it
+prints `propositions: NOT RUN` (exit 3) is in the shared file and in
+`${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md`, "When the tool did not run".
 
 Run this block once. Each Bash call is a new shell: begin every later call as "The lines that begin
 every call" of the shared file says.
@@ -57,8 +62,8 @@ of that file: establish `LEDGER` and `MAIN`, and fingerprint the files before an
 Follow "Determine the state" of the shared file, with "Coverage: read the runs". State the current
 state and what decided it: for `ledger-invalid` and `structure-invalid`, the validator's failures;
 for `ledger-incomplete`, the sections with counted runs. List the uncovered runs not counted, by
-location. A command that exits with an error (exit 2) decides no state: report what it printed,
-and assume no state. A ledger scaffolded before version 0.10.0 has `_meta.json` but no
+location. A command that exits with an error (exit 2), or that did not run (exit 3), decides no state:
+report what it printed, and assume no state. A ledger scaffolded before version 0.10.0 has `_meta.json` but no
 `main.jsonl`, and the validator exits 2: tell the user to create an empty `main.jsonl` and run this
 skill again; this skill creates no file in the repository (its scratch files go to the stage
 directory).

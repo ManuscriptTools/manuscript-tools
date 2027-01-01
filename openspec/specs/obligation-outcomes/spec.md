@@ -396,5 +396,5 @@ It SHALL refuse, with exit code 2 and the id of the entry, a table that it could
 ##### Example: the shipped table in both readers
 
 - **GIVEN** `plugins/propositions/catalog/obligations.yaml`
-- **WHEN** the command's reader and PyYAML read it
-- **THEN** both give the same data
+- **WHEN** the command's reader reads it
+- **THEN** it gives the data that PyYAML read from it, as recorded

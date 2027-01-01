@@ -17,12 +17,12 @@ struct Round5PropositionsTests {
     // MARK: - P1
 
     /// P1: the explanation of the count says why a line test matches the key that
-    /// `structure-batch.py` tests: the schema has no other object with a `retired` key.
+    /// `structure split` tests: the schema has no other object with a `retired` key.
     @Test func `P1 the count names why a line test matches the top-level key`() throws {
         let state = try Self.text(AnnotationPathFindingsTests.stateRel)
         #expect(FlowPlugin.missing([
             "It counts the lines that are neither empty, nor a `//` comment, nor a record with a `\"retired\"` key.",
-            "The schema has no other object with a `retired` key, so the line test matches the top-level key that `structure-batch.py` tests.",
+            "The schema has no other object with a `retired` key, so the line test matches the top-level key that `structure split` tests.",
         ], in: state).isEmpty, "article-state.md does not say why the line test matches the key")
     }
 
@@ -110,7 +110,7 @@ struct Round5PropositionsTests {
     /// and that Example holds that one row. The state with a head still `pending`, where
     /// `prop-annotate` does one full annotation, has a scenario and an Example of its own
     /// (`Round5PropFixTests`). The only unfinished tree the state admits is a head still `pending`:
-    /// `validate-structure.py --partial` reports a missing record under S1 as an error, so a tree
+    /// `validate structure --partial` reports a missing record under S1 as an error, so a tree
     /// without the records of a section is `structure-invalid`, not `no-moves`.
     @Test func `P4 no-moves with a tree not in place is one full annotation`() throws {
         let analysis = try SecondReadingFix1.specRequirement("article-analysis", "Each state has one action")

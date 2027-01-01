@@ -158,18 +158,10 @@ struct ValidateSkillTests {
     ]
 
     // spectra-scenario: skill-division / The tool is not installed
-    /// The three validators with an earlier version in Python name it, and it runs only after exit 3.
-    @Test func `Without the tool the Python validators run and the rest are not checked`() throws {
-        let text = try LedgerSkill.text("prop-validate")
-        for command in [#"python3 "$VALIDATOR" --jsonl "$JSONL""#, #"python3 "$VSTRUCT" --jsonl "$LEDGER/main.jsonl""#,
-                        #"python3 "$VERIFY" --records "$LEDGER/verification.jsonl" --ledger "$JSONL""#] {
-            let parts = text.components(separatedBy: command)
-            #expect(parts.count > 1, "the skill does not name \(command)")
-            #expect(LedgerSkill.flat(String(parts[0].suffix(400))).contains("After exit 3 (`NOT RUN`), run the Python version"), "\(command)")
-        }
-        let flat = LedgerSkill.flat(text)
-        #expect(flat.contains("Run the Python version only after exit 3"))
-        #expect(flat.contains("The others have none and are reported as **not checked**, with the reason printed."))
+    @Test func `Without the tool no validator runs, and each is reported as not checked`() throws {
+        let flat = LedgerSkill.flat(try LedgerSkill.text("prop-validate"))
+        #expect(flat.contains("No validator runs without the tool: report each of them as **not checked**, with the reason printed"))
+        #expect(flat.contains("\"When the tool did not run\""))
     }
 
     @Test func `It runs the ten validators in order`() throws {
@@ -243,7 +235,7 @@ struct ValidateSkillTests {
     @Test func `It validates the verification records and reports V1 to V6`() throws {
         let section = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-validate"), from: "## The verification records",
                                                                to: "\n## "))
-        #expect(section.contains("validate verification") && section.contains("validate-verification.py"))
+        #expect(section.contains("validate verification"))
         for rule in ["V1", "V5", "V6"] { #expect(section.contains(rule), "the section does not name \(rule)") }
     }
 
@@ -284,9 +276,7 @@ struct SyncSkillTests {
         let write = try #require(section.range(of: ##""${CLI[@]}" locations --jsonl="$JSONL" --tex="$TEX" # idempotent"##))
         #expect(dryRun.lowerBound < ask.lowerBound && ask.lowerBound < write.lowerBound)
         #expect(section.contains("Only on explicit confirm"))
-        // Without the tool the script does the same, and only then.
-        #expect(section.contains(#"After exit 3 (`propositions: NOT RUN`, the tool is not installed), run the Python version"#))
-        #expect(section.contains(#"`python3 "$REFRESH" --jsonl "$JSONL" --tex "$TEX" --dry-run`"#))
+        #expect(LedgerSkill.flat(try LedgerSkill.text("prop-sync")).contains("When a call below prints a line that begins `propositions: NOT RUN` (exit 3), stop"))
     }
 
     /// The eight steps keep their labels: other skills cite them by label.
@@ -318,7 +308,7 @@ struct SyncSkillTests {
     @Test func `Every write of a revision waits for confirmation, and a revision stops without the tool`() throws {
         let section = LedgerSkill.flat(try LedgerSkill.section(try LedgerSkill.text("prop-sync"), from: "## Revision"))
         #expect(section.contains("shown as a dry run first, and written only after the user confirms it"))
-        #expect(section.contains("`propositions: NOT RUN` (exit 3), stop"))
+        #expect(LedgerSkill.flat(try LedgerSkill.text("prop-sync")).contains("When a call below prints a line that begins `propositions: NOT RUN` (exit 3), stop"))
         #expect(section.contains("ask the user which place it is"))
     }
 
@@ -344,7 +334,7 @@ struct SyncSkillTests {
         let refresh = try LedgerSkill.section(try LedgerSkill.text("prop-sync"), from: "## Refresh location drift", to: "\n## ")
         let afterWrite = LedgerSkill.flat(try LedgerSkill.section(refresh, from: "Only on explicit confirm"))
         #expect(afterWrite.contains("`/propositions:prop-validate`"))
-        #expect(!refresh.contains(#"python3 "$VALIDATOR""#), "the refresh runs the ledger validator alone as its gate")
+        #expect(!refresh.contains("validate ledger"), "the refresh runs the ledger validator alone as its gate")
     }
 
     @Test func `A revision is done on four conditions`() throws {
@@ -427,8 +417,7 @@ struct ExtractSkillTests {
 }
 
 /// The ledger skill is gone, and the files of its family no longer use its name or its four
-/// operation labels (task 2.4). `tests/test_plugin_payload_tracked.py` is not in the list: its
-/// assertions about the entry-point skill read that skill's text, which task 6.1 moves.
+/// operation labels (task 2.4).
 struct LedgerFamilyTests {
     static let family = [
         "plugins/propositions/skills/prop-onboard/SKILL.md",
@@ -437,10 +426,6 @@ struct LedgerFamilyTests {
         "plugins/propositions/skills/prop-extract/SKILL.md",
         "plugins/propositions/templates/ledger/README.md",
         "plugins/propositions/templates/ledger/_smoke_tests/README.md",
-        "plugins/propositions/scripts/validate-propositions.py",
-        "tests/test_multifile_support.py",
-        "tests/test_validate_propositions.py",
-        "tests/test_check_extraction_coverage.py",
     ]
 
     @Test func `The ledger skill directory is gone`() {

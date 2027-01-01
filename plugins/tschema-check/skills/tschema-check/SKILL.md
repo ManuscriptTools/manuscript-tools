@@ -243,19 +243,26 @@ description: >-
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" --records tschema.jsonl --document minutes.md
 ```
 
-這個指令 `tschema-check` 由 plugin 在 session 開始時於背景下載，只有 macOS 有；`run-cli.sh` 只執行鎖定的那一版。
+這個指令 `tschema-check` 由 plugin 在 session 開始時於背景下載（macOS）；`run-cli.sh` 只執行鎖定的那一版，沒有時執行使用者自己建置、放好的那一份，並且說明。
 
 - **結束碼 0 或 1**：查核的結果。0 是沒有錯誤，1 是有錯誤。**0 只表示紀錄合乎格式、引文在來源裡找得到，不表示文件忠於來源**：標成 `unsupported` 或 `inferred` 的句子不算錯誤，輸出也不會點名，要自己從紀錄裡找出來寫進報告。
 - **結束碼 2**：參數寫錯，或有檔案讀不到，什麼都沒有查核。照訊息改正後再跑一次；改不了就把訊息寫進報告，並寫明紀錄沒有經過機械查核。
-- **印出以 `tschema-check: NOT RUN` 開頭的一行，或結束碼是其他數字**：這台機器沒有裝好這個指令（Linux、Windows，或還沒下載完），查核沒有執行。
+- **印出以 `tschema-check: NOT RUN` 開頭的一行，或結束碼是其他數字**：查核沒有執行。報告裡寫明紀錄沒有經過機械查核，附上那一行說的原因，不要寫成通過，也不要用人工比對代替；再告訴使用者可以怎麼做：
+  - **macOS**：開一個新的 session，一分鐘後再跑一次（plugin 在 session 開始時下載）。
+  - **Linux**：沒有現成的下載，要建置一次，需要 git 與 6.2 以上的 Swift toolchain（<https://www.swift.org/install/>）。那一行有版本，也有路徑，結尾是 `own/tschema-check`。使用者要求時才跑：
 
-最後一種情形改跑 plugin 裡的 Python 版，檢查的內容相同，結束碼的意思也相同，需要 Python 3.10 以上：
+    ```bash
+    VERSION='<那一行的版本，不含 v>'
+    OWN='<那一行的路徑>'
+    git clone --depth 1 --branch "propositions-cli-v$VERSION" https://github.com/ManuscriptTools/manuscript-tools.git
+    swift build --package-path manuscript-tools -c release --product tschema-check
+    mkdir -p "$(dirname "$OWN")"
+    cp manuscript-tools/.build/release/tschema-check "$OWN"
+    ```
 
-```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate-tschema.py" --records tschema.jsonl --document minutes.md
-```
+  - **Windows**：用 WSL，那就是 Linux。
 
-報告裡寫明是哪一個跑的；改跑 Python 版時，附上 `NOT RUN` 那一行說的原因。兩個都跑不起來時，寫明紀錄沒有經過機械查核，不要寫成通過。
+印出以 `tschema-check: YOUR OWN BUILD` 開頭的一行時，執行的是使用者自己建置的那一份，它沒有鎖定的 SHA-256，在報告裡說一次。
 
 validator 只讀 UTF-8 純文字，`.docx`／`.pdf` 的待查文件先轉成 `.md` 或 `.txt` 再跑。它機械地檢查人工最容易安靜出錯的兩件事：陳述是否真的在被檢文件裡（T2／T3），引用的來源原文是否真的在來源檔裡（T4，逐字稿的 `.srt` 會先去掉時間碼）。原 repo 的實跑兩次出錯，其中一次正是工具靜默漏匹配、看起來像通過。來源不在本機（沒有 `path`）或根本沒標來源的陳述不會被算成通過，而是在摘要中按來源類型列為「未機械查核」。少於 4 個字的引文、指向紀錄目錄以外的 `path` 一律不接受。
 

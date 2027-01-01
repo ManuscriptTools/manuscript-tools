@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import Testing
 @testable import PropositionsKit
@@ -55,7 +54,7 @@ struct FetchHookTests {
     }
 
     static func sha256(_ text: String) -> String {
-        SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        Platform.sha256Text(Data(text.utf8))
     }
 
     static func entry(at url: URL) -> Entry {

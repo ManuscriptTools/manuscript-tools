@@ -8,7 +8,7 @@ Article analysis is the entry point for a whole LaTeX manuscript, carried out by
 
 ### Requirement: Analysis determines its state from the files
 
-The skill SHALL determine the manuscript's state from the ledger, the manuscript and the sidecars each time it runs, and SHALL keep no progress file. The states SHALL be exactly these seven, evaluated in this order, and the first that holds SHALL be the current state: `no-ledger` when `_meta.json` is missing from the ledger directory; `ledger-invalid` when `validate-propositions.py` exits non-zero; `ledger-incomplete` when the coverage check reports uncovered body text; `no-structure` when `structure.json` or `discourse.jsonl` is missing; `structure-invalid` when `validate-structure.py --partial` exits non-zero; `no-moves` when `structure-metrics.py` reports no `moves` field, or `proposition_share` or `paragraph_share` below 1; and `ready` otherwise. The skill SHALL state the current state and the action it will take before taking it.
+The skill SHALL determine the manuscript's state from the ledger, the manuscript and the sidecars each time it runs, and SHALL keep no progress file. The states SHALL be exactly these seven, evaluated in this order, and the first that holds SHALL be the current state: `no-ledger` when `_meta.json` is missing from the ledger directory; `ledger-invalid` when `propositions validate ledger` exits non-zero; `ledger-incomplete` when the coverage check reports uncovered body text; `no-structure` when `structure.json` or `discourse.jsonl` is missing; `structure-invalid` when `propositions validate structure --partial` exits non-zero; `no-moves` when `propositions structure metrics` reports no `moves` field, or `proposition_share` or `paragraph_share` below 1; and `ready` otherwise. The skill SHALL state the current state and the action it will take before taking it.
 
 #### Scenario: A manuscript with no ledger
 
@@ -22,12 +22,12 @@ The skill SHALL determine the manuscript's state from the ledger, the manuscript
 
 #### Scenario: A failing ledger outranks missing sidecars
 
-- **WHEN** `validate-propositions.py` exits non-zero and no sidecars exist
+- **WHEN** `propositions validate ledger` exits non-zero and no sidecars exist
 - **THEN** the state is `ledger-invalid`
 
 #### Scenario: Sidecars without moves
 
-- **WHEN** the ledger and sidecars pass and `structure-metrics.py` reports no `moves` field
+- **WHEN** the ledger and sidecars pass and `propositions structure metrics` reports no `moves` field
 - **THEN** the state is `no-moves`
 
 #### Scenario: A run after an interruption resumes
@@ -41,8 +41,6 @@ source: add-analyze-entry-skill
 updated: 2026-12-24
 code:
   - plugins/propositions/skills/prop-status/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
@@ -110,7 +108,7 @@ code:
 ---
 ### Requirement: Coverage is judged from the uncovered text
 
-The skill SHALL run `check-extraction-coverage.py` on the lines between `\begin{document}` and `\end{document}`, on each file of a multi-file manuscript, and SHALL NOT use its exit code as the result. Only uncovered sentences of the body SHALL count as `ledger-incomplete`. LaTeX commands with no sentence, headings, front matter, author statements after the body, appendix instruments and bibliography SHALL NOT count. The skill SHALL list the location of every uncovered run it did not count, SHALL ask the author once which of them the author accepts leaving out, SHALL NOT accept one on the author's behalf, and SHALL pass to `propositions:prop-annotate` only the runs the author accepted, saying that the author accepted them in this conversation. When there is no uncovered run it did not count, the skill SHALL NOT ask the question and SHALL pass none. No file records an acceptance.
+The skill SHALL run `propositions validate coverage` on the lines between `\begin{document}` and `\end{document}`, on each file of a multi-file manuscript, and SHALL NOT use its exit code as the result. Only uncovered sentences of the body SHALL count as `ledger-incomplete`. LaTeX commands with no sentence, headings, front matter, author statements after the body, appendix instruments and bibliography SHALL NOT count. The skill SHALL list the location of every uncovered run it did not count, SHALL ask the author once which of them the author accepts leaving out, SHALL NOT accept one on the author's behalf, and SHALL pass to `propositions:prop-annotate` only the runs the author accepted, saying that the author accepted them in this conversation. When there is no uncovered run it did not count, the skill SHALL NOT ask the question and SHALL pass none. No file records an acceptance.
 
 #### Scenario: A complete ledger with uncovered commands
 
@@ -150,7 +148,6 @@ The skill SHALL run `check-extraction-coverage.py` on the lines between `\begin{
 source: add-analyze-entry-skill
 updated: 2026-12-24
 code:
-  - plugins/propositions/scripts/check-extraction-coverage.py
   - plugins/propositions/skills/prop-all/SKILL.md
   - plugins/propositions/skills/prop-status/SKILL.md
 tests:
@@ -164,7 +161,6 @@ tests:
 source: fix-coverage-bare-commands
 updated: 2026-12-24
 code:
-  - plugins/propositions/scripts/check-extraction-coverage.py
   - plugins/propositions/skills/prop-all/SKILL.md
   - plugins/propositions/skills/prop-status/SKILL.md
 tests:
@@ -176,7 +172,7 @@ tests:
 ---
 ### Requirement: What the article owes is a finding
 
-The skill SHALL run `validate-structure.py` without `--partial` once the state is `ready`, and SHALL report its failures as findings about the article. Those failures SHALL NOT stop the analysis and SHALL NOT change the state.
+The skill SHALL run `propositions validate structure` without `--partial` once the state is `ready`, and SHALL report its failures as findings about the article. Those failures SHALL NOT stop the analysis and SHALL NOT change the state.
 
 #### Scenario: An undischarged commitment
 
@@ -188,10 +184,7 @@ The skill SHALL run `validate-structure.py` without `--partial` once the state i
 source: add-analyze-entry-skill
 updated: 2026-12-24
 code:
-  - plugins/propositions/scripts/validate-structure.py
   - plugins/propositions/skills/prop-status/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
@@ -216,8 +209,6 @@ updated: 2026-12-24
 code:
   - plugins/propositions/skills/prop-all/SKILL.md
   - plugins/propositions/skills/prop-status/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
@@ -232,7 +223,7 @@ The skill SHALL stop and report the current state when the user declines a confi
 
 #### Scenario: A tool error
 
-- **WHEN** `structure-metrics.py` exits 2
+- **WHEN** `propositions structure metrics` exits 2
 - **THEN** the skill stops and reports the error, and no state is assumed
 
 
@@ -242,14 +233,12 @@ updated: 2026-12-24
 code:
   - plugins/propositions/skills/prop-all/SKILL.md
   - plugins/propositions/skills/prop-status/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
 ### Requirement: Three steps run only on request
 
-The default depth SHALL end at the `ready` read-out. `propositions:prop-proofread`, `propositions:prop-audit` and `propositions:prop-clarify` SHALL run only when the user asks for them. The walk over a ledger by `propositions:prop-proofread`, and `propositions:prop-audit`, SHALL require a ledger that passes `validate-propositions.py`; the readability sweep of `propositions:prop-proofread` and `propositions:prop-clarify` SHALL run in any state. The report SHALL say what each step not run would answer.
+The default depth SHALL end at the `ready` read-out. `propositions:prop-proofread`, `propositions:prop-audit` and `propositions:prop-clarify` SHALL run only when the user asks for them. The walk over a ledger by `propositions:prop-proofread`, and `propositions:prop-audit`, SHALL require a ledger that passes `propositions validate ledger`; the readability sweep of `propositions:prop-proofread` and `propositions:prop-clarify` SHALL run in any state. The report SHALL say what each step not run would answer.
 
 #### Scenario: Default depth
 
@@ -272,14 +261,12 @@ source: add-analyze-entry-skill
 updated: 2026-12-24
 code:
   - plugins/propositions/skills/prop-all/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
 ### Requirement: The analysis ends with a read-out and a report
 
-In state `ready` the skill SHALL write the output of `structure-explain.py --all` to a staging file outside the ledger directory and SHALL show the section the user named, or the first section when none was named. The report SHALL contain exactly these items: the state reached and the steps run; the validator result; the uncovered runs not counted, by location; the sections with their roles and the paragraph count; the counts of moves and paragraph types; the findings from the check without `--partial`; the path of the read-out; the files written; the optional steps not run; and the next step.
+In state `ready` the skill SHALL write the output of `propositions structure explain --all` to a staging file outside the ledger directory and SHALL show the section the user named, or the first section when none was named. The report SHALL contain exactly these items: the state reached and the steps run; the validator result; the uncovered runs not counted, by location; the sections with their roles and the paragraph count; the counts of moves and paragraph types; the findings from the check without `--partial`; the path of the read-out; the files written; the optional steps not run; and the next step.
 
 #### Scenario: The report on a finished analysis
 
@@ -291,10 +278,7 @@ In state `ready` the skill SHALL write the output of `structure-explain.py --all
 source: add-analyze-entry-skill
 updated: 2026-12-24
 code:
-  - plugins/propositions/scripts/structure-explain.py
   - plugins/propositions/skills/prop-status/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
@@ -326,8 +310,6 @@ code:
   - plugins/propositions/docs/SKILLS.md
   - plugins/propositions/skills/prop-all/SKILL.md
   - plugins/propositions/skills/prop-status/SKILL.md
-tests:
-  - tests/test_plugin_payload_tracked.py
 -->
 
 ---
@@ -352,7 +334,7 @@ In the other requirements of this specification, "the skill" is `propositions:pr
 | Files present | `prop-status` reports | `prop-all` does first |
 | ------------- | --------------------- | --------------------- |
 | a main file and no `_meta.json` | `no-ledger` | invokes `propositions:prop-onboard` |
-| a ledger that fails `validate-propositions.py` | `ledger-invalid` | stops and points to `propositions:prop-validate` |
+| a ledger that fails `propositions validate ledger` | `ledger-invalid` | stops and points to `propositions:prop-validate` |
 | a valid, fully covered ledger and no `structure.json` | `no-structure` | invokes `propositions:prop-annotate` |
 
 #### Scenario: A ready article is not sound yet

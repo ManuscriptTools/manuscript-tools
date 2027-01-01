@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import PropositionsKit
 
 /// Issue 176: the supported range of the ledger schema is stated in four places (the README of
 /// the propositions plugin, the `description` of its manifest, the requirement of the
@@ -83,8 +84,6 @@ struct SchemaRangeTests {
             "grants no exemption to a malformed block (the validator checks that the block is an object and that its four required keys, `since`, `mechanism`, `match` and `reason`, each have their documented format; it does not check the optional keys)",
         ], in: v14).isEmpty, "\(v14)")
         #expect(!v14.contains("every documented format is checked"), "\(v14)")
-        let validator = try Self.text("plugins/propositions/scripts/validate-propositions.py")
-        let keys = try #require(try Self.capture(#"RETIRED_REQUIRED_KEYS = \(([^)]*)\)"#, in: validator))
-        #expect(keys == #""since", "mechanism", "match", "reason""#, "the validator requires \(keys)")
+        #expect(LedgerValidator.retirement(.object([])) == .malformed("`retired` missing required key(s): since, mechanism, match, reason"))
     }
 }

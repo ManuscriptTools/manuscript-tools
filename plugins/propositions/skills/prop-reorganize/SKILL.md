@@ -25,21 +25,18 @@ allowed-tools:
 
 ## Resolve scripts and paths
 
-First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (the scripts, `LEDGER`
-and `MAIN`, and what to do when there is no ledger) and
+First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (what to do when the
+tool did not run, `LEDGER` and `MAIN`, and what to do when there is no ledger) and
 `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/command-line-tool.md` (the launcher and what its exit
 status says). When either cannot be read, stop and name the file that is missing; do not rebuild
 its text.
 
-Resolve the plugin root, then run the lines of "The scripts" in `scripts-and-paths.md` in the
-same call, with this skill's own lines after them. The last line names the launcher, which every
-step below calls as `"${CLI[@]}"`:
+Resolve the plugin root. The second line names the launcher, which every step below calls as `"${CLI[@]}"`:
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-# here the lines of "The scripts" in scripts-and-paths.md, then:
-for f in "$VALIDATOR" "$COVERAGE" "$VSTRUCT" "$MIGRATE"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
 CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")
+VOCABULARY="$PLUGIN_ROOT/catalog/vocabulary.yaml"
 ```
 
 Establish `LEDGER` and `MAIN` as `scripts-and-paths.md` says.
@@ -162,8 +159,8 @@ the records whose sections go to the document being rewritten.
 
 ```bash
 "${CLI[@]}" write check --stage "$WRITE_STAGE"
-python3 "$VALIDATOR" --jsonl "<staged ledger>" --meta "$WRITE_STAGE/ledger/_meta.json" --tex "<staged main file>"
-python3 "$VSTRUCT" --jsonl "<staged ledger>" --structure "<staged structure.json>" --discourse "<staged discourse.jsonl>"
+"${CLI[@]}" validate ledger --jsonl="<staged ledger>" --meta="$WRITE_STAGE/ledger/_meta.json" --tex="<staged main file>"
+"${CLI[@]}" validate structure --jsonl="<staged ledger>" --structure="<staged structure.json>" --discourse="<staged discourse.jsonl>" --vocabulary="$VOCABULARY"
 "${CLI[@]}" revise check --jsonl "<staged ledger>" --ledger-dir "<directory of the original ledger>"
 "${CLI[@]}" cite-order --jsonl "<staged ledger>" --tex "<staged main file>"
 ```

@@ -2,13 +2,13 @@
 
 ## Purpose
 
-A ledger of an old layout is brought to the layout of today in two steps: from one JSON object to one line for each proposition, and from ids such as `P001` to UUID v7. This capability states what the two commands for it write, and how they compare with the Python scripts that did it first.
+A ledger of an old layout is brought to the layout of today in two steps: from one JSON object to one line for each proposition, and from ids such as `P001` to UUID v7. This capability states what the two commands for it write, and how they compare with the Python scripts that did it first and were deleted on 2027-01-01 (issue 328).
 
 ## Requirements
 
 ### Requirement: The Swift command and the script split a ledger alike
 
-`propositions migrate json-to-jsonl <input> [--meta-out <file>] [--jsonl-out <file>] [--delete-input] [--write] [--replace]` and `plugins/propositions/scripts/migrate-json-to-jsonl.py` SHALL write the propositions of a ledger that is one JSON object one to a line, and its other keys to a file of their own. `main.json` becomes `main.jsonl` and `_meta.json`; another name, `x.json`, becomes `x.jsonl` and `x_meta.json`. For the same input the script, and the command with `--write` and `--replace`, SHALL print the same lines, write the same files and exit with the same code, and a test SHALL compare them. The script takes no new feature.
+`propositions migrate json-to-jsonl <input> [--meta-out <file>] [--jsonl-out <file>] [--delete-input] [--write] [--replace]` SHALL write the propositions of a ledger that is one JSON object one to a line, and its other keys to a file of their own. `main.json` becomes `main.jsonl` and `_meta.json`; another name, `x.json`, becomes `x.jsonl` and `x_meta.json`. For the same input the command with `--write` and `--replace` SHALL print the lines, write the files and exit with the code of the script it is the port of. `migrate-json-to-jsonl.py` was deleted on 2027-01-01 (issue 328); what is said of the script here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 These are the differences, and the list is closed:
 
@@ -73,7 +73,6 @@ updated: 2027-01-01
 code:
   - Sources/PropositionsKit/Migrations.swift
   - Sources/PropositionsKit/ToolFiles.swift
-  - plugins/propositions/scripts/migrate-json-to-jsonl.py
   - tests/PropositionsKitTests/MigrationsTests.swift
   - tests/PropositionsKitTests/PortedTool.swift
 -->
@@ -81,7 +80,7 @@ code:
 ---
 ### Requirement: The Swift command and the script give old ids the same UUID
 
-`propositions migrate ids <ledger>… --out-dir <directory> --emit-map <file> [--write] [--replace]` and `plugins/propositions/scripts/migrate-prop-id-to-uuid.py` SHALL give every id of the form `P001` or `C001` a UUID v7 that is made from the name of the file and the old id, so that every run gives the same one. An id in another field is looked up in the ledger itself, and then in the other ledgers given. The new ledgers are written to the directory under the names of the old ones, and the map lists the old and the new ids of each. For the same input the script, and the command with `--write` and `--replace`, SHALL write the same files, print the same message and exit with the same code, and a test SHALL compare them. The script takes no new feature.
+`propositions migrate ids <ledger>… --out-dir <directory> --emit-map <file> [--write] [--replace]` SHALL give every id of the form `P001` or `C001` a UUID v7 that is made from the name of the file and the old id, so that every run gives the same one. An id in another field is looked up in the ledger itself, and then in the other ledgers given. The new ledgers are written to the directory under the names of the old ones, and the map lists the old and the new ids of each. For the same input the command with `--write` and `--replace` SHALL write the files, print the message and exit with the code of the script it is the port of. `migrate-prop-id-to-uuid.py` was deleted on 2027-01-01 (issue 328); what is said of the script here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them.
 
 These are the differences, and the list is closed:
 
@@ -148,7 +147,6 @@ updated: 2027-01-01
 code:
   - Sources/PropositionsKit/Migrations.swift
   - Sources/PropositionsKit/UUIDv7.swift
-  - plugins/propositions/scripts/migrate-prop-id-to-uuid.py
   - tests/PropositionsKitTests/MigrationsTests.swift
   - tests/PropositionsKitTests/PortedTool.swift
 -->

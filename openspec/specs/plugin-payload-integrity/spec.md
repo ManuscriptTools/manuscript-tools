@@ -29,8 +29,8 @@ Every file that a marketplace entry needs in order to install — the plugin man
 
 | Ignore pattern | Intended target | Also swallows | Tracked result |
 | -------------- | --------------- | ------------- | -------------- |
-| `propositions/` | root `propositions/` conftest shim | `plugins/propositions/` at any depth | manifest, README, all skills untracked |
-| `/propositions/` | root `propositions/` conftest shim | nothing else | payload tracked |
+| `propositions/` | a directory `propositions/` at the root | `plugins/propositions/` at any depth | manifest, README, all skills untracked |
+| `/propositions/` | a directory `propositions/` at the root | nothing else | payload tracked |
 
 ---
 ### Requirement: Ignore patterns for repository-root scaffolding are anchored

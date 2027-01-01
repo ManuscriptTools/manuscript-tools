@@ -112,7 +112,7 @@ struct ArticleStateFileTests {
     /// What a row of the Example says about the files, as the facts the first four states test,
     /// each with the words of its "Holds when" cell.
     static let factOf = [("no-ledger", "`$LEDGER/_meta.json` is missing", "no _meta.json"),
-                         ("ledger-invalid", "`validate-propositions.py` exits non-zero", "the ledger validator fails"),
+                         ("ledger-invalid", "`validate ledger` exits with 1 or 2", "the ledger validator fails"),
                          ("ledger-incomplete", "the coverage check leaves uncovered sentences of the body", "uncovered sentences"),
                          ("no-structure", "`structure.json` or `discourse.jsonl` is missing", "no structure.json")]
 

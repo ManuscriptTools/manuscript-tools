@@ -38,24 +38,19 @@ what each validator reports. It does not write the ledger, `_meta.json` (the val
 reads it), the structure sidecars, the outline files or the verification records; a finding is
 fixed by the skill or the edit its route names, not here.
 
-## Resolve the bundled scripts
+## Resolve the tool and the paths
 
-First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (the scripts, and
-`LEDGER` and `MAIN`) and `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/command-line-tool.md` (the
+First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (what to
+do when the tool did not run, and `LEDGER` and `MAIN`) and `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/command-line-tool.md` (the
 launcher and what its exit status says). When either cannot be read, stop and name the file
 that is missing; do not rebuild its text.
 
-Every validator below runs a command of the plugin's tool or a bundled script. Resolve the
-plugin root, then run the lines of "The scripts" in `scripts-and-paths.md` in the same call,
-with this skill's own lines after them:
+Every validator below is a command of the plugin's tool. Resolve the plugin root:
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-# here the lines of "The scripts" in scripts-and-paths.md, then:
 CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher
 VOCABULARY="$PLUGIN_ROOT/catalog/vocabulary.yaml"
-VERIFY="$SCRIPTS/validate-verification.py"
-for f in "$VOCABULARY" "$VALIDATOR" "$VSTRUCT" "$VERIFY"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
 ```
 
 Then establish `LEDGER` and `MAIN` as `scripts-and-paths.md` says, and name the ledger's files.
@@ -103,11 +98,9 @@ A validator one of whose input files is not there is not run, and the report say
 `not run: <file> absent`, naming each missing file. The other validators still run. A
 validator that was not run, or that did not finish, is never reported as passed.
 
-**Where the tool is not installed.** The launcher then prints `propositions: NOT RUN` and exits 3.
-Validators 1, 3 and 5 have an earlier version in Python in this plugin, which each section names:
-run it instead, and say in the report that it ran and what it leaves out. The others have none and
-are reported as **not checked**, with the reason printed. Run the Python version only after exit 3:
-an exit of 2, or a result that is none of 0 to 3, is reported as the section says and not tried again.
+**Where the tool is not installed.** The launcher then prints `propositions: NOT RUN` and exits 3. No
+validator runs without the tool: report each of them as **not checked**, with the reason printed, and say
+what the user can do ("When the tool did not run" in `scripts-and-paths.md`).
 
 ## The ledger validator (R1-R13)
 
@@ -121,17 +114,6 @@ Run the validator; it prints per-rule PASS / WARN / FAIL. Leave `--meta` out whe
 Under R9 it names each proposition it did not examine, with the reason; list them in the report. In a
 ledger of schema version 1.10 it reports a proposition without `claim_type` or `evidence_class`.
 
-After exit 3 (`NOT RUN`), run the Python version. It gives the same findings, but not that list of R9
-and not the check of a missing field:
-
-```bash
-if [ -f "$META" ]; then
-  python3 "$VALIDATOR" --jsonl "$JSONL" --meta "$META" --tex "$TEX"
-else
-  python3 "$VALIDATOR" --jsonl "$JSONL" --tex "$TEX"
-fi
-```
-
 Report by exit code:
 
 | Validator output | Action |
@@ -139,18 +121,12 @@ Report by exit code:
 | `✓ ALL VALIDATION CHECKS PASSED` (exit 0) | report PASS; this validator is done |
 | `[WARN]` lines only (exit 0) | report PASS with N informational warnings — list them |
 | `[FAIL]` line (exit 1) | report FAIL; surface the failing rule + offending prop IDs, then triage below |
-| crash / exit 2 | tool error — show stderr, and report the ledger as **not checked** |
+| exit 2 | tool error — show stderr, and report the ledger as **not checked** |
+| exit 3 (`NOT RUN`), or any other result | report the ledger as **not checked**, with what was printed |
 
 ### Citation direction (`order:cites`)
 
-After the validator, run the citation-direction check. The tool is fetched in the background by the
-plugin's session-start hook on macOS (a signed release, checked against the SHA-256 and the signing team
-pinned in `hooks/cli.lock`). `run-cli.sh` runs that binary only when it is the pinned one, and
-otherwise prints `propositions: NOT RUN` with the reason and exits 3. The pinned binary can be
-missing on another system, while the first session after an update is still fetching it, when that
-session started without a network, or
-when the plugin was loaded without its hooks; once it is installed, none of these keeps the check
-from running. The paths are written inside their options so that a path is never read as one.
+After the validator, run the citation-direction check. The paths are written inside their options so that a path is never read as one.
 
 ```bash
 "${CLI[@]}" cite-order --jsonl="$JSONL" --tex="$TEX"
@@ -195,7 +171,7 @@ real implication" — that needs the L4 walk in `/propositions:prop-proofread`.
 | Finding | Likely cause | Route |
 |---------|--------------|-------|
 | R1 fail (text drift) | wording changed in main.tex — update `prop.text` verbatim | inline edit (sync rule scenario 1) |
-| R1 PASS but R13 stale | line shift only — run the location refresh of `/propositions:prop-sync` | refresh script |
+| R1 PASS but R13 stale | line shift only — run the location refresh of `/propositions:prop-sync` | `propositions locations` |
 | R2 dangling | a cited UUID was deleted — strip the dead cite | inline edit (scenario 4) |
 | R3 cycle | circular dependency in a newly added prop | escalate — structural error |
 | R4 pattern | boundary-axiom contradiction | escalate to an `audit-finding` issue |
@@ -210,24 +186,18 @@ checked by `propositions validate structure`:
 "${CLI[@]}" validate structure --jsonl="$JSONL" --vocabulary="$VOCABULARY"   # add --partial for a draft
 ```
 
-After exit 3 (`NOT RUN`), run the Python version, `validate-structure.py`, which gives the same
-findings:
-
-```bash
-python3 "$VSTRUCT" --jsonl "$LEDGER/main.jsonl"        # add --partial for a draft
-```
-
 Add `--partial` only when the manuscript is unfinished, and say so in the report. The check
 without `--partial` asks whether the finished article has kept what it promised. Exit 1 is a
 finding about the article, for example a commitment that was never discharged: it goes into
 the report. An S8 warning means the ledger lacks a `cites` entry; report it so that the ledger
 is fixed (`/propositions:prop-extract` or a ledger edit).
 
-| Exit | What it says (the same in both versions) |
+| Exit | What it says |
 |---|---|
 | 0 | no rule fails (warnings and information allowed): report PASS, and list the warnings |
 | 1 | at least one rule fails: report each failing rule with its position |
-| 2 | an input file is missing, unreadable or not valid JSON, `structure_version` is not `"2.0"` (version 1.0 sidecars are converted by `migrate-structure-v2.py`, which this skill does not run), or moves or types are present and the vocabulary cannot be loaded: show what it printed, and report the structure sidecars as **not checked** |
+| 2 | an input file is missing, unreadable or not valid JSON, `structure_version` is not `"2.0"` (version 1.0 sidecars are converted by `propositions structure migrate`, which `/propositions:prop-annotate` runs), or moves or types are present and the vocabulary cannot be loaded: show what it printed, and report the structure sidecars as **not checked** |
+| 3 (`NOT RUN`), or any other | report the structure sidecars as **not checked**, with what was printed |
 
 ## The format check of the outline
 
@@ -266,13 +236,6 @@ re-derivation, human review) live in `verification.jsonl` next to the ledger
 "${CLI[@]}" validate verification --records="$LEDGER/verification.jsonl" --ledger="$JSONL"
 ```
 
-After exit 3 (`NOT RUN`), run the Python version, `validate-verification.py`. It checks V1 to V6 and
-none of the four last rows of the table; say so in the report:
-
-```bash
-python3 "$VERIFY" --records "$LEDGER/verification.jsonl" --ledger "$JSONL"
-```
-
 | Check | Severity | Condition |
 |---|---|---|
 | V1 | error | Malformed JSON, not an object, or a required key missing |
@@ -291,6 +254,7 @@ python3 "$VERIFY" --records "$LEDGER/verification.jsonl" --ledger "$JSONL"
 | exit 0, `✓ ALL VERIFICATION CHECKS PASSED` | report PASS; list as warnings every `[V6]` line, every `[WARN] disagreement` line, and every line of the four last rows |
 | exit 1, `=== N ERROR(s) ===` | report FAIL; list each error line with its rule and line number |
 | exit 2, `✗ cannot read input` | tool error — show stderr, and report the verification records as **not checked** |
+| exit 3 (`NOT RUN`), or any other result | report the verification records as **not checked**, with what was printed |
 
 A disagreement (one method's latest verdict `supported`, another's `refuted` or `partial`) is a
 warning, not an error: it shows which verdicts need a human to read them. An empty
@@ -298,7 +262,7 @@ warning, not an error: it shows which verdicts need a human to read them. An emp
 
 ## The checks of the text and the sections
 
-Five more commands of the tool. None has a Python version; after exit 3 each is **not checked**.
+Five more commands of the tool. After exit 3 each is **not checked**.
 
 ```bash
 "${CLI[@]}" overlap --jsonl="$JSONL" --tex="$TEX"
@@ -323,14 +287,14 @@ directory, add `--article="$LEDGER/article.json"` to `single-sentence-paragraphs
 
 Report the ten validators in the order they ran, each with its result as the validator
 reports it: PASS with its warnings, or the failing rules with the offending ids or lines,
-**not checked** with the reason, or `not run: <file> absent`. Say which ones ran in their Python
-version.
+**not checked** with the reason, or `not run: <file> absent`.
 
-## Exit codes (all scripts)
+## Exit codes (all validators)
 
 - `0` — all PASS (the validation may include informational WARN)
 - `1` — at least one rule FAILed
 - `2` — usage / IO error (missing file, bad args)
+- `3` — nothing ran: the tool is not installed
 
 ## Cross-link
 

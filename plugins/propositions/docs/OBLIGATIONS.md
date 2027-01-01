@@ -269,8 +269,7 @@ Some cases that follow from the table, since they have been misread before:
   requires `claim_type`, and `evidence_class` unless the `claim_type` is
   `connective`, `reference`, `scope_qualifier` or `commentary`, which assert
   nothing. `propositions validate ledger` reports a proposition of such a
-  ledger that leaves one out; the Python validator, which the skills run,
-  reports none. Whatever the version is, a field that is left out cannot be
+  ledger that leaves one out. Whatever the version is, a field that is left out cannot be
   read.
 - `cites`: `null` and a string cannot be read. A proposition without the field
   cites nothing; whether it relies on something it does not declare is what
@@ -393,19 +392,19 @@ findings, or leaves records, about units under an id of its own.
 
 | Ids | Reported by | Defined in |
 |---|---|---|
-| `ledger:R1`, `R1.5`, `R2`, `R3`, `R4`, `R7` to `R13` | `validate-propositions.py`; `propositions validate ledger` makes the same checks | The copy of `SCHEMA.md` pinned next to each ledger |
-| `ledger:profile` | `validate-propositions.py`, its check that a profile declared in `_meta.json` is one it accepts under the ledger's schema version. It reports nothing for a ledger that declares none | The same |
-| `structure:S1` to `S9` | `validate-structure.py`; `propositions validate structure` makes the same checks | `docs/STRUCTURE.md` |
-| `records:V1` to `V6` | `validate-verification.py`; `propositions validate verification` makes the same checks | `docs/VERIFICATION.md` |
+| `ledger:R1`, `R1.5`, `R2`, `R3`, `R4`, `R7` to `R13` | `propositions validate ledger` | The copy of `SCHEMA.md` pinned next to each ledger |
+| `ledger:profile` | `propositions validate ledger`, its check that a profile declared in `_meta.json` is one it accepts under the ledger's schema version. It reports nothing for a ledger that declares none | The same |
+| `structure:S1` to `S9` | `propositions validate structure` | `docs/STRUCTURE.md` |
+| `records:V1` to `V6` | `propositions validate verification` | `docs/VERIFICATION.md` |
 | `records:not-refuted` | `propositions validate verification`, a command of the Swift package at the root of the repository, which reports each proposition on which the verdict of some method, by some reading, is `refuted` or `partial`. Where the plugin's tool is not installed the check does not run, and the entry is unverified | `docs/VERIFICATION.md`, "Which verdict counts" |
-| `coverage:text` | `check-extraction-coverage.py`; `propositions validate coverage` makes the same check | The extract skill |
+| `coverage:text` | `propositions validate coverage` | The extract skill |
 | `order:ledger` | The dry run of `propositions ledger-order` | The batched path of the annotate skill (`propositions:prop-annotate`) |
 | `ledger:replaced-by` | `propositions revise check`, a command of the Swift package at the root of the repository, which reports each `retired.replaced_by` (schema v1.8) that does not name a live proposition, of the ledger or, for an item `{"ledger", "id"}` (v1.9), of the ledger it names | `docs/SCHEMA.md`, `retired` |
 | `order:cites` | `propositions cite-order`, a command of the Swift package at the root of the repository, which warns about each citation of a proposition that comes later, except those it lists apart (see [An entry](#an-entry)). A plugin session fetches the binary on macOS; where the pinned binary is not there the check does not run, and the entry is unverified | The spec `citation-order` |
 | `order:symbols` | `propositions symbol-order`, a command of the Swift package at the root of the repository, which warns once about each symbol that a proposition uses and that neither it nor an earlier one introduces. It compares the names in `mathematical_objects` and `introduces` as they are written, leaves out the abstract, and lists as not checked a proposition whose text holds mathematics and that has no `mathematical_objects`. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `symbol-order` |
 | `placement:hypothesis`, `placement:interpretation` | `propositions placement`, a command of the Swift package at the root of the repository, which reports a proposition of a discussion section that opens a hypothesis, and one of a method section whose claim type is `interpretation`. Where the plugin's tool is not installed the check does not run, and the entry is unverified. In a ledger with the default profile no claim type says that a sentence interprets a result: the command lists the propositions of method sections as not checked, and an entry of their own names the reading `proofread:interpretation` | The spec `section-placement` |
 | `placeholder:left` | `propositions placeholders`, a command of the Swift package at the root of the repository, which lists each `{PENDING: …}` in the files of the manuscript's input tree; a command that names a file it does not read makes the check incomplete. Where the plugin's tool is not installed the check does not run, and the entry is unverified | The spec `placeholders` |
-| `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `audit-code-manuscript.py`, in that order; `propositions audit code` makes the check of the last. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
+| `audit:R1`, `R2`, `R3` | `propositions audit symbols`, `propositions audit citations` and `propositions audit code`, in that order. `audit:R2` stands for both rules of the citation audit, which it labels R2 and R2-bis | `rules/manuscript-consistency-audit.md` |
 | `works:found`, `works:named`, `works:agrees`, `works:outside` | `propositions audit works`, a command of the Swift package at the root of the repository, which compares the records of the plugin `cite-check` with the article: whether each cited work was found, whether a proposition whose support lies outside the paper cites a work that was found, whether each cited work says what the proposition takes from it, and the same for each citation that stands in no proposition. Where the records or the plugin's tool are not there the check does not run, and the entries are unverified | The spec `cited-works`, and `docs/RECORDS.md` of the plugin `cite-check` for the records |
 | `proofread:L1` to `L5`, `proofread:E1` to `E10` | The per-proposition walk of the proofread skill | The proofread skill |
 | `proofread:contradiction` | The reading of contradictions of the proofread skill, which leaves a verification record for each proposition, as the five below do. It starts from the groups that `propositions comparison-groups` lists, a command of the plugin's tool; where that is not installed the reading is not made, and the entry is unverified | [`READINGS.md`](READINGS.md) |
@@ -434,10 +433,7 @@ findings, or leaves records, about units under an id of its own.
 - The `location` layer of the proofread walk. It is a spot-check of the field
   that `ledger:R13` checks, and the skill's layer table names R13 as its
   mechanical form.
-- The warning of `validate-verification.py` that two methods disagree on a
-  proposition. It has no rule id of its own, and what it reports is part of what
-  `records:not-refuted` reports, which takes its place in the Swift command.
-- That command's lines `stale`, `set-aside` and `same-model`. They say which
+- The lines `stale`, `set-aside` and `same-model`. They say which
   records are about an earlier version, which propositions have a verdict against
   them that no longer counts for that reason and that nothing replaced, and which
   second reading is by the model of the first. They settle no entry by
@@ -613,7 +609,7 @@ Seven points are fixed here. A change of the rules has to keep them.
    from `passed`.
 6. A `supported` record counts only for the checks that its reading
    performed.
-7. A run of a Python script, and a record without the fields that say what was read, let
+7. A record without the fields that say what was read lets
    no outcome be `passed`. [What lets an entry pass](#what-lets-an-entry-pass) gives the reason.
 
 ### What the table decides by itself
@@ -823,8 +819,7 @@ An entry is settled in a unit's favour only by a check that examined the unit
   each rule, the units it examined, those that gave it nothing to compare and
   those it skipped, the mode it ran in, and the digest of each file it judged.
   [`CHECK-REPORT.md`](CHECK-REPORT.md) has the format and lists the commands,
-  which make every mechanical check of [the inventory](#the-inventory). The
-  Python scripts that a skill runs where the tool is not installed have no report.
+  which make every mechanical check of [the inventory](#the-inventory).
 - **Verification records.** A record can say which checks its reading did, which
   version of each input it read, who read and when, and which warning it judges
   (issue #62; the fields are in `docs/VERIFICATION.md`). A record that was
@@ -919,9 +914,9 @@ with analysis code in other files those entries are unverified, unless it also
 has a Python script with a name that was compared. They can then be passed
 although the other files were not read; the `scope` of the report names them.
 
-The commands of the `propositions` command-line tool are released for macOS
-only; where the pinned binary is not there, the checks that need it do not run,
-and the entries they verify are unverified.
+The `propositions` command-line tool is released for macOS only; elsewhere the
+user can build it. Where it is not there, no mechanical check runs, and the
+entries they verify are unverified.
 
 One limit is about what the table reaches. Numbers are compared with artifacts
 only in a ledger with the empirical profile: no entry compares the numbers of

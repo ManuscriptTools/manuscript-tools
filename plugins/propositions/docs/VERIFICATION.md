@@ -13,7 +13,7 @@ manuscript/propositions/
 
 The ledger works as an index, and each verification method attaches to it
 without changing its schema. One proposition can carry verdicts from several
-methods side by side. Nothing in `validate-propositions.py` reads this file.
+methods side by side. `propositions validate ledger` does not read this file.
 
 ## Record format
 
@@ -41,8 +41,7 @@ One JSON object per line.
 The fields from `read_at` on say what a record counts for (issue #62). A record
 without them stays valid. `propositions validate verification` checks them and
 `propositions records proofread` writes them; both are commands of the plugin's
-tool. `validate-verification.py`, which runs where the tool is not installed,
-passes over the fields without a word.
+tool.
 
 ```json
 {"prop_id": "019e2fbe-c7f3-77a7-be41-bfde9e052faf", "method": "lean", "status": "supported", "checked_at": "2026-09-25", "evidence_ref": "proofs/lean4/Proofs/FixedPoint.lean:unique_fixed_point", "tool": {"name": "lean", "version": "4.23.0"}}
@@ -272,7 +271,7 @@ and does not count under `records:not-refuted`.
 ## Validator
 
 ```bash
-python3 plugins/propositions/scripts/validate-verification.py \
+propositions validate verification \
   --records manuscript/propositions/verification.jsonl \
   --ledger  manuscript/propositions/main.jsonl
 ```
@@ -289,11 +288,7 @@ python3 plugins/propositions/scripts/validate-verification.py \
 Exit code: `0` no errors, `1` at least one error, `2` usage or I/O error. An
 empty `verification.jsonl` is valid.
 
-`propositions validate verification`, with the same two options, is the port of
-this script. `/propositions:prop-validate` runs it, and the script where the tool
-is not installed. On records without the newer fields it prints
-the same lines, except that `not-refuted` takes the place of the disagreement
-warning below. It also reports:
+`/propositions:prop-validate` runs it. It also reports:
 
 | Check | Severity | Condition |
 |---|---|---|
@@ -313,30 +308,10 @@ digests:
 [not-refuted] 019e2fbe-…: lean=supported, proofread (derivation)=partial; against it: L2 (2bb44f14…)
 ```
 
-The last four do not change the exit code. `--report <file>` also writes the
+The last four of this table do not change the exit code. `--report <file>` also writes the
 report of [`CHECK-REPORT.md`](CHECK-REPORT.md): which records or propositions each
 rule examined, which gave it nothing to compare, which it skipped and why, and the
 SHA-256 of every file that was read.
-
-### Cross-method disagreement
-
-For each proposition, each method's **latest** record counts: the greatest
-`checked_at`, and on the same day the later line in the file. When one method's
-latest verdict is `supported` and another's is `refuted` or `partial`, the
-validator prints
-
-```
-[WARN] disagreement 019e2fbe-…: lean=supported, proofread=partial
-```
-
-Disagreements are warnings, not errors. They show which verdicts need a human
-to read them. `unresolved` and `not_attempted` never count as disagreement.
-
-The latest-record rule of this section is for this warning only, which
-`validate-verification.py` prints. It lets one walk hide what another found, and
-an `unresolved` hide a `refuted`; the command that replaces the script goes by
-[Which verdict counts](#which-verdict-counts). Whether an entry of the obligations
-table passes is not decided by this rule; see `docs/OBLIGATIONS.md`.
 
 ## Connecting a method
 
@@ -353,28 +328,15 @@ propositions records proofread --reading derivation --model "<the model that rea
 ```
 
 `--reading` is `derivation` for a walk of Mode A, `empirical` for one of Mode B and `ledger` for the
-second walk of an empirical section. The table below says what each option writes. Where the tool is not
-installed, the script it replaces writes records without the fields from `read_at` on; such a record
-names no walk:
-
-```bash
-python3 plugins/propositions/scripts/proofread-to-verification.py \
-  --checklist .proofread/main.md \
-  --ledger manuscript/propositions/main.jsonl \
-  --checker "your name" >> manuscript/propositions/verification.jsonl
-```
+second walk of an empirical section. The table below says what each option writes.
 
 An empirical section has a second checklist, `.proofread/ledger/<file>.md`, for
-the layers L1, L2, L3 and L5 and the location. Convert it with `--reading ledger`,
-and never with the script. A record of the script would carry the same `prop_id` and `method` as the one of the
-empirical walk and would not say which walk it came from. Of such records only
-the latest counts, so an open finding of the empirical walk would drop out. What
-the second walk finds stays in the § Findings table of its checklist. The script
-refuses a checklist under `.proofread/ledger/`, with exit code 2, and so does
-`propositions records proofread`, described below, when nothing names the walk.
-With `--reading ledger` that command writes the walk into `covers`, and
-`propositions validate verification` then keeps the two walks apart;
-`validate-verification.py` does not read `covers`, and takes the latest record.
+the layers L1, L2, L3 and L5 and the location. Convert it with `--reading ledger`:
+the command then writes the walk into `covers`, and `propositions validate verification` keeps the
+two walks apart. Records that do not say which walk they come from would hide one another: of these
+only the latest counts, so an open finding of the empirical walk would drop out. So
+`propositions records proofread` refuses a checklist under `.proofread/ledger/`, with exit code 2, when
+nothing names the walk. What the second walk finds stays in the § Findings table of its checklist.
 
 Checklist marks map to `[x]` (or `[X]`) → `supported`, `[~]` → `partial`, `[-]`
 → `not_attempted`; unwalked `[ ]` lines are skipped, and any other mark aborts

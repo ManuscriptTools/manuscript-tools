@@ -27,8 +27,8 @@ struct AnnotationPathFindingsTests {
         #expect(!FlowPlugin.plain(state).contains(FlowPlugin.plain("subtract it from the count above")), "article-state.md still subtracts")
     }
 
-    /// L3-1: the command, run as article-state.md writes it, counts what structure-batch.py's
-    /// `load` keeps: records without a top-level `retired` key; blank lines and `//` lines are not
+    /// L3-1: the command, run as article-state.md writes it, counts what
+    /// `structure split` keeps: records without a top-level `retired` key; blank lines and `//` lines are not
     /// records, and a string that reads "retired" is not a key.
     @Test func `L3-1 the count command counts records without a retired key`() throws {
         let state = try Self.state()

@@ -23,7 +23,7 @@ Paragraph moves record what each sentence does for its paragraph, on top of the 
 ---
 ### Requirement: Records name a move and paragraphs name a type
 
-A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in `structure.json` MAY have a string field `type`. Both are optional and `structure_version` SHALL remain `"2.0"`. Rule S9 of `validate-structure.py` SHALL report an error for a `move` not in the vocabulary's `moves` and for a `type` not in its `paragraph_types`. `--vocabulary` SHALL override the default path. The tool SHALL load the vocabulary only when at least one such field is present. No order of moves within a paragraph SHALL be reported as a problem by any rule.
+A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in `structure.json` MAY have a string field `type`. Both are optional and `structure_version` SHALL remain `"2.0"`. Rule S9 of `propositions validate structure` SHALL report an error for a `move` not in the vocabulary's `moves` and for a `type` not in its `paragraph_types`. `--vocabulary` SHALL name the file of the vocabulary, which is `catalog/vocabulary.yaml` of the plugin. The command SHALL ask for it and read it only when at least one such field is present. No order of moves within a paragraph SHALL be reported as a problem by any rule.
 
 #### Scenario: An unknown move fails S9
 
@@ -32,13 +32,13 @@ A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in
 
 #### Scenario: Sidecars without moves need no vocabulary
 
-- **WHEN** no record has `move`, no paragraph has `type`, and PyYAML is not installed
+- **WHEN** no record has `move`, no paragraph has `type`, and no `--vocabulary` is given
 - **THEN** S9 is marked PASS and the exit status follows the other rules
 
-#### Scenario: A missing parser is an input error
+#### Scenario: A missing vocabulary is an input error
 
-- **WHEN** a record has `move` and PyYAML is not installed
-- **THEN** the exit status is 2 and the message names PyYAML
+- **WHEN** a record has `move` and no `--vocabulary` is given
+- **THEN** the exit status is 2 and the message names `--vocabulary`
 
 #### Scenario: An unusual order of moves is not reported
 
@@ -48,7 +48,7 @@ A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in
 ---
 ### Requirement: The explain tool reads out how sentences relate
 
-`structure-explain.py` SHALL accept `--jsonl`, optional `--structure`, `--discourse` and `--vocabulary`, exactly one of `--paragraph <id>`, `--section <id>` or `--all`, `--no-text`, and `--format text|json`. For each paragraph it SHALL print the paragraph's id, its type's `zh` label when it has a type, and, when the paragraph has a head paragraph, that paragraph's id and the relation. For each proposition, in reading order, it SHALL print the position, the move's `zh` label or the words `未標` when it has none, the head's position with a plain-language gloss of the relation and the relation's name, the words `段根` for a paragraph root, each `also` entry with its target's position, and the proposition's text unless `--no-text` is given. Text output SHALL indent each proposition by its depth in the paragraph's tree. The tool SHALL write no file. It SHALL exit 0 when it reports and 2 when an input is missing or invalid, the structure version is not `"2.0"`, or the paragraph or section does not exist.
+`propositions structure explain` SHALL accept `--jsonl`, optional `--structure`, `--discourse` and `--vocabulary`, exactly one of `--paragraph <id>`, `--section <id>` or `--all`, `--no-text`, and `--format text|json`. For each paragraph it SHALL print the paragraph's id, its type's `zh` label when it has a type, and, when the paragraph has a head paragraph, that paragraph's id and the relation. For each proposition, in reading order, it SHALL print the position, the move's `zh` label or the words `未標` when it has none, the head's position with a plain-language gloss of the relation and the relation's name, the words `段根` for a paragraph root, each `also` entry with its target's position, and the proposition's text unless `--no-text` is given. Text output SHALL indent each proposition by its depth in the paragraph's tree. The tool SHALL write no file. It SHALL exit 0 when it reports and 2 when an input is missing or invalid, the structure version is not `"2.0"`, or the paragraph or section does not exist.
 
 #### Scenario: A sentence says what it does and what it hangs on
 
@@ -78,7 +78,7 @@ A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in
 ---
 ### Requirement: The link catalog is generated from annotated sidecars
 
-`build-link-catalog.py` SHALL accept `--sidecars <label>=<ledger directory>` one or more times, `--vocabulary`, `--out`, and `--check`, and SHALL write a CSV file whose header is exactly `kind,paragraph_type,from,to,relation,scope,label,count`. Each row SHALL count the links of one kind between two values observed in the sources under one label. The kinds SHALL be exactly these six:
+`propositions structure catalog` SHALL accept `--sidecars <label>=<ledger directory>` one or more times, `--vocabulary`, `--out`, and `--check`, and SHALL write a CSV file whose header is exactly `kind,paragraph_type,from,to,relation,scope,label,count`. Each row SHALL count the links of one kind between two values observed in the sources under one label. The kinds SHALL be exactly these six:
 
 | `kind` | `from` | `to` | `relation` |
 |---|---|---|---|
@@ -119,7 +119,7 @@ A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in
 ---
 ### Requirement: Link queries report every link of a sentence and the paths of a value
 
-`structure-links.py sentence` SHALL accept `--jsonl`, `--at <position or proposition id>`, optional `--structure`, `--discourse`, `--vocabulary`, `--no-text` and `--format text|json`, and SHALL list every link of that sentence with the catalog's kinds and a direction: `out` when the sentence is the link's `from` end and `in` when it is the `to` end. For each link it SHALL give the other sentence's position and move, the relation or commitment kind, and the scope. `structure-links.py catalog` SHALL accept exactly one of `--from <value>` or `--to <value>`, optional `--kind`, `--type`, `--label`, `--unseen`, `--catalog` (default: the plugin's `catalog/links.csv`), `--vocabulary` and `--format`, and SHALL list the observed links matching the filters with their counts per label and in total, most frequent first. With `--unseen`, which requires `--kind`, it SHALL also list every value the vocabulary allows at the other end that no matching row has: moves (with `END` for `next` from a value, `START` for `next` to a value), or paragraph types for `paragraph`. A value, kind or paragraph type outside the vocabulary SHALL be an input error. Neither subcommand SHALL write any file. Exit status SHALL be 0 when it reports and 2 on an input error.
+`propositions structure links sentence` SHALL accept `--jsonl`, `--at <position or proposition id>`, optional `--structure`, `--discourse`, `--vocabulary`, `--no-text` and `--format text|json`, and SHALL list every link of that sentence with the catalog's kinds and a direction: `out` when the sentence is the link's `from` end and `in` when it is the `to` end. For each link it SHALL give the other sentence's position and move, the relation or commitment kind, and the scope. `propositions structure links catalog` SHALL accept exactly one of `--from <value>` or `--to <value>`, optional `--kind`, `--type`, `--label`, `--unseen`, `--catalog` (`catalog/links.csv` of the plugin) and `--vocabulary`, which both have to be given, and `--format`, and SHALL list the observed links matching the filters with their counts per label and in total, most frequent first. With `--unseen`, which requires `--kind`, it SHALL also list every value the vocabulary allows at the other end that no matching row has: moves (with `END` for `next` from a value, `START` for `next` to a value), or paragraph types for `paragraph`. A value, kind or paragraph type outside the vocabulary SHALL be an input error. Neither subcommand SHALL write any file. Exit status SHALL be 0 when it reports and 2 on an input error.
 
 #### Scenario: A sentence's links in both directions
 
@@ -139,7 +139,7 @@ A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in
 ---
 ### Requirement: Metrics report whether moves add anything
 
-`structure-metrics.py` SHALL also report, when records have moves: the share of propositions and of paragraphs labelled; the count of each move; Cramér's V between move and `claim_type` and between move and relation; and the leave-one-paragraph-out top-3 hit rate for the next proposition's relation and for its move, each given the current move and given no condition. `--compare-moves <ledger directory>` SHALL report Cohen's κ and raw agreement for moves and for types over the propositions and paragraphs labelled in both, with the numbers compared. These are reports; no threshold SHALL change the tool's exit status.
+`propositions structure metrics` SHALL also report, when records have moves: the share of propositions and of paragraphs labelled; the count of each move; Cramér's V between move and `claim_type` and between move and relation; and the leave-one-paragraph-out top-3 hit rate for the next proposition's relation and for its move, each given the current move and given no condition. `--compare-moves <ledger directory>` SHALL report Cohen's κ and raw agreement for moves and for types over the propositions and paragraphs labelled in both, with the numbers compared. These are reports; no threshold SHALL change the tool's exit status.
 
 #### Scenario: Agreement is reported
 
@@ -154,7 +154,7 @@ A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in
 ---
 ### Requirement: Moves are batch-annotated without touching the tree
 
-`structure-batch.py split --moves-only` SHALL add each proposition's head position and relation to the input, and `structure-batch.py merge --moves-only` SHALL accept answers of the form `{"propositions": {"<position>": {"move": <string>}}, "paragraphs": {"<id>": {"type": <string>}}}` and change only `move` and `type`. Every other field of the staged sidecars SHALL be unchanged. An answer that omits a proposition or paragraph of its batch SHALL make merge write nothing and exit 2.
+`propositions structure split --moves-only` SHALL add each proposition's head position and relation to the input, and `propositions structure merge --moves-only` SHALL accept answers of the form `{"propositions": {"<position>": {"move": <string>}}, "paragraphs": {"<id>": {"type": <string>}}}` and change only `move` and `type`. Every other field of the staged sidecars SHALL be unchanged. An answer that omits a proposition or paragraph of its batch SHALL make merge write nothing and exit 2.
 
 #### Scenario: The tree survives a moves-only merge
 
@@ -169,7 +169,7 @@ A record in `discourse.jsonl` MAY have a string field `move`, and a paragraph in
 ---
 ### Requirement: The batch tool of the command line refuses moves without a tree
 
-`propositions structure split` and `propositions structure merge` SHALL be the port of `structure-batch.py split` and `structure-batch.py merge`: with the same options they SHALL write the same files with the same bytes. `split` SHALL cut the staged sidecars at the ends of paragraphs into `input-NN.json`, and `merge` SHALL put the answers `output-NN.json` into copies of the staged sidecars in `--out-dir`.
+`propositions structure split` and `propositions structure merge` SHALL be the port of `structure-batch.py split` and `structure-batch.py merge`: with the same options they SHALL write the same files with the same bytes. `structure-batch.py` was deleted on 2027-01-01 (issue 328); what is said of the Python tool here is said of its last version. Its answers to the cases of the test are kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with them. `split` SHALL cut the staged sidecars at the ends of paragraphs into `input-NN.json`, and `merge` SHALL put the answers `output-NN.json` into copies of the staged sidecars in `--out-dir`.
 
 With `--moves-only` both commands SHALL refuse, with exit code 1 and without writing a file, while the tree is not in place, and SHALL name each place that shows it. The tree is in place when no head is `pending` and the sidecars, read as a draft (`propositions validate structure --partial`), have no error of a rule other than S9; what they already hold of moves and types SHALL NOT count. Sidecars whose `structure_version` is not `"2.0"`, which that validator does not read, SHALL be an input that cannot be used, with exit code 2. Without `--moves-only` the state of the tree SHALL NOT be asked, since making it is what the batches are then for.
 
@@ -205,13 +205,13 @@ The two tools SHALL differ in these places and in no other. This is a closed lis
 
 #### Scenario: Both tools make the same batches
 
-- **WHEN** both tools split a ledger without a fault, and merge the same answers
-- **THEN** the files have the same bytes
+- **WHEN** the commands split a ledger without a fault, and merge the answers the Python tool was given
+- **THEN** the files have the bytes it wrote
 
 ##### Example: the two batch tools
 
-- **GIVEN** 120 generated articles, 80 of them without a fault, with and without `--moves-only`, in batches of at most 60, 4 and 1 propositions
-- **WHEN** both tools split each, and merge the answers of the 80
+- **GIVEN** 60 generated articles, 40 of them without a fault, with and without `--moves-only`, in batches of at most 60, 4 and 1 propositions
+- **WHEN** the commands split each, as the Python tool did, and merge the answers of the 40
 - **THEN** wherever the Swift command exits with 0 the Python tool does too and the files are the same, and wherever only the Swift command refuses, the reason is one of the list above
 
 ##### Example: one batch of a ledger
@@ -269,18 +269,18 @@ The vocabulary SHALL have the move `raise-objection`, for a sentence that states
 
 #### Scenario: An objection and its reply pass S9
 
-- **WHEN** a paragraph of type `discussion` has a record with the move `raise-objection` and one with the move `rule-out`, the next paragraph has the type `illustration`, and `validate-structure.py` runs with the shipped vocabulary
+- **WHEN** a paragraph of type `discussion` has a record with the move `raise-objection` and one with the move `rule-out`, the next paragraph has the type `illustration`, and `propositions validate structure` runs with the shipped vocabulary
 - **THEN** S9 is marked PASS
 
 #### Scenario: The link catalog takes the new values
 
-- **WHEN** `build-link-catalog.py` reads those sidecars with the shipped vocabulary
+- **WHEN** `propositions structure catalog` reads those sidecars with the shipped vocabulary
 - **THEN** the catalog has a `next` row from `raise-objection` to `rule-out` and a `paragraph` row from `illustration` to `discussion`
 
 ---
 ### Requirement: A command sums up the staged sidecars
 
-Before the sidecars are written, step A5 of `/propositions:prop-annotate` shows the author what they hold, with a Python block. `propositions structure summary --jsonl <ledger> --stage <directory>` SHALL print the same from `discourse.jsonl` and `structure.json` in the directory: how often each relation, move and paragraph type occurs, how many heads stand before and after their sentence, each commitment with the places that open and keep it, the sections, the paragraphs, the thesis and the number of notes. A number after `#` is the place of a proposition among those of the ledger that are not retired. It judges nothing; `propositions validate structure` does. No skill calls the command yet. A test SHALL take the block out of the skill, run both on the same cases and compare what they print.
+Before the sidecars are written, step A5 of `/propositions:prop-annotate` shows the author what they hold, with `propositions structure summary --jsonl <ledger> --stage <directory>`. It SHALL print, from `discourse.jsonl` and `structure.json` in the directory: how often each relation, move and paragraph type occurs, how many heads stand before and after their sentence, each commitment with the places that open and keep it, the sections, the paragraphs, the thesis and the number of notes. A number after `#` is the place of a proposition among those of the ledger that are not retired. It judges nothing; `propositions validate structure` does. Until 2027-01-01 a Python block of the skill did this (issue 328). What the block printed for the cases of the test is kept under `tests/fixtures/retired-python/`, and the test, which needs no Python, SHALL compare the command with it.
 
 These are the differences, and the list is closed:
 
@@ -297,8 +297,8 @@ These are the differences, and the list is closed:
 
 ##### Example: the block and the command print the same summary
 
-- **GIVEN** sidecars with each of the lines, a commitment opened twice, ones without an entry, the sidecars of `tests/fixtures/structure`, and 100 put together at random
-- **WHEN** both run on each
+- **GIVEN** sidecars with each of the lines, a commitment opened twice, ones without an entry, the sidecars of `tests/fixtures/structure`, and others put together at random
+- **WHEN** the command runs on each, as the block did
 - **THEN** what they print is the same
 
 ##### Example: where the block and the command differ
@@ -321,22 +321,16 @@ code:
 ---
 ### Requirement: The commands on moves and links answer as the Python scripts
 
-`propositions structure explain`, `propositions structure links sentence` and `links catalog`, `propositions structure metrics` and `propositions structure catalog` SHALL answer and write as `structure-explain.py`, `structure-links.py`, `structure-metrics.py` and `build-link-catalog.py` do, apart from the differences listed in the requirement "The commands that read the sidecars answer as the Python scripts" of the specification `article-structure`. `links` and `catalog` SHALL take the links of an article from one place, so that the links of a sentence and the rows of the catalog have the same kinds and directions.
+`propositions structure explain`, `propositions structure links sentence` and `links catalog`, `propositions structure metrics` and `propositions structure catalog` SHALL answer and write as the deleted `structure-explain.py`, `structure-links.py`, `structure-metrics.py` and `build-link-catalog.py` did, apart from the differences listed in the requirement "The commands that read the sidecars answer as the Python scripts" of the specification `article-structure`. `links` and `catalog` SHALL take the links of an article from one place, so that the links of a sentence and the rows of the catalog have the same kinds and directions.
 
-#### Scenario: The catalog is made by either version
+#### Scenario: The catalog was made before the port
 
-- **WHEN** the catalog was written by `build-link-catalog.py`, and `propositions structure catalog --check` runs with the same sidecars and vocabulary
+- **WHEN** the catalog was written by the deleted `build-link-catalog.py`, and `propositions structure catalog --check` runs with the same sidecars and vocabulary
 - **THEN** it says that the file is current and exits with 0
-
-##### Example: the list of links in both languages
-
-- **GIVEN** 25 times three annotated articles made from fixed seeds, two of them with one label
-- **WHEN** both versions write the catalog, check it, check it with one article left out, and answer questions about it
-- **THEN** the files and the answers are the same, and the check with one article left out exits with 1 in both
 
 ##### Example: the list of one article
 
-- **GIVEN** the article of seven sentences of `tests/link_case.py`, in which the seventh has no move and the third paragraph no type
+- **GIVEN** an article of seven sentences, in which the seventh has no move and the third paragraph no type
 - **WHEN** `propositions structure catalog` writes its links under the label `default`
 - **THEN** the file has these rows or not, and three links are left out
 

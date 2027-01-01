@@ -29,18 +29,21 @@ paragraph") belongs to `/propositions:prop-write`.
 
 ## Resolve scripts and paths
 
-First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (the scripts, `LEDGER`
-and `MAIN`, and what to do when there is no ledger). When it cannot be read, stop and name the
+First read `${CLAUDE_PLUGIN_ROOT}/docs/skill-setup/scripts-and-paths.md` (what to do when the
+tool did not run, `LEDGER` and `MAIN`, and what to do when there is no ledger). When it cannot be read, stop and name the
 file that is missing; do not rebuild its text.
 
-Resolve the plugin root, then run the lines of "The scripts" in `scripts-and-paths.md` in the
-same call, with this skill's own line after them:
+Resolve the plugin root:
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"
-# here the lines of "The scripts" in scripts-and-paths.md, then:
-for f in "$VALIDATOR" "$VSTRUCT" "$STATE" "$LINKS"; do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
+CLI=(bash "$PLUGIN_ROOT/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}")   # the launcher of the plugin's tool
+VOCABULARY="$PLUGIN_ROOT/catalog/vocabulary.yaml"
+CATALOG="$PLUGIN_ROOT/catalog/links.csv"
 ```
+
+When a call below prints a line that begins `propositions: NOT RUN` (exit 3), stop and say what the
+user can do, as "When the tool did not run" in `scripts-and-paths.md` says.
 
 Establish `LEDGER` and `MAIN` as `scripts-and-paths.md` says.
 
@@ -57,7 +60,7 @@ If `LEDGER/_meta.json` is missing, the manuscript has no ledger: point to
 The ledger must pass the validator (as A1 of `/propositions:prop-annotate` runs it) and its sidecars must pass:
 
 ```bash
-python3 "$VSTRUCT" --jsonl "$LEDGER/main.jsonl" --partial
+"${CLI[@]}" validate structure --jsonl="$LEDGER/main.jsonl" --vocabulary="$VOCABULARY" --partial
 ```
 
 If the sidecars are missing or fail, run `/propositions:prop-annotate` on the text written so far first
@@ -71,7 +74,7 @@ shasum -a 256 "$MAIN" "$LEDGER/main.jsonl" "$LEDGER/structure.json" "$LEDGER/dis
 ### N2 — State at the end of the draft
 
 ```bash
-python3 "$STATE" --jsonl "$LEDGER/main.jsonl" --at end --format json
+"${CLI[@]}" structure state --jsonl="$LEDGER/main.jsonl" --at=end --format=json
 ```
 
 It gives the current section and its role, the current paragraph and its root, the last
@@ -102,13 +105,15 @@ The link catalog shows which moves have followed the last proposition's move. Us
 `position` field of the N2 output to read that move:
 
 ```bash
-python3 "$LINKS" sentence --jsonl "$LEDGER/main.jsonl" --at <position> --no-text --format json
+POSITION='<the position>'
+"${CLI[@]}" structure links sentence --jsonl="$LEDGER/main.jsonl" --at="$POSITION" --no-text --vocabulary="$VOCABULARY" --format=json
 ```
 
 Then, with the `move` it reports:
 
 ```bash
-python3 "$LINKS" catalog --from <move> --kind next --format json
+MOVE='<the move>'
+"${CLI[@]}" structure links catalog --from="$MOVE" --kind=next --catalog="$CATALOG" --vocabulary="$VOCABULARY" --format=json
 ```
 
 Use neither `--type` nor `--label`: the counts get too small to read, and tables from other

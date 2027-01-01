@@ -16,14 +16,40 @@ history and the issues they name.
   `build-link-catalog.py` and `migrate-structure-v2.py` (#328): the same options, the same output and the same files. The
   vocabulary and the link catalog have to be named with `--vocabulary` and `--catalog`. `catalog` and `migrate` say what
   they write before they write, leave every file whole when the disk refuses one, and write over no input, no link and no
-  file of another kind; `explain --containing <phrase>` finds a paragraph by a phrase. They are in no release of the
-  command-line tool yet, and no skill calls them: the scripts stay until a release has the commands.
+  file of another kind; `explain --containing <phrase>` finds a paragraph by a phrase.
 - The command-line tool can do the work of five more scripts and of the Python blocks in two skills (#328):
   `propositions assign-ids` (`assign-prop-ids.py`), `audit theorems` (`audit-theorem-boundaries.py`), `audit all`
   (`run-audit.sh`), `migrate json-to-jsonl` and `migrate ids` (`migrate-json-to-jsonl.py`, `migrate-prop-id-to-uuid.py`),
   `extract range` and `extract merge` (steps 2 and 9 of `propositions:prop-extract`), and `structure summary` (step A5
   of `propositions:prop-annotate`). The two `migrate` commands only say what they would write until `--write` is given,
-  and replace a file only with `--replace`. All are in no release yet, and no skill calls them.
+  and replace a file only with `--replace`.
+- A build of your own (#328). The release of the command-line tools is for macOS. On Linux, build them from this
+  repository at the tag of the release and put the file at `own/<command>` in the plugin's data directory; the launcher
+  of each plugin runs it where the pinned binary is not there, when it has the version the plugin needs, and says so
+  each time. The pinned binary always goes first, and a file with another SHA-256 in its place is refused as before.
+  `plugins/propositions/docs/skill-setup/scripts-and-paths.md` has the lines.
+- The package builds on Linux (#328).
+
+### Changed
+
+- Every skill, document and rule calls the command-line tool, and no Python is needed any more, nor PyYAML (#328).
+- Where the tool is not there, a skill stops or leaves out the check and says so, and says what to do: on macOS, start a
+  new session, which fetches the tool; elsewhere, build it (#328). `propositions:prop-validate`, `prop-proofread`,
+  `prop-sync`, `prop-annotate` and `tschema-check:tschema-check` ran the Python versions there before, and the other
+  skills ran them always. The outline actions keep their `jq` blocks, and `cite-check:cite-check` still checks by
+  reading.
+- `propositions:prop-audit` runs the audit with `propositions audit all`. It needs no `git` for it.
+- The root-level `scripts/` entries, which the CI of a manuscript repository may call at a tag of this repository, say
+  what replaced them and exit with 2 (#328). A checkout of an earlier tag keeps them as they were. For a newer one, call
+  the command that the entry names: `propositions validate ledger` for `validate-propositions.py`, `propositions audit
+  all` for `run-audit.sh`, and so on. `migrate json-to-jsonl` and `migrate ids` write only with `--write`.
+
+### Removed
+
+- The Python of the plugins: `plugins/propositions/scripts/` with its 22 scripts, four of which only said what to
+  use instead, `run-audit.sh` and the shared functions, and `plugins/tschema-check/scripts/validate-tschema.py` (#328).
+- The pytest suite (#328). `swift test` runs every test, and needs no Python: what the scripts answered is kept under
+  `tests/fixtures/retired-python/`, and the tests compare the commands with it.
 
 ## [0.27.0] - 2027-01-01
 

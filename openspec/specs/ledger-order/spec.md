@@ -69,7 +69,7 @@ For such a manuscript, called with `--jsonl` and `--write` written in full, the 
 - A location whose line number is written with more digits than Python converts (several thousand, leading zeroes included) ends the Python tool with a traceback; the command reads the number.
 - What the two write on standard error, when they refuse, differs in wording.
 
-The Python tool was retired on 2026-11-21, when the skill that called it was changed to call this command: `reorder-ledger.py` now only says that it was retired and what to run instead, and exits with 2.
+The Python tool was retired on 2026-11-21, when the skill that called it was changed to call this command, and deleted on 2027-01-01 (issue 328).
 
 #### Scenario: A manuscript of one file gets the answer the Python tool gives
 
@@ -107,7 +107,6 @@ The Python tool was retired on 2026-11-21, when the skill that called it was cha
 source: retire-python-ports
 updated: 2026-11-21
 code:
-  - plugins/propositions/scripts/audit-citations.py
   - plugins/propositions/skills/prop-construct/references/vocabulary.md
   - plugins/propositions/.claude-plugin/plugin.json
   - tests/fixtures/retired-python/reorder-ledger/text-outside-ascii-dry-run.json
@@ -117,7 +116,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/another-file-write.json
   - tests/fixtures/retired-python/reorder-ledger/lines-that-follow-their-predecessor-write.json
   - tests/fixtures/retired-python/reorder-ledger/indented-lines-write.json
-  - plugins/propositions/scripts/derive-paragraphs.py
   - tests/fixtures/retired-python/derive-paragraphs/a-row-with-white-space-outside-json-s-before-the-object.json
   - tests/fixtures/retired-python/derive-paragraphs/a-structure-sidecar-that-starts-with-a-byte-order-mark.json
   - tests/PropositionsKitTests/RetiredPython.swift
@@ -137,7 +135,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/no-location-write.json
   - tests/fixtures/retired-python/derive-paragraphs/a-location-that-cannot-be-parsed.json
   - tests/fixtures/retired-python/reorder-ledger/a-key-written-twice-dry-run.json
-  - plugins/propositions/scripts/reorder-ledger.py
   - .claude-plugin/marketplace.json
   - tests/fixtures/retired-python/derive-paragraphs/the-main-file-written-with-a-dot-before-it.json
   - plugins/propositions/rules/manuscript-consistency-audit.md
@@ -149,9 +146,7 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/a-range-and-no-final-newline-write.json
   - tests/fixtures/retired-python/derive-paragraphs/a-location-in-another-file.json
   - tests/PropositionsKitTests/ParagraphsTests.swift
-  - plugins/propositions/scripts/run-audit.sh
   - tests/fixtures/retired-python/derive-paragraphs/a-section-start-in-another-spelling-of-the-same-letters.json
-  - tests/conftest.py
   - tests/fixtures/retired-python/reorder-ledger/two-lines-out-of-order-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/ties-and-moves-write.json
   - plugins/propositions/docs/OBLIGATIONS.md
@@ -159,8 +154,6 @@ code:
   - tests/fixtures/retired-python/reorder-ledger/white-space-that-python-strips-and-does-not-split-at-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/two-lines-out-of-order-write.json
   - plugins/propositions/skills/prop-construct/SKILL.md
-  - plugins/propositions/scripts/migrate-structure-v2.py
-  - plugins/propositions/scripts/audit-symbols.py
   - tests/fixtures/retired-python/reorder-ledger/a-key-written-twice-write.json
   - tests/fixtures/retired-python/reorder-ledger/a-range-and-no-final-newline-dry-run.json
   - tests/fixtures/retired-python/reorder-ledger/an-empty-ledger-dry-run.json
@@ -190,14 +183,6 @@ code:
   - tests/fixtures/retired-python/derive-paragraphs/blank-lines-separate-paragraphs.json
   - tests/fixtures/retired-python/derive-paragraphs/a-row-that-is-white-space-outside-json-s-only.json
   - tests/fixtures/retired-python/derive-paragraphs/paragraphs-without-a-proposition-are-skipped.json
-tests:
-  - tests/test_plugin_payload_tracked.py
-  - tests/test_structure_tools.py
-  - tests/test_run_audit.sh
-  - tests/test_audit_citations.py
-  - tests/test_audit_symbols.py
-  - tests/test_root_shims.py
-  - tests/test_derive_paragraphs.py
 -->
 
 ---
