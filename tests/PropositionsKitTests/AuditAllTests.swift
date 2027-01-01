@@ -255,6 +255,18 @@ struct AuditAllTests {
             #expect(result == CommandResult(stderr: ["error: cannot write \(today): it is a symbolic link"], exitCode: 2))
             #expect(files == away)
         }
+        // In a repository the link may lead to another directory of it, and not out of it.
+        let inside = ["m/.keep": "", "docs/x": "", ".git/HEAD": ""]
+        for (link, target) in [("m/docs", "../docs"), ("m/docs/audit", "../../docs")] {
+            let (result, files) = try run(link, target, inside)
+            #expect(result.exitCode == 0 && result.stderr.isEmpty, "\(link)")
+            #expect(files == away)
+        }
+        let box = try Manuscript(["r/m/main.tex": "Text.\n", "r/.git/HEAD": "", "r/code/x": "", "away/x": ""])
+        try FileManager.default.createSymbolicLink(atPath: box.root.path + "/r/m/docs", withDestinationPath: "../../away")
+        #expect(PropositionsCLI.run(["audit", "all", "m", "--code-root", "code"], workingDirectory: box.root.appendingPathComponent("r"))
+            == CommandResult(stderr: ["error: m/docs/audit leads out of the repository of the manuscript"], exitCode: 2))
+        #expect(PythonFiles.kind(box.root.path + "/away/audit") == nil)
         // A link that stays in the manuscript directory leads nowhere else.
         #expect(try run("m/docs", "papers", ["m/papers/a.md": ""]).0.exitCode == 0)
     }

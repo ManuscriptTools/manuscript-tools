@@ -288,6 +288,7 @@ These are the differences, and the list is closed:
 2. A line of the ledger or of `discourse.jsonl` that begins with `//` is a comment. The block stops at it.
 3. A value that should be a string or a list and is not stops the command. The block prints some of them.
 4. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
+5. A U+2028 or another separator of Unicode inside a text of the ledger or of `discourse.jsonl` is text, as JSON Lines has it. The block ends the line there and stops with a traceback.
 
 #### Scenario: A commitment is never kept
 
@@ -302,9 +303,9 @@ These are the differences, and the list is closed:
 
 ##### Example: where the block and the command differ
 
-- **GIVEN** records with the head `old`, which is retired, a kept commitment `z` that nothing opens, a line `{oops` and a line `[]`; and a `structure.json` without `thesis`
+- **GIVEN** records with the head `old`, which is retired, a kept commitment `z` that nothing opens, a line `{oops` and a line `[]`; a `structure.json` without `thesis`; and a U+2028 in a text of the ledger or of a record
 - **WHEN** the command runs on each
-- **THEN** it exits with 2 and names the line and what is wrong with it, or says `error: s/structure.json has no `thesis``
+- **THEN** it exits with 2 and names the line and what is wrong with it, or says `error: s/structure.json has no `thesis``; with the U+2028 it prints the summary
 
 <!-- @trace
 source: idd-328-ids-audits-migrations

@@ -397,7 +397,7 @@ These are the differences, and the list is closed:
 1. For a line that is not JSON, the command says `line <n>: invalid JSON` and does not add the parser's own words.
 2. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
 3. An input that is not UTF-8 or that the system refuses, and an `--out` that cannot be made, stop the command with one line on standard error and exit code 2. The script stops there with a traceback and exit code 1.
-4. An `--out` that is a link to nothing is taken for a file that is there. The script writes the file that the link names. When the disk does not take the whole result, the command leaves no `--out`, and the script one that is cut off.
+4. An `--out` that is a link to nothing is taken for a file that is there. The script writes the file that the link names. When the disk does not take the whole result, the command leaves no `--out`, and the script one that is cut off. The command writes the file beside its place and then gives it its name; on a volume that cannot do that without replacing a file (exFAT, FAT32), it makes the file under its name, and removes it when it is not whole.
 5. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 
 #### Scenario: A change to one version
@@ -416,6 +416,12 @@ These are the differences, and the list is closed:
 - **GIVEN** a clock that stands still for 5000 identifiers, goes on and is set back, and a counter that starts near its end
 - **WHEN** both versions make identifiers from them
 - **THEN** the identifiers are the same, and each is greater than the one before
+
+##### Example: a volume that cannot rename without replacing
+
+- **GIVEN** a system that answers `ENOTSUP` when a file is to get a name that must be free
+- **WHEN** the command writes `out.jsonl`, and `there.jsonl`, which is there
+- **THEN** the first is made whole, the second is refused and stays as it was, and no other file is left
 
 ##### Example: where the two versions of the ids differ
 

@@ -6,6 +6,19 @@ import Testing
 struct AssignIDsTests {
     private static let existing = "0190a000-0000-7000-8000-000000000001"
 
+    // spec-example: proposition-extraction / a volume that cannot rename without replacing
+    @Test func `Where a file cannot be moved without replacing another, it is made under its name`() throws {
+        let box = try Manuscript(["there.jsonl": "old\n"])
+        func create(_ name: String, _ text: String = "new\n", _ code: Int32 = ENOTSUP) throws(ToolStop) -> Bool {
+            try ToolFiles.create(text, at: name, box.root) { _, _ in code }
+        }
+        // exFAT and FAT32 answer so.
+        #expect(try create("out.jsonl"))
+        #expect(try create("there.jsonl") == false)
+        #expect(throws: ToolStop.self) { try create("other.jsonl", "new\n", EIO) }
+        #expect(try PortedTool.files(below: box.root) == ["there.jsonl": "old\n", "out.jsonl": "new\n"])
+    }
+
     private static func item(_ name: String, _ text: String, _ arguments: [String] = ["in.jsonl"], more: [String: String] = [:]) -> PortedTool.Case {
         .init(name, ["in.jsonl": text].merging(more) { $1 }, python: arguments, swift: ["assign-ids"] + arguments)
     }

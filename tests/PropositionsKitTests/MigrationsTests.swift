@@ -100,7 +100,7 @@ struct MigrationsTests {
     // spec-example: ledger-migration / the two versions of the second step write the same
     @Test(.enabled(if: ParityTests.interpreter != nil)) func `The two versions give ids alike`() throws {
         let main = Self.row("\"P001\"", ", \"cites\": []") + "\n" + Self.row("\"P0102\"", ", \"n\": 1.50, \"cites\": [\"P001\", \"C001\", \"P001\"], \"z\": 1e3") + Self.row("\"P0011\"", ", \"cites\": null")
-        let pilot = Self.row("\"C001\"", ", \"cites\": [\"P0102\"]") + Self.row("\"P001\"", ", \"cites\": [\"P001\", \"C001\"]")
+        let pilot = Self.row("\"C001\"", ", \"cites\": [\"P0102\"]") + Self.row("\"C002\"", ", \"cites\": [\"P001\", \"C001\"]")
         let cases = [
             Self.ids("one", ["main.jsonl": Self.row("\"P001\"")], ["main.jsonl"]),
             Self.ids("two, which cite each other", ["main.jsonl": main, "s/b.jsonl": pilot], ["main.jsonl", "./s//b.jsonl"]),
@@ -149,24 +149,38 @@ struct MigrationsTests {
         func retired(_ list: String) -> String { ", \"retired\": {\"since\": \"2026-01-01\", \"replaced_by\": \(list), \"reason\": \"P002\"}" }
         let files = [
             "l/main.jsonl": Self.row("\"P001\"", retired("[\"P002\", {\"ledger\": \"../s/pilot.jsonl\", \"id\": \"P001\"}, {\"ledger\": \"gone/x.jsonl\", \"id\": \"P009\"}]"))
-                + Self.row("\"P002\"", ", \"cites\": [], \"cited_by_inferred\": [\"C001\"]") + Self.row("\"P003\"", retired("[]")),
-            "s/pilot.jsonl": Self.row("\"C001\"", ", \"cites\": [\"P002\"]" + retired("[\"P001\"]")) + Self.row("\"P001\""),
-            "l/_meta.json": "{\"axioms\": [\"P002\"], \"n\": 1.50}", "s/pilot_meta.json": "{\"schema_version\": \"1.1\"}",
+                + Self.row("\"P002\"", ", \"cites\": [\"P001\"], \"cited_by_inferred\": [\"C001\", \"P001\"]") + Self.row("\"P003\"", retired("[]")),
+            "s/pilot.jsonl": Self.row("\"C001\"", ", \"cites\": [\"P002\", \"P001\"], \"cited_by_inferred\": [\"P001\"]" + retired("[\"P001\"]")) + Self.row("\"P001\""),
+            "l/_meta.json": "{\"axioms\": [\"P002\", {\"note\": \"P001\", \"id\": \"P001\", \"n\": 1.50}], \"n\": 1.50}", "s/pilot_meta.json": "{\"schema_version\": \"1.1\"}",
         ]
         let (_, python, swift) = try PortedTool(script: "migrate-prop-id-to-uuid.py").outcomes([Self.ids("", files, ["l/main.jsonl", "s/pilot.jsonl"])])[0]
         #expect(python.files["out/main.jsonl"]?.contains("\"replaced_by\": [\"P002\"") == true, "the script leaves the old ids")
         #expect(swift.exit == 0 && swift.stderr.isEmpty)
-        #expect(swift.stdout == "l/main.jsonl:1: replaced_by names gone/x.jsonl#P009, in a ledger that was not given; it stays as it is\n")
+        #expect(swift.stdout == "l/main.jsonl:1: replaced_by names gone/x.jsonl#P009, in a ledger that was not given; the id stays, and the path is now ../l/gone/x.jsonl\n")
         let main = id("main.jsonl", "P002"), pilot = id("pilot.jsonl", "P001")
         #expect(swift.files["out/main.jsonl"] == """
-            {"text": "é 漢", "id": "\(id("main.jsonl", "P001"))", "retired": {"since": "2026-01-01", "replaced_by": ["\(main)", {"ledger": "pilot.jsonl", "id": "\(pilot)"}, {"ledger": "gone/x.jsonl", "id": "P009"}], "reason": "P002"}}
-            {"text": "é 漢", "id": "\(main)", "cites": [], "cited_by_inferred": ["\(id("pilot.jsonl", "C001"))"]}
+            {"text": "é 漢", "id": "\(id("main.jsonl", "P001"))", "retired": {"since": "2026-01-01", "replaced_by": ["\(main)", {"ledger": "pilot.jsonl", "id": "\(pilot)"}, {"ledger": "../l/gone/x.jsonl", "id": "P009"}], "reason": "P002"}}
+            {"text": "é 漢", "id": "\(main)", "cites": ["\(id("main.jsonl", "P001"))"], "cited_by_inferred": ["\(id("pilot.jsonl", "C001"))", "\(id("main.jsonl", "P001"))"]}
             {"text": "é 漢", "id": "\(id("main.jsonl", "P003"))", "retired": {"since": "2026-01-01", "replaced_by": [], "reason": "P002"}}
 
             """)
         // An id without a ledger is one of the ledger it stands in, whichever was given first.
-        #expect(swift.files["out/pilot.jsonl"]?.contains("\"cites\": [\"\(main)\"], \"retired\": {\"since\": \"2026-01-01\", \"replaced_by\": [\"\(pilot)\"]") == true)
-        #expect(swift.files["out/_meta.json"] == "{\n  \"axioms\": [\n    \"\(main)\"\n  ],\n  \"n\": 1.5\n}\n")
+        #expect(swift.files["out/pilot.jsonl"]?.contains("\"cites\": [\"\(main)\", \"\(pilot)\"], \"cited_by_inferred\": [\"\(pilot)\"], \"retired\": {\"since\": \"2026-01-01\", \"replaced_by\": [\"\(pilot)\"]") == true)
+        #expect(python.files["out/pilot.jsonl"]?.contains("\"cites\": [\"\(main)\", \"\(id("main.jsonl", "P001"))\"]") == true, "the script takes the first ledger that has the id")
+        #expect(swift.files["out/_meta.json"] == """
+            {
+              "axioms": [
+                "\(main)",
+                {
+                  "note": "P001",
+                  "id": "\(id("main.jsonl", "P001"))",
+                  "n": 1.5
+                }
+              ],
+              "n": 1.5
+            }
+
+            """)
         #expect(swift.files["out/pilot_meta.json"] == nil, "metadata without axioms have no id")
         #expect(swift.files["l/main.jsonl"] == files["l/main.jsonl"] && swift.files["l/_meta.json"] == files["l/_meta.json"])
     }
@@ -181,6 +195,8 @@ struct MigrationsTests {
             (retired("\"P001\""), "{}", 2, "b.jsonl:1: `replaced_by` is not a list of ids"),
             (retired("[5]"), "{}", 2, "b.jsonl:1: `replaced_by` holds a value that is neither an id nor {\"ledger\", \"id\"}"),
             ("", "{\"axioms\": [\"P009\"]}", 1, "b_meta.json: axiom 'P009' does not resolve to any prop id"),
+            ("", "{\"axioms\": [{\"id\": \"P001\"}]}", 1, "b_meta.json: axiom 'P001' does not resolve to any prop id"),
+            ("", "{\"axioms\": [{\"note\": \"P003\"}]}", 2, "b_meta.json: an item of `axioms` has no id"),
             ("", "{\"axioms\": 5}", 2, "b_meta.json: `axioms` is not a list of ids"), ("", "{oops", 1, "b_meta.json is not JSON"),
         ]
         for (more, meta, code, message) in cases {
@@ -194,6 +210,35 @@ struct MigrationsTests {
         #expect(place.run("ids", "main.jsonl", "--out-dir", ".", "--emit-map", "map.json").stdout.dropFirst().first == "would write _meta.json (axioms: 1), in the place of the input")
         #expect(place.run("ids", "main.jsonl", "--out-dir", ".", "--emit-map", "map.json", "--write") == CommandResult(exitCode: 0))
         #expect(try place.files()["_meta.json"]?.contains(UUIDv7.migrated(file: "main.jsonl", id: "P001")) == true)
+    }
+
+    // spec-example: ledger-migration / an id of several ledgers
+    @Test(arguments: [", \"cites\": [\"P002\", \"P001\"]", ", \"cited_by_inferred\": [\"P001\"]", ", \"retired\": {\"replaced_by\": [\"P001\"]}"])
+    func `An id that two other ledgers have stops the command`(_ field: String) throws {
+        let place = try Place(["a.jsonl": Self.one, "b.jsonl": Self.row("\"P001\""), "c.jsonl": Self.row("\"P003\"", field)])
+        let before = try place.files(), word = field.contains("replaced_by") ? "replaced_by" : field.contains("cites") ? "cite" : "cited_by_inferred"
+        for more in [[], ["--write"]] {
+            #expect(PropositionsCLI.run(["migrate", "ids", "a.jsonl", "b.jsonl", "c.jsonl", "--out-dir", "out", "--emit-map", "map.json"] + more, workingDirectory: place.box.root)
+                == CommandResult(stderr: ["ERROR: c.jsonl:1: \(word) 'P001' is an id of several ledgers: a.jsonl, b.jsonl"], exitCode: 1))
+        }
+        #expect(try place.files() == before)
+        // The ledger that holds the field is asked first.
+        #expect(place.run("ids", "b.jsonl", "c.jsonl", "--out-dir", "out", "--emit-map", "map.json").exitCode == (field.contains("P002") ? 1 : 0))
+    }
+
+    // spec-example: ledger-migration / the way to a ledger that was not given
+    @Test func `The path to another ledger leads to the same file from the new place`() throws {
+        let item = { (path: String) in Self.row("\"P001\"", ", \"retired\": {\"replaced_by\": [{\"ledger\": \"\(path)\", \"id\": \"Q\"}]}") }
+        for (path, out, new) in [("x.jsonl", "l", "x.jsonl"), ("./x.jsonl", "l/.", "./x.jsonl"), ("x.jsonl", "l/v7", "../x.jsonl"), ("../s/x.jsonl", "l/v7", "../../s/x.jsonl"),
+                                 ("../s/x.jsonl", "k", "../s/x.jsonl"), ("../s/x.jsonl", "s", "../s/x.jsonl"), ("../l/x.jsonl", "link", "../../l/x.jsonl"), ("x.jsonl", "link", "../../l/x.jsonl"), ("gone/../x.jsonl", "k", "../l/x.jsonl")] {
+            let place = try Place(["l/main.jsonl": item(path), "l/x.jsonl": "", "s/x.jsonl": "", "deep/er/y": ""])
+            try place.link("link", to: "deep/er")
+            let result = place.run("ids", "l/main.jsonl", "--out-dir", out, "--emit-map", "map.json", "--write")
+            let note = "l/main.jsonl:1: replaced_by names \(path)#Q, in a ledger that was not given; the id stays" + (new == path ? "" : ", and the path is now \(new)")
+            #expect(result == CommandResult(stdout: [note], exitCode: 0), "\(path) \(out)")
+            let written = try String(contentsOfFile: place.root + "/" + out + "/main.jsonl", encoding: .utf8)
+            #expect(written.contains("{\"ledger\": \"\(new)\", \"id\": \"Q\"}"), "\(path) \(out): \(written)")
+        }
     }
 
     // MARK: - What is not written
@@ -296,6 +341,71 @@ struct MigrationsTests {
         #expect(run("ids", "a.jsonl", "--out-dir", "out", "--emit-map", "map.json").stderr == ["ERROR: cannot write out/a.jsonl: it is a symbolic link"])
         #expect(run("ids", "a.jsonl", "--out-dir", "new", "--emit-map", "main.jsonl").stderr == ["ERROR: cannot write main.jsonl: it is a symbolic link"])
         #expect(try place.files() == before)
+    }
+
+    // spec-example: ledger-migration / a run without --write finds what would stop the writing
+    @Test func `The run without --write refuses what cannot be written`() throws {
+        let place = try Place(["a.jsonl": Self.one, "shut/x": "", "full/a.jsonl": Self.one, "file": "", "main.json": Self.old, "shut/main.json": Self.old])
+        try place.link("nowhere", to: "none/at/all")
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: place.root + "/shut")
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: place.root + "/shut") }
+        let before = try place.files()
+        let refused: [(String, String, String)] = [
+            ("new", "new", "cannot write new: another file is to be written below it"),
+            ("new/v7", "new", "cannot write new: another file is to be written below it"),
+            ("new", "new/a.jsonl/map.json", "cannot write new/a.jsonl: another file is to be written below it"),
+            ("full", "full", "cannot write full: Is a directory"),
+            ("full", "full/a.jsonl/map.json", "cannot write full/a.jsonl/map.json: Not a directory"),
+            ("new", "file/map.json", "cannot write file/map.json: Not a directory"),
+            ("shut", "map.json", "cannot write shut/a.jsonl: Permission denied"), ("shut/new", "map.json", "cannot write shut/new/a.jsonl: Permission denied"),
+            ("new", "shut/map.json", "cannot write shut/map.json: Permission denied"), ("new", "shut/deep/map.json", "cannot write shut/deep/map.json: Permission denied"),
+        ]
+        for (out, map, message) in refused {
+            for more in [[], ["--write"], ["--write", "--replace"]] {
+                let result = PropositionsCLI.run(["migrate", "ids", "a.jsonl", "--out-dir", out, "--emit-map", map] + more, workingDirectory: place.box.root)
+                #expect(result == CommandResult(stderr: ["ERROR: " + message], exitCode: 2), "\(out) \(map) \(more)")
+            }
+        }
+        for more in [[], ["--write", "--replace"]] {
+            func first(_ arguments: [String]) -> CommandResult { PropositionsCLI.run(["migrate", "json-to-jsonl"] + arguments + more, workingDirectory: place.box.root) }
+            #expect(first(["main.json", "--jsonl-out", "shut/main.jsonl"]) == CommandResult(stderr: ["error: cannot write shut/main.jsonl: Permission denied"], exitCode: 2))
+            #expect(first(["main.json", "--jsonl-out", "new/main.jsonl"]) == CommandResult(stderr: ["error: cannot write new/main.jsonl: No such file or directory"], exitCode: 2))
+            #expect(first(["shut/main.json", "--jsonl-out", "m.jsonl", "--meta-out", "m.json", "--delete-input"]) == CommandResult(stderr: ["error: cannot delete shut/main.json: Permission denied"], exitCode: 2))
+        }
+        #expect(try place.files() == before)
+        #expect(PythonFiles.kind(place.root + "/new") == nil, "no directory was made")
+        #expect(place.run("ids", "a.jsonl", "--out-dir", "nowhere/deep", "--emit-map", "map.json", "--write").exitCode == 0, "a link to a directory that is made")
+        #expect(PythonFiles.kind(place.root + "/none/at/all/deep/a.jsonl") == .file)
+    }
+
+    // spec-example: ledger-migration / a file that cannot be put in place
+    @Test func `When a later file cannot be put in place, the earlier ones are put back`() throws {
+        let place = try Place(["map.json": "old map\n", "a.jsonl": "old a\n", "b.jsonl": "old b\n"]), before = try place.files()
+        func files() throws -> [(target: ToolFiles.Target, text: String)] {
+            var found: [(target: ToolFiles.Target, text: String)] = []
+            for name in ["map.json", "new.jsonl", "a.jsonl", "b.jsonl"] { found.append((try ToolFiles.target(name, place.box.root), "new \(name)\n")) }
+            return found
+        }
+        func message(_ rename: ToolFiles.Rename) throws -> String {
+            let files = try files()
+            do throws(ToolStop) { try ToolFiles.write(files, rename: rename); return "" } catch { return error.message }
+        }
+        for stop in ["/map.json", "/new.jsonl", "/a.jsonl", "/b.jsonl"] {
+            var stopped = false
+            let found = try message { from, to in
+                if to.hasSuffix(stop), !stopped { stopped = true; return ENOSPC }
+                return rename(from, to) == 0 ? nil : errno
+            }
+            #expect(found == "cannot write \(stop.dropFirst()): No space left on device; nothing was changed")
+            #expect(try place.files() == before, "\(stop)")
+        }
+        // When it cannot be put back either, the message says where the earlier file is, and that file stays.
+        let found = try message { from, to in to.hasSuffix("/b.jsonl") || (to.hasSuffix("/map.json") && (try? String(contentsOfFile: from, encoding: .utf8)) == "old map\n") ? EIO : rename(from, to) == 0 ? nil : errno }
+        let kept = try #require(found.components(separatedBy: " ").last)
+        #expect(found == "cannot write b.jsonl: Input/output error; map.json is the new one, and the one before it is \(kept)")
+        #expect(try String(contentsOfFile: kept, encoding: .utf8) == "old map\n")
+        let after = try place.files()
+        #expect(after["map.json"] == "new map.json\n" && after["a.jsonl"] == "old a\n" && after["new.jsonl"] == nil && after.count == before.count + 1)
     }
 
     private static let binary = repositoryRoot.appendingPathComponent(".build/debug/propositions").path

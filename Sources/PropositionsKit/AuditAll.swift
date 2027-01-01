@@ -84,9 +84,10 @@ enum AuditAll {
         guard kind(root) == .directory else { return ToolStop("manuscript root not found: \(root)").result() }
         guard kind(codeRoot) == .directory else { return ToolStop("code root not found: \(codeRoot)").result() }
         let directory = root + "/docs/audit", date = today(), path = "\(directory)/audit-\(date).md"
-        // A link on the way to the report could lead anywhere.
-        guard ToolFiles.isInside(ToolFiles.resolved(directory, workingDirectory), ToolFiles.resolved(root, workingDirectory)) else {
-            return ToolStop("\(directory) leads out of the manuscript directory").result()
+        // A link on the way to the report could lead anywhere. It may stay in the repository of the manuscript.
+        let manuscript = ToolFiles.resolved(root, workingDirectory), limit = ToolFiles.repository(of: manuscript)
+        guard ToolFiles.isInside(ToolFiles.resolved(directory, workingDirectory), limit) else {
+            return ToolStop("\(directory) leads out of \(limit == manuscript ? "the manuscript directory" : "the repository of the manuscript")").result()
         }
         do { try FileManager.default.createDirectory(at: PythonFiles.url(directory, workingDirectory), withIntermediateDirectories: true) } catch {
             return ToolStop("cannot make the directory \(directory)").result()
@@ -170,7 +171,7 @@ struct AuditAllOptions: ResultCommand {
         abstract: "Run the audits R1, R2 and R3 and the ledger validator (R4), and write one report.",
         discussion: """
             The report is docs/audit/audit-<date>.md in the manuscript directory; one of the same day is \
-            replaced. Neither it nor its directory may be a link that leads elsewhere. R4 runs when the directory has main.tex and propositions/main.jsonl, or \
+            replaced. It may not be a symbolic link, and its directory may not lead out of the repository. R4 runs when the directory has main.tex and propositions/main.jsonl, or \
             propositions/main.json of the older layout, and is skipped otherwise. When an audit cannot \
             read a file, the command says which and writes no report.
             Exit codes: 0 nothing found; 1 at least one finding of an audit or one error of the \

@@ -28,23 +28,11 @@ enum Migrations {
 
     // MARK: - From one object to a line for each proposition
 
-    /// The nearest directory above the working directory that holds `.git`, or the working directory.
-    private static func repository(_ workingDirectory: URL) -> String {
-        let start = ReadingOrder.following(workingDirectory.path)
-        var parts = PythonText.parts(start)
-        while true {
-            let directory = "/" + parts.joined(separator: "/")
-            if PythonFiles.kind(directory + "/.git") != nil { return directory }
-            if parts.isEmpty { return start }
-            parts.removeLast()
-        }
-    }
-
     static func toJSONL(input: String, metaOut: String?, jsonlOut: String?, deleteInput: Bool, write: Bool, replace: Bool, workingDirectory: URL) -> CommandResult {
         let shown = PythonText.path(input), place = ToolFiles.resolved(shown, workingDirectory)
         do throws(ToolStop) {
             // Only a ledger of the repository is read, and deleted with --delete-input.
-            let root = repository(workingDirectory)
+            let root = ToolFiles.repository(of: workingDirectory.path)
             guard ToolFiles.same(place, root) || ToolFiles.isInside(place, root) else {
                 throw ToolStop("input must be inside repo: \(root) (got \(place))")
             }
@@ -79,6 +67,9 @@ enum Migrations {
             let metadata = PythonFiles.dumps(LocationRefresh.pythonNumbers(.object(rest)), indent: 2).joined(separator: "\n") + "\n"
             let files = [(target: try ToolFiles.target(meta, workingDirectory), text: metadata),
                          (target: try ToolFiles.target(jsonl, workingDirectory), text: propositions.map { line($0) + "\n" }.joined())]
+            if deleteInput, access(PythonText.parent(PythonFiles.url(shown, workingDirectory).path), W_OK | X_OK) != 0 {
+                throw ToolStop("cannot delete \(shown): \(String(cString: strerror(errno)))")
+            }
             guard write else {
                 return CommandResult(stdout: [plan(files[1].target, "propositions: \(propositions.count)"), plan(files[0].target, "metadata keys: \(rest.count)")]
                                         + (deleteInput ? ["would delete \(shown)"] : []) + [planned], exitCode: 0)
@@ -160,26 +151,37 @@ enum Migrations {
     private struct Renaming {
         let ledgers: [Ledger]
         let isOneFile: (String, String) -> Bool
-        /// Replacements that stand in a ledger that was not given; they stay as they are.
+        /// The directory for the new ledgers and the one that the paths are relative to, links followed.
+        let directory: String
+        let resolved: (String) -> String
+        /// What is said of replacements in a ledger that was not given: their ids stay.
         var notes: [String] = []
 
-        /// The list with each id looked up in the ledgers, in their order.
-        private func mapped(_ value: JSONValue, _ key: String, _ word: String, in ledgers: [Ledger], _ stop: (String, Int32) -> ToolStop) throws(ToolStop) -> JSONValue {
-            guard let items = try? LedgerRow(.object([JSONMember(key: "id", value: .null), JSONMember(key: key, value: value)]), entry: 1, line: 1).items(key), items.allSatisfy({ $0.array == nil && !$0.isObject }) else {
-                throw stop("`\(key)` is not a list of ids", 2)
-            }
+        /// The new id: that of the ledger itself, or else of the one other ledger that has it.
+        private func renamed(_ value: JSONValue, _ word: String, in index: Int, alone: Bool = false, _ stop: (String, Int32) -> ToolStop) throws(ToolStop) -> JSONValue {
+            let key = value.string.map(JSONKey.init)
+            func found(_ ledger: Ledger) -> String? { key.flatMap { ledger.byOld[$0] } }
+            if let own = found(ledgers[index]) { return .string(own) }
+            let others = alone ? [] : ledgers.filter { found($0) != nil }
+            guard let other = others.first else { throw stop("\(word) \(PythonText.repr(value)) does not resolve to any prop id", 1) }
+            guard others.count == 1 else { throw stop("\(word) \(PythonText.repr(value)) is an id of several ledgers: \(others.map(\.path).joined(separator: ", "))", 1) }
+            return .string(found(other)!)
+        }
+
+        private func mapped(_ value: JSONValue, _ key: String, _ word: String, in index: Int, _ stop: (String, Int32) -> ToolStop) throws(ToolStop) -> JSONValue {
+            guard let items = try? LedgerRow(.object([JSONMember(key: "id", value: .null), JSONMember(key: key, value: value)]), entry: 1, line: 1).items(key),
+                  items.allSatisfy({ $0.array == nil && !$0.isObject }) else { throw stop("`\(key)` is not a list of ids", 2) }
             var found: [JSONValue] = []
-            for item in items {
-                guard let id = item.string, let target = ledgers.lazy.compactMap({ $0.byOld[JSONKey(id)] }).first else {
-                    throw stop("\(word) \(PythonText.repr(item)) does not resolve to any prop id", 1)
-                }
-                found.append(.string(target))
-            }
+            for item in items { found.append(try renamed(item, word, in: index, stop)) }
             return .array(found)
         }
 
-        /// The ledger itself before the others: an id without a ledger is one of its own.
-        private func own(_ index: Int) -> [Ledger] { [ledgers[index]] + ledgers.indices.filter { $0 != index }.map { ledgers[$0] } }
+        /// The path that leads from the new ledger to the file that `path` names beside the old one.
+        private func path(_ path: String, from ledger: Ledger) -> String {
+            let old = resolved(beside(ledger.path, PythonText.parent(path)) + "/."), file = (old == "/" ? "" : old) + "/" + name(path)
+            let new = resolved(directory + "/" + PythonText.parent(path)), same = (new == "/" ? "" : new) + "/" + name(path)
+            return ToolFiles.same(file, same) ? path : ReadingOrder.relativePath(of: URL(fileURLWithPath: file), from: URL(fileURLWithPath: directory))
+        }
 
         private mutating func replacements(_ value: JSONValue, of row: Int, in index: Int) throws(ToolStop) -> JSONValue {
             let ledger = ledgers[index]
@@ -190,13 +192,15 @@ enum Migrations {
                 guard let replacement = ReviseLedger.replacement(item) else {
                     throw stop("`replaced_by` holds a value that is neither an id nor {\"ledger\", \"id\"}", 2)
                 }
-                guard case let .there(path, id) = replacement else {
-                    found += try mapped(.array([item]), "replaced_by", "replaced_by", in: own(index), stop).array ?? []
+                guard case let .there(written, id) = replacement else {
+                    found.append(try renamed(item, "replaced_by", in: index, stop))
                     continue
                 }
-                guard let other = ledgers.first(where: { isOneFile($0.path, beside(ledger.path, path)) }) else {
-                    notes.append("\(ledger.path):\(row + 1): replaced_by names \(replacement.shown), in a ledger that was not given; it stays as it is")
-                    found.append(item)
+                guard let other = ledgers.first(where: { isOneFile($0.path, beside(ledger.path, written)) }) else {
+                    let new = path(written, from: ledger)
+                    notes.append("\(ledger.path):\(row + 1): replaced_by names \(replacement.shown), in a ledger that was not given; the id stays"
+                                 + (ToolFiles.same(new, written) ? "" : ", and the path is now \(CiteOrder.visible(new))"))
+                    found.append(ReviseLedger.Replacement.there(ledger: new, id: id).json)
                     continue
                 }
                 guard let new = other.byOld[JSONKey(id)] else { throw stop("replaced_by \(PythonText.repr(.string(replacement.shown))) does not resolve to any prop id", 1) }
@@ -214,7 +218,7 @@ enum Migrations {
                 var new = Revise.setting(row.members ?? [], "id", to: .string(ledger.ids[at].new))
                 for (key, word) in [("cites", "cite"), ("cited_by_inferred", "cited_by_inferred")] {
                     guard let value = row[key], value.isTrue else { continue }
-                    new = Revise.setting(new, key, to: try mapped(value, key, word, in: ledgers, stop))
+                    new = Revise.setting(new, key, to: try mapped(value, key, word, in: index, stop))
                 }
                 if let block = row["retired"]?.members, let value = row["retired"]?["replaced_by"], value.isTrue {
                     new = Revise.setting(new, "retired", to: .object(Revise.setting(block, "replaced_by", to: try replacements(value, of: at, in: index))))
@@ -226,15 +230,23 @@ enum Migrations {
 
         /// The metadata with the new ids of the axioms, and how many those are.
         func metadata(_ index: Int, _ held: (path: String, members: [JSONMember])) throws(ToolStop) -> (text: String, count: Int) {
-            let axioms = try mapped(JSONValue.object(held.members)["axioms"] ?? .null, "axioms", "axiom", in: [ledgers[index]]) { ToolStop("\(held.path): \($0)", code: $1) }
-            let value = LocationRefresh.pythonNumbers(.object(Revise.setting(held.members, "axioms", to: axioms)))
-            return (PythonFiles.dumps(value, indent: 2).joined(separator: "\n") + "\n", axioms.array?.count ?? 0)
+            func stop(_ problem: String, _ code: Int32) -> ToolStop { ToolStop("\(held.path): \(problem)", code: code) }
+            guard let items = JSONValue.object(held.members)["axioms"]?.array else { throw stop("`axioms` is not a list of ids", 2) }
+            var axioms: [JSONValue] = []
+            for item in items {
+                // An item can carry a note: {"id", "note"}.
+                guard let members = item.members else { axioms.append(try renamed(item, "axiom", in: index, alone: true, stop)); continue }
+                guard let id = item["id"] else { throw stop("an item of `axioms` has no id", 2) }
+                axioms.append(.object(Revise.setting(members, "id", to: try renamed(id, "axiom", in: index, alone: true, stop))))
+            }
+            let value = LocationRefresh.pythonNumbers(.object(Revise.setting(held.members, "axioms", to: .array(axioms))))
+            return (PythonFiles.dumps(value, indent: 2).joined(separator: "\n") + "\n", axioms.count)
         }
     }
 
     static func toUUID(inputs: [String], outDir: String, emitMap: String, write: Bool, replace: Bool, workingDirectory: URL) -> CommandResult {
         func makeDirectory(_ path: String) throws(ToolStop) {
-            do { try FileManager.default.createDirectory(at: PythonFiles.url(path, workingDirectory), withIntermediateDirectories: true) } catch {
+            do { try FileManager.default.createDirectory(atPath: ToolFiles.resolved(path, workingDirectory), withIntermediateDirectories: true) } catch {
                 throw ToolStop("cannot make the directory \(path)")
             }
         }
@@ -258,7 +270,8 @@ enum Migrations {
                 throw ToolStop("--emit-map names a file that the command reads or writes: \(path)")
             }
             // Every file is made before the first is written.
-            var renaming = Renaming(ledgers: ledgers, isOneFile: isOneFile), texts: [String] = [], held: [String] = []
+            var renaming = Renaming(ledgers: ledgers, isOneFile: isOneFile, directory: ToolFiles.resolved(directory, workingDirectory),
+                                    resolved: { ToolFiles.resolved($0, workingDirectory) }), texts: [String] = [], held: [String] = []
             for index in ledgers.indices {
                 texts.append(try renaming.ledger(index))
                 held.append("propositions: \(ledgers[index].rows.count)")
@@ -277,6 +290,11 @@ enum Migrations {
                 JSONMember(key: name(ledger.path), value: .object(sorted(ledger.ids) { $0.old }.map { JSONMember(key: $0.old, value: .string($0.new)) }))
             })
             files.append((try ToolFiles.target(map, makesDirectory: true, workingDirectory), PythonFiles.dumps(value, indent: 2).joined(separator: "\n") + "\n"))
+            // No file may take the place of a directory that another one needs.
+            let needed = [directory, PythonText.parent(map)].map { ToolFiles.resolved($0.isEmpty ? "." : $0, workingDirectory) }
+            for file in files where needed.contains(where: { ToolFiles.isAtOrAbove(file.target.place, $0) }) {
+                throw file.target.stop("another file is to be written below it")
+            }
             let isInput = zip(read, places).map { isOneFile($0, $1) } + [false]
             guard write else {
                 return CommandResult(stdout: renaming.notes + files.indices.map { plan(files[$0].target, held[$0], isInput: isInput[$0]) } + [planned], exitCode: 0)
@@ -285,7 +303,8 @@ enum Migrations {
             try makeDirectory(directory)
             let above = PythonText.parent(map)
             if !above.isEmpty { try makeDirectory(above) }
-            try ToolFiles.write(files)
+            // The list of ids first: with it every other file can be made again.
+            try ToolFiles.write(files.suffix(1) + files.dropLast())
             return CommandResult(stdout: renaming.notes, exitCode: 0)
         } catch { return CommandResult(stderr: ["ERROR: \(error.message)"], exitCode: error.code) }
     }
@@ -346,16 +365,16 @@ struct MigrateIDsOptions: ResultCommand {
         abstract: "Write ledgers whose ids are P001 or C001 with UUID v7 ids.",
         discussion: """
             The new id is made from the name of the file and the old id, so that every run gives the same \
-            one. Every field that holds such an id gets the new one: cites and cited_by_inferred, looked up \
-            in all the ledgers given, the replaced_by of a retired proposition, and the axioms of a \
-            _meta.json beside a ledger, which is then written too. A replacement in a ledger that was not \
-            given stays and is named. The new ledgers are written to \
-            --out-dir under the names of the old ones, which can be their own place; --emit-map lists the \
+            one. Every field that holds such an id gets the new one: cites, cited_by_inferred, the \
+            replaced_by of a retired proposition, and the axioms of a _meta.json beside a ledger, which is \
+            then written too. An id is looked up in the ledger itself, and then in the others, of which \
+            one alone may have it. A replacement in a ledger that was not given keeps its id and is named. \
+            The new ledgers are written to --out-dir under the names of the old ones, which can be their own place; --emit-map lists the \
             old and the new ids. Without --write the command says which files it would write, how many \
             propositions they would hold and which files they would replace, and changes nothing. \
             Nothing is written either when one of the ledgers has an error.
             Exit codes: 0 written, or said; 1 an id is not of that form or is used twice, a field names an id \
-            that no ledger has, or a file is not JSON; 2 a file cannot be read or written, \
+            that no ledger has or several others have, or a file is not JSON; 2 a file cannot be read or written, \
             one is there and --replace was not given, two of the files are one, or an argument is wrong.
             """)
 

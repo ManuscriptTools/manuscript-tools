@@ -418,7 +418,7 @@ These are the differences, and the list is closed:
 2. The differences between the Python and the Swift version of the code pass (the requirement "The Swift command and the code pass answer alike") and of the validator (`ledger-validation`) are differences of the two reports.
 3. When the validator cannot read a file, the command also prints the validator's own line, which the script leaves out.
 4. The command reads the commit that the report names from the files of the repository and not from `git`. It names none, `(no git info)`, in a repository that keeps its references in the format reftable, and it takes no notice of the environment variables of git, of its setting `safe.directory` or of a boundary between file systems. A `.git` that is a file and names no repository ends the search, as in git.
-5. The command refuses a `docs/audit` that leads out of the manuscript directory through a link, and a report of the day that is a symbolic link. The script writes through both. The directory for the report that cannot be made, and a report that cannot be written, stop the command with one line and exit code 2; a report that was there then stays as it was. The script ends there with exit code 1, which reads as a finding.
+5. The command refuses a `docs/audit` that leads through a link out of the repository that holds the manuscript directory, or out of the manuscript directory where there is no repository, and a report of the day that is a symbolic link. The script writes through both. The directory for the report that cannot be made, and a report that cannot be written, stop the command with one line and exit code 2; a report that was there then stays as it was. The script ends there with exit code 1, which reads as a finding.
 6. `--code-root` may also stand before the manuscript directory and be joined to its value with `=`; the words of the help and of a message about a wrong argument differ.
 
 #### Scenario: The whole audit runs on a manuscript
@@ -434,9 +434,9 @@ These are the differences, and the list is closed:
 
 ##### Example: where the script and the command differ
 
-- **GIVEN** a ledger whose line is `[1]`, and manuscripts where `docs/audit` is a file, and where `docs`, `docs/audit` or the report of the day is a link that leads away
+- **GIVEN** a ledger whose line is `[1]`, and manuscripts where `docs/audit` is a file, and where `docs`, `docs/audit` or the report of the day is a link that leads away, in no repository and in one; and one in a repository where `docs` is a link to `../docs` of the same repository
 - **WHEN** the command runs on each
-- **THEN** it exits with 2 and writes no report, and says `✗ parse error: JSONL line 1 is not a JSON object` before the line with the four exit codes, `error: cannot make the directory m/docs/audit`, and that the directory leads out or that the report is a symbolic link; nothing is written where the link leads
+- **THEN** it exits with 2 and writes no report, and says `✗ parse error: JSONL line 1 is not a JSON object` before the line with the four exit codes, `error: cannot make the directory m/docs/audit`, and that the directory leads out or that the report is a symbolic link; nothing is written where the link leads; the link to `../docs` is followed, and the report is written there
 
 ##### Example: the commit in the report
 

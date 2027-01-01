@@ -81,18 +81,19 @@ code:
 ---
 ### Requirement: The Swift command and the script give old ids the same UUID
 
-`propositions migrate ids <ledger>… --out-dir <directory> --emit-map <file> [--write] [--replace]` and `plugins/propositions/scripts/migrate-prop-id-to-uuid.py` SHALL give every id of the form `P001` or `C001` a UUID v7 that is made from the name of the file and the old id, so that every run gives the same one. A citation is looked up in all the ledgers given, in their order. The new ledgers are written to the directory under the names of the old ones, and the map lists the old and the new ids of each. For the same input the script, and the command with `--write` and `--replace`, SHALL write the same files, print the same message and exit with the same code, and a test SHALL compare them. The script takes no new feature.
+`propositions migrate ids <ledger>… --out-dir <directory> --emit-map <file> [--write] [--replace]` and `plugins/propositions/scripts/migrate-prop-id-to-uuid.py` SHALL give every id of the form `P001` or `C001` a UUID v7 that is made from the name of the file and the old id, so that every run gives the same one. An id in another field is looked up in the ledger itself, and then in the other ledgers given. The new ledgers are written to the directory under the names of the old ones, and the map lists the old and the new ids of each. For the same input the script, and the command with `--write` and `--replace`, SHALL write the same files, print the same message and exit with the same code, and a test SHALL compare them. The script takes no new feature.
 
 These are the differences, and the list is closed:
 
 1. What the script does at once, the command does with `--write`; without it the command says, for each file, its name, how many propositions or keys it would hold and whether it would replace a file, and changes nothing. With `--write` it refuses to replace a file that is there unless `--replace` is given, or the file is the ledger itself that the new one is made from. The script has no such run and replaces every file.
-2. Every ledger is made before the first is written, and the files are put in place only when all were written whole, so that an error in one of them changes none. The script has replaced the first ledger when it finds an error in the second, and the run cannot be repeated then.
+2. Every ledger is made before the first is written, and the files are put in place only when all were written whole, the map before the ledgers, so that an error in one of them changes none. When one cannot be put in place, those before it are put back; when that fails too, the message names the file that is the new one and the place of the earlier one. What would stop the writing also stops the run without `--write`, as far as it can be known: a directory that takes no new file, and a file in the place of a directory that another file needs, such as an `--emit-map` that names the directory for the ledgers or stands below a ledger. No directory is made before that. The script has replaced the first ledger when it finds an error in the second, and the run cannot be repeated then.
 3. Two ledgers that would be written to one file are refused, and so are a new ledger in the place of another input and an `--emit-map` that is an input or a new ledger; names that lead to one file count as one, as in the first step. The script writes one over the other. A destination that is a symbolic link is refused; the script writes through it.
 4. A line that is not JSON is named with the number of the line in its file, without the parser's own words. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
 5. A U+2028 or another separator of Unicode inside a text is text, as JSON Lines has it. The script ends the line there and says that it is not JSON.
 6. A line that is JSON and not an object, a `cites` that is no list of single values, a file that cannot be read or written and a directory that cannot be made: the command says so in one line and exits with 2. The script ends with exit code 1, for some of them with a traceback.
-7. The command gives the new id in every field of `docs/SCHEMA.md` that holds the id of a proposition, and the script only in `id` and `cites`. These are `cited_by_inferred`, looked up like `cites`; the `replaced_by` of a retired proposition, looked up in its own ledger first; and the `axioms` of the metadata beside a ledger (`_meta.json` beside `main.jsonl`, `x_meta.json` beside `x.jsonl`), which are then written to the directory too, under the rules for a ledger. An id that no ledger of the run has is an error as in `cites`, one of `axioms` that its ledger does not have too, and so are metadata that are not JSON. An item `{"ledger", "id"}` of `replaced_by` that names a ledger of the run gets the new id and the name of the new ledger, which stands in the same directory; one that names another ledger stays as it is and is named in the output. Ids in the free text of `notes` or `reason` stay.
-8. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
+7. The command gives the new id in every field of `docs/SCHEMA.md` that holds the id of a proposition, and the script only in `id` and `cites`. These are `cited_by_inferred`; the `replaced_by` of a retired proposition; and the `axioms` of the metadata beside a ledger (`_meta.json` beside `main.jsonl`, `x_meta.json` beside `x.jsonl`), which are then written to the directory too, under the rules for a ledger. An item of `axioms` may be an object, `{"id", "note"}`; its `id` gets the new one and the rest stays. An id that no ledger of the run has is an error as in `cites`, one of `axioms` that its ledger does not have too, and so are metadata that are not JSON. An item `{"ledger", "id"}` of `replaced_by` that names a ledger of the run gets the new id and the name of the new ledger, which stands in the same directory; one that names another ledger keeps its id and is named in the output, and its path is written anew when it would not lead to the same file from the directory of the new ledger. Ids in the free text of `notes` or `reason` stay.
+8. An id in `cites`, `cited_by_inferred` or `replaced_by` that the ledger itself has is its own. One that it does not have is that of the one other ledger of the run that has it; when several have it, the command names them, writes nothing and exits with 1. The script takes the first ledger that was given and has the id, so that with `P001` in two ledgers the second cites a proposition of the first.
+9. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 
 #### Scenario: Two ledgers cite each other
 
@@ -113,9 +114,33 @@ These are the differences, and the list is closed:
 
 ##### Example: every field that holds an id
 
-- **GIVEN** `l/main.jsonl` with a retired `P001` that is replaced by `P002`, by `P001` of `../s/pilot.jsonl` and by `P009` of `gone/x.jsonl`, `s/pilot.jsonl` with propositions `C001` and `P001`, and `l/_meta.json` with the axiom `P002`
+- **GIVEN** `l/main.jsonl` with a retired `P001` that is replaced by `P002`, by `P001` of `../s/pilot.jsonl` and by `P009` of `gone/x.jsonl`, `s/pilot.jsonl` with propositions `C001` and `P001`, of which the first cites `P002` and `P001`, and `l/_meta.json` with the axioms `P002` and `{"note": "P001", "id": "P001"}`
 - **WHEN** `migrate ids` runs on the two ledgers with `--write`
-- **THEN** the new `main.jsonl` names the UUID of `P002`, and that of `P001` of `pilot.jsonl` with the ledger `pilot.jsonl`, and keeps `P009` of `gone/x.jsonl`, which the output names; the new `_meta.json` holds the UUID of `P002`; and with an id that no ledger has in one of the fields the command exits with 1 and changes no file
+- **THEN** the new `main.jsonl` names the UUID of `P002`, and that of `P001` of `pilot.jsonl` with the ledger `pilot.jsonl`, and keeps `P009`, now of `../l/gone/x.jsonl`, which the output names; the new `pilot.jsonl` cites the `P002` of `main.jsonl` and its own `P001`, where the script cites the `P001` of `main.jsonl`; the new `_meta.json` holds the UUIDs of both axioms and the note; and with an id that no ledger has in one of the fields the command exits with 1 and changes no file
+
+##### Example: an id of several ledgers
+
+- **GIVEN** `a.jsonl` and `b.jsonl`, each with a `P001`, and `c.jsonl` without one, which names `P001` in `cites`, in `cited_by_inferred` or in `replaced_by`
+- **WHEN** `migrate ids` runs on the three, with and without `--write`
+- **THEN** it says `ERROR: c.jsonl:1: cite 'P001' is an id of several ledgers: a.jsonl, b.jsonl`, with the name of the field, exits with 1 and writes nothing
+
+##### Example: the way to a ledger that was not given
+
+- **GIVEN** `l/main.jsonl`, whose `P001` is replaced by `Q` of `x.jsonl`, and the directories `l/v7` and `k` for the new ledger
+- **WHEN** `migrate ids` runs with `--write`
+- **THEN** the new ledger names `../x.jsonl` in the first and `../l/x.jsonl` in the second, and the output says so; written to `l`, it still names `x.jsonl`
+
+##### Example: a run without --write finds what would stop the writing
+
+- **GIVEN** an `--emit-map` that is the directory for the new ledgers or `new/a.jsonl/map.json` with the new ledger `new/a.jsonl`, and a directory without the permission to write in it
+- **WHEN** `migrate ids` runs, with and without `--write`
+- **THEN** each run exits with 2 and the same message, and no file or directory was made
+
+##### Example: a file that cannot be put in place
+
+- **GIVEN** a map and three ledgers, two of which replace a file
+- **WHEN** the system refuses to put one of them in place, whichever it is
+- **THEN** the command names it, says that nothing was changed, and every file is as it was
 
 <!-- @trace
 source: idd-328-ids-audits-migrations

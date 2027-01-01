@@ -78,6 +78,13 @@ struct StructureSummaryTests {
             #expect(python.stderr == PortedTool.traceback && python.exit == 1, "\(name)")
             #expect(swift.stdout.isEmpty && swift.stderr == "error: \(message)\n" && swift.exit == 2, "\(name): \(swift.stderr)")
         }
+        // U+2028 inside a text: the block ends the line there.
+        let separated = [Self.item("the ledger", ledger: ["{\"id\": \"a\", \"text\": \"x\u{2028}y\"}"] + Self.ledger.dropFirst(), records: Self.records, article: Self.article),
+                         Self.item("the records", ledger: Self.ledger, records: Self.records + ["{\"prop_id\": \"a\", \"why\": \"x\u{2028}y\"}"], article: Self.article)]
+        for (name, python, swift) in try PortedTool(program: block.url.path).outcomes(separated) {
+            #expect(python.stderr == PortedTool.traceback && python.exit == 1, "\(name)")
+            #expect(swift.exit == 0 && swift.stderr.isEmpty && !swift.stdout.isEmpty, "\(name)")
+        }
         // A comment line of the ledger, and a move that is no word.
         func run(_ item: PortedTool.Case) throws -> CommandResult {
             let box = try Manuscript(item.files.mapValues { String(decoding: $0, as: UTF8.self) })
