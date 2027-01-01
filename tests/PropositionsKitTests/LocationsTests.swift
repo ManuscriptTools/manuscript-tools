@@ -244,6 +244,16 @@ struct LocationsTests {
         #expect(run([]).exitCode == 0)
     }
 
+    // spec-example: location-refresh / a file name in either form
+    @Test(arguments: [("\u{E9}", "e\u{301}"), ("e\u{301}", "\u{E9}")])
+    func `An accented file name is the same in one character and in two`(written: String, recorded: String) throws {
+        var item = Case("\\input{\(written)}\n", [Self.row("p1", "The claim holds.", "\(recorded).tex:L1")])
+        item.files["\(written).tex"] = Data("One.\n\nThe claim holds.\n".utf8)
+        let outcome = try Self.swift(item)
+        let location = try #require(try JSONValue.parse(outcome.ledger)["location"]?.string)
+        #expect(outcome.exit == 0 && Array(location.utf8) == Array("\(recorded).tex:L3".utf8), "\(outcome.stderr)")
+    }
+
     // MARK: - One list of literal commands
 
     /// A use of each literal command, in which `$$` and `\input{gone}` or `\cite{K}` are text.

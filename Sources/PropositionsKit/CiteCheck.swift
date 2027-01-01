@@ -288,7 +288,7 @@ struct CiteCheck {
     }
 
     private static func spot(_ key: String, _ file: String, _ line: Int, _ note: String) -> Spot {
-        Spot(key: JSONKey(key), file: JSONKey(file), line: line, note: JSONKey(note))
+        Spot(key: JSONKey(key), file: JSONKey.file(file), line: line, note: JSONKey(note))
     }
 
     private mutating func checkCitation(_ record: JSONValue, line: Int, place: String, entry: JSONValue?) {

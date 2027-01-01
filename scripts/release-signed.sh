@@ -67,9 +67,16 @@ for ARCH in "${LINUX_ARCHS[@]}"; do
     [ -f "${LINUX_BUILT}/${BINARY}" ] || { echo "the build for Linux ${ARCH} did not produce ${LINUX_BUILT}/${BINARY}"; exit 1; }
     # Without the debug information: about 60 MB in the place of 160.
     swiftly run llvm-objcopy --strip-all "${LINUX_BUILT}/${BINARY}" "${OUT}/linux-${ARCH}/${BINARY}" "+${LINUX_SWIFT}"
-    GOT=$(container run --rm --arch "${MACHINE}" -v "${OUT}/linux-${ARCH}:/built" docker.io/library/alpine:3 "/built/${BINARY}" --version) || true
+    # Read-only: nothing in the container can change what is published.
+    GOT=$(container run --rm --arch "${MACHINE}" -v "${OUT}/linux-${ARCH}:/built:ro" docker.io/library/alpine:3 "/built/${BINARY}" --version) || true
     [ "${GOT}" = "${VERSION}" ] || { echo "in Linux ${ARCH}, ${BINARY} reports ${GOT:-nothing}, not ${VERSION}"; exit 1; }
   done
+  # alpine has no time zone data. With a zone named, a command that writes the time has to end by itself: here
+  # with 2, because there is no outline (issue 337).
+  CODE=0
+  container run --rm --arch "${MACHINE}" -e TZ=Asia/Taipei -v "${OUT}/linux-${ARCH}:/built:ro" docker.io/library/alpine:3 \
+    /built/propositions outline approve /nothing --stage /nothing >/dev/null 2>&1 || CODE=$?
+  [ "${CODE}" = 2 ] || { echo "in Linux ${ARCH}, propositions outline approve exits with ${CODE}, not 2"; exit 1; }
 done
 
 echo "[3/6] codesign (Developer ID, hardened runtime)"
@@ -105,6 +112,9 @@ for ARCH in "${LINUX_ARCHS[@]}"; do
     ASSETS+=("${ASSET}.gz" "${ASSET}.sha256")
   done
 done
+# The build takes minutes: what was built has to be what the tag will name.
+[ -z "$(git status --porcelain)" ] && [ "$(git rev-parse HEAD)" = "${BUILD_COMMIT}" ] || {
+  echo "the working tree or its commit changed during the build; nothing was tagged or published"; exit 1; }
 if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
   echo "  (the tag exists and names the build commit: checked above)"
 else
@@ -122,4 +132,4 @@ for BINARY in "${BINARIES[@]}"; do
   echo "  ${BINARY} sha256=$(cat "${OUT}/${BINARY}.sha256")"
   for ARCH in "${LINUX_ARCHS[@]}"; do echo "  ${BINARY}-linux-${ARCH} sha256=$(cat "${OUT}/${BINARY}-linux-${ARCH}.sha256")"; done
 done
-echo "A plugin keeps the version in its hooks/cli.lock: set version and sha256 there, in a plugin release, to move it to this one."
+echo "A plugin keeps the version in its hooks/cli.lock: set version, sha256, linux-x86_64 and linux-aarch64 there, in a plugin release, to move it to this one."

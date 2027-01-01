@@ -17,11 +17,20 @@ history and the issues they name.
   which the new variable `LINUX_SWIFT` names the version of, and runs each once in Linux before anything is published.
   They come with 0.12.0. The plugins do not fetch them yet.
 
+### Changed
+
+- `propositions outline approve` writes the time in a way that does not end the process on a Linux system that has no
+  time zone data while `TZ` names a zone (#337), as in many containers. What it writes is the same.
+
 ### Fixed
 
 - On Linux, a file with the line ends of Windows (CRLF) is split into lines as on macOS (#337). Foundation splits such a
   text there into one line only, so `propositions obligations` could not read a ledger of that kind and looked for the
   environments of a manuscript of that kind in one line. Nothing changes on macOS.
+- `propositions validate ledger`, `propositions locations` and `cite-check check` take two file names for the same when
+  they differ only in whether an accented letter is written as one character or as two (#337). macOS hands names out in
+  two characters and a keyboard types one, so a `location` in a file such as `résumé.tex` could pass on a Mac and fail on
+  Linux, or the other way round.
 
 ## [0.28.0] - 2027-01-01
 

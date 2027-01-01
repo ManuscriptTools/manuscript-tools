@@ -97,6 +97,12 @@ The line reporting an update SHALL show the stored location before the update, a
 - **WHEN** the script runs on it
 - **THEN** the location is `main.tex:L1-L4`: it starts on the real delimiter, not on the comment line
 
+##### Example: a file name in either form
+
+- **GIVEN** a `main.tex` that includes a file whose name has an `é`, and a proposition whose `location` names that file with the `é` in the other form (one character, or an `e` and a combining accent)
+- **WHEN** `propositions locations` runs on them
+- **THEN** the lines are corrected, and the name in the `location` stays as it was
+
 ##### Example: a delimiter that closes other text is not taken
 
 - **GIVEN** a `main.tex` whose lines are `First $$a$$`, `b` and `$$`, and a proposition whose text is `$$`, `b`, `$$` and whose location is `L2`
@@ -497,6 +503,7 @@ The two differ in these points and no other:
 - A line number in a stored `location` that is too large for a 64-bit integer counts as no location.
 - The help text and the message about a wrong argument are those of the command-line tool, and an option cannot be shortened (`--dry`).
 - `\Verb` and `\mintinline` quote text, as the next requirement states.
+- The names of two files are the same when they differ only in whether an accented letter is written as one character or as two, as macOS and a keyboard may write them (issue 337); the script compares them byte by byte. A `location` keeps the form it has.
 
 #### Scenario: The command runs on the files the script ran on
 

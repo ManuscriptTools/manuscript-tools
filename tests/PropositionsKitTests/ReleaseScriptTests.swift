@@ -22,11 +22,12 @@ struct ReleaseScriptTests {
     /// for the binary `refused` only when it is given. The stand-in build leaves out `unbuilt`, and
     /// `stale` reports another version. `old` is there before the build, with the right version.
     /// The stand-in Linux build leaves out `unbuiltLinux`, and the stand-in Linux reports another version
-    /// for `staleLinux`; both are written `<architecture>/<binary>`.
+    /// for `staleLinux`; both are written `<architecture>/<binary>`. `linuxCode` is how `outline approve`
+    /// ends there, and `changedLater` is a change of the working tree during the build.
     /// Each stand-in binary has its own content, so that one in the place of another shows.
     func run(version: String?, notary: String = "Accepted", refused: String = "", unbuilt: String = "", stale: String = "", old: String = "",
              unbuiltLinux: String = "", staleLinux: String = "", linuxSwift: String? = linuxSwift, linuxSDK: String = linuxSDK,
-             dirty: Bool = false, tagElsewhere: Bool = false,
+             linuxCode: Int = 2, changedLater: Bool = false, dirty: Bool = false, tagElsewhere: Bool = false,
              developerID: String? = "TESTID") throws -> Outcome {
         let fm = FileManager.default
         let box = fm.temporaryDirectory.appendingPathComponent("release-test-\(UUID().uuidString)")
@@ -67,16 +68,17 @@ struct ReleaseScriptTests {
                   "run llvm-objcopy --strip-all"*) sed 1d "$4" > "$5" ;;
                 esac
                 """,
-            // container run --rm --arch <machine> -v <directory>:/built <image> /built/<binary> --version
+            // container run --rm --arch <machine> -v <directory>:/built:ro <image> /built/<binary> --version
             "container": """
+                case "$*" in *" -e TZ=Asia/Taipei "*" /built/propositions outline approve "*) echo "container $4 zone" >> "\(log)"; exit \(linuxCode) ;; esac
                 echo "container $4 $7 ${8##*/} $9" >> "\(log)"
-                [ "${8%/*}" = /built ] && a=$(sed -n "s/^# \\(.*\\) ${8##*/}$/\\1/p" "${6%:/built}/${8##*/}") || exit 1
+                [ "${8%/*}" = /built ] && a=$(sed -n "s/^# \\(.*\\) ${8##*/}$/\\1/p" "${6%:/built:ro}/${8##*/}") || exit 1
                 [ "$a/${8##*/}" = "\(staleLinux)" ] && echo 0.0.1 || echo "\(current)"
                 """,
             "git": """
                 echo "git $*" >> "\(log)"
                 case "$1" in
-                  status) [ -z "$STUB_DIRTY" ] || echo " M Sources/changed.swift" ;;
+                  status) [ -z "$STUB_DIRTY" ] && { [ -z "$STUB_LATER" ] || [ "$(grep -c '^git status' "\(log)")" = 1 ]; } || echo " M Sources/changed.swift" ;;
                   rev-parse) case "$*" in
                       *--verify*) [ -n "$STUB_TAG_ELSEWHERE" ] || exit 1 ;;
                       *"^{commit}"*) echo ffffffffffffffff ;;
@@ -118,6 +120,7 @@ struct ReleaseScriptTests {
         if let developerID { environment["DEVELOPER_ID"] = developerID }
         if let linuxSwift { environment["LINUX_SWIFT"] = linuxSwift }
         if dirty { environment["STUB_DIRTY"] = "1" }
+        if changedLater { environment["STUB_LATER"] = "1" }
         if tagElsewhere { environment["STUB_TAG_ELSEWHERE"] = "1" }
         process.environment = environment
         let pipe = Pipe()
@@ -158,6 +161,18 @@ struct ReleaseScriptTests {
         #expect(!outcome.calls.contains("gh release"))
     }
 
+    @Test func `A command that crashes in a Linux without time zones publishes nothing`() throws {
+        let outcome = try run(version: PropositionsVersion.current, linuxCode: 133)
+        #expect(outcome.exitCode == 1 && outcome.output.contains("in Linux x86_64, propositions outline approve exits with 133, not 2"))
+        #expect(!outcome.calls.contains("xcrun") && !outcome.calls.contains("git tag") && !outcome.calls.contains("gh release"))
+    }
+
+    @Test func `A working tree that changed during the build is not tagged`() throws {
+        let outcome = try run(version: PropositionsVersion.current, changedLater: true)
+        #expect(outcome.exitCode == 1 && outcome.output.contains("changed during the build; nothing was tagged or published"))
+        #expect(outcome.calls.contains("xcrun notarytool submit") && !outcome.calls.contains("git tag") && !outcome.calls.contains("git push") && !outcome.calls.contains("gh release"))
+    }
+
     // spec-example: citation-order / an accepted notarization is tagged and published
     @Test func `An accepted notarization is tagged and published`() throws {
         let outcome = try run(version: PropositionsVersion.current, notary: "Accepted")
@@ -182,6 +197,7 @@ struct ReleaseScriptTests {
             let options = "--swift-sdk \(Self.linuxSDK) --triple \(architecture)-swift-linux-musl"
             #expect(calls.contains { $0.hasPrefix("swiftly run swift build -c release \(options) ")
                 && $0.hasSuffix(" --only-use-versions-from-resolved-file +\(Self.linuxSwift)") }, "\(architecture)")
+            #expect(try #require(calls.firstIndex(of: "container \(architecture == "aarch64" ? "arm64" : "amd64") zone")) < tag)
             for name in Self.binaries {
                 let ran = "container \(architecture == "aarch64" ? "arm64" : "amd64") docker.io/library/alpine:3 \(name) --version"
                 #expect(try #require(calls.firstIndex(of: ran), "\(ran)") < tag)

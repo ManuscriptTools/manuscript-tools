@@ -22,6 +22,7 @@ These are the differences, and the list is closed:
 8. A line number in a `location` that does not fit into 64 bits makes the location unreadable for the Swift command.
 9. The words of the help and of a message about a wrong argument differ, an option of the Swift command cannot be shortened, and an argument that begins with `-` is a value only when it is written with `=`.
 10. Each follows the version of Unicode it was built with.
+11. In a `location` and in `source.parts`, the names of two files are the same for the Swift command when they differ only in whether an accented letter is written as one character or as two, as macOS and a keyboard may write them. The Python validator compares them byte by byte.
 
 #### Scenario: A change to one validator
 
@@ -51,6 +52,12 @@ These are the differences, and the list is closed:
 - **GIVEN** a ledger whose second line has no `text`
 - **WHEN** the Swift command runs
 - **THEN** it prints nothing on standard output, says ``✗ entry 2 (<id>): it has no `text` `` on standard error, and exits with 2
+
+##### Example: a file name in either form
+
+- **GIVEN** a `main.tex` that includes a file whose name has an `é`, and a ledger whose `location` and `source.parts` name that file with the `é` in the same form or in the other (one character, or an `e` and a combining accent)
+- **WHEN** `propositions validate ledger` runs on them, on macOS or on Linux
+- **THEN** R13 finds the file and the list of parts does not differ
 
 ##### Example: a line that is not JSON
 

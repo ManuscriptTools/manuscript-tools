@@ -168,6 +168,10 @@ extension JSONValue {
 struct JSONKey: Hashable {
     let scalars: [UInt32]
     init(_ text: String) { scalars = text.unicodeScalars.map(\.value) }
+
+    /// The name of a file. An accented letter is one character or two in it, by who wrote it: macOS hands
+    /// names out in two, a keyboard types them in one. Both name the same file here (issue 337).
+    static func file(_ name: String) -> JSONKey { JSONKey(name.precomposedStringWithCanonicalMapping) }
 }
 
 extension String {

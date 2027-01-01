@@ -102,6 +102,16 @@ struct LedgerValidatorTests {
         }
     }
 
+    // spec-example: ledger-validation / a file name in either form
+    @Test(arguments: [("\u{E9}", "e\u{301}"), ("e\u{301}", "\u{E9}"), ("\u{E9}", "\u{E9}"), ("e\u{301}", "e\u{301}")])
+    func `An accented file name is the same in one character and in two`(written: String, recorded: String) throws {
+        let ledger = [Case.row(1, ["location": #""\#(recorded).tex:L2""#, "text": #""The claim holds.""#])]
+        let test = Case(name: "", ledger: ledger, tex: "\\section{One}\n\\input{\(written)}\n",
+                        meta: Case.meta("1.9", #""source": {"parts": ["\#(recorded).tex"]}"#), files: ["\(written).tex": "\\section{Two}\nThe claim holds.\n"])
+        let output = try test.run()
+        #expect(output.stdout.contains("[PASS] R13") && !output.stdout.contains("snapshot differs") && !output.stdout.contains("file not in input tree"), "\(output.stdout)")
+    }
+
     // spec-example: ledger-validation / a line that is not JSON
     @Test func `What is not JSON or not UTF-8 stops the check, in other words than the Python parser's`() throws {
         for (test, start) in [
