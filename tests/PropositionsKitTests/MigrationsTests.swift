@@ -143,6 +143,59 @@ struct MigrationsTests {
         }
     }
 
+    // spec-example: ledger-migration / every field that holds an id
+    @Test(.enabled(if: ParityTests.interpreter != nil)) func `Every field that holds an id gets the new one`() throws {
+        func id(_ file: String, _ old: String) -> String { UUIDv7.migrated(file: file, id: old) }
+        func retired(_ list: String) -> String { ", \"retired\": {\"since\": \"2026-01-01\", \"replaced_by\": \(list), \"reason\": \"P002\"}" }
+        let files = [
+            "l/main.jsonl": Self.row("\"P001\"", retired("[\"P002\", {\"ledger\": \"../s/pilot.jsonl\", \"id\": \"P001\"}, {\"ledger\": \"gone/x.jsonl\", \"id\": \"P009\"}]"))
+                + Self.row("\"P002\"", ", \"cites\": [], \"cited_by_inferred\": [\"C001\"]") + Self.row("\"P003\"", retired("[]")),
+            "s/pilot.jsonl": Self.row("\"C001\"", ", \"cites\": [\"P002\"]" + retired("[\"P001\"]")) + Self.row("\"P001\""),
+            "l/_meta.json": "{\"axioms\": [\"P002\"], \"n\": 1.50}", "s/pilot_meta.json": "{\"schema_version\": \"1.1\"}",
+        ]
+        let (_, python, swift) = try PortedTool(script: "migrate-prop-id-to-uuid.py").outcomes([Self.ids("", files, ["l/main.jsonl", "s/pilot.jsonl"])])[0]
+        #expect(python.files["out/main.jsonl"]?.contains("\"replaced_by\": [\"P002\"") == true, "the script leaves the old ids")
+        #expect(swift.exit == 0 && swift.stderr.isEmpty)
+        #expect(swift.stdout == "l/main.jsonl:1: replaced_by names gone/x.jsonl#P009, in a ledger that was not given; it stays as it is\n")
+        let main = id("main.jsonl", "P002"), pilot = id("pilot.jsonl", "P001")
+        #expect(swift.files["out/main.jsonl"] == """
+            {"text": "é 漢", "id": "\(id("main.jsonl", "P001"))", "retired": {"since": "2026-01-01", "replaced_by": ["\(main)", {"ledger": "pilot.jsonl", "id": "\(pilot)"}, {"ledger": "gone/x.jsonl", "id": "P009"}], "reason": "P002"}}
+            {"text": "é 漢", "id": "\(main)", "cites": [], "cited_by_inferred": ["\(id("pilot.jsonl", "C001"))"]}
+            {"text": "é 漢", "id": "\(id("main.jsonl", "P003"))", "retired": {"since": "2026-01-01", "replaced_by": [], "reason": "P002"}}
+
+            """)
+        // An id without a ledger is one of the ledger it stands in, whichever was given first.
+        #expect(swift.files["out/pilot.jsonl"]?.contains("\"cites\": [\"\(main)\"], \"retired\": {\"since\": \"2026-01-01\", \"replaced_by\": [\"\(pilot)\"]") == true)
+        #expect(swift.files["out/_meta.json"] == "{\n  \"axioms\": [\n    \"\(main)\"\n  ],\n  \"n\": 1.5\n}\n")
+        #expect(swift.files["out/pilot_meta.json"] == nil, "metadata without axioms have no id")
+        #expect(swift.files["l/main.jsonl"] == files["l/main.jsonl"] && swift.files["l/_meta.json"] == files["l/_meta.json"])
+    }
+
+    // spec-example: ledger-migration / every field that holds an id
+    @Test func `An id that no ledger has stops the command in every field`() throws {
+        func retired(_ list: String) -> String { ", \"retired\": {\"replaced_by\": \(list)}" }
+        let cases: [(String, String, Int32, String)] = [
+            (", \"cited_by_inferred\": [\"P009\"]", "{}", 1, "b.jsonl:1: cited_by_inferred 'P009' does not resolve to any prop id"),
+            (retired("[\"P009\"]"), "{}", 1, "b.jsonl:1: replaced_by 'P009' does not resolve to any prop id"),
+            (retired("[{\"ledger\": \"./a.jsonl\", \"id\": \"P009\"}]"), "{}", 1, "b.jsonl:1: replaced_by './a.jsonl#P009' does not resolve to any prop id"),
+            (retired("\"P001\""), "{}", 2, "b.jsonl:1: `replaced_by` is not a list of ids"),
+            (retired("[5]"), "{}", 2, "b.jsonl:1: `replaced_by` holds a value that is neither an id nor {\"ledger\", \"id\"}"),
+            ("", "{\"axioms\": [\"P009\"]}", 1, "b_meta.json: axiom 'P009' does not resolve to any prop id"),
+            ("", "{\"axioms\": 5}", 2, "b_meta.json: `axioms` is not a list of ids"), ("", "{oops", 1, "b_meta.json is not JSON"),
+        ]
+        for (more, meta, code, message) in cases {
+            let place = try Place(["a.jsonl": Self.one, "b.jsonl": Self.row("\"P003\"", more), "b_meta.json": meta])
+            let before = try place.files()
+            #expect(place.run("ids", "a.jsonl", "b.jsonl", "--out-dir", ".", "--emit-map", "map.json", "--write") == CommandResult(stderr: ["ERROR: " + message], exitCode: code))
+            #expect(try place.files() == before)
+        }
+        // In place, the metadata are an input as the ledger is, and need no --replace.
+        let place = try Place(["main.jsonl": Self.one, "_meta.json": "{\"axioms\": [\"P001\"]}"])
+        #expect(place.run("ids", "main.jsonl", "--out-dir", ".", "--emit-map", "map.json").stdout.dropFirst().first == "would write _meta.json (axioms: 1), in the place of the input")
+        #expect(place.run("ids", "main.jsonl", "--out-dir", ".", "--emit-map", "map.json", "--write") == CommandResult(exitCode: 0))
+        #expect(try place.files()["_meta.json"]?.contains(UUIDv7.migrated(file: "main.jsonl", id: "P001")) == true)
+    }
+
     // MARK: - What is not written
 
     /// A directory with files, a run in it, and what it holds afterwards.

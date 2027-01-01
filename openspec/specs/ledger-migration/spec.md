@@ -91,7 +91,8 @@ These are the differences, and the list is closed:
 4. A line that is not JSON is named with the number of the line in its file, without the parser's own words. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command.
 5. A U+2028 or another separator of Unicode inside a text is text, as JSON Lines has it. The script ends the line there and says that it is not JSON.
 6. A line that is JSON and not an object, a `cites` that is no list of single values, a file that cannot be read or written and a directory that cannot be made: the command says so in one line and exits with 2. The script ends with exit code 1, for some of them with a traceback.
-7. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
+7. The command gives the new id in every field of `docs/SCHEMA.md` that holds the id of a proposition, and the script only in `id` and `cites`. These are `cited_by_inferred`, looked up like `cites`; the `replaced_by` of a retired proposition, looked up in its own ledger first; and the `axioms` of the metadata beside a ledger (`_meta.json` beside `main.jsonl`, `x_meta.json` beside `x.jsonl`), which are then written to the directory too, under the rules for a ledger. An id that no ledger of the run has is an error as in `cites`, one of `axioms` that its ledger does not have too, and so are metadata that are not JSON. An item `{"ledger", "id"}` of `replaced_by` that names a ledger of the run gets the new id and the name of the new ledger, which stands in the same directory; one that names another ledger stays as it is and is named in the output. Ids in the free text of `notes` or `reason` stay.
+8. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
 
 #### Scenario: Two ledgers cite each other
 
@@ -109,6 +110,12 @@ These are the differences, and the list is closed:
 - **GIVEN** a ledger whose line 2 is a comment, one whose line is `[1]`, and two ledgers `a.jsonl` and `b/a.jsonl`
 - **WHEN** the command runs on each
 - **THEN** it says `ERROR: line 2 of a.jsonl is not JSON` and exits with 1, says `ERROR: a.jsonl:1: not a JSON object` and exits with 2, and says `ERROR: a.jsonl and b/a.jsonl would be written to one file, out/a.jsonl` and exits with 2; no file changes
+
+##### Example: every field that holds an id
+
+- **GIVEN** `l/main.jsonl` with a retired `P001` that is replaced by `P002`, by `P001` of `../s/pilot.jsonl` and by `P009` of `gone/x.jsonl`, `s/pilot.jsonl` with propositions `C001` and `P001`, and `l/_meta.json` with the axiom `P002`
+- **WHEN** `migrate ids` runs on the two ledgers with `--write`
+- **THEN** the new `main.jsonl` names the UUID of `P002`, and that of `P001` of `pilot.jsonl` with the ledger `pilot.jsonl`, and keeps `P009` of `gone/x.jsonl`, which the output names; the new `_meta.json` holds the UUID of `P002`; and with an id that no ledger has in one of the fields the command exits with 1 and changes no file
 
 <!-- @trace
 source: idd-328-ids-audits-migrations
