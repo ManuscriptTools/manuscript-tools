@@ -6,8 +6,19 @@ import Foundation
 struct MoveVocabulary {
     typealias Failure = CatalogFile.Failure
 
-    let moves: Set<JSONKey>
-    let paragraphTypes: Set<JSONKey>
+    let moves: Entries
+    let paragraphTypes: Entries
+
+    /// The entries of one list: the label (`zh`) of each id, and the ids in the order of the file.
+    struct Entries {
+        fileprivate(set) var ids: [String] = []
+        fileprivate(set) var labels: [JSONKey: String] = [:]
+
+        var count: Int { ids.count }
+        func contains(_ id: JSONKey) -> Bool { labels[id] != nil }
+        /// The label of a value of the sidecars, nil for one that is no id of the list.
+        func label(_ value: JSONValue?) -> String? { value?.string.flatMap { labels[JSONKey($0)] } }
+    }
 
     /// Reads and checks the text of a vocabulary; `name` is the file as a message names it.
     init(_ text: String, name: String) throws {
@@ -30,9 +41,9 @@ struct MoveVocabulary {
         a.unicodeScalars.map(\.value).lexicographicallyPrecedes(b.unicodeScalars.map(\.value))
     }
 
-    private static func entries(_ list: String, _ value: JSONValue?, _ source: String) throws -> Set<JSONKey> {
+    private static func entries(_ list: String, _ value: JSONValue?, _ source: String) throws -> Entries {
         guard let items = value?.array else { throw Failure(message: "\(source): `\(list)` must be a list") }
-        var ids: Set<JSONKey> = []
+        var entries = Entries()
         for (index, item) in items.enumerated() {
             guard let id = item["id"]?.string, isID(id) else {
                 throw Failure(message: "\(source): \(list) entry \(index + 1) has an invalid id \(PythonText.repr(item["id"]))")
@@ -40,14 +51,16 @@ struct MoveVocabulary {
             let label = "\(source): \(list) `\(id)`"
             let unknown = (item.members ?? []).map(\.key).filter { !["id", "does", "zh", "not"].contains($0) }.sorted(by: precedes)
             guard unknown.isEmpty else { throw Failure(message: "\(label) has unknown key(s) \(unknown.joined(separator: ", "))") }
-            guard ids.insert(JSONKey(id)).inserted else { throw Failure(message: "\(label) is repeated") }
+            guard !entries.contains(JSONKey(id)) else { throw Failure(message: "\(label) is repeated") }
             for key in ["does", "zh"] {
                 guard let text = item[key]?.string, !PythonText.stripped(text).isEmpty else {
                     throw Failure(message: "\(label) needs a non-empty `\(key)`")
                 }
             }
+            entries.ids.append(id)
+            entries.labels[JSONKey(id)] = item["zh"]?.string
         }
-        return ids
+        return entries
     }
 
     /// `[a-z0-9]+(-[a-z0-9]+)*`
