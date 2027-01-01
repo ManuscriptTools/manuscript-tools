@@ -45,8 +45,8 @@ macOS 有的呼叫集中在 `Sources/PropositionsKit/Platform.swift`，不在別
 
 ## 例外：可以不是 Swift 的程式碼
 
-這是封閉列舉，只有三類，編號是 1、4、5，不得依性質相似類推出別的一類。2、3、6 已經退場（既有的 Python、義務表的
-pytest 守衛、`validate-propositions.py` 的一條檢查），編號不重用：別處寫的第 4、5 類才會一直指到同一條。
+這是封閉列舉，只有兩類，編號是 1、4，不得依性質相似類推出別的一類。2、3、5、6 已經退場（既有的 Python、義務表的
+pytest 守衛、退役提示、`validate-propositions.py` 的一條檢查），編號不重用：別處寫的第 4 類才會一直指到同一條。
 
 1. **Swift binary 還不存在、或使用端沒有 binary 時才需要的殼層。** 這一類只有三種：
    - plugin 取得並啟動 binary 的殼層：propositions plugin 的 `hooks/fetch-cli.sh`（SessionStart hook）與
@@ -54,14 +54,13 @@ pytest 守衛、`validate-propositions.py` 的一條檢查），編號不重用�
      做法見本條末段。
      **不要照抄 Akashic-Library 把它放進 plugin 的 `bin/`**；
    - 編排 `codesign`、`notarytool` 的 release 腳本，照 Akashic-Library 的 `scripts/release-signed.sh` 寫；
-   - 根目錄 `scripts/` 的轉接層，但只限於維護者決定保留它們之後，改寫成只取得並呼叫 binary 的版本
-     （見〈根目錄的 `scripts/`〉）。
+   - 根目錄 `scripts/` 的轉接層，只取得並呼叫 binary（見〈根目錄的 `scripts/`〉）。
 
    **它們只做串接**：檢查 binary 在不在、下載、依序呼叫外部 CLI。裡面一旦出現領域判斷，就把它移進
-   Swift。目前這一類有 9 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
+   Swift。目前這一類有 19 個檔：`scripts/release-signed.sh`（簽章發布，只由維護者執行），
    `plugins/propositions/hooks/` 的 `fetch-cli.sh` 與 `run-cli.sh`，`plugins/flow/hooks/` 的同名兩支（#184，維護者 2026-12-04 決定；
    內容和前兩支只差 plugin 的名稱，有測試比對），以及 `plugins/tschema-check/hooks/`（#239）與 `plugins/cite-check/hooks/`（#220）的
-   同名各兩支（只差 plugin 的名稱、binary 的名稱與網址、一行註解，也有測試比對）。用 SessionStart hook 取得 binary 是維護者
+   同名各兩支（只差 plugin 的名稱、binary 的名稱與網址、一行註解，也有測試比對），再加上根目錄 `scripts/` 的 10 個。用 SessionStart hook 取得 binary 是維護者
    2026-11-20 定的；細節是實作時取的：`fetch-cli.sh` 在 session 開始時把 `hooks/cli.lock` 鎖定的那一版下載到
    plugin 的資料目錄（`CLAUDE_PLUGIN_DATA` 底下的 `bin/`，檔名帶鎖定的 SHA-256，每一版一個路徑；不是 plugin 目錄的 `bin/`：plugin 的目錄一旦有 `bin/`，
    claude.ai 與 Cowork 就不安裝這個 plugin，裡面的檔還會出現在 Bash 工具的 PATH 上），下載的檔要同時有鎖定的
@@ -91,16 +90,6 @@ pytest 守衛、`validate-propositions.py` 的一條檢查），編號不重用�
    那份檔的表寫明哪一段換成哪一個呼叫。原本的指令區塊仍然留著：發布的 binary 只有 macOS 版，維護者 2026-12-25 決定沒有 binary 的平台
    繼續用 `jq`（其餘的 skill 從 #328 起沒有工具就停下或略過）。所以退場還要
    另一個條件：維護者決定綱要的動作不再支援沒有 binary 的平台。
-5. **根目錄 `scripts/` 的退役提示。** 這是封閉清單，只有下列 9 個檔：`audit-citations.py`、`audit-code-manuscript.py`、
-   `audit-symbols.py`、`audit-theorem-boundaries.py`、`migrate-json-to-jsonl.py`、`migrate-prop-id-to-uuid.py`、
-   `refresh-prop-locations.py`、`validate-propositions.py`、`run-audit.sh`。
-
-   每一支只做一件事：印出它已在哪天退役、改用哪個 `propositions` 子命令、去哪裡取得，然後以 2 結束。不得在裡面
-   加回任何功能，也不得在別處比照新增。維護者 2026-11-21 決定：「我想要python版本的直接退役，如果看到python版本的就
-   引導升級到swift版本」。用 `python3 <檔>` 啟動的 `.py` 必須仍是合法的 Python，呼叫端才看得到這段提示，而不是語法錯誤。
-
-   **退場條件**：維護者決定不再需要這些提示時（例如釘著舊 tag 的稿件 repo 都已更新），刪掉它們與這一條。
-
 ## 不適用
 
 這也是封閉列舉，只有四類。
@@ -114,8 +103,11 @@ pytest 守衛、`validate-propositions.py` 的一條檢查），編號不重用�
 
 ## 根目錄的 `scripts/`
 
-`release-signed.sh` 以外的 9 個檔，是稿件 repo 的 CI 用路徑呼叫的入口，改動會影響別的 repo，去留由維護者決定：留作只說明
-改用什麼的提示（例外第 5 類），或改成只取得並呼叫 binary 的轉接層（例外第 1 類）。不能留下一個指向已刪除檔案的轉接層。
+`release-signed.sh` 以外的 10 個檔是稿件 repo 的 CI 用路徑呼叫的入口，改動會影響別的 repo：`run-tool.sh` 取得並執行
+`propositions`，其餘 9 個（`audit-citations.py`、`audit-code-manuscript.py`、`audit-symbols.py`、`audit-theorem-boundaries.py`、
+`migrate-json-to-jsonl.py`、`migrate-prop-id-to-uuid.py`、`refresh-prop-locations.py`、`validate-propositions.py`、`run-audit.sh`）
+各把收到的參數交給它，只在前面加上自己的子命令。`.py` 仍是 Python，因為呼叫端用 `python3 <檔>` 啟動；它只做 `os.execv`。
+不得在裡面加判斷，也不得在別處比照新增。
 
 ## 改 Swift 版的輸出之前
 
@@ -165,4 +157,4 @@ Python 版已經沒有了，新的案例錄不出答案：新的行為寫自己�
 | 2026-11-27 | #146 把 validator 改成只讀，`source.parts` 與 `\input` 樹不一致時改為一條計入 `--strict` 的 warning。Diagnosis 主張這只是改了既有比對的結果、不算新檢查；verify 第 1 輪的 Devil's Advocate 指出這正是第 2 類要擋的依性質相似類推 | 維護者選「記一條指名的例外」：加〈例外〉第 6 類，只涵蓋這一條。**不要因為「只是改了既有程式的結果」就認定不算新功能**：舊的比對不產生 finding、不影響結束碼，新的會 |
 | 2026-12-02 | #165 把 propositions plugin 的 skill 依使用者的請求拆開，綱要的 skill 拆成 `prop-outline-draft`、`prop-outline-revise`、`prop-approve`，前提檢查併入 `prop-proofread`，狀態留給之後的 `prop-status`。〈例外〉第 4 類點名的是那個 skill 的 SKILL.md，它一刪，那 22 段指令就得換地方 | #165 提的改法：那個 SKILL.md 的本文整份搬成 `plugins/propositions/docs/skill-setup/outline-actions.md`，拿掉 frontmatter，只改開頭、「Pick the action」那張表與已退役的 skill 名稱，指令區塊逐字不動、沒有新增；新的 skill 讀這份檔，照自己那個動作的幾節做，不各抄一份指令。第 4 類改點名這份檔，16 項工作、22 段的數目與退場條件不變，〈什麼算可執行程式碼〉第 2 類跟著改。照第 4 類，改這份清單是維護者的決定：這一列記的是 #165 的提案，維護者合併 #165 時才生效。**不要把這些指令分散到各個 skill：例外第 4 類點名的是一份檔** |
 | 2026-12-25 | #68 把驗證器移植成 Swift 之後，義務表的守衛讀的詞彙有了 Swift 的來源，〈例外〉第 3 類的退場條件成立 | 守衛與 `spec-example:` 標記搬到 Swift Testing，刪掉 pytest 的案例，第 3 類只留編號（#95）。**不要把後面幾類重新編號**：`outline-actions.md` 的說明、兩支 hook、測試與舊的留言都用編號指它們 |
-| 2027-01-01 | #328：剩下的 Python 都有了 Swift 版，plugin 裡的 Python、pytest 與根目錄轉接層的實作一起刪除；退役前的答案錄成 `tests/fixtures/retired-python/`，測試拿它比對。沒有 binary 的平台原本靠 Python 版，現在沒有備援 | `run-cli.sh` 多了使用者自己建置的那一份（第 1 類末段），package 補到能在 Linux 建置；〈既有檔〉〈移植〉與第 2、6 類刪掉，第 5 類改成根目錄的提示。**不要為了「還沒有 binary 的平台」加回第二份實作**：要的是讓那個平台能建置同一份 |
+| 2027-01-01 | #328：剩下的 Python 都有了 Swift 版，plugin 裡的 Python、pytest 與根目錄轉接層的實作一起刪除；退役前的答案錄成 `tests/fixtures/retired-python/`，測試拿它比對。沒有 binary 的平台原本靠 Python 版，現在沒有備援 | `run-cli.sh` 多了使用者自己建置的那一份（第 1 類末段），package 補到能在 Linux 建置；〈既有檔〉〈移植〉與第 2、6 類刪掉，第 5 類退場：根目錄的入口改成取得並執行 binary 的轉接層（維護者合併時才生效）。**不要為了「還沒有 binary 的平台」加回第二份實作**：要的是讓那個平台能建置同一份 |

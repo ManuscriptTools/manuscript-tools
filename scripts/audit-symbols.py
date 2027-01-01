@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
-"""audit-symbols.py was retired on 2026-11-21. Use `propositions audit symbols` instead."""
+"""Runs `propositions audit symbols` with the arguments given (run-tool.sh). Python only because callers start it with python3."""
+import os
 import sys
 
-sys.stderr.write(
-    "audit-symbols.py was retired on 2026-11-21: use the propositions command-line tool instead.\n"
-    "  propositions audit symbols --manuscript-root <directory> [--tex <main file>] [--report-format md|json]\n"
-    "The propositions plugin fetches it on macOS. The releases, and how to build it on Linux:\n"
-    "  https://github.com/ManuscriptTools/manuscript-tools/releases\n"
-    "  https://github.com/ManuscriptTools/manuscript-tools/tree/main/plugins/propositions#the-command-line-tool\n"
-)
-sys.exit(2)
+tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run-tool.sh")
+os.execv("/bin/bash", ["bash", tool, "audit", "symbols", *sys.argv[1:]])

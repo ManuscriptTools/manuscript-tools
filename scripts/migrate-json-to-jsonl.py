@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
-"""migrate-json-to-jsonl.py was retired on 2027-01-01. Use `propositions migrate json-to-jsonl` instead."""
+"""Runs `propositions migrate json-to-jsonl` with the arguments given (run-tool.sh). Python only because callers start it with python3."""
+import os
 import sys
 
-sys.stderr.write(
-    "migrate-json-to-jsonl.py was retired on 2027-01-01: use the propositions command-line tool instead.\n"
-    "  propositions migrate json-to-jsonl <input> [--write]\n"
-    "The propositions plugin fetches it on macOS. The releases, and how to build it on Linux:\n"
-    "  https://github.com/ManuscriptTools/manuscript-tools/releases\n"
-    "  https://github.com/ManuscriptTools/manuscript-tools/tree/main/plugins/propositions#the-command-line-tool\n"
-)
-sys.exit(2)
+tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run-tool.sh")
+os.execv("/bin/bash", ["bash", tool, "migrate", "json-to-jsonl", *sys.argv[1:]])

@@ -84,21 +84,29 @@ code:
 -->
 
 ---
-### Requirement: The root-level CI entry points say what replaced them
+### Requirement: The root-level CI entry points run the command that replaced them
 
-The CI of a manuscript repository may check out this repository and call an entry of the root-level `scripts/` directory by its path. The repository SHALL keep these nine names there, and no other entry: `audit-citations.py`, `audit-code-manuscript.py`, `audit-symbols.py`, `audit-theorem-boundaries.py`, `migrate-json-to-jsonl.py`, `migrate-prop-id-to-uuid.py`, `refresh-prop-locations.py`, `validate-propositions.py` and `run-audit.sh`. Each SHALL print, on standard error, that it was retired and when, the `propositions` command that does its work, and where to get the tool, and SHALL exit with 2, whatever arguments it is given, so that a workflow that calls it fails and says why. It SHALL check and write nothing. An entry whose name ends in `.py` SHALL be valid Python, because its callers start it with `python3`. A checkout of a tag before this change keeps the scripts as they were.
+The CI of a manuscript repository may check out this repository and call an entry of the root-level `scripts/` directory by its path. The repository SHALL keep these nine names there: `audit-citations.py`, `audit-code-manuscript.py`, `audit-symbols.py`, `audit-theorem-boundaries.py`, `migrate-json-to-jsonl.py`, `migrate-prop-id-to-uuid.py`, `refresh-prop-locations.py`, `validate-propositions.py` and `run-audit.sh`. Each SHALL hand its arguments, unchanged and after the words of its command, to `scripts/run-tool.sh`, and SHALL do nothing else. An entry whose name ends in `.py` SHALL be valid Python, because its callers start it with `python3`.
+
+`scripts/run-tool.sh` SHALL run the first of these, and exit with its code: the file that the variable `PROPOSITIONS_CLI` names; on macOS, the binary that `plugins/propositions/hooks/cli.lock` pins, fetched into `$XDG_CACHE_HOME`, or `~/.cache`, by `fetch-cli.sh` and run by `run-cli.sh`, which exits with 3 when there is none; on another system, a release build of the checkout. Without a Swift toolchain there it SHALL say so on standard error and exit with 2.
+
+What the command prints and the options it takes are those of the command, not of the script it replaced: `migrate-json-to-jsonl.py` and `migrate-prop-id-to-uuid.py` write only with `--write`. A checkout of a tag before this change keeps the scripts as they were.
 
 The directory also holds `release-signed.sh`, the maintainer's script for releasing the Swift binary; it is not an entry point for the CI of others.
 
-#### Scenario: A workflow calls a retired entry
+#### Scenario: A workflow calls an entry
 
-- **WHEN** a downstream workflow checks out the newest tag of this repository and runs `propositions-plugin/scripts/run-audit.sh <target>`
-- **THEN** it exits with 2, and its log names `propositions audit all` and the page of the releases
-- **AND** nothing is written in the target
+- **WHEN** a downstream workflow checks out this repository and runs `propositions-plugin/scripts/run-audit.sh <target>`
+- **THEN** `propositions audit all <target>` runs, and the workflow gets its output and its exit code
 
-##### Example: each root-level entry names its command
+#### Scenario: A system without a released binary and without Swift
 
-| Entry | The command it names |
+- **WHEN** an entry is called on Linux, `PROPOSITIONS_CLI` is not set and there is no `swift` on the path
+- **THEN** it exits with 2, and its log says to install a Swift toolchain or to name a built tool
+
+##### Example: each root-level entry runs its command
+
+| Entry | The command it runs |
 |---|---|
 | `audit-citations.py` | `propositions audit citations` |
 | `audit-code-manuscript.py` | `propositions audit code` |
@@ -123,6 +131,7 @@ code:
   - scripts/migrate-prop-id-to-uuid.py
   - scripts/refresh-prop-locations.py
   - scripts/run-audit.sh
+  - scripts/run-tool.sh
   - scripts/validate-propositions.py
 -->
 

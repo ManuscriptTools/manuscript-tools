@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
-"""refresh-prop-locations.py was retired on 2027-01-01. Use `propositions locations` instead."""
+"""Runs `propositions locations` with the arguments given (run-tool.sh). Python only because callers start it with python3."""
+import os
 import sys
 
-sys.stderr.write(
-    "refresh-prop-locations.py was retired on 2027-01-01: use the propositions command-line tool instead.\n"
-    "  propositions locations --jsonl <ledger> --tex <main file> [--dry-run]\n"
-    "The propositions plugin fetches it on macOS. The releases, and how to build it on Linux:\n"
-    "  https://github.com/ManuscriptTools/manuscript-tools/releases\n"
-    "  https://github.com/ManuscriptTools/manuscript-tools/tree/main/plugins/propositions#the-command-line-tool\n"
-)
-sys.exit(2)
+tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run-tool.sh")
+os.execv("/bin/bash", ["bash", tool, "locations", *sys.argv[1:]])

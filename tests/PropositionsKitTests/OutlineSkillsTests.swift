@@ -254,7 +254,7 @@ struct OutlineActionsFileTests {
     /// says that file holds is the number the file holds.
     @Test func `Exception 4 of the Swift rule names the shared file and counts its blocks`() throws {
         let rule = try String(contentsOf: repositoryRoot.appendingPathComponent(OutlineSkill.rule), encoding: .utf8)
-        let exception = LedgerSkill.flat(try LedgerSkill.section(rule, from: "\n4. **", to: "\n5. **"))
+        let exception = LedgerSkill.flat(try LedgerSkill.section(rule, from: "\n4. **", to: "\n## "))
         #expect(exception.contains("`\(OutlineSkill.sharedRel)` 的指令區塊"), "exception 4 does not name the shared file")
         let stated = try #require(exception.firstMatch(of: /現有的 (\d+) 段指令/), "exception 4 does not say how many blocks the file holds")
         #expect(Int(stated.1) == OutlineSkill.fencedBlocks(try OutlineSkill.sharedText()).count)

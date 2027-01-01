@@ -39,10 +39,12 @@ history and the issues they name.
   skills ran them always. The outline actions keep their `jq` blocks, and `cite-check:cite-check` still checks by
   reading.
 - `propositions:prop-audit` runs the audit with `propositions audit all`. It needs no `git` for it.
-- The root-level `scripts/` entries, which the CI of a manuscript repository may call at a tag of this repository, say
-  what replaced them and exit with 2 (#328). A checkout of an earlier tag keeps them as they were. For a newer one, call
-  the command that the entry names: `propositions validate ledger` for `validate-propositions.py`, `propositions audit
-  all` for `run-audit.sh`, and so on. `migrate json-to-jsonl` and `migrate ids` write only with `--write`.
+- The root-level `scripts/` entries, which the CI of a manuscript repository may call at a tag of this repository, run
+  the command that took their place (#328): `validate-propositions.py` runs `propositions validate ledger`, `run-audit.sh`
+  runs `propositions audit all`, and so on. On macOS they fetch the pinned binary; elsewhere they build the checkout,
+  which needs a Swift toolchain, or run the file that `PROPOSITIONS_CLI` names. The output and the options are those of
+  the command: `migrate json-to-jsonl` and `migrate ids` write only with `--write`. A checkout of an earlier tag keeps
+  the scripts as they were.
 
 ### Removed
 
