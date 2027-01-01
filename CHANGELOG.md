@@ -9,24 +9,35 @@ history and the issues they name.
 
 ## [Unreleased]
 
+## [0.27.0] - 2027-01-01
+
+The command-line tools 0.10.0 were published on the same day (`propositions-cli-v0.10.0`), and this release pins them.
+The obligations table has no entry without a check any more. No skill is added, removed or renamed.
+
+The `flow` plugin (`plugins/flow/`) is 0.4.0 with this release, and pins the same tool. The `tschema-check`
+plugin (`plugins/tschema-check/`) is 0.1.2 with this release, and runs its command where it is installed.
+The `cite-check` plugin (`plugins/cite-check/`) is 0.1.0 with this release, its first.
+
+Pinned entry-point contract unchanged
+
 ### Added
 
 - The plugins `tschema-check` and `cite-check` fetch their command themselves (#239, #220): a hook downloads it in the
   background when a session starts, on macOS only, and installs it only when it has the pinned SHA-256 and signature,
-  as the plugins `propositions` and `flow` do. No release has the two commands yet. Until one does, the lock of each
-  plugin says `version=unreleased`, and the hook downloads nothing and says so.
+  as the plugins `propositions` and `flow` do.
 - `propositions:prop-proofread` has an eighth procedure, the text reading (#142): when the author asks for it, a reader
   who has seen neither the flow nor the manuscript, the new agent `propositions:flow-text-reader`, reads the finished
   text from the top and reports where it stops a reader, by the eight kinds of the sequential reading. It is not one of
   the four conditions of a version.
 - `propositions flow environments` (#189) compares the theorem-like environments, proofs, algorithms, figures and tables
   of a manuscript with those its flow holds, body by body, and lists those that only one side has; with `--before` it
-  also lists the environments that use a macro whose definition changed. It writes nothing. It comes with the next
-  release of the command-line tool, and `flow:flow-write` uses it after that.
+  also lists the environments that use a macro whose definition changed. It writes nothing. `flow:flow-write`
+  makes its table of environments with it, and by reading where the tool is not there.
 - `propositions audit works` (#50) compares the records of the plugin `cite-check` with an article and its ledger:
   whether each cited work was found (`works:found`), whether a proposition whose support lies outside the paper cites a
   work that was found (`works:named`), whether each cited work says what the proposition takes from it
-  (`works:agrees`), and the same for the citations that stand in no proposition (`works:outside`). It is in no release of the command-line tool yet, and no skill calls it.
+  (`works:agrees`), and the same for the citations that stand in no proposition (`works:outside`). `propositions:prop-status`
+  runs it when `cite-check.jsonl` is beside the ledger.
 - The records of `cite-check` say which wording they were made for, `entry_sha256` and `paragraph_sha256` (#50); the
   record of a citation has both.
   `cite-check list --records` fills them in, and `cite-check check` reports a record of another wording as `C7`.
@@ -37,14 +48,14 @@ history and the issues they name.
   (#239, #220). `scripts/release-signed.sh` publishes nothing unless each of the three was built, reports the version
   and was accepted by the notarization. The address of `propositions` stays as it was.
 - `tschema-check:tschema-check` runs the command `tschema-check` where the plugin has fetched it, and the Python
-  version where it has not (#239): on Linux and Windows, and before the first release. The report says which one ran.
+  version where it has not (#239): on Linux and Windows, and while it is not downloaded. The report says which one ran.
 - `cite-check:cite-check` runs its command through the plugin's launcher and no longer looks for one on the `PATH`
   (#220). Without it the skill checks by reading, as before.
 - `cite-check check` counts the claims of several citations of one work in a whole paragraph, and no longer on one line
   (#50).
 - The obligations table has no gap left (#50): the entries on cited works are decided by `propositions audit works`, the
-  two on whether a source says what is taken from it are one, and a new one asks it of the citations outside the ledger. The command-line tool 0.9.1 refuses this table, because
-  it does not know the four checks, so the plugin has to be released with a tool that has them.
+  two on whether a source says what is taken from it are one, and a new one asks it of the
+  citations outside the ledger. The command-line tool 0.9.1 refuses this table.
 - `flow:flow-status` lists what is open for a version beside its four conditions (#149): the citations that
   were not checked against the full texts or changed after the check, and the figures and tables still to be made or
   redrawn. Neither keeps a version from being complete.

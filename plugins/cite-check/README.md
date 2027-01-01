@@ -25,8 +25,6 @@ The mechanical part is the executable `cite-check` of the Swift package at the r
 
 The plugin fetches the command itself: when a session starts, on macOS only, `hooks/fetch-cli.sh` downloads the release that `hooks/cli.lock` names into the plugin's data directory, in the background, and installs it only when it has the SHA-256 and the signing team in the lock. The skill runs it through `hooks/run-cli.sh`, which runs that file and no other. Where it is not there (on Linux and Windows, or while the download is not done), the skill makes the same checks by reading, and says in its report that no command made them.
 
-The command is in no release yet. Until it is, `hooks/cli.lock` says `version=unreleased`: the hook downloads nothing and says so in one line, and the skill works without the command.
-
 ## What it uses
 
 - **Akashic** (the plugin `akashic-mcp`) for the works and their full texts. The skill `akashic-mcp:akashic-fetch-fulltext` gets a text the library does not have. Without Akashic, the author gives the files, and `pdftotext` (poppler) turns them into text.

@@ -132,7 +132,7 @@ leaves no report.
 {
   "report": 1,
   "tool": "propositions",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "command": "cite-order",
   "mode": {},
   "inputs": [

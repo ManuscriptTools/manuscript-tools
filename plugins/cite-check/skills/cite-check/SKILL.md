@@ -52,7 +52,7 @@ List the manuscript with the command `cite-check`. The plugin fetches it in the 
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" list --tex '<main file>'
 ```
 
-When this prints one line that begins `cite-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed here. Tell the author so, with the reason the line gives, do not install it yourself, and go by "without the command" in every step. The reason `cli.lock is unusable` means that the command is not released yet; nothing is broken.
+When this prints one line that begins `cite-check: NOT RUN`, or exits with a code other than 0, 1 and 2, the command is not installed here. Tell the author so, with the reason the line gives, do not install it yourself, and go by "without the command" in every step.
 
 Exit code 2 means that an argument is wrong or the main file cannot be read, and nothing was listed. Correct the arguments and run it again. When that does not help, tell the author what the message says and stop.
 
