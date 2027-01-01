@@ -1,0 +1,913 @@
+{
+ "cases": [
+  {
+   "files": {
+    "discourse.jsonl": 3,
+    "main.jsonl": 1,
+    "main.tex": 0,
+    "structure.json": 2
+   },
+   "name": "seed 156",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": null,
+     "stderr": "",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 4,
+    "main.jsonl": 5,
+    "main.tex": 7,
+    "structure.json": 6
+   },
+   "name": "seed 4",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: structure.json has structure_version '1'; only version 1.0 is migrated\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 10,
+    "main.jsonl": 9,
+    "main.tex": 11,
+    "structure.json": 8
+   },
+   "name": "seed 5",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: location L2 of 01910b9c-d4f0-7000-8000-000000000001 is not inside a TeX paragraph\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 15,
+    "main.jsonl": 13,
+    "main.tex": 12,
+    "structure.json": 14
+   },
+   "name": "seed 13",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: cannot parse location '' of 01910b9c-d4f0-7000-8000-000000000001\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 17,
+    "main.jsonl": 16,
+    "main.tex": 18,
+    "structure.json": 19
+   },
+   "name": "seed 20",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: location L999 of 01910b9c-d4f0-7000-8000-000000000006 is not inside a TeX paragraph\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 21,
+    "main.jsonl": 20,
+    "main.tex": 22,
+    "structure.json": 23
+   },
+   "name": "seed 0",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 1 record(s), 4 paragraph(s), 2 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\", \"head\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"addition\"}\n{\"opens\": [{\"id\": \"c-4\", \"kind\": \"aim\", \"n\": 1e+20}], \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"01910b9c-d4f0-7000-8000-000000000004\", \"relation\": \"reason\", \"opens\": [{\"id\": \"c-5\", \"kind\": \"aim\", \"n\": 2}]}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"note\": \"\\u001f\", \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\"}\n{\"note\": true, \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\"}\n{\"opens\": [{\"id\": \"c-9\", \"kind\": \"aim\", \"n\": 1.1}], \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 10,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\",\n   \"original_relation\": \"return\",\n   \"refers_to\": \"01910b9c-d4f0-7000-8000-000000000003\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-1\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `contrast` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-2\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `restatement` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-4\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `contrast` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-5\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `addition` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-1\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-2\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  },\n  {\n   \"id\": \"sec-3\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000006\"\n  },\n  {\n   \"id\": \"sec-4\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000007\"\n  },\n  {\n   \"id\": \"sec-5\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000010\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"head\": \"p-2\",\n   \"relation\": \"continue\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000006\"\n  },\n  {\n   \"id\": \"p-5\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000007\"\n  },\n  {\n   \"id\": \"p-6\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000008\",\n   \"head\": \"p-5\",\n   \"relation\": \"basis\"\n  },\n  {\n   \"id\": \"p-7\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000009\",\n   \"head\": \"p-6\",\n   \"relation\": \"restatement\"\n  },\n  {\n   \"id\": \"p-8\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000010\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 25,
+    "main.jsonl": 26,
+    "main.tex": 24,
+    "structure.json": 27
+   },
+   "name": "seed 1",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 2 record(s), 4 paragraph(s), 0 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"note\": true, \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\"}\n{\"note\": true, \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\", \"head\": \"old\", \"relation\": \"sequence\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000008\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000009\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000010\", \"head\": \"01910b9c-d4f0-7000-8000-000000000009\", \"relation\": \"restatement\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\"}\n{\"opens\": [{\"id\": \"c-12\", \"kind\": \"aim\", \"n\": 2}], \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 11,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000011\",\n   \"original_relation\": \"shift\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 12,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000012\",\n   \"original_relation\": \"start\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-1\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `contrast` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-3\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `consequence` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-6\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `restatement` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-10\",\n   \"reason\": \"relation replaced by `continue` (1.0 relation `start`)\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\"\n  },\n  {\n   \"id\": \"sec-3\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000006\"\n  },\n  {\n   \"id\": \"sec-4\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000002\",\n   \"head\": \"p-1\",\n   \"relation\": \"instance\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"head\": \"p-3\",\n   \"relation\": \"specification\"\n  },\n  {\n   \"id\": \"p-5\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"head\": \"p-4\",\n   \"relation\": \"specification\"\n  },\n  {\n   \"id\": \"p-6\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000006\"\n  },\n  {\n   \"id\": \"p-7\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000008\",\n   \"head\": \"p-6\",\n   \"relation\": \"specification\"\n  },\n  {\n   \"id\": \"p-8\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000009\",\n   \"head\": \"p-7\",\n   \"relation\": \"restatement\"\n  },\n  {\n   \"id\": \"p-9\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000011\"\n  },\n  {\n   \"id\": \"p-10\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000012\",\n   \"head\": \"p-9\",\n   \"relation\": \"continue\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 28,
+    "main.jsonl": 30,
+    "main.tex": 31,
+    "structure.json": 29
+   },
+   "name": "seed 2",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 1 record(s), 4 paragraph(s), 0 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"opens\": [{\"id\": \"c-1\", \"kind\": \"aim\", \"n\": 1.1}], \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\"}\n{\"head\": \"old\", \"opens\": [{\"id\": \"c-3\", \"kind\": \"aim\", \"n\": 1.1}], \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"01910b9c-d4f0-7000-8000-000000000004\", \"relation\": \"contrast\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"sequence\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 4,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"original_relation\": \"shift\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-1\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `instance` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-2\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `reason` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-3\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `instance` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-5\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `addition` to the previous section was dropped\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  },\n  {\n   \"id\": \"sec-3\",\n   \"heading\": \"Heading\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\"\n  },\n  {\n   \"id\": \"sec-4\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"sec-5\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000007\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"p-5\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000007\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 32,
+    "main.jsonl": 34,
+    "main.tex": 33,
+    "structure.json": 35
+   },
+   "name": "seed 3",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 0 record(s), 1 paragraph(s), 1 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-1\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `reason` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-1\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 38,
+    "main.jsonl": 36,
+    "main.tex": 37,
+    "structure.json": 39
+   },
+   "name": "seed 6",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 1 record(s), 3 paragraph(s), 2 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"sequence\"}\n{\"opens\": [{\"id\": \"c-3\", \"kind\": \"aim\", \"n\": 2}], \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\", \"head\": \"01910b9c-d4f0-7000-8000-000000000003\", \"relation\": \"continue\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\", \"head\": \"01910b9c-d4f0-7000-8000-000000000004\", \"relation\": \"reason\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"opens\": [{\"id\": \"c-7\", \"kind\": \"aim\", \"n\": 2}], \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000007\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 6,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\",\n   \"original_relation\": \"start\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-1\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `instance` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-3\",\n   \"reason\": \"relation replaced by `continue` (1.0 relation `start`)\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-4\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `basis` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-1\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-2\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000007\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\",\n   \"head\": \"p-1\",\n   \"relation\": \"continue\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000006\",\n   \"head\": \"p-2\",\n   \"relation\": \"continue\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000007\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 41,
+    "main.jsonl": 42,
+    "main.tex": 43,
+    "structure.json": 40
+   },
+   "name": "seed 7",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 2 record(s), 2 paragraph(s), 3 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"opens\": [{\"id\": \"c-1\", \"kind\": \"aim\", \"n\": 2}], \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 1,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n   \"original_relation\": \"shift\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 2,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\",\n   \"original_relation\": \"return\",\n   \"refers_to\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-3\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `basis` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-4\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `consequence` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-1\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-2\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-3\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  },\n  {\n   \"id\": \"sec-3\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\"\n  },\n  {\n   \"id\": \"sec-4\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 46,
+    "main.jsonl": 47,
+    "main.tex": 44,
+    "structure.json": 45
+   },
+   "name": "seed 8",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 0 record(s), 1 paragraph(s), 1 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"continue\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-1\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `reason` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-1\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\",\n   \"head\": \"p-1\",\n   \"relation\": \"specification\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"head\": \"p-2\",\n   \"relation\": \"consequence\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 49,
+    "main.jsonl": 48,
+    "main.tex": 50,
+    "structure.json": 35
+   },
+   "name": "seed 9",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 0 record(s), 1 paragraph(s), 1 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"note\": null, \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-1\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `basis` to the previous section was dropped\"\n  },\n  {\n   \"kind\": \"section\",\n   \"id\": \"sec-1\",\n   \"reason\": \"no sectioning command found before its first proposition; parent could not be determined (left top-level)\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 51,
+    "main.jsonl": 52,
+    "main.tex": 53,
+    "structure.json": 35
+   },
+   "name": "seed 10",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 2 record(s), 0 paragraph(s), 0 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"continue\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 1,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n   \"original_relation\": \"return\",\n   \"refers_to\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 2,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\",\n   \"original_relation\": \"shift\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000001\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "README.md": 54,
+    "_meta.json": 58,
+    "discourse.jsonl": 57,
+    "main.jsonl": 59,
+    "main.tex": 56,
+    "structure.json": 55
+   },
+   "name": "fixture",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 4 record(s), 1 paragraph(s), 0 section(s)\n"
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: out already holds structure.json, discourse.jsonl, migration-review.json; remove them or choose another --out-dir\n",
+     "stdout": ""
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000001\", \"opens\": [{\"id\": \"c-setup-study-time\", \"kind\": \"setup\"}], \"note\": \"concern used again in Discussion\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000002\", \"head\": \"019a3c5e-7a00-7000-8000-000000000001\", \"relation\": \"consequence\", \"opens\": [{\"id\": \"c-q-spacing\", \"kind\": \"question\"}], \"note\": \"therefore\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000003\", \"head\": \"019a3c5e-7a00-7000-8000-000000000002\", \"relation\": \"restatement\", \"opens\": [{\"id\": \"c-aim-compare\", \"kind\": \"aim\"}], \"note\": \"In other words\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000004\", \"head\": \"019a3c5e-7a00-7000-8000-000000000003\", \"relation\": \"continue\", \"opens\": [{\"id\": \"c-hyp-spacing\", \"kind\": \"hypothesis\"}], \"note\": \"no connective\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000005\", \"head\": \"019a3c5e-7a00-7000-8000-000000000004\", \"relation\": \"reason\", \"note\": \"clause of the same sentence; because\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000006\", \"head\": \"019a3c5e-7a00-7000-8000-000000000005\", \"relation\": \"continue\", \"opens\": [{\"id\": \"c-plan-method\", \"kind\": \"plan\"}, {\"id\": \"c-plan-results\", \"kind\": \"plan\"}, {\"id\": \"c-plan-discussion\", \"kind\": \"plan\"}], \"note\": \"article plan, one commitment per item\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000007\", \"discharges\": [\"c-plan-method\"], \"note\": \"first prop of Method\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000008\", \"discharges\": [\"c-plan-results\", \"c-aim-compare\"], \"note\": \"One week later\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000009\", \"head\": \"019a3c5e-7a00-7000-8000-000000000008\", \"relation\": \"consequence\", \"discharges\": [\"c-hyp-spacing\", \"c-q-spacing\"], \"note\": \"These results support\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-00000000000a\", \"head\": \"019a3c5e-7a00-7000-8000-000000000009\", \"relation\": \"contrast\", \"opens\": [{\"id\": \"c-ann-study-time\", \"kind\": \"announcement\"}], \"note\": \"However; we now examine\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-00000000000b\", \"discharges\": [\"c-setup-study-time\", \"c-ann-study-time\", \"c-plan-discussion\"], \"note\": \"As noted in the Introduction\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-00000000000c\", \"head\": \"019a3c5e-7a00-7000-8000-00000000000b\", \"relation\": \"addition\", \"opens\": [{\"id\": \"c-fw-interval\", \"kind\": \"future_work\"}], \"note\": \"In addition\"}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 1,\n   \"prop_id\": \"019a3c5e-7a00-7000-8000-000000000001\",\n   \"original_relation\": \"start\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 6,\n   \"prop_id\": \"019a3c5e-7a00-7000-8000-000000000006\",\n   \"original_relation\": \"shift\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 7,\n   \"prop_id\": \"019a3c5e-7a00-7000-8000-000000000007\",\n   \"original_relation\": \"shift\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 11,\n   \"prop_id\": \"019a3c5e-7a00-7000-8000-00000000000b\",\n   \"original_relation\": \"return\",\n   \"refers_to\": \"019a3c5e-7a00-7000-8000-000000000001\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-3\",\n   \"reason\": \"first paragraph of a section; its 1.0 relation `sequence` to the previous section was dropped\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"019a3c5e-7a00-7000-8000-000000000009\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-introduction\",\n   \"heading\": \"Introduction\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-method\",\n   \"heading\": \"Method\",\n   \"role\": \"method\",\n   \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000007\"\n  },\n  {\n   \"id\": \"sec-results\",\n   \"heading\": \"Results\",\n   \"role\": \"results\",\n   \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000008\"\n  },\n  {\n   \"id\": \"sec-discussion\",\n   \"heading\": \"Discussion\",\n   \"role\": \"discussion\",\n   \"first_prop\": \"019a3c5e-7a00-7000-8000-00000000000b\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000007\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000008\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"019a3c5e-7a00-7000-8000-00000000000b\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 63,
+    "main.jsonl": 60,
+    "main.tex": 62,
+    "structure.json": 61
+   },
+   "name": "directories",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "a/b//c"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote a/b/c/structure.json, discourse.jsonl and migration-review.json\nreview: 3 record(s), 0 paragraph(s), 0 section(s)\n"
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "./d/"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote d/structure.json, discourse.jsonl and migration-review.json\nreview: 3 record(s), 0 paragraph(s), 0 section(s)\n"
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "."
+     ],
+     "exit": 2,
+     "stderr": "error: --out-dir is the ledger's directory; the 1.0 sidecars must not be overwritten — choose another directory\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "./x/.."
+     ],
+     "exit": 2,
+     "stderr": "error: --out-dir is the ledger's directory; the 1.0 sidecars must not be overwritten — choose another directory\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "a/b/c"
+     ],
+     "exit": 2,
+     "stderr": "error: a/b/c already holds structure.json, discourse.jsonl, migration-review.json; remove them or choose another --out-dir\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "./main.jsonl",
+      "--tex",
+      "./none.tex",
+      "--out-dir",
+      "e"
+     ],
+     "exit": 2,
+     "stderr": "error: TeX file not found: none.tex\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "a",
+      "--out-dir",
+      "f"
+     ],
+     "exit": 2,
+     "stderr": "error: TeX file not found: a\n",
+     "stdout": ""
+    }
+   ],
+   "written": {
+    "a/b/c/discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"reason\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"continue\"}\n",
+    "a/b/c/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 1,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n   \"original_relation\": \"start\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 4,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"original_relation\": \"shift\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 5,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"original_relation\": \"return\",\n   \"refers_to\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  }\n ]\n}\n",
+    "a/b/c/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000002\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"method\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"sec-2-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"method\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"parent\": \"sec-2\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\",\n   \"head\": \"p-1\",\n   \"relation\": \"contrast\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\"\n  }\n ]\n}\n",
+    "d/discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"reason\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"continue\"}\n",
+    "d/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 1,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n   \"original_relation\": \"start\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 4,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"original_relation\": \"shift\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 5,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"original_relation\": \"return\",\n   \"refers_to\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  }\n ]\n}\n",
+    "d/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000002\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"method\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"sec-2-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"method\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"parent\": \"sec-2\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\",\n   \"head\": \"p-1\",\n   \"relation\": \"contrast\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "sub/discourse.jsonl": 63,
+    "sub/main.jsonl": 60,
+    "sub/main.tex": 62,
+    "sub/structure.json": 61
+   },
+   "name": "below",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "sub/main.jsonl",
+      "--tex",
+      "sub/main.tex",
+      "--out-dir",
+      "sub"
+     ],
+     "exit": 2,
+     "stderr": "error: --out-dir is the ledger's directory; the 1.0 sidecars must not be overwritten — choose another directory\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "sub/main.jsonl",
+      "--tex",
+      "sub/main.tex",
+      "--out-dir",
+      "./sub/../sub/"
+     ],
+     "exit": 2,
+     "stderr": "error: --out-dir is the ledger's directory; the 1.0 sidecars must not be overwritten — choose another directory\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "sub/main.jsonl",
+      "--tex",
+      "sub/main.tex",
+      "--out-dir",
+      "."
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote ./structure.json, discourse.jsonl and migration-review.json\nreview: 3 record(s), 0 paragraph(s), 0 section(s)\n"
+    }
+   ],
+   "written": {
+    "discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"01910b9c-d4f0-7000-8000-000000000001\", \"relation\": \"reason\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000003\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\"}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000006\", \"head\": \"01910b9c-d4f0-7000-8000-000000000005\", \"relation\": \"continue\"}\n",
+    "migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 1,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n   \"original_relation\": \"start\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 4,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000004\",\n   \"original_relation\": \"shift\"\n  },\n  {\n   \"kind\": \"record\",\n   \"position\": 5,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"original_relation\": \"return\",\n   \"refers_to\": \"01910b9c-d4f0-7000-8000-000000000002\"\n  }\n ]\n}\n",
+    "structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000002\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"method\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"sec-2-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"method\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"parent\": \"sec-2\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\",\n   \"head\": \"p-1\",\n   \"relation\": \"contrast\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\"\n  }\n ]\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 63,
+    "main.jsonl": 60,
+    "main.tex": 62,
+    "out/migration-review.json": 64,
+    "structure.json": 61
+   },
+   "name": "one file is there",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: out already holds migration-review.json; remove them or choose another --out-dir\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 63,
+    "main.tex": 62,
+    "structure.json": 61
+   },
+   "name": "without main.jsonl",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: not found: main.jsonl\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 63,
+    "main.jsonl": 60,
+    "structure.json": 61
+   },
+   "name": "without main.tex",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: TeX file not found: main.tex\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 63,
+    "main.jsonl": 60,
+    "main.tex": 62
+   },
+   "name": "without structure.json",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: not found: structure.json\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "main.jsonl": 60,
+    "main.tex": 62,
+    "structure.json": 61
+   },
+   "name": "without discourse.jsonl",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: not found: discourse.jsonl\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 65,
+    "main.jsonl": 65,
+    "main.tex": 65,
+    "structure.json": 66
+   },
+   "name": "nothing in the files",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 0 record(s), 0 paragraph(s), 0 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "",
+    "out/migration-review.json": "{\n \"items\": []\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [],\n \"sections\": [],\n \"paragraphs\": []\n}\n"
+   }
+  },
+  {
+   "files": {
+    "discourse.jsonl": 70,
+    "main.jsonl": 68,
+    "main.tex": 62,
+    "structure.json": 69,
+    "vocabulary.yaml": 67
+   },
+   "name": "version 2.0",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 2,
+     "stderr": "error: structure.json has structure_version '2.0'; only version 1.0 is migrated\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "discourse.jsonl": 71,
+    "main.jsonl": 60,
+    "main.tex": 62,
+    "structure.json": 61
+   },
+   "name": "numbers and keys",
+   "runs": [
+    {
+     "call": [
+      "migrate",
+      "--jsonl",
+      "main.jsonl",
+      "--tex",
+      "main.tex",
+      "--out-dir",
+      "out"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 1 record(s), 1 paragraph(s), 0 section(s)\n"
+    }
+   ],
+   "written": {
+    "out/discourse.jsonl": "{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"n\": 2.5, \"m\": 1000.0, \"k\": 0, \"j\": 1e-07}\n{\"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"head\": \"kept\", \"relation\": \"reason\", \"note\": {\"b\": [1.0, 10000000000000000000000], \"a\": \"é /\"}}\n",
+    "out/migration-review.json": "{\n \"items\": [\n  {\n   \"kind\": \"record\",\n   \"position\": 1,\n   \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\",\n   \"original_relation\": \"start\"\n  },\n  {\n   \"kind\": \"paragraph\",\n   \"id\": \"p-2\",\n   \"reason\": \"relation replaced by `continue` (1.0 relation `None`)\"\n  }\n ]\n}\n",
+    "out/structure.json": "{\n \"structure_version\": \"2.0\",\n \"thesis\": [\n  \"01910b9c-d4f0-7000-8000-000000000002\"\n ],\n \"sections\": [\n  {\n   \"id\": \"sec-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"introduction\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"sec-2\",\n   \"heading\": \"Heading\",\n   \"role\": \"method\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"sec-2-1\",\n   \"heading\": \"Heading\",\n   \"role\": \"method\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\",\n   \"parent\": \"sec-2\"\n  }\n ],\n \"paragraphs\": [\n  {\n   \"id\": \"p-1\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000001\"\n  },\n  {\n   \"id\": \"p-2\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000003\",\n   \"head\": \"p-1\",\n   \"relation\": \"continue\"\n  },\n  {\n   \"id\": \"p-3\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000004\"\n  },\n  {\n   \"id\": \"p-4\",\n   \"first_prop\": \"01910b9c-d4f0-7000-8000-000000000005\"\n  }\n ]\n}\n"
+   }
+  }
+ ],
+ "texts": [
+  "\\chapter[x]{D}\r\nline 1\u000b\r\ntext \\section  {E} \\subsection{F}\r\n\r\n\\subsubsection*{C}\r\n\r\nline 3\r\nline 4\r\n\r\nline 5\r\n\r\n% \\section{H}\r\n\r\nline 6\r\n  \t\r\nline 7 é\r\n\r\n\\section\r\n\r\nline 8\r\n\r\n\\paragraph{I}\r\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L2\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\" main.tex:L2-L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\" main.tex:L8-L10\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\"L9\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L11\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\"L15\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"location\":\"L17\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"location\":\"L21\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"location\":\"L21\",\"text\":\"S\"}\n",
+  "{\"sections\":[{\"id\":\"s\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"start\"}\n{\"note\":\"\\u001f\",\"opens\":[{\"id\":\"c-2\",\"kind\":\"aim\",\"n\":-0.5}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"sequence\"}\n{\"opens\":[{\"id\":\"c-3\",\"kind\":\"aim\",\"n\":1.1000000000000001}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"shift\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"specification\"}\n{\"opens\":[{\"id\":\"c-5\",\"kind\":\"aim\",\"n\":-0.5}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"reason\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"consequence\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"sequence\"}\n{\"note\":7,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"relation\":\"start\"}\n{\"note\":null,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"relation\":\"basis\"}\n",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"contrast\"}\n{\"head\":\"old\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"instance\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"opens\":[{\"id\":\"c-4\",\"kind\":\"aim\",\"n\":-0.5}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"addition\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"shift\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"instance\"}\n{\"note\":\"é \\\"x\\\"\\n\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"basis\"}\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\" main.tex:L4-L6\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L6\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\"L6\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L7\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\"L11\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"location\":\"L3-L1\",\"text\":\"S\"}\n",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000003\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"introduction\"}],\"structure_version\":\"1\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "\\documentclass{article}\n\n\u001f\nline 1\ntext \\section  {E} \\subsection{F}\nline 3\nline 5 é\n\n% \\section{H}\n\nline 6\nline 7 x\n",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000002\",\"heading\":\"Heading\",\"id\":\"sec-2\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-3\",\"role\":\"introduction\"},{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000007\",\"heading\":\"Heading\",\"id\":\"sec-4\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000008\",\"heading\":\"Heading\",\"id\":\"sec-5\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L2\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L2\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\"L7\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L7\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\" main.tex:L10-L12\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"location\":\" main.tex:L12-L14\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"location\":\"L13\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"location\":\"L14\",\"text\":\"S\"}\n",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"restatement\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"contrast\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"restatement\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"restatement\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"consequence\"}\n{\"opens\":[{\"id\":\"c-6\",\"kind\":\"aim\",\"n\":1e+20}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"refers_to\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"return\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"contrast\"}\n{\"head\":\"old\",\"opens\":[{\"id\":\"c-8\",\"kind\":\"aim\",\"n\":1.1000000000000001}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"relation\":\"specification\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"relation\":\"reason\"}\n",
+  "line 1 é\n\n\nline 3 x\n%\nline 4 é\n　\n\\subsubsection*{C}\nline 6\n%\nline 7 é\nline 8\nline 9\n",
+  "\\documentclass{article}\n\nline 1\u000b\nline 2 é\n\n\\section* {é}\n\nline 3\u000b\n\\sectionmark{G}\n\n\\chapter[x]{D}\n\nline 5 x",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L5\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L9\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\"L9\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L15\",\"text\":\"S\"}\n",
+  "{\"sections\":[{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000002\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000005\",\"heading\":\"Heading\",\"id\":\"sec-3\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"opens\":[{\"id\":\"c-1\",\"kind\":\"aim\",\"n\":1e+20}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"sequence\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"restatement\"}\n{\"opens\":[{\"id\":\"c-3\",\"kind\":\"aim\",\"n\":1.1000000000000001}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"basis\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"reason\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"reason\"}\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L8\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L13\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\" main.tex:L16-L18\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\" main.tex:L17-L19\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\"L999\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"location\":\" main.tex:L22-L24\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"location\":\"L22\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"location\":\"L29\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000010\",\"location\":\"L30\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000011\",\"location\":\"L31\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000012\",\"location\":\"L31\",\"text\":\"S\"}\n",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"elaboration\"}\n{\"note\":true,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"start\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"elaboration\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"addition\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"addition\"}\n{\"head\":\"old\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"reason\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"instance\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"relation\":\"start\"}\n{\"opens\":[{\"id\":\"c-9\",\"kind\":\"aim\",\"n\":1.1000000000000001}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"relation\":\"elaboration\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000010\",\"relation\":\"reason\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000011\",\"relation\":\"restatement\"}\n{\"opens\":[{\"id\":\"c-12\",\"kind\":\"aim\",\"n\":2}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000012\",\"relation\":\"continue\"}\n",
+  "\\documentclass{article}\r\r  \t\rline 1\r\rtext \\section  {E} \\subsection{F}\r\rline 2\u000b\r\r\\section{A}\r\rline 3\u000b\r\\section* {é}\rline 4 é\rline 5\rline 6\r\rtext \\section  {E} \\subsection{F}\r\rline 7\r\r\\section\r\r\r% \\section{H}\r\rline 9\rline 10\rline 11 x\r　",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000002\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000008\",\"heading\":\"Heading\",\"id\":\"sec-3\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000011\",\"heading\":\"Heading\",\"id\":\"sec-4\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L3\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\" main.tex:L4-L6\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\" main.tex:L4-L6\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\"L6\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L8\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\" main.tex:L12-L14\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"location\":\" main.tex:L15-L17\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"location\":\"L18\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"location\":\"L23\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000010\",\"location\":\" main.tex:L26-L28\",\"text\":\"S\"}\n",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"contrast\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"restatement\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"addition\"}\n{\"opens\":[{\"id\":\"c-4\",\"kind\":\"aim\",\"n\":1e+20}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"continue\"}\n{\"opens\":[{\"id\":\"c-5\",\"kind\":\"aim\",\"n\":2}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"reason\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"contrast\"}\n{\"note\":\"\\u001f\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"addition\"}\n{\"note\":true,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"relation\":\"basis\"}\n{\"opens\":[{\"id\":\"c-9\",\"kind\":\"aim\",\"n\":1.1000000000000001}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"relation\":\"restatement\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000010\",\"refers_to\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"return\"}\n",
+  "\\documentclass{article}\r\rline 1 é\rline 2\r　\rline 4\r%\rline 5 é\r\r\\section* {é}\r\rline 6 x\r%\rline 7\u000b\r\u001f\rline 8\u000b\r\r\\paragraph{I}\r\rline 9 x\r\\section{A}\rline 10 é",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000002\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-3\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000007\",\"heading\":\"Heading\",\"id\":\"sec-4\",\"role\":\"introduction\"},{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000010\",\"heading\":\"Heading\",\"id\":\"sec-5\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "\n\\subsubsection*{C}\n\nline 1 x\n\nline 2\n%\nline 3 x\n\u001f\nline 4\u000b\n%\nline 5\nline 6 é\n　\nline 8\u000b\nline 9 é\nline 10 é\n  \t\nline 12",
+  "{\"note\":true,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"contrast\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"instance\"}\n{\"note\":true,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"consequence\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"specification\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"specification\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"restatement\"}\n{\"head\":\"old\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"sequence\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"relation\":\"specification\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"relation\":\"restatement\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000010\",\"relation\":\"restatement\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000011\",\"relation\":\"shift\"}\n{\"opens\":[{\"id\":\"c-12\",\"kind\":\"aim\",\"n\":2}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000012\",\"relation\":\"start\"}\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L7\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L9\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\"L12\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L15\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\"L16\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"location\":\"L16\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000008\",\"location\":\"L18\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000009\",\"location\":\"L20\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000010\",\"location\":\"L21\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000011\",\"location\":\" main.tex:L21-L23\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000012\",\"location\":\"L23\",\"text\":\"S\"}\n",
+  "{\"sections\":[{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000003\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-3\",\"role\":\"introduction\"},{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000011\",\"heading\":\"Heading\",\"id\":\"sec-4\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"opens\":[{\"id\":\"c-1\",\"kind\":\"aim\",\"n\":1.1000000000000001}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"instance\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"reason\"}\n{\"head\":\"old\",\"opens\":[{\"id\":\"c-3\",\"kind\":\"aim\",\"n\":1.1000000000000001}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"instance\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"shift\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"contrast\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"sequence\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"addition\"}\n",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000002\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"introduction\"},{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000003\",\"heading\":\"Heading\",\"id\":\"sec-3\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"heading\":\"Heading\",\"id\":\"sec-4\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000007\",\"heading\":\"Heading\",\"id\":\"sec-5\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\"L9\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L11\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\"L12\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"location\":\"L13\",\"text\":\"S\"}\n",
+  "\\documentclass{article}\r\r\\subsection{B}\rline 1\r  \t\r\r\\chapter[x]{D}\r\rline 4 x\rline 5\rline 6\rline 7\n",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"reason\"}\n",
+  "\\documentclass{article}\n\n%\nline 1\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L4\",\"text\":\"S\"}\n",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L2\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L3\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L7\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\" main.tex:L8-L10\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L8\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\"L13\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"location\":\"L18\",\"text\":\"S\"}\n",
+  "\u001f\rline 1\rline 2\r\r\\paragraph{I}\r\rline 3 é\rline 4 x\r\r\\section\r\rline 6\u000b\r\r\\section\r\rline 7",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"instance\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"sequence\"}\n{\"opens\":[{\"id\":\"c-3\",\"kind\":\"aim\",\"n\":2}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"continue\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"reason\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"start\"}\n{\"opens\":[{\"id\":\"c-7\",\"kind\":\"aim\",\"n\":2}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"basis\"}\n",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000007\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000002\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"introduction\"},{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000003\",\"heading\":\"Heading\",\"id\":\"sec-3\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"heading\":\"Heading\",\"id\":\"sec-4\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"opens\":[{\"id\":\"c-1\",\"kind\":\"aim\",\"n\":2}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"shift\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"refers_to\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"return\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"basis\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"consequence\"}\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L2\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\" main.tex:L2-L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L2\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\" main.tex:L6-L8\",\"text\":\"S\"}\n",
+  "line 1 x\r\r\\chapter[x]{D}\r\rline 4\u000b",
+  "\\documentclass{article}\n\n　\nline 1\u000b\n\n\\chapter[x]{D}\n\nline 3\n  \t\nline 4",
+  "{\"sections\":[{\"extra\":1,\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"reason\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"continue\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"specification\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"consequence\"}\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L9\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\" main.tex:L11-L13\",\"text\":\"S\"}\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L3\",\"text\":\"S\"}\n",
+  "{\"note\":null,\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"basis\"}\n",
+  "\\documentclass{article}\n\nline 1\u000b\n",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"refers_to\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"return\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"shift\"}\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L6\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L7\",\"text\":\"S\"}\n",
+  "\\documentclass{article}\n\n\n\\section{A}\n\nline 1\nline 2",
+  "# Article-structure fixture (synthetic)\n\nA valid 12-proposition ledger with both structure sidecars, for the `validate-structure.py`\n(S1–S6) and `structure-state.py` tests of Spectra change `add-article-construction-model`.\nThe article in `main.tex` is invented (spaced vs massed review and one-week recall) and contains\nno text from any real manuscript. `_meta.json` declares schema 1.7, profile `empirical`;\n`validate-propositions.py` exits 0 on it with no warnings.\nProp ids are `019a3c5e-7a00-7000-8000-0000000000NN`, where `NN` is the position in hex.\nSections: introduction 1–6, method 7, results 8–10, discussion 11–12; `thesis` is position 9.\nTen relations are used (`specification` and `instance` are not); all seven commitment kinds are opened.\n\n| Pos | Section | relation | opens | discharges |\n|----:|---------|----------|-------|------------|\n| 1 | introduction | start | c-setup-study-time (setup) | |\n| 2 | introduction | consequence | c-q-spacing (question) | |\n| 3 | introduction | restatement | c-aim-compare (aim) | |\n| 4 | introduction | continue | c-hyp-spacing (hypothesis) | |\n| 5 | introduction | reason | | |\n| 6 | introduction | shift | c-plan-method, c-plan-results, c-plan-discussion (plan) | |\n| 7 | method | shift | | c-plan-method |\n| 8 | results | sequence | | c-plan-results, c-aim-compare |\n| 9 | results | consequence | | c-hyp-spacing, c-q-spacing |\n| 10 | results | contrast | c-ann-study-time (announcement) | |\n| 11 | discussion | return → 1 | | c-setup-study-time, c-ann-study-time, c-plan-discussion |\n| 12 | discussion | addition | c-fw-interval (future_work) | |\n",
+  "{\n  \"structure_version\": \"1.0\",\n  \"thesis\": [\n    \"019a3c5e-7a00-7000-8000-000000000009\"\n  ],\n  \"sections\": [\n    {\n      \"id\": \"sec-introduction\",\n      \"heading\": \"Introduction\",\n      \"role\": \"introduction\",\n      \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000001\"\n    },\n    {\n      \"id\": \"sec-method\",\n      \"heading\": \"Method\",\n      \"role\": \"method\",\n      \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000007\"\n    },\n    {\n      \"id\": \"sec-results\",\n      \"heading\": \"Results\",\n      \"role\": \"results\",\n      \"first_prop\": \"019a3c5e-7a00-7000-8000-000000000008\"\n    },\n    {\n      \"id\": \"sec-discussion\",\n      \"heading\": \"Discussion\",\n      \"role\": \"discussion\",\n      \"first_prop\": \"019a3c5e-7a00-7000-8000-00000000000b\"\n    }\n  ]\n}\n",
+  "% Synthetic fixture for the article-structure sidecars (Spectra change\n% add-article-construction-model, task 1.3). Invented text on a memory-research\n% theme; it is not taken from any manuscript. One proposition per line.\n\\documentclass{article}\n\\title{Spaced Review and Delayed Recall}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\\label{sec:introduction}\nSpaced review is widely recommended, but earlier comparisons often gave the spaced group more total study time than the massed group.\nWe therefore ask whether spacing improves recall one week later when total study time is equal.\nIn other words, the main goal of this study is to compare spaced and massed review at equal study time.\nWe expected spaced review to produce higher recall than massed review,\nbecause each spaced review requires retrieval after a delay.\nThe rest of this article describes the method, reports the results, and closes with a discussion.\n\n\\section{Method}\\label{sec:method}\nTwenty-four adult volunteers reviewed forty word pairs, either three times in one session or once on each of three days.\n\n\\section{Results}\\label{sec:results}\nOne week later, mean recall was 0.62 after spaced review and 0.41 after massed review.\nThese results support the prediction that spacing improves delayed recall.\nHowever, longer total study time could also produce such an advantage, an alternative we now examine.\n\n\\section{Discussion}\\label{sec:discussion}\nAs noted in the Introduction, earlier comparisons confounded spacing with total study time, but here both groups studied for the same total time, so study time cannot explain the advantage.\nIn addition, future studies could test whether the advantage lasts beyond one week.\n\n\\end{document}\n",
+  "{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000001\", \"relation\": \"start\", \"opens\": [{\"id\": \"c-setup-study-time\", \"kind\": \"setup\"}], \"note\": \"concern used again in Discussion\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000002\", \"relation\": \"consequence\", \"opens\": [{\"id\": \"c-q-spacing\", \"kind\": \"question\"}], \"note\": \"therefore\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000003\", \"relation\": \"restatement\", \"opens\": [{\"id\": \"c-aim-compare\", \"kind\": \"aim\"}], \"note\": \"In other words\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000004\", \"relation\": \"continue\", \"opens\": [{\"id\": \"c-hyp-spacing\", \"kind\": \"hypothesis\"}], \"note\": \"no connective\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000005\", \"relation\": \"reason\", \"note\": \"clause of the same sentence; because\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000006\", \"relation\": \"shift\", \"opens\": [{\"id\": \"c-plan-method\", \"kind\": \"plan\"}, {\"id\": \"c-plan-results\", \"kind\": \"plan\"}, {\"id\": \"c-plan-discussion\", \"kind\": \"plan\"}], \"note\": \"article plan, one commitment per item\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000007\", \"relation\": \"shift\", \"discharges\": [\"c-plan-method\"], \"note\": \"first prop of Method\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000008\", \"relation\": \"sequence\", \"discharges\": [\"c-plan-results\", \"c-aim-compare\"], \"note\": \"One week later\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-000000000009\", \"relation\": \"consequence\", \"discharges\": [\"c-hyp-spacing\", \"c-q-spacing\"], \"note\": \"These results support\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-00000000000a\", \"relation\": \"contrast\", \"opens\": [{\"id\": \"c-ann-study-time\", \"kind\": \"announcement\"}], \"note\": \"However; we now examine\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-00000000000b\", \"relation\": \"return\", \"refers_to\": \"019a3c5e-7a00-7000-8000-000000000001\", \"discharges\": [\"c-setup-study-time\", \"c-ann-study-time\", \"c-plan-discussion\"], \"note\": \"As noted in the Introduction\"}\n{\"prop_id\": \"019a3c5e-7a00-7000-8000-00000000000c\", \"relation\": \"addition\", \"opens\": [{\"id\": \"c-fw-interval\", \"kind\": \"future_work\"}], \"note\": \"In addition\"}\n",
+  "{\n  \"schema_version\": \"1.7\",\n  \"profile\": \"empirical\",\n  \"source\": {\n    \"file\": \"main.tex\",\n    \"extracted_at\": \"2026-11-02T00:00:00+08:00\",\n    \"extractor\": \"manual (Spectra add-article-construction-model task 1.3 synthetic fixture)\",\n    \"scenario\": \"valid 12-prop empirical ledger on an invented memory-research article; baseline for structure.json / discourse.jsonl (S1-S6) tests\"\n  }\n}\n",
+  "{\"id\": \"019a3c5e-7a00-7000-8000-000000000001\", \"text\": \"Spaced review is widely recommended, but earlier comparisons often gave the spaced group more total study time than the massed group.\", \"location\": \"main.tex:L10\", \"containing_block\": \"sec:introduction\", \"claim_type\": \"claim\", \"evidence_class\": \"external\", \"asserts\": [\"earlier spaced-vs-massed comparisons often confounded spacing with more total study time\"], \"cites\": []}\n{\"id\": \"019a3c5e-7a00-7000-8000-000000000002\", \"text\": \"We therefore ask whether spacing improves recall one week later when total study time is equal.\", \"location\": \"main.tex:L11\", \"containing_block\": \"sec:introduction\", \"claim_type\": \"commentary\", \"asserts\": [\"research question: does spacing improve one-week recall at equal total study time\"], \"cites\": [\"019a3c5e-7a00-7000-8000-000000000001\"]}\n{\"id\": \"019a3c5e-7a00-7000-8000-000000000003\", \"text\": \"In other words, the main goal of this study is to compare spaced and massed review at equal study time.\", \"location\": \"main.tex:L12\", \"containing_block\": \"sec:introduction\", \"claim_type\": \"commentary\", \"asserts\": [\"aim: compare spaced and massed review at equal study time\"], \"cites\": [\"019a3c5e-7a00-7000-8000-000000000002\"]}\n{\"id\": \"019a3c5e-7a00-7000-8000-000000000004\", \"text\": \"We expected spaced review to produce higher recall than massed review\", \"location\": \"main.tex:L13\", \"containing_block\": \"sec:introduction\", \"claim_type\": \"hypothesis\", \"evidence_class\": \"hypothesized\", \"asserts\": [\"recall(spaced) > recall(massed)\"], \"cites\": [\"019a3c5e-7a00-7000-8000-000000000005\"]}\n{\"id\": \"019a3c5e-7a00-7000-8000-000000000005\", \"text\": \"because each spaced review requires retrieval after a delay.\", \"location\": \"main.tex:L14\", \"containing_block\": \"sec:introduction\", \"claim_type\": \"claim\", \"evidence_class\": \"external\", \"asserts\": [\"each spaced review requires retrieval after a delay\"], \"cites\": []}\n{\"id\": \"019a3c5e-7a00-7000-8000-000000000006\", \"text\": \"The rest of this article describes the method, reports the results, and closes with a discussion.\", \"location\": \"main.tex:L15\", \"containing_block\": \"sec:introduction\", \"claim_type\": \"commentary\", \"asserts\": [\"article plan: method, results, discussion\"], \"cites\": []}\n{\"id\": \"019a3c5e-7a00-7000-8000-000000000007\", \"text\": \"Twenty-four adult volunteers reviewed forty word pairs, either three times in one session or once on each of three days.\", \"location\": \"main.tex:L18\", \"containing_block\": \"sec:method\", \"claim_type\": \"result\", \"evidence_class\": \"measured\", \"asserts\": [\"N = 24 volunteers\", \"40 word pairs\", \"massed: 3 reviews in 1 session; spaced: 1 review on each of 3 days\"], \"cites\": []}\n{\"id\": \"019a3c5e-7a00-7000-8000-000000000008\", \"text\": \"One week later, mean recall was 0.62 after spaced review and 0.41 after massed review.\", \"location\": \"main.tex:L21\", \"containing_block\": \"sec:results\", \"claim_type\": \"result\", \"evidence_class\": \"measured\", \"asserts\": [\"mean recall(spaced) = 0.62 at one week\", \"mean recall(massed) = 0.41 at one week\"], \"cites\": [\"019a3c5e-7a00-7000-8000-000000000007\"]}\n{\"id\": \"019a3c5e-7a00-7000-8000-000000000009\", \"text\": \"These results support the prediction that spacing improves delayed recall.\", \"location\": \"main.tex:L22\", \"containing_block\": \"sec:results\", \"claim_type\": \"interpretation\", \"evidence_class\": \"descriptive\", \"asserts\": [\"the data support recall(spaced) > recall(massed)\"], \"cites\": [\"019a3c5e-7a00-7000-8000-000000000004\", \"019a3c5e-7a00-7000-8000-000000000008\"]}\n{\"id\": \"019a3c5e-7a00-7000-8000-00000000000a\", \"text\": \"However, longer total study time could also produce such an advantage, an alternative we now examine.\", \"location\": \"main.tex:L23\", \"containing_block\": \"sec:results\", \"claim_type\": \"commentary\", \"asserts\": [\"alternative explanation to examine: longer total study time\"], \"cites\": [\"019a3c5e-7a00-7000-8000-000000000009\"]}\n{\"id\": \"019a3c5e-7a00-7000-8000-00000000000b\", \"text\": \"As noted in the Introduction, earlier comparisons confounded spacing with total study time, but here both groups studied for the same total time, so study time cannot explain the advantage.\", \"location\": \"main.tex:L26\", \"containing_block\": \"sec:discussion\", \"claim_type\": \"interpretation\", \"evidence_class\": \"descriptive\", \"asserts\": [\"total study time was equal across conditions\", \"study time does not explain the recall advantage\"], \"cites\": [\"019a3c5e-7a00-7000-8000-000000000001\", \"019a3c5e-7a00-7000-8000-000000000007\"]}\n{\"id\": \"019a3c5e-7a00-7000-8000-00000000000c\", \"text\": \"In addition, future studies could test whether the advantage lasts beyond one week.\", \"location\": \"main.tex:L27\", \"containing_block\": \"sec:discussion\", \"claim_type\": \"commentary\", \"asserts\": [\"future work: retention intervals longer than one week\"], \"cites\": [\"019a3c5e-7a00-7000-8000-000000000009\", \"019a3c5e-7a00-7000-8000-00000000000b\"]}\n",
+  "{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"location\":\"L4\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"location\":\"L5\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"location\":\"L7\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"location\":\"L10\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"location\":\"L13\",\"text\":\"S\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"location\":\"L14\",\"text\":\"S\"}\n",
+  "{\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"method\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000005\",\"heading\":\"Heading\",\"id\":\"sec-2-1\",\"role\":\"method\"}],\"structure_version\":\"1.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000002\"]}",
+  "\n\\section{One}\n\na\nb\n\nc\n\n\\section*{Two}\nd\n\n\\subsection [x]{Three} % \\section{no}\ne\nf\n",
+  "{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"relation\":\"start\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"reason\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"contrast\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"relation\":\"shift\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"refers_to\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"return\"}\n{\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"relation\":\"elaboration\"}\n",
+  "x",
+  "",
+  "{\"structure_version\": \"1.0\"}",
+  "moves:\n  - id: preview\n    does: A sentence.\n    zh: 預告\n  - id: state-goal\n    does: A sentence.\n    zh: 說目的\n  - id: state-baseline\n    does: A sentence.\n    zh: 說對照基準\n  - id: state-concern\n    does: A sentence.\n    zh: 說關注點\n  - id: define\n    does: A sentence.\n    zh: 定義\n  - id: state-result\n    does: A sentence.\n    zh: 陳述結果\nparagraph_types:\n  - id: goal-summary\n    does: A sentence.\n    zh: 目的總結段\n  - id: gap\n    does: A sentence.\n    zh: 指出缺口段\n",
+  "// a comment\n\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000001\",\"text\":\"Sentence 1.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"text\":\"Sentence 2.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"text\":\"Sentence 3.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000004\",\"text\":\"Sentence 4.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"text\":\"Sentence 5.\"}\n{\"cites\":[\"01910b9c-d4f0-7000-8000-000000000004\"],\"id\":\"01910b9c-d4f0-7000-8000-000000000006\",\"text\":\"Sentence 6.\"}\n{\"id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"text\":\"Sentence 7.\"}\n",
+  "{\"paragraphs\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"id\":\"p-1\",\"type\":\"goal-summary\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000004\",\"head\":\"p-1\",\"id\":\"p-2\",\"relation\":\"contrast\",\"type\":\"gap\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"id\":\"p-3\"}],\"sections\":[{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000001\",\"heading\":\"Heading\",\"id\":\"sec-1\",\"role\":\"introduction\"},{\"first_prop\":\"01910b9c-d4f0-7000-8000-000000000006\",\"heading\":\"Heading\",\"id\":\"sec-2\",\"role\":\"results\"}],\"structure_version\":\"2.0\",\"thesis\":[\"01910b9c-d4f0-7000-8000-000000000001\"]}\n",
+  "{\"move\":\"preview\",\"opens\":[{\"id\":\"c-a\",\"kind\":\"announcement\"}],\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000001\"}\n{\"also\":[{\"relation\":\"contrast\",\"to\":\"01910b9c-d4f0-7000-8000-000000000003\"}],\"head\":\"01910b9c-d4f0-7000-8000-000000000001\",\"move\":\"state-goal\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000002\",\"relation\":\"specification\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000002\",\"move\":\"state-baseline\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000003\",\"relation\":\"continue\"}\n{\"move\":\"define\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000004\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000004\",\"move\":\"state-concern\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000005\",\"relation\":\"restatement\"}\n{\"discharges\":[\"c-a\"],\"move\":\"state-result\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000006\"}\n{\"head\":\"01910b9c-d4f0-7000-8000-000000000006\",\"prop_id\":\"01910b9c-d4f0-7000-8000-000000000007\",\"relation\":\"consequence\"}\n",
+  "{\"relation\": \"start\", \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000001\", \"n\": 1.10, \"m\": 1E3, \"k\": -0, \"j\": 1e-7, \"n\": 2.50}\n{\"note\": {\"b\": [1.0, 10000000000000000000000], \"a\": \"\\u00e9\\u2028\\/\"}, \"head\": \"kept\", \"prop_id\": \"01910b9c-d4f0-7000-8000-000000000002\", \"relation\": \"reason\"}\n"
+ ]
+}

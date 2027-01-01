@@ -183,7 +183,7 @@ The two tools SHALL differ in these places and in no other. This is a closed lis
 6. No file is replaced when one of the files cannot be written; the Python tool writes one after the other.
 7. A number that is carried over stays as it is written (`1.10`, `1e3`); the Python tool writes `1.1` and `1000.0`.
 8. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the Swift command. A whole number may have any count of digits; the Python stops at more than 4,300.
-9. The words differ for a file that is not JSON, for a wrong argument and in the help, an option of the Swift command cannot be shortened, and the line that `merge` prints names `propositions validate structure`. When the inputs have more than one fault, the two can name different ones.
+9. The words differ for a file that is not JSON, for a wrong argument and in the help, an option of the Swift command cannot be shortened, and the line that `merge` prints names `propositions validate structure`, and for sidecars of version 1.0 the message names `propositions structure migrate`. When the inputs have more than one fault, the two can name different ones.
 
 #### Scenario: A head is still pending
 

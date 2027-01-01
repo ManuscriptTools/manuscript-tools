@@ -40,7 +40,10 @@ struct StructureMigration {
         guard old["structure_version"]?.string == "1.0" else {
             throw Failure(message: "structure.json has structure_version \(PythonText.repr(old["structure_version"] ?? .null)); only version 1.0 is migrated")
         }
-        let existing = Self.outputs.filter { PythonFiles.kind(url(StructureInputs.under(out, $0)).path) != nil }
+        if NewFiles.isTaken(PythonText.path(out), workingDirectory), PythonFiles.kind(url(PythonText.path(out)).path) != .directory {
+            throw Failure(message: "\(PythonText.path(out)) is there and is not a directory")
+        }
+        let existing = Self.outputs.filter { NewFiles.isTaken(StructureInputs.under(out, $0), workingDirectory) }
         guard existing.isEmpty else {
             throw Failure(message: "\(PythonText.path(out)) already holds \(existing.joined(separator: ", ")); remove them or choose another --out-dir")
         }
@@ -219,32 +222,32 @@ struct StructureMigration {
         return parents
     }
 
-    /// Writes the three files, in this order, and says what it wrote.
-    func write(to out: String, workingDirectory: URL) throws -> [String] {
+    /// What is said before the three files are written, and the step that writes them, all or none.
+    func plan(to out: String, workingDirectory: URL) throws -> WritingPlan {
         func lines(_ value: JSONValue) -> String { StructureRun.json(value).map { $0 + "\n" }.joined() }
         let texts = [lines(structure), records.map { Revise.dumps($0.asPythonWrites) + "\n" }.joined(), lines(PythonFiles.object(["items": .array(review.map(\.item))]))]
-        let directory = PythonText.path(out)
-        do {
-            try FileManager.default.createDirectory(at: PythonFiles.url(directory, workingDirectory), withIntermediateDirectories: true)
-            for (name, text) in zip(Self.outputs, texts) {
-                try Data(text.utf8).write(to: PythonFiles.url(StructureInputs.under(out, name), workingDirectory))
-            }
-        } catch {
-            throw Failure(message: "\(directory): the sidecars cannot be written")
-        }
+        let directory = PythonText.path(out), named = "\(directory)/structure.json, discourse.jsonl and migration-review.json"
         func count(_ kind: String) -> Int { review.filter { $0.kind == kind }.count }
-        return ["wrote \(directory)/structure.json, discourse.jsonl and migration-review.json",
-                "review: \(count("record")) record(s), \(count("paragraph")) paragraph(s), \(count("section")) section(s)"]
+        let end = ["wrote \(named)", "review: \(count("record")) record(s), \(count("paragraph")) paragraph(s), \(count("section")) section(s)"]
+        let files: NewFiles
+        do { files = try NewFiles(zip(Self.outputs, texts).map { ($0, $1) }, in: directory, workingDirectory) } catch { throw Failure(message: error.message) }
+        return WritingPlan(said: CommandResult(stdout: ["about to write \(named); no file is replaced"], exitCode: 0)) {
+            do throws(ToolStop) {
+                try files.write()
+                return CommandResult(stdout: end, exitCode: 0)
+            } catch { return error.result() }
+        }
     }
 }
 
-struct StructureMigrateOptions: ResultCommand {
+struct StructureMigrateOptions: WritingCommand {
     static let configuration = CommandConfiguration(
         commandName: "migrate",
         abstract: "Turn structure sidecars of version 1.0 into version 2.0.",
         discussion: """
             Reads structure.json and discourse.jsonl beside the ledger and writes structure.json, \
-            discourse.jsonl and migration-review.json into --out-dir, and nowhere else. The paragraphs come \
+            discourse.jsonl and migration-review.json into --out-dir, and nowhere else: all three or none, and \
+            never in the place of something that is there. It says so before it writes. The paragraphs come \
             from the blank lines of the TeX file, each sentence hangs on the one before it, and the parent of \
             a section comes from the level of its heading. The review lists what has to be looked at. A \
             manuscript of several files is not migrated.
@@ -262,9 +265,12 @@ struct StructureMigrateOptions: ResultCommand {
     @Option(help: "The directory for the sidecars of version 2.0 and for migration-review.json.")
     var outDir: String
 
-    func result(workingDirectory: URL) -> CommandResult {
-        StructureRun.result(unfit: 2) {
-            try StructureMigration(jsonl: jsonl, tex: tex, out: outDir, workingDirectory: workingDirectory).write(to: outDir, workingDirectory: workingDirectory)
+    func plan(workingDirectory: URL) -> WritingPlan {
+        var plan: WritingPlan?
+        let read = StructureRun.result(unfit: 2) {
+            plan = try StructureMigration(jsonl: jsonl, tex: tex, out: outDir, workingDirectory: workingDirectory).plan(to: outDir, workingDirectory: workingDirectory)
+            return []
         }
+        return plan ?? WritingPlan(said: read)
     }
 }

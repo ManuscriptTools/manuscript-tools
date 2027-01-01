@@ -8,6 +8,9 @@ final class StructureInputs {
     /// What was read, for a report; the bytes that are judged are the ones it has the digest of.
     private(set) var read: [CheckReport.Input] = []
 
+    /// Whether a path leads to one of the files that were read, by another name, in other letter case or through a link.
+    func includes(_ path: String) -> Bool { files.asked.contains { ToolFiles.isOneFile($0.path, path, workingDirectory) } }
+
     init(_ workingDirectory: URL, _ files: FilesRead = FilesRead()) {
         self.files = files
         self.workingDirectory = workingDirectory

@@ -50,7 +50,7 @@ struct StructureDifferencesTests {
             Difference(entry: 2, files: article, call: ["links", "sentence", "--at", "1"] + ledger, says: needed, python: nil),
             Difference(entry: 3, files: article, bytes: ["structure.json": [0x7B, 0xFF]], call: ["state", "--at", "end"] + ledger, says: "structure.json: cannot be read as UTF-8 text", python: nil),
             Difference(entry: 3, files: old(), bytes: ["discourse.jsonl": [0xC3]], call: migrate, says: "discourse.jsonl: cannot be read as UTF-8 text", python: nil),
-            Difference(entry: 3, files: old("out", ""), call: migrate, says: "out: the sidecars cannot be written", python: nil),
+            Difference(entry: 3, files: old("out", ""), call: migrate, says: "out is there and is not a directory", python: nil),
             Difference(entry: 3, files: old("structure.json", "[]"), call: migrate, says: "structure.json: not a JSON object", python: nil),
             Difference(entry: 3, files: old("discourse.jsonl", "7\n"), call: migrate, says: "discourse.jsonl line 1: not a JSON object", python: nil),
             Difference(entry: 3, files: old("structure.json", "{\"structure_version\": \"1.0\", \"sections\": [{\"id\": \"s\"}]}"), call: migrate,
@@ -110,11 +110,43 @@ struct StructureDifferencesTests {
         #expect(Set(Self.differences.map(\.entry)) == Set(1...8))
     }
 
-    /// The list is printed before the file is written, as the script prints it.
+    /// The second half of entry 2, and the entries 10 to 12, which are about files that are written and about words.
+    @Test(.enabled(if: ParityTests.interpreter != nil))
+    func `The script finds its own vocabulary, writes over what is there and names scripts`() throws {
+        let test = Runs.sound(4, moves: ["define", "rule-out"], types: ["discussion"])
+        var version = test.files
+        version["structure.json"] = "{\"structure_version\": \"1.0\"}"
+        let list = ["catalog", "--sidecars", "a=.", "--out"]
+        let cases: [(entry: Int, files: [String: String], links: [String: String], call: [String], written: String?)] = [
+            (2, test.files, [:], ["links", "catalog", "--from", "define", "--catalog", "links.csv"], nil),
+            (2, test.files, [:], ["links", "catalog", "--from", "define", "--vocabulary", StructureCase.shippedVocabulary], nil),
+            (2, test.files, [:], list + ["new.csv"], "new.csv"),
+            (10, test.files, [:], list + ["main.jsonl", "--vocabulary", StructureCase.shippedVocabulary], "main.jsonl"),
+            (10, test.files.merging(["notes": "mine"]) { $1 }, [:], list + ["notes", "--vocabulary", StructureCase.shippedVocabulary], "notes"),
+            (10, test.files, ["soft.csv": "gone.csv"], list + ["soft.csv", "--vocabulary", StructureCase.shippedVocabulary], "gone.csv"),
+            (11, Self.old().merging(["out/x": ""]) { $1 }, ["out/structure.json": "../gone.json"], Self.migrate, "gone.json"),
+            (12, version, [:], ["metrics"] + Self.ledger, nil),
+        ]
+        for item in cases {
+            let boxes = try (0..<2).map { _ in
+                let box = try Manuscript(item.files.merging(["links.csv": LinkCatalog.columns.joined(separator: ",") + "\nnext,discussion,define,END,,paragraph,a,1\n"]) { $1 })
+                for (name, target) in item.links { try FileManager.default.createSymbolicLink(atPath: box.root.path + "/" + name, withDestinationPath: target) }
+                return box
+            }
+            let before = try Runs.files(boxes[1].root)
+            let python = try Runs.python([(boxes[0].root, item.call)])[0], swift = Runs.swift(item.call, in: boxes[1].root)
+            #expect(python.exit == (item.entry == 12 ? 2 : 0) && swift.exit == 2, "\(item.entry) \(item.call)\n\(python)\n\(swift)")
+            #expect(try Runs.files(boxes[1].root) == before, "\(item.entry) \(item.call)")
+            if let written = item.written { #expect(try Runs.files(boxes[0].root)[written] != before[written], "\(item.entry) \(item.call)") }
+            if item.entry == 12 { #expect(python.stderr != swift.stderr && Runs.worded(python.stderr) == swift.stderr) }
+        }
+    }
+
+    /// The count is printed before the file is written, as the script prints it.
     @Test func `A list that cannot be written is an error after the count`() throws {
         let box = try Manuscript(Runs.article().files)
         let answer = Runs.swift(["catalog", "--sidecars", "a=.", "--out", "none/links.csv"] + Self.labels, in: box.root)
-        #expect(answer == Runs.Answer(stdout: "links left out (an end has no move or type): a 3\n", stderr: "error: none/links.csv: cannot be written\n", exit: 2))
+        #expect(answer == Runs.Answer(stdout: "links left out (an end has no move or type): a 3\n", stderr: "error: cannot write none/links.csv: No such file or directory\n", exit: 2))
         #expect(Runs.swift(["links"], in: box.root) == Runs.Answer(stdout: "", stderr: "error: name one of the two commands: links sentence or links catalog\n", exit: 2))
     }
 }

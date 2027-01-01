@@ -7,9 +7,16 @@ import Foundation
 /// executable prints the result and exits. Wrong arguments exit with 2, as the Python tools
 /// of this repository do (swift-argument-parser's own default is 64).
 public enum PropositionsCLI {
-    public static func run(_ arguments: [String], workingDirectory: URL) -> CommandResult {
+    /// `first` prints what a command says before it writes a file; without it that comes with the rest.
+    public static func run(_ arguments: [String], workingDirectory: URL, first: ((CommandResult) -> Void)? = nil) -> CommandResult {
         do {
             let command = try Root.parseAsRoot(arguments)
+            if let first, let command = command as? any WritingCommand {
+                let plan = command.plan(workingDirectory: workingDirectory)
+                guard let write = plan.write else { return plan.said }
+                first(plan.said)
+                return write()
+            }
             if let command = command as? any ResultCommand { return command.result(workingDirectory: workingDirectory) }
             if let citeOrder = command as? CiteOrderOptions {
                 return CiteOrderRun.run(
@@ -186,6 +193,25 @@ public enum PropositionsCLI {
 /// subcommands of its group.
 protocol ResultCommand: ParsableCommand {
     func result(workingDirectory: URL) -> CommandResult
+}
+
+/// A command that says what it is about to write before it writes.
+protocol WritingCommand: ResultCommand {
+    func plan(workingDirectory: URL) -> WritingPlan
+}
+
+/// What is said first, and the step that writes; without that step the run has ended.
+struct WritingPlan {
+    let said: CommandResult
+    var write: (() -> CommandResult)?
+}
+
+extension WritingCommand {
+    func result(workingDirectory: URL) -> CommandResult {
+        let plan = plan(workingDirectory: workingDirectory)
+        guard let end = plan.write?() else { return plan.said }
+        return CommandResult(stdout: plan.said.stdout + end.stdout, stderr: plan.said.stderr + end.stderr, exitCode: end.exitCode)
+    }
 }
 
 struct Root: ParsableCommand {

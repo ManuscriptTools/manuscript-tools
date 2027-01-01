@@ -83,7 +83,7 @@ struct StructureBatch {
     func requireTree(ledger: String, discourse: String) throws {
         guard structure["structure_version"]?.string == "2.0" else {
             throw Failure("\(names.structure): structure_version \(PythonText.repr(structure["structure_version"])) is not '2.0'; "
-                + "migrate version 1.0 sidecars with migrate-structure-v2.py")
+                + "migrate version 1.0 sidecars with `propositions structure migrate`")
         }
         func bare(_ value: JSONValue, _ keys: [String]) -> JSONValue {
             value.members.map { .object($0.filter { member in !keys.contains(member.key) }) } ?? value

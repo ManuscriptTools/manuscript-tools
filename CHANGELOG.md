@@ -14,7 +14,9 @@ history and the issues they name.
 - `propositions structure state`, `explain`, `links sentence`, `links catalog`, `metrics`, `catalog` and `migrate` are the
   ports of `structure-state.py`, `structure-explain.py`, `structure-links.py`, `structure-metrics.py`,
   `build-link-catalog.py` and `migrate-structure-v2.py` (#328): the same options, the same output and the same files. The
-  vocabulary and the link catalog have to be named with `--vocabulary` and `--catalog`. They are in no release of the
+  vocabulary and the link catalog have to be named with `--vocabulary` and `--catalog`. `catalog` and `migrate` say what
+  they write before they write, leave every file whole when the disk refuses one, and write over no input, no link and no
+  file of another kind; `explain --containing <phrase>` finds a paragraph by a phrase. They are in no release of the
   command-line tool yet, and no skill calls them: the scripts stay until a release has the commands.
 - The plugins `tschema-check` and `cite-check` fetch their command themselves (#239, #220): a hook downloads it in the
   background when a session starts, on macOS only, and installs it only when it has the pinned SHA-256 and signature,

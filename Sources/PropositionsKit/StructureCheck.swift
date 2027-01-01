@@ -109,7 +109,7 @@ struct StructureCheck {
         guard value.isObject else { throw Failure(message: "\(file): not a JSON object") }
         guard value["structure_version"]?.string == "2.0" else {
             throw Failure(message: "\(file): structure_version \(PythonText.repr(value["structure_version"])) is not '2.0'; "
-                + "migrate version 1.0 sidecars with migrate-structure-v2.py")
+                + "migrate version 1.0 sidecars with `propositions structure migrate`")
         }
         return value
     }

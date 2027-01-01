@@ -169,7 +169,7 @@ struct StructureBatchTests {
         let result = Self.swift(box, Self.arguments("split", movesOnly: true))
         #expect(result.exitCode == Int32(code), "\(result)")
         #expect(Self.files(box, "out").isEmpty == (code != 0))
-        if code == 2 { #expect(result.stderr == ["error: structure.json: structure_version None is not '2.0'; migrate version 1.0 sidecars with migrate-structure-v2.py"]) }
+        if code == 2 { #expect(result.stderr == ["error: structure.json: structure_version None is not '2.0'; migrate version 1.0 sidecars with `propositions structure migrate`"]) }
         if code == 1 {
             #expect(result.stderr.first == "error: the tree is not in place, so the moves are not annotated alone:")
             #expect(result.stderr.last == "Nothing was written. Do everything that is missing by one full annotation.")

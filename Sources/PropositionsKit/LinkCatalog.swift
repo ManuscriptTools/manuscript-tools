@@ -41,6 +41,12 @@ enum LinkCatalog {
         "contrast": "對照", "reason": "說明理由", "consequence": "推出結果", "sequence": "接著下一步", "basis": "用到",
     ]
 
+    /// Whether the bytes of a file begin with the header of a list, whatever ends the line.
+    static func isList(_ data: Data) -> Bool {
+        let header = Data(columns.joined(separator: ",").utf8)
+        return data.starts(with: header) && [nil, UInt8(ascii: "\n"), UInt8(ascii: "\r")].contains(data.dropFirst(header.count).first)
+    }
+
     /// `[a-z0-9][a-z0-9-]*`
     static func isLabel(_ text: String) -> Bool {
         text.utf8.first != UInt8(ascii: "-") && !text.utf8.isEmpty

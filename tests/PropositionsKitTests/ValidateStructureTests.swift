@@ -19,7 +19,7 @@ struct ValidateStructureTests {
         for (run, python) in zip(runs, answers) {
             let swift = PropositionsCLI.run(["validate", "structure"] + run.arguments, workingDirectory: run.box.root)
             #expect(swift.stdout.map { $0 + "\n" }.joined().utf8.elementsEqual(python.stdout.utf8), "\(run.test.name)\nPython printed:\n\(python.stdout)\nSwift printed:\n\(swift.stdout.joined(separator: "\n"))")
-            #expect(swift.stderr.map { $0 + "\n" }.joined().utf8.elementsEqual(python.stderr.utf8), "\(run.test.name): \(python.stderr) \(swift.stderr)")
+            #expect(swift.stderr.map { $0 + "\n" }.joined().utf8.elementsEqual(StructureToolRuns.worded(python.stderr).utf8), "\(run.test.name): \(python.stderr) \(swift.stderr)")
             #expect(python.exitCode == Int(swift.exitCode), "\(run.test.name)")
         }
     }
@@ -180,7 +180,7 @@ struct ValidateStructureTests {
             let swift = PropositionsCLI.run(["validate", "structure"] + arguments, workingDirectory: fixtures)
             #expect(swift.stdout.map { $0 + "\n" }.joined() == python.stdout, "\(arguments)")
             #expect(python.exitCode == Int(swift.exitCode), "\(arguments): \(python.stderr)")
-            if arguments.last != "structure/_meta.json" { #expect(swift.stderr.map { $0 + "\n" }.joined() == python.stderr, "\(arguments)") }
+            if arguments.last != "structure/_meta.json" { #expect(swift.stderr.map { $0 + "\n" }.joined() == StructureToolRuns.worded(python.stderr), "\(arguments)") }
         }
     }
 

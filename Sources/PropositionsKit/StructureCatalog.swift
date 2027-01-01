@@ -67,7 +67,7 @@ struct StructureCatalog {
     }
 }
 
-struct StructureCatalogOptions: ResultCommand {
+struct StructureCatalogOptions: WritingCommand {
     static let configuration = CommandConfiguration(
         commandName: "catalog",
         abstract: "Count the links between moves in annotated articles, and write them as one CSV file.",
@@ -76,11 +76,12 @@ struct StructureCatalogOptions: ResultCommand {
             up. The file has one row for each kind, paragraph type, pair of values, relation, scope and label. \
             It holds no text, id or path of an article. A link whose end has no move, or no type, is left out; \
             the number left out is printed for each label. Only the file of --out is written, and with \
-            --check nothing is.
+            --check nothing is. An earlier list, or an empty file, is replaced, and the command says so \
+            before it writes; a file that the command reads, a link, and any other file are not.
             Exit codes: 0 the file is written, or with --check it is current; 1 with --check, the file is \
             missing or differs; 2 an input is missing or invalid, a value is not in the vocabulary, a head is \
             pending, the sidecars fail S1, S2, S3 or the plan of S5 (`propositions validate structure`), the \
-            file cannot be written, or an argument is wrong.
+            file cannot be written or must not be replaced, or an argument is wrong.
             """)
 
     @Option(help: ArgumentHelp("A label and a ledger directory; may be given more than once.", valueName: "label=directory"))
@@ -95,32 +96,54 @@ struct StructureCatalogOptions: ResultCommand {
     @Flag(help: "Write nothing, and say whether the file is what would be written.")
     var check = false
 
-    func result(workingDirectory: URL) -> CommandResult {
-        let path = PythonText.path(out), url = PythonFiles.url(path, workingDirectory)
+    func plan(workingDirectory: URL) -> WritingPlan {
+        let path = PythonText.path(out), inputs = StructureInputs(workingDirectory)
         var lines: [String] = [], text = ""
         let built = StructureRun.result(unfit: 2) {
             let sources = try sidecars.map { try StructureCatalog.Source($0) }
-            let inputs = StructureInputs(workingDirectory)
             let catalog = try StructureCatalog(sources, try inputs.vocabulary(vocabulary), inputs)
             text = LinkCatalog.render(catalog.counts)
             lines = ["links left out (an end has no move or type): "
                 + catalog.leftOut.keys.sorted(by: LinkCatalog.precedes).map { "\($0) \(catalog.leftOut[$0] ?? 0)" }.joined(separator: ", ")]
             return lines
         }
-        guard built.exitCode == 0 else { return built }
-        func refused(_ message: String) -> CommandResult { CommandResult(stdout: lines, stderr: ["error: \(path): \(message)"], exitCode: 2) }
-        if check {
-            var current: String?
-            if PythonFiles.kind(url.path) == .file {
-                guard let data = FileManager.default.contents(atPath: url.path), let read = FilesRead.text(data) else { return refused("cannot be read as UTF-8 text") }
-                current = PythonText.string(PythonFiles.withLineFeeds(read))
+        guard built.exitCode == 0 else { return WritingPlan(said: built) }
+        if check { return WritingPlan(said: checked(path, text, lines, workingDirectory)) }
+        do throws(ToolStop) {
+            let target = try replaceable(path, inputs, workingDirectory)
+            let place = target.mode == nil ? "a new file" : "in the place of the file that is there"
+            return WritingPlan(said: CommandResult(stdout: lines + ["about to write \(path), \(place)"], exitCode: 0)) {
+                do throws(ToolStop) {
+                    try ToolFiles.write([(target, text)])
+                    return CommandResult(stdout: ["written: \(path)"], exitCode: 0)
+                } catch { return error.result() }
             }
-            guard let current, current.utf8.elementsEqual(text.utf8) else {
-                return CommandResult(stdout: lines + ["stale: \(path) differs from what the sidecars produce"], exitCode: 1)
+        } catch { return WritingPlan(said: CommandResult(stdout: lines, stderr: ["error: \(error.message)"], exitCode: error.code)) }
+    }
+
+    /// The file of `--out`, when nothing is lost by writing it: it is not there, is empty, or is a list of links.
+    private func replaceable(_ path: String, _ inputs: StructureInputs, _ workingDirectory: URL) throws(ToolStop) -> ToolFiles.Target {
+        func refused(_ reason: String) -> ToolStop { ToolStop("cannot write \(path): \(reason)") }
+        if inputs.includes(path) { throw refused("the command reads this file") }
+        let target = try ToolFiles.target(path, workingDirectory)
+        guard target.mode != nil else { return target }
+        guard let old = FileManager.default.contents(atPath: target.place) else { throw refused("the file that is there cannot be read") }
+        guard old.isEmpty || LinkCatalog.isList(old) else { throw refused("the file that is there is not a list of links") }
+        return target
+    }
+
+    private func checked(_ path: String, _ text: String, _ lines: [String], _ workingDirectory: URL) -> CommandResult {
+        let place = PythonFiles.url(path, workingDirectory).path
+        var current: String?
+        if PythonFiles.kind(place) == .file {
+            guard let data = FileManager.default.contents(atPath: place), let read = FilesRead.text(data) else {
+                return CommandResult(stdout: lines, stderr: ["error: \(path): cannot be read as UTF-8 text"], exitCode: 2)
             }
-            return CommandResult(stdout: lines + ["current: \(path)"], exitCode: 0)
+            current = PythonText.string(PythonFiles.withLineFeeds(read))
         }
-        guard (try? Data(text.utf8).write(to: url)) != nil else { return refused("cannot be written") }
-        return CommandResult(stdout: lines + ["written: \(path)"], exitCode: 0)
+        guard let current, current.utf8.elementsEqual(text.utf8) else {
+            return CommandResult(stdout: lines + ["stale: \(path) differs from what the sidecars produce"], exitCode: 1)
+        }
+        return CommandResult(stdout: lines + ["current: \(path)"], exitCode: 0)
     }
 }

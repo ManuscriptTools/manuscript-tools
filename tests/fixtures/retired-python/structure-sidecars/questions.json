@@ -1,0 +1,1441 @@
+{
+ "cases": [
+  {
+   "files": {
+    "links.csv": 0,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 0",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv: the header is not kind,paragraph_type,from,to,relation,scope,label,count\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv: the header is not kind,paragraph_type,from,to,relation,scope,label,count\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 2,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 1",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv: the header is not kind,paragraph_type,from,to,relation,scope,label,count\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 3,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 2",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds from state-goal（類型：全部；標籤：全部）：0 次觀察\n  total  kind  to  relation  scope\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [],\n \"unseen\": [\n  \"END\",\n  \"define\",\n  \"preview\",\n  \"state-baseline\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 4,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 3",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 3,\n    \"empirical\": 2\n   },\n   \"total\": 5\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1,\n    \"empirical\": 1\n   },\n   \"total\": 2\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 5,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 4",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 2: 0 fields, expected 8\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 2: 0 fields, expected 8\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 6,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 5",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: 0 fields, expected 8\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 7,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 6",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv: the header is not kind,paragraph_type,from,to,relation,scope,label,count\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv: the header is not kind,paragraph_type,from,to,relation,scope,label,count\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 8,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 7",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv: the header is not kind,paragraph_type,from,to,relation,scope,label,count\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 9,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 8",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds from state-goal（類型：全部；標籤：全部）：7 次觀察\n  total  default  empirical  kind  to  relation  scope\n  5  3  2  next  state-baseline  specification  paragraph\n  2  1  1  next  END  -  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 3,\n    \"empirical\": 2\n   },\n   \"total\": 5\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1,\n    \"empirical\": 1\n   },\n   \"total\": 2\n  }\n ],\n \"unseen\": [\n  \"define\",\n  \"preview\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 10,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 9",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 3,\n    \"empirical\": 2\n   },\n   \"total\": 5\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1,\n    \"empirical\": 1\n   },\n   \"total\": 2\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 11,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 10",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds from state-goal（類型：全部；標籤：全部）：2 次觀察\n  total  empirical  kind  to  relation  scope\n  2  2  next  state-baseline  specification  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 2\n   },\n   \"total\": 2\n  }\n ],\n \"unseen\": [\n  \"END\",\n  \"define\",\n  \"preview\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 12,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 11",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 2\n   },\n   \"total\": 2\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 13,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 12",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds from state-goal（類型：全部；標籤：全部）：2 次觀察\n  total  empirical  kind  to  relation  scope\n  2  2  next  state-baseline  specification  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 2\n   },\n   \"total\": 2\n  }\n ],\n \"unseen\": [\n  \"END\",\n  \"define\",\n  \"preview\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 14,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 13",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: kind 'then' is not one of next, head, also, cites, discharge, paragraph\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 15,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 14",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: kind \"it's\" is not one of next, head, also, cites, discharge, paragraph\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: kind \"it's\" is not one of next, head, also, cites, discharge, paragraph\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 16,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 15",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: scope 'page' is not one of paragraph, section, article\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 17,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 16",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: label 'Empirical' is not lowercase letters, digits and hyphens\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: label 'Empirical' is not lowercase letters, digits and hyphens\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 18,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 17",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: label '' is not lowercase letters, digits and hyphens\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 19,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 18",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: count '0' is not a positive integer\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: count '0' is not a positive integer\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 20,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 19",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: count '-1' is not a positive integer\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 21,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 20",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: count '2.0' is not a positive integer\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: count '2.0' is not a positive integer\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 22,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 21",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: count '' is not a positive integer\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 23,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 22",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "all kinds from state-goal（類型：全部；標籤：全部）：4 次觀察\n  total  empirical  kind  to  relation  scope\n  4  4  next  state-baseline  specification  paragraph\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 4\n   },\n   \"total\": 4\n  }\n ],\n \"unseen\": [\n  \"END\",\n  \"define\",\n  \"preview\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 24,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 23",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 9\n   },\n   \"total\": 9\n  }\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 25,
+    "vocabulary.yaml": 1
+   },
+   "name": "list 24",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: 9 fields, expected 8\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--kind",
+      "next",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: links.csv line 3: 9 fields, expected 8\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "links.csv": 4,
+    "vocabulary.yaml": 1
+   },
+   "name": "questions",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "nobody",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --from 'nobody' is not a value the vocabulary allows for kind any\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "END",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --from 'END' is not a value the vocabulary allows for kind next\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "START",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --to 'START' is not a value the vocabulary allows for kind next\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "gap",
+      "--kind",
+      "next",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --to 'gap' is not a value the vocabulary allows for kind next\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--kind",
+      "paragraph",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --from 'preview' is not a value the vocabulary allows for kind paragraph\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"gap\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"paragraph\",\n   \"to\": \"goal-summary\",\n   \"relation\": \"contrast\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "it's",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --from \"it's\" is not a value the vocabulary allows for kind any\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --from '' is not a value the vocabulary allows for kind any\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--type",
+      "none",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --type 'none' is not a paragraph type in the vocabulary\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--type",
+      "",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --type '' is not a paragraph type in the vocabulary\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--label",
+      "A b",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --label 'A b' is not lowercase letters, digits and hyphens\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--label",
+      "",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --label '' is not lowercase letters, digits and hyphens\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 2,
+     "stderr": "error: --unseen needs --kind: the values allowed at the other end depend on the kind\n",
+     "stdout": ""
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "preview",
+      "--type",
+      "gap",
+      "--label",
+      "x",
+      "--kind",
+      "head",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"preview\",\n  \"kind\": \"head\",\n  \"type\": \"gap\",\n  \"label\": \"x\"\n },\n \"seen\": [],\n \"unseen\": [\n  \"define\",\n  \"preview\",\n  \"state-baseline\",\n  \"state-concern\",\n  \"state-goal\",\n  \"state-result\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--type",
+      "gap",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": null,\n  \"type\": \"gap\",\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 3\n   },\n   \"total\": 3\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal",
+      "--label",
+      "default",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"from\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": \"default\"\n },\n \"seen\": [\n  {\n   \"kind\": \"next\",\n   \"to\": \"state-baseline\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 3\n   },\n   \"total\": 3\n  },\n  {\n   \"kind\": \"next\",\n   \"to\": \"END\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "state-goal",
+      "--label",
+      "default",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"state-goal\",\n  \"kind\": null,\n  \"type\": null,\n  \"label\": \"default\"\n },\n \"seen\": []\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--to",
+      "goal-summary",
+      "--kind",
+      "paragraph",
+      "--unseen",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"goal-summary\",\n  \"kind\": \"paragraph\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"paragraph\",\n   \"from\": \"gap\",\n   \"relation\": \"contrast\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ],\n \"unseen\": [\n  \"goal-summary\"\n ]\n}\n"
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "vocabulary.yaml": 1
+   },
+   "name": "no list",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--catalog",
+      "links.csv",
+      "--vocabulary",
+      "vocabulary.yaml",
+      "--from",
+      "state-goal"
+     ],
+     "exit": 2,
+     "stderr": "error: catalog not found: links.csv\n",
+     "stdout": ""
+    }
+   ],
+   "written": {}
+  },
+  {
+   "files": {
+    "a": 0,
+    "shipped/links.csv": 26,
+    "shipped/vocabulary.yaml": 27
+   },
+   "name": "shipped",
+   "runs": [
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--kind",
+      "next",
+      "--unseen",
+      "--catalog",
+      "shipped/links.csv",
+      "--vocabulary",
+      "shipped/vocabulary.yaml",
+      "--to",
+      "raise-objection",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"raise-objection\",\n  \"kind\": \"next\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [],\n \"unseen\": [\n  \"START\",\n  \"compare\",\n  \"conclude\",\n  \"define\",\n  \"derive\",\n  \"describe-data\",\n  \"describe-procedure\",\n  \"explain-why\",\n  \"give-example\",\n  \"identify-gap\",\n  \"interpret\",\n  \"open-case\",\n  \"point-to\",\n  \"preview\",\n  \"propose-explanation\",\n  \"propose-next\",\n  \"qualify\",\n  \"raise-objection\",\n  \"recap\",\n  \"report-prior\",\n  \"rule-out\",\n  \"set-assumption\",\n  \"set-context\",\n  \"state-expectation\",\n  \"state-goal\",\n  \"state-result\",\n  \"transition\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--kind",
+      "head",
+      "--unseen",
+      "--catalog",
+      "shipped/links.csv",
+      "--vocabulary",
+      "shipped/vocabulary.yaml",
+      "--from",
+      "raise-objection"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "head from raise-objection（類型：全部；標籤：全部）：0 次觀察\n  total  kind  to  relation  scope\n沒看過（26）：compare, conclude, define, derive, describe-data, describe-procedure, explain-why, give-example, identify-gap, interpret, open-case, point-to, preview, propose-explanation, propose-next, qualify, raise-objection, recap, report-prior, rule-out, set-assumption, set-context, state-expectation, state-goal, state-result, transition\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--kind",
+      "head",
+      "--unseen",
+      "--catalog",
+      "shipped/links.csv",
+      "--vocabulary",
+      "shipped/vocabulary.yaml",
+      "--to",
+      "state-result",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"state-result\",\n  \"kind\": \"head\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"head\",\n   \"from\": \"state-result\",\n   \"relation\": \"addition\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 9,\n    \"empirical\": 10\n   },\n   \"total\": 19\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"interpret\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 7\n   },\n   \"total\": 7\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"state-result\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 3\n   },\n   \"total\": 3\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"state-result\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1,\n    \"empirical\": 1\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"compare\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"conclude\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"define\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"derive\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"derive\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"describe-procedure\",\n   \"relation\": \"sequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"preview\",\n   \"relation\": \"continue\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"propose-explanation\",\n   \"relation\": \"reason\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"qualify\",\n   \"relation\": \"addition\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"qualify\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"qualify\",\n   \"relation\": \"contrast\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"qualify\",\n   \"relation\": \"specification\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"rule-out\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"head\",\n   \"from\": \"state-result\",\n   \"relation\": \"consequence\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  }\n ],\n \"unseen\": [\n  \"describe-data\",\n  \"explain-why\",\n  \"give-example\",\n  \"identify-gap\",\n  \"open-case\",\n  \"point-to\",\n  \"propose-next\",\n  \"raise-objection\",\n  \"recap\",\n  \"report-prior\",\n  \"set-assumption\",\n  \"set-context\",\n  \"state-expectation\",\n  \"state-goal\",\n  \"transition\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--kind",
+      "also",
+      "--unseen",
+      "--catalog",
+      "shipped/links.csv",
+      "--vocabulary",
+      "shipped/vocabulary.yaml",
+      "--from",
+      "state-result"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "also from state-result（類型：全部；標籤：全部）：0 次觀察\n  total  kind  to  relation  scope\n沒看過（26）：compare, conclude, define, derive, describe-data, describe-procedure, explain-why, give-example, identify-gap, interpret, open-case, point-to, preview, propose-explanation, propose-next, qualify, raise-objection, recap, report-prior, rule-out, set-assumption, set-context, state-expectation, state-goal, state-result, transition\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--kind",
+      "cites",
+      "--unseen",
+      "--catalog",
+      "shipped/links.csv",
+      "--vocabulary",
+      "shipped/vocabulary.yaml",
+      "--to",
+      "define",
+      "--format",
+      "json"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "{\n \"query\": {\n  \"to\": \"define\",\n  \"kind\": \"cites\",\n  \"type\": null,\n  \"label\": null\n },\n \"seen\": [\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 8,\n    \"empirical\": 21\n   },\n   \"total\": 29\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"derive\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"default\": 18,\n    \"empirical\": 3\n   },\n   \"total\": 21\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 5,\n    \"empirical\": 14\n   },\n   \"total\": 19\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"state-result\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"default\": 3,\n    \"empirical\": 13\n   },\n   \"total\": 16\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"set-assumption\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"default\": 10\n   },\n   \"total\": 10\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"define\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"default\": 5,\n    \"empirical\": 2\n   },\n   \"total\": 7\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"derive\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 7\n   },\n   \"total\": 7\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"derive\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 5\n   },\n   \"total\": 5\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"describe-procedure\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 1,\n    \"empirical\": 3\n   },\n   \"total\": 4\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"give-example\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"empirical\": 4\n   },\n   \"total\": 4\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"qualify\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1,\n    \"empirical\": 2\n   },\n   \"total\": 3\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"describe-procedure\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"empirical\": 2\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"open-case\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"empirical\": 2\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"point-to\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"empirical\": 2\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"qualify\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"empirical\": 2\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"state-goal\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"empirical\": 2\n   },\n   \"total\": 2\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"compare\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"explain-why\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"explain-why\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"open-case\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"open-case\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"preview\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"preview\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"propose-explanation\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"propose-next\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"report-prior\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"report-prior\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"report-prior\",\n   \"relation\": \"\",\n   \"scope\": \"section\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"set-assumption\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"state-goal\",\n   \"relation\": \"\",\n   \"scope\": \"article\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"state-goal\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"default\": 1\n   },\n   \"total\": 1\n  },\n  {\n   \"kind\": \"cites\",\n   \"from\": \"state-result\",\n   \"relation\": \"\",\n   \"scope\": \"paragraph\",\n   \"counts\": {\n    \"empirical\": 1\n   },\n   \"total\": 1\n  }\n ],\n \"unseen\": [\n  \"conclude\",\n  \"describe-data\",\n  \"identify-gap\",\n  \"interpret\",\n  \"raise-objection\",\n  \"recap\",\n  \"rule-out\",\n  \"set-context\",\n  \"state-expectation\",\n  \"transition\"\n ]\n}\n"
+    },
+    {
+     "call": [
+      "links",
+      "catalog",
+      "--kind",
+      "discharge",
+      "--unseen",
+      "--catalog",
+      "shipped/links.csv",
+      "--vocabulary",
+      "shipped/vocabulary.yaml",
+      "--from",
+      "define"
+     ],
+     "exit": 0,
+     "stderr": "",
+     "stdout": "discharge from define（類型：全部；標籤：全部）：4 次觀察\n  total  empirical  kind  to  relation  scope\n  2  2  discharge  define  announcement  paragraph\n  2  2  discharge  preview  plan  article\n沒看過（24）：compare, conclude, derive, describe-data, describe-procedure, explain-why, give-example, identify-gap, interpret, open-case, point-to, propose-explanation, propose-next, qualify, raise-objection, recap, report-prior, rule-out, set-assumption, set-context, state-expectation, state-goal, state-result, transition\n"
+    }
+   ],
+   "written": {}
+  }
+ ],
+ "texts": [
+  "",
+  "moves:\n  - id: preview\n    does: A sentence.\n    zh: 預告\n  - id: state-goal\n    does: A sentence.\n    zh: 說目的\n  - id: state-baseline\n    does: A sentence.\n    zh: 說對照基準\n  - id: state-concern\n    does: A sentence.\n    zh: 說關注點\n  - id: define\n    does: A sentence.\n    zh: 定義\n  - id: state-result\n    does: A sentence.\n    zh: 陳述結果\nparagraph_types:\n  - id: goal-summary\n    does: A sentence.\n    zh: 目的總結段\n  - id: gap\n    does: A sentence.\n    zh: 指出缺口段\n",
+  "\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,END,,paragraph,default,1\nnext,gap,state-goal,state-baseline,specification,paragraph,default,3\nnext,gap,state-goal,END,,paragraph,empirical,1\nhead,goal-summary,state-baseline,state-goal,continue,paragraph,empirical,4\nparagraph,,gap,goal-summary,contrast,section,default,1\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\n\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\n\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\n",
+  "﻿kind,paragraph_type,from,to,relation,scope,label,count\n",
+  "KIND,PARAGRAPH_TYPE,FROM,TO,RELATION,SCOPE,LABEL,COUNT\n",
+  "\"kind\",paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\r\nnext,goal-summary,state-goal,END,,paragraph,default,1\r\nnext,gap,state-goal,state-baseline,specification,paragraph,default,3\r\nnext,gap,state-goal,END,,paragraph,empirical,1\r\nhead,goal-summary,state-baseline,state-goal,continue,paragraph,empirical,4\r\nparagraph,,gap,goal-summary,contrast,section,default,1\r\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\rnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\rnext,goal-summary,state-goal,END,,paragraph,default,1\rnext,gap,state-goal,state-baseline,specification,paragraph,default,3\rnext,gap,state-goal,END,,paragraph,empirical,1\rhead,goal-summary,state-baseline,state-goal,continue,paragraph,empirical,4\rparagraph,,gap,goal-summary,contrast,section,default,1\r",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,\"state-goal\",state-baseline,specification,paragraph,empirical,2\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,\"a \"\"b\"\", c\n d\",state-goal,state-baseline,specification,paragraph,empirical,2\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nthen,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nit's,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,page,empirical,2\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,Empirical,2\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,,2\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,0\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,-1\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2.0\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,٢\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,007\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2\nnext,goal-summary,state-goal,state-baseline,specification,paragraph,empirical,2,\n",
+  "kind,paragraph_type,from,to,relation,scope,label,count\nnext,abstract,START,set-context,ROOT,paragraph,default,1\nnext,abstract,START,set-context,ROOT,paragraph,empirical,1\nnext,abstract,START,state-goal,ROOT,paragraph,default,1\nnext,abstract,define,state-goal,addition,paragraph,default,1\nnext,abstract,describe-data,state-result,contrast,paragraph,empirical,1\nnext,abstract,describe-procedure,rule-out,consequence,paragraph,empirical,1\nnext,abstract,identify-gap,identify-gap,reason,paragraph,empirical,1\nnext,abstract,identify-gap,state-goal,consequence,paragraph,empirical,1\nnext,abstract,interpret,state-result,addition,paragraph,empirical,1\nnext,abstract,qualify,END,,paragraph,default,1\nnext,abstract,report-prior,identify-gap,contrast,paragraph,empirical,1\nnext,abstract,report-prior,report-prior,sequence,paragraph,empirical,1\nnext,abstract,rule-out,END,,paragraph,empirical,1\nnext,abstract,set-context,END,,paragraph,default,1\nnext,abstract,set-context,report-prior,specification,paragraph,empirical,1\nnext,abstract,state-goal,define,specification,paragraph,default,1\nnext,abstract,state-goal,describe-data,specification,paragraph,empirical,1\nnext,abstract,state-goal,state-goal,specification,paragraph,empirical,1\nnext,abstract,state-goal,state-result,specification,paragraph,default,1\nnext,abstract,state-result,describe-procedure,sequence,paragraph,empirical,1\nnext,abstract,state-result,interpret,consequence,paragraph,empirical,1\nnext,abstract,state-result,qualify,addition,paragraph,default,1\nnext,abstract,state-result,state-result,addition,paragraph,default,1\nnext,abstract,state-result,state-result,sequence,paragraph,empirical,1\nnext,alternative-test,START,derive,ROOT,paragraph,empirical,1\nnext,alternative-test,START,interpret,ROOT,paragraph,empirical,1\nnext,alternative-test,START,state-result,ROOT,paragraph,empirical,2\nnext,alternative-test,define,describe-procedure,sequence,paragraph,empirical,1\nnext,alternative-test,derive,define,specification,paragraph,empirical,1\nnext,alternative-test,derive,derive,consequence,paragraph,empirical,1\nnext,alternative-test,derive,derive,specification,paragraph,empirical,2\nnext,alternative-test,derive,rule-out,consequence,paragraph,empirical,1\nnext,alternative-test,derive,state-result,specification,paragraph,empirical,1\nnext,alternative-test,describe-procedure,state-result,consequence,paragraph,empirical,1\nnext,alternative-test,interpret,set-assumption,sequence,paragraph,empirical,1\nnext,alternative-test,point-to,END,,paragraph,empirical,1\nnext,alternative-test,preview,END,,paragraph,empirical,1\nnext,alternative-test,propose-explanation,propose-explanation,contrast,paragraph,empirical,1\nnext,alternative-test,propose-explanation,propose-explanation,reason,paragraph,empirical,1\nnext,alternative-test,propose-explanation,propose-explanation,restatement,paragraph,empirical,2\nnext,alternative-test,propose-explanation,state-expectation,specification,paragraph,empirical,1\nnext,alternative-test,qualify,preview,consequence,paragraph,empirical,1\nnext,alternative-test,qualify,qualify,consequence,paragraph,empirical,1\nnext,alternative-test,rule-out,END,,paragraph,empirical,2\nnext,alternative-test,rule-out,point-to,continue,paragraph,empirical,1\nnext,alternative-test,set-assumption,derive,consequence,paragraph,empirical,1\nnext,alternative-test,set-assumption,set-assumption,addition,paragraph,empirical,1\nnext,alternative-test,state-expectation,rule-out,contrast,paragraph,empirical,1\nnext,alternative-test,state-expectation,state-expectation,consequence,paragraph,empirical,1\nnext,alternative-test,state-expectation,state-expectation,reason,paragraph,empirical,1\nnext,alternative-test,state-result,derive,continue,paragraph,empirical,1\nnext,alternative-test,state-result,propose-explanation,reason,paragraph,empirical,1\nnext,alternative-test,state-result,qualify,addition,paragraph,empirical,1\nnext,alternative-test,state-result,rule-out,consequence,paragraph,empirical,1\nnext,alternative-test,state-result,state-result,addition,paragraph,empirical,1\nnext,background,START,define,ROOT,paragraph,empirical,1\nnext,background,START,identify-gap,ROOT,paragraph,empirical,1\nnext,background,START,report-prior,ROOT,paragraph,default,1\nnext,background,START,set-context,ROOT,paragraph,empirical,2\nnext,background,compare,compare,reason,paragraph,empirical,1\nnext,background,compare,conclude,consequence,paragraph,empirical,1\nnext,background,conclude,END,,paragraph,empirical,1\nnext,background,define,define,specification,paragraph,empirical,1\nnext,background,define,report-prior,reason,paragraph,empirical,1\nnext,background,derive,compare,contrast,paragraph,empirical,1\nnext,background,derive,derive,consequence,paragraph,empirical,1\nnext,background,give-example,derive,consequence,paragraph,empirical,1\nnext,background,give-example,give-example,addition,paragraph,empirical,1\nnext,background,give-example,give-example,contrast,paragraph,empirical,1\nnext,background,give-example,report-prior,addition,paragraph,empirical,1\nnext,background,give-example,report-prior,continue,paragraph,empirical,1\nnext,background,give-example,set-context,continue,paragraph,empirical,1\nnext,background,identify-gap,give-example,instance,paragraph,empirical,1\nnext,background,report-prior,END,,paragraph,default,1\nnext,background,report-prior,END,,paragraph,empirical,2\nnext,background,report-prior,give-example,instance,paragraph,empirical,2\nnext,background,report-prior,report-prior,addition,paragraph,empirical,1\nnext,background,report-prior,report-prior,consequence,paragraph,default,1\nnext,background,report-prior,report-prior,consequence,paragraph,empirical,4\nnext,background,report-prior,report-prior,continue,paragraph,empirical,2\nnext,background,report-prior,report-prior,contrast,paragraph,empirical,1\nnext,background,report-prior,report-prior,reason,paragraph,empirical,3\nnext,background,report-prior,report-prior,sequence,paragraph,empirical,2\nnext,background,report-prior,report-prior,specification,paragraph,default,1\nnext,background,report-prior,report-prior,specification,paragraph,empirical,5\nnext,background,set-context,END,,paragraph,empirical,1\nnext,background,set-context,give-example,instance,paragraph,empirical,1\nnext,background,set-context,report-prior,continue,paragraph,empirical,1\nnext,background,set-context,set-context,continue,paragraph,empirical,1\nnext,discussion,START,compare,ROOT,paragraph,default,2\nnext,discussion,START,describe-procedure,ROOT,paragraph,empirical,1\nnext,discussion,START,propose-explanation,ROOT,paragraph,empirical,1\nnext,discussion,START,recap,ROOT,paragraph,empirical,4\nnext,discussion,START,report-prior,ROOT,paragraph,default,3\nnext,discussion,compare,END,,paragraph,default,2\nnext,discussion,compare,compare,addition,paragraph,default,2\nnext,discussion,compare,compare,addition,paragraph,empirical,1\nnext,discussion,compare,compare,specification,paragraph,default,1\nnext,discussion,compare,give-example,instance,paragraph,empirical,1\nnext,discussion,compare,propose-explanation,contrast,paragraph,empirical,1\nnext,discussion,compare,qualify,addition,paragraph,empirical,1\nnext,discussion,compare,qualify,reason,paragraph,default,1\nnext,discussion,compare,report-prior,addition,paragraph,default,1\nnext,discussion,describe-procedure,compare,contrast,paragraph,empirical,1\nnext,discussion,explain-why,END,,paragraph,empirical,1\nnext,discussion,explain-why,explain-why,contrast,paragraph,empirical,1\nnext,discussion,give-example,explain-why,reason,paragraph,empirical,1\nnext,discussion,give-example,report-prior,continue,paragraph,empirical,1\nnext,discussion,interpret,END,,paragraph,empirical,2\nnext,discussion,interpret,state-result,specification,paragraph,empirical,1\nnext,discussion,propose-explanation,END,,paragraph,empirical,1\nnext,discussion,propose-explanation,propose-explanation,specification,paragraph,empirical,1\nnext,discussion,propose-explanation,state-result,reason,paragraph,empirical,1\nnext,discussion,propose-next,END,,paragraph,empirical,1\nnext,discussion,qualify,END,,paragraph,default,1\nnext,discussion,qualify,qualify,consequence,paragraph,empirical,1\nnext,discussion,qualify,qualify,contrast,paragraph,empirical,1\nnext,discussion,qualify,report-prior,specification,paragraph,empirical,1\nnext,discussion,recap,compare,continue,paragraph,empirical,1\nnext,discussion,recap,compare,contrast,paragraph,empirical,1\nnext,discussion,recap,interpret,consequence,paragraph,empirical,1\nnext,discussion,recap,recap,addition,paragraph,empirical,2\nnext,discussion,recap,recap,consequence,paragraph,empirical,1\nnext,discussion,recap,recap,sequence,paragraph,empirical,1\nnext,discussion,recap,recap,specification,paragraph,empirical,3\nnext,discussion,recap,state-result,contrast,paragraph,empirical,1\nnext,discussion,report-prior,END,,paragraph,default,2\nnext,discussion,report-prior,compare,addition,paragraph,default,2\nnext,discussion,report-prior,give-example,instance,paragraph,empirical,1\nnext,discussion,report-prior,propose-next,consequence,paragraph,empirical,1\nnext,discussion,state-result,END,,paragraph,empirical,1\nnext,discussion,state-result,interpret,consequence,paragraph,empirical,2\nnext,discussion,state-result,state-result,addition,paragraph,empirical,1\nnext,discussion,state-result,state-result,contrast,paragraph,empirical,1\nnext,discussion,state-result,state-result,sequence,paragraph,empirical,1\nnext,future-direction,START,propose-next,ROOT,paragraph,default,1\nnext,future-direction,START,propose-next,ROOT,paragraph,empirical,1\nnext,future-direction,START,qualify,ROOT,paragraph,empirical,1\nnext,future-direction,START,set-context,ROOT,paragraph,default,1\nnext,future-direction,identify-gap,END,,paragraph,default,1\nnext,future-direction,propose-next,END,,paragraph,default,1\nnext,future-direction,propose-next,END,,paragraph,empirical,2\nnext,future-direction,propose-next,propose-next,addition,paragraph,empirical,1\nnext,future-direction,propose-next,propose-next,consequence,paragraph,empirical,2\nnext,future-direction,propose-next,propose-next,specification,paragraph,empirical,1\nnext,future-direction,propose-next,report-prior,specification,paragraph,empirical,1\nnext,future-direction,qualify,propose-next,consequence,paragraph,empirical,1\nnext,future-direction,qualify,qualify,consequence,paragraph,empirical,1\nnext,future-direction,report-prior,propose-next,continue,paragraph,empirical,1\nnext,future-direction,report-prior,report-prior,specification,paragraph,empirical,1\nnext,future-direction,set-context,identify-gap,contrast,paragraph,default,1\nnext,gap,START,give-example,ROOT,paragraph,empirical,1\nnext,gap,START,identify-gap,ROOT,paragraph,empirical,2\nnext,gap,START,identify-gap,contrast,paragraph,empirical,1\nnext,gap,START,set-context,ROOT,paragraph,default,1\nnext,gap,derive,END,,paragraph,empirical,1\nnext,gap,derive,derive,addition,paragraph,empirical,1\nnext,gap,derive,derive,consequence,paragraph,empirical,1\nnext,gap,derive,identify-gap,restatement,paragraph,empirical,1\nnext,gap,give-example,set-context,specification,paragraph,empirical,1\nnext,gap,identify-gap,END,,paragraph,default,1\nnext,gap,identify-gap,END,,paragraph,empirical,3\nnext,gap,identify-gap,identify-gap,ROOT,paragraph,empirical,1\nnext,gap,identify-gap,identify-gap,addition,paragraph,empirical,1\nnext,gap,identify-gap,identify-gap,consequence,paragraph,empirical,1\nnext,gap,identify-gap,identify-gap,reason,paragraph,empirical,1\nnext,gap,identify-gap,identify-gap,restatement,paragraph,empirical,1\nnext,gap,identify-gap,report-prior,specification,paragraph,empirical,1\nnext,gap,qualify,derive,consequence,paragraph,empirical,1\nnext,gap,report-prior,derive,consequence,paragraph,empirical,1\nnext,gap,report-prior,identify-gap,contrast,paragraph,default,1\nnext,gap,report-prior,report-prior,addition,paragraph,default,1\nnext,gap,report-prior,report-prior,contrast,paragraph,empirical,1\nnext,gap,report-prior,report-prior,restatement,paragraph,empirical,1\nnext,gap,report-prior,report-prior,specification,paragraph,empirical,3\nnext,gap,set-assumption,qualify,contrast,paragraph,empirical,1\nnext,gap,set-context,report-prior,specification,paragraph,default,1\nnext,gap,set-context,set-assumption,continue,paragraph,empirical,1\nnext,gap,set-context,set-context,addition,paragraph,empirical,1\nnext,gap,set-context,set-context,consequence,paragraph,empirical,1\nnext,goal-summary,START,identify-gap,ROOT,paragraph,empirical,1\nnext,goal-summary,START,recap,ROOT,paragraph,empirical,1\nnext,goal-summary,START,state-goal,ROOT,paragraph,default,1\nnext,goal-summary,define,report-prior,contrast,paragraph,empirical,1\nnext,goal-summary,describe-procedure,END,,paragraph,empirical,1\nnext,goal-summary,identify-gap,describe-procedure,specification,paragraph,empirical,1\nnext,goal-summary,identify-gap,state-goal,consequence,paragraph,empirical,1\nnext,goal-summary,preview,END,,paragraph,empirical,1\nnext,goal-summary,recap,recap,specification,paragraph,empirical,1\nnext,goal-summary,recap,state-goal,specification,paragraph,empirical,1\nnext,goal-summary,report-prior,identify-gap,reason,paragraph,empirical,1\nnext,goal-summary,state-goal,END,,paragraph,default,1\nnext,goal-summary,state-goal,define,specification,paragraph,empirical,1\nnext,goal-summary,state-goal,preview,continue,paragraph,empirical,1\nnext,goal-summary,state-goal,state-goal,specification,paragraph,empirical,1\nnext,limitations,START,identify-gap,ROOT,paragraph,default,1\nnext,limitations,START,qualify,ROOT,paragraph,empirical,1\nnext,limitations,explain-why,explain-why,consequence,paragraph,empirical,2\nnext,limitations,explain-why,propose-next,consequence,paragraph,empirical,1\nnext,limitations,identify-gap,END,,paragraph,default,1\nnext,limitations,identify-gap,identify-gap,specification,paragraph,default,1\nnext,limitations,propose-next,END,,paragraph,empirical,1\nnext,limitations,qualify,explain-why,reason,paragraph,empirical,1\nnext,method,START,describe-data,ROOT,paragraph,empirical,1\nnext,method,START,describe-procedure,ROOT,paragraph,empirical,3\nnext,method,START,describe-procedure,reason,paragraph,empirical,1\nnext,method,START,set-context,ROOT,paragraph,empirical,1\nnext,method,START,state-goal,ROOT,paragraph,empirical,1\nnext,method,derive,END,,paragraph,empirical,1\nnext,method,derive,point-to,continue,paragraph,empirical,1\nnext,method,describe-data,derive,consequence,paragraph,empirical,1\nnext,method,describe-data,describe-data,reason,paragraph,empirical,1\nnext,method,describe-data,describe-data,sequence,paragraph,empirical,1\nnext,method,describe-data,describe-data,specification,paragraph,empirical,2\nnext,method,describe-data,describe-procedure,addition,paragraph,empirical,1\nnext,method,describe-data,describe-procedure,sequence,paragraph,empirical,1\nnext,method,describe-data,state-goal,reason,paragraph,empirical,1\nnext,method,describe-procedure,END,,paragraph,empirical,4\nnext,method,describe-procedure,derive,consequence,paragraph,empirical,1\nnext,method,describe-procedure,describe-data,addition,paragraph,empirical,1\nnext,method,describe-procedure,describe-data,consequence,paragraph,empirical,1\nnext,method,describe-procedure,describe-data,sequence,paragraph,empirical,1\nnext,method,describe-procedure,describe-procedure,ROOT,paragraph,empirical,1\nnext,method,describe-procedure,describe-procedure,addition,paragraph,empirical,5\nnext,method,describe-procedure,describe-procedure,continue,paragraph,empirical,1\nnext,method,describe-procedure,describe-procedure,sequence,paragraph,empirical,3\nnext,method,describe-procedure,describe-procedure,specification,paragraph,empirical,4\nnext,method,describe-procedure,explain-why,reason,paragraph,empirical,1\nnext,method,describe-procedure,preview,continue,paragraph,empirical,1\nnext,method,explain-why,describe-procedure,consequence,paragraph,empirical,1\nnext,method,point-to,describe-procedure,addition,paragraph,empirical,1\nnext,method,preview,END,,paragraph,empirical,1\nnext,method,set-context,describe-procedure,specification,paragraph,empirical,1\nnext,method,state-goal,END,,paragraph,empirical,1\nnext,method,state-goal,describe-procedure,specification,paragraph,empirical,1\nnext,method,state-goal,state-goal,addition,paragraph,empirical,1\nnext,proof,START,conclude,ROOT,paragraph,default,2\nnext,proof,START,define,ROOT,paragraph,default,4\nnext,proof,START,derive,ROOT,paragraph,default,22\nnext,proof,START,derive,specification,paragraph,default,2\nnext,proof,START,open-case,ROOT,paragraph,default,14\nnext,proof,START,point-to,ROOT,paragraph,default,1\nnext,proof,START,report-prior,ROOT,paragraph,default,1\nnext,proof,compare,END,,paragraph,default,1\nnext,proof,conclude,END,,paragraph,default,2\nnext,proof,conclude,compare,addition,paragraph,default,1\nnext,proof,define,derive,consequence,paragraph,default,3\nnext,proof,define,derive,instance,paragraph,default,1\nnext,proof,define,derive,sequence,paragraph,default,1\nnext,proof,define,derive,specification,paragraph,default,1\nnext,proof,define,explain-why,reason,paragraph,default,1\nnext,proof,define,preview,continue,paragraph,default,1\nnext,proof,derive,END,,paragraph,default,34\nnext,proof,derive,conclude,consequence,paragraph,default,1\nnext,proof,derive,define,consequence,paragraph,default,2\nnext,proof,derive,define,sequence,paragraph,default,1\nnext,proof,derive,define,specification,paragraph,default,1\nnext,proof,derive,derive,ROOT,paragraph,default,2\nnext,proof,derive,derive,addition,paragraph,default,4\nnext,proof,derive,derive,consequence,paragraph,default,36\nnext,proof,derive,derive,continue,paragraph,default,2\nnext,proof,derive,derive,reason,paragraph,default,2\nnext,proof,derive,derive,restatement,paragraph,default,3\nnext,proof,derive,derive,specification,paragraph,default,9\nnext,proof,derive,open-case,addition,paragraph,default,1\nnext,proof,derive,open-case,consequence,paragraph,default,1\nnext,proof,derive,open-case,specification,paragraph,default,1\nnext,proof,derive,qualify,consequence,paragraph,default,1\nnext,proof,derive,qualify,contrast,paragraph,default,1\nnext,proof,explain-why,derive,consequence,paragraph,default,1\nnext,proof,open-case,END,,paragraph,default,6\nnext,proof,open-case,derive,addition,paragraph,default,2\nnext,proof,open-case,derive,consequence,paragraph,default,6\nnext,proof,open-case,derive,specification,paragraph,default,2\nnext,proof,open-case,open-case,addition,paragraph,default,1\nnext,proof,open-case,qualify,specification,paragraph,default,1\nnext,proof,point-to,END,,paragraph,default,1\nnext,proof,preview,derive,consequence,paragraph,default,1\nnext,proof,qualify,END,,paragraph,default,2\nnext,proof,qualify,derive,specification,paragraph,default,1\nnext,proof,report-prior,derive,specification,paragraph,default,1\nnext,remark,START,compare,ROOT,paragraph,default,1\nnext,remark,START,derive,ROOT,paragraph,default,1\nnext,remark,START,interpret,ROOT,paragraph,default,2\nnext,remark,START,qualify,ROOT,paragraph,default,2\nnext,remark,START,set-assumption,ROOT,paragraph,default,1\nnext,remark,START,state-result,ROOT,paragraph,default,1\nnext,remark,compare,describe-procedure,addition,paragraph,default,1\nnext,remark,derive,END,,paragraph,default,1\nnext,remark,derive,derive,specification,paragraph,default,1\nnext,remark,describe-procedure,END,,paragraph,default,1\nnext,remark,give-example,qualify,consequence,paragraph,default,1\nnext,remark,interpret,END,,paragraph,default,2\nnext,remark,interpret,interpret,restatement,paragraph,default,1\nnext,remark,qualify,END,,paragraph,default,2\nnext,remark,qualify,give-example,specification,paragraph,default,1\nnext,remark,set-assumption,END,,paragraph,default,1\nnext,remark,state-result,END,,paragraph,default,1\nnext,result-report,START,define,ROOT,paragraph,empirical,1\nnext,result-report,START,point-to,ROOT,paragraph,empirical,1\nnext,result-report,START,preview,ROOT,paragraph,empirical,1\nnext,result-report,START,state-goal,reason,paragraph,empirical,1\nnext,result-report,START,state-result,ROOT,paragraph,default,4\nnext,result-report,START,state-result,ROOT,paragraph,empirical,2\nnext,result-report,compare,interpret,consequence,paragraph,empirical,1\nnext,result-report,conclude,END,,paragraph,empirical,1\nnext,result-report,define,state-result,consequence,paragraph,empirical,1\nnext,result-report,derive,state-result,addition,paragraph,empirical,1\nnext,result-report,describe-procedure,describe-procedure,specification,paragraph,empirical,2\nnext,result-report,describe-procedure,explain-why,reason,paragraph,empirical,1\nnext,result-report,describe-procedure,state-result,specification,paragraph,empirical,1\nnext,result-report,explain-why,interpret,basis,paragraph,empirical,1\nnext,result-report,interpret,END,,paragraph,empirical,3\nnext,result-report,interpret,describe-procedure,addition,paragraph,empirical,1\nnext,result-report,interpret,state-result,specification,paragraph,empirical,1\nnext,result-report,point-to,describe-procedure,specification,paragraph,empirical,1\nnext,result-report,point-to,state-result,specification,paragraph,empirical,1\nnext,result-report,preview,END,,paragraph,default,1\nnext,result-report,preview,state-result,specification,paragraph,empirical,1\nnext,result-report,state-goal,point-to,specification,paragraph,empirical,1\nnext,result-report,state-goal,state-goal,ROOT,paragraph,empirical,1\nnext,result-report,state-result,END,,paragraph,default,3\nnext,result-report,state-result,END,,paragraph,empirical,2\nnext,result-report,state-result,compare,contrast,paragraph,empirical,1\nnext,result-report,state-result,conclude,consequence,paragraph,empirical,1\nnext,result-report,state-result,derive,consequence,paragraph,empirical,1\nnext,result-report,state-result,interpret,consequence,paragraph,empirical,3\nnext,result-report,state-result,preview,continue,paragraph,default,1\nnext,result-report,state-result,state-result,addition,paragraph,default,2\nnext,result-report,state-result,state-result,addition,paragraph,empirical,6\nnext,result-report,state-result,state-result,consequence,paragraph,default,1\nnext,roadmap,START,preview,ROOT,paragraph,default,2\nnext,roadmap,START,preview,ROOT,paragraph,empirical,1\nnext,roadmap,preview,END,,paragraph,default,2\nnext,roadmap,preview,END,,paragraph,empirical,1\nnext,roadmap,preview,preview,sequence,paragraph,empirical,3\nnext,roadmap,preview,preview,specification,paragraph,empirical,1\nnext,setup,START,define,ROOT,paragraph,default,7\nnext,setup,START,define,ROOT,paragraph,empirical,3\nnext,setup,START,point-to,ROOT,paragraph,empirical,1\nnext,setup,START,report-prior,ROOT,paragraph,empirical,2\nnext,setup,START,set-assumption,ROOT,paragraph,default,2\nnext,setup,START,state-goal,ROOT,paragraph,empirical,1\nnext,setup,define,END,,paragraph,default,7\nnext,setup,define,END,,paragraph,empirical,5\nnext,setup,define,define,addition,paragraph,default,1\nnext,setup,define,define,addition,paragraph,empirical,5\nnext,setup,define,define,basis,paragraph,default,4\nnext,setup,define,define,consequence,paragraph,empirical,3\nnext,setup,define,define,reason,paragraph,empirical,1\nnext,setup,define,define,restatement,paragraph,default,1\nnext,setup,define,define,specification,paragraph,default,1\nnext,setup,define,define,specification,paragraph,empirical,7\nnext,setup,define,open-case,specification,paragraph,empirical,1\nnext,setup,define,point-to,continue,paragraph,empirical,1\nnext,setup,define,qualify,contrast,paragraph,default,1\nnext,setup,define,set-assumption,addition,paragraph,default,1\nnext,setup,derive,explain-why,consequence,paragraph,default,1\nnext,setup,explain-why,END,,paragraph,default,1\nnext,setup,give-example,END,,paragraph,empirical,1\nnext,setup,give-example,give-example,addition,paragraph,empirical,3\nnext,setup,give-example,give-example,instance,paragraph,empirical,1\nnext,setup,give-example,give-example,sequence,paragraph,empirical,1\nnext,setup,give-example,give-example,specification,paragraph,empirical,3\nnext,setup,open-case,define,addition,paragraph,empirical,1\nnext,setup,point-to,give-example,specification,paragraph,empirical,1\nnext,setup,point-to,qualify,specification,paragraph,empirical,1\nnext,setup,qualify,END,,paragraph,default,1\nnext,setup,qualify,END,,paragraph,empirical,1\nnext,setup,report-prior,define,specification,paragraph,empirical,2\nnext,setup,report-prior,report-prior,specification,paragraph,empirical,1\nnext,setup,set-assumption,define,addition,paragraph,default,1\nnext,setup,set-assumption,define,basis,paragraph,default,1\nnext,setup,set-assumption,derive,consequence,paragraph,default,1\nnext,setup,state-goal,define,specification,paragraph,empirical,1\nnext,theorem-statement,START,open-case,ROOT,paragraph,default,20\nnext,theorem-statement,START,set-assumption,ROOT,paragraph,default,11\nnext,theorem-statement,START,state-result,ROOT,paragraph,default,4\nnext,theorem-statement,define,qualify,contrast,paragraph,default,1\nnext,theorem-statement,derive,END,,paragraph,default,1\nnext,theorem-statement,derive,set-assumption,addition,paragraph,default,1\nnext,theorem-statement,derive,state-result,consequence,paragraph,default,1\nnext,theorem-statement,open-case,derive,addition,paragraph,default,1\nnext,theorem-statement,open-case,qualify,specification,paragraph,default,1\nnext,theorem-statement,open-case,state-result,specification,paragraph,default,19\nnext,theorem-statement,qualify,qualify,contrast,paragraph,default,1\nnext,theorem-statement,qualify,qualify,specification,paragraph,default,1\nnext,theorem-statement,qualify,state-result,specification,paragraph,default,2\nnext,theorem-statement,set-assumption,END,,paragraph,default,5\nnext,theorem-statement,set-assumption,derive,restatement,paragraph,default,1\nnext,theorem-statement,set-assumption,open-case,specification,paragraph,default,1\nnext,theorem-statement,set-assumption,set-assumption,addition,paragraph,default,6\nnext,theorem-statement,set-assumption,set-assumption,consequence,paragraph,default,1\nnext,theorem-statement,set-assumption,set-assumption,specification,paragraph,default,4\nnext,theorem-statement,set-assumption,state-result,consequence,paragraph,default,3\nnext,theorem-statement,set-assumption,state-result,specification,paragraph,default,2\nnext,theorem-statement,state-result,END,,paragraph,default,29\nnext,theorem-statement,state-result,define,specification,paragraph,default,1\nnext,theorem-statement,state-result,derive,consequence,paragraph,default,1\nnext,theorem-statement,state-result,state-result,addition,paragraph,default,7\nhead,abstract,define,state-goal,specification,paragraph,default,1\nhead,abstract,describe-data,state-goal,specification,paragraph,empirical,1\nhead,abstract,describe-procedure,state-result,sequence,paragraph,empirical,1\nhead,abstract,identify-gap,identify-gap,reason,paragraph,empirical,1\nhead,abstract,identify-gap,report-prior,contrast,paragraph,empirical,1\nhead,abstract,interpret,state-result,consequence,paragraph,empirical,1\nhead,abstract,qualify,state-result,addition,paragraph,default,1\nhead,abstract,report-prior,report-prior,sequence,paragraph,empirical,1\nhead,abstract,report-prior,set-context,specification,paragraph,empirical,1\nhead,abstract,rule-out,describe-procedure,consequence,paragraph,empirical,1\nhead,abstract,state-goal,identify-gap,consequence,paragraph,empirical,1\nhead,abstract,state-goal,state-goal,addition,paragraph,default,1\nhead,abstract,state-goal,state-goal,specification,paragraph,empirical,1\nhead,abstract,state-result,describe-data,sequence,paragraph,empirical,1\nhead,abstract,state-result,state-goal,specification,paragraph,default,1\nhead,abstract,state-result,state-result,addition,paragraph,default,1\nhead,abstract,state-result,state-result,addition,paragraph,empirical,1\nhead,abstract,state-result,state-result,contrast,paragraph,empirical,1\nhead,alternative-test,define,derive,specification,paragraph,empirical,1\nhead,alternative-test,derive,derive,consequence,paragraph,empirical,1\nhead,alternative-test,derive,derive,specification,paragraph,empirical,2\nhead,alternative-test,derive,set-assumption,consequence,paragraph,empirical,1\nhead,alternative-test,derive,state-result,continue,paragraph,empirical,1\nhead,alternative-test,describe-procedure,derive,sequence,paragraph,empirical,1\nhead,alternative-test,point-to,rule-out,continue,paragraph,empirical,1\nhead,alternative-test,preview,qualify,consequence,paragraph,empirical,1\nhead,alternative-test,propose-explanation,propose-explanation,contrast,paragraph,empirical,1\nhead,alternative-test,propose-explanation,propose-explanation,reason,paragraph,empirical,1\nhead,alternative-test,propose-explanation,propose-explanation,restatement,paragraph,empirical,2\nhead,alternative-test,propose-explanation,state-result,reason,paragraph,empirical,1\nhead,alternative-test,qualify,qualify,addition,paragraph,empirical,1\nhead,alternative-test,qualify,state-result,consequence,paragraph,empirical,1\nhead,alternative-test,rule-out,derive,consequence,paragraph,empirical,1\nhead,alternative-test,rule-out,state-expectation,contrast,paragraph,empirical,1\nhead,alternative-test,rule-out,state-result,consequence,paragraph,empirical,1\nhead,alternative-test,set-assumption,interpret,sequence,paragraph,empirical,1\nhead,alternative-test,set-assumption,set-assumption,addition,paragraph,empirical,1\nhead,alternative-test,state-expectation,propose-explanation,consequence,paragraph,empirical,1\nhead,alternative-test,state-expectation,state-expectation,reason,paragraph,empirical,1\nhead,alternative-test,state-expectation,state-expectation,specification,paragraph,empirical,1\nhead,alternative-test,state-result,derive,specification,paragraph,empirical,1\nhead,alternative-test,state-result,describe-procedure,consequence,paragraph,empirical,1\nhead,alternative-test,state-result,state-result,addition,paragraph,empirical,1\nhead,background,compare,compare,reason,paragraph,empirical,1\nhead,background,compare,derive,contrast,paragraph,empirical,1\nhead,background,conclude,compare,consequence,paragraph,empirical,1\nhead,background,define,define,specification,paragraph,empirical,1\nhead,background,derive,derive,consequence,paragraph,empirical,1\nhead,background,derive,give-example,consequence,paragraph,empirical,1\nhead,background,give-example,give-example,addition,paragraph,empirical,1\nhead,background,give-example,give-example,contrast,paragraph,empirical,1\nhead,background,give-example,identify-gap,instance,paragraph,empirical,1\nhead,background,give-example,report-prior,instance,paragraph,empirical,2\nhead,background,give-example,set-context,instance,paragraph,empirical,1\nhead,background,report-prior,define,continue,paragraph,empirical,1\nhead,background,report-prior,give-example,addition,paragraph,empirical,1\nhead,background,report-prior,give-example,continue,paragraph,empirical,1\nhead,background,report-prior,report-prior,addition,paragraph,empirical,1\nhead,background,report-prior,report-prior,consequence,paragraph,default,1\nhead,background,report-prior,report-prior,consequence,paragraph,empirical,4\nhead,background,report-prior,report-prior,continue,paragraph,empirical,1\nhead,background,report-prior,report-prior,contrast,paragraph,empirical,1\nhead,background,report-prior,report-prior,reason,paragraph,empirical,4\nhead,background,report-prior,report-prior,sequence,paragraph,empirical,2\nhead,background,report-prior,report-prior,specification,paragraph,default,1\nhead,background,report-prior,report-prior,specification,paragraph,empirical,5\nhead,background,report-prior,set-context,continue,paragraph,empirical,1\nhead,background,set-context,give-example,continue,paragraph,empirical,1\nhead,background,set-context,set-context,continue,paragraph,empirical,1\nhead,discussion,compare,compare,addition,paragraph,default,2\nhead,discussion,compare,compare,addition,paragraph,empirical,1\nhead,discussion,compare,compare,specification,paragraph,default,1\nhead,discussion,compare,describe-procedure,contrast,paragraph,empirical,1\nhead,discussion,compare,recap,continue,paragraph,empirical,1\nhead,discussion,compare,recap,contrast,paragraph,empirical,1\nhead,discussion,compare,report-prior,addition,paragraph,default,2\nhead,discussion,explain-why,explain-why,contrast,paragraph,empirical,1\nhead,discussion,explain-why,give-example,reason,paragraph,empirical,1\nhead,discussion,give-example,compare,instance,paragraph,empirical,1\nhead,discussion,give-example,report-prior,instance,paragraph,empirical,1\nhead,discussion,interpret,recap,consequence,paragraph,empirical,1\nhead,discussion,interpret,state-result,consequence,paragraph,empirical,2\nhead,discussion,propose-explanation,compare,contrast,paragraph,empirical,1\nhead,discussion,propose-explanation,propose-explanation,specification,paragraph,empirical,1\nhead,discussion,propose-next,report-prior,consequence,paragraph,empirical,1\nhead,discussion,qualify,compare,reason,paragraph,default,1\nhead,discussion,qualify,describe-procedure,addition,paragraph,empirical,1\nhead,discussion,qualify,describe-procedure,contrast,paragraph,empirical,1\nhead,discussion,qualify,qualify,consequence,paragraph,empirical,1\nhead,discussion,recap,recap,addition,paragraph,empirical,2\nhead,discussion,recap,recap,consequence,paragraph,empirical,1\nhead,discussion,recap,recap,sequence,paragraph,empirical,1\nhead,discussion,recap,recap,specification,paragraph,empirical,3\nhead,discussion,report-prior,compare,addition,paragraph,default,1\nhead,discussion,report-prior,qualify,specification,paragraph,empirical,1\nhead,discussion,report-prior,report-prior,continue,paragraph,empirical,1\nhead,discussion,state-result,propose-explanation,reason,paragraph,empirical,1\nhead,discussion,state-result,recap,sequence,paragraph,empirical,1\nhead,discussion,state-result,state-result,addition,paragraph,empirical,1\nhead,discussion,state-result,state-result,contrast,paragraph,empirical,2\nhead,discussion,state-result,state-result,specification,paragraph,empirical,1\nhead,future-direction,identify-gap,set-context,contrast,paragraph,default,1\nhead,future-direction,propose-next,propose-next,addition,paragraph,empirical,1\nhead,future-direction,propose-next,propose-next,consequence,paragraph,empirical,2\nhead,future-direction,propose-next,propose-next,specification,paragraph,empirical,1\nhead,future-direction,propose-next,qualify,consequence,paragraph,empirical,1\nhead,future-direction,propose-next,report-prior,continue,paragraph,empirical,1\nhead,future-direction,qualify,qualify,consequence,paragraph,empirical,1\nhead,future-direction,report-prior,propose-next,specification,paragraph,empirical,1\nhead,future-direction,report-prior,report-prior,specification,paragraph,empirical,1\nhead,gap,derive,derive,addition,paragraph,empirical,1\nhead,gap,derive,derive,consequence,paragraph,empirical,1\nhead,gap,derive,report-prior,consequence,paragraph,empirical,1\nhead,gap,derive,set-assumption,consequence,paragraph,empirical,1\nhead,gap,identify-gap,derive,restatement,paragraph,empirical,1\nhead,gap,identify-gap,identify-gap,addition,paragraph,empirical,1\nhead,gap,identify-gap,identify-gap,consequence,paragraph,empirical,1\nhead,gap,identify-gap,identify-gap,contrast,paragraph,empirical,1\nhead,gap,identify-gap,identify-gap,reason,paragraph,empirical,1\nhead,gap,identify-gap,identify-gap,restatement,paragraph,empirical,1\nhead,gap,identify-gap,report-prior,contrast,paragraph,default,1\nhead,gap,qualify,derive,contrast,paragraph,empirical,1\nhead,gap,report-prior,identify-gap,specification,paragraph,empirical,1\nhead,gap,report-prior,report-prior,addition,paragraph,default,1\nhead,gap,report-prior,report-prior,contrast,paragraph,empirical,1\nhead,gap,report-prior,report-prior,restatement,paragraph,empirical,1\nhead,gap,report-prior,report-prior,specification,paragraph,empirical,3\nhead,gap,report-prior,set-context,specification,paragraph,default,1\nhead,gap,set-assumption,set-context,continue,paragraph,empirical,1\nhead,gap,set-context,give-example,specification,paragraph,empirical,1\nhead,gap,set-context,set-context,addition,paragraph,empirical,1\nhead,gap,set-context,set-context,consequence,paragraph,empirical,1\nhead,goal-summary,define,state-goal,specification,paragraph,empirical,1\nhead,goal-summary,describe-procedure,state-goal,specification,paragraph,empirical,1\nhead,goal-summary,identify-gap,state-goal,reason,paragraph,empirical,1\nhead,goal-summary,preview,state-goal,continue,paragraph,empirical,1\nhead,goal-summary,recap,recap,specification,paragraph,empirical,1\nhead,goal-summary,report-prior,identify-gap,contrast,paragraph,empirical,1\nhead,goal-summary,state-goal,identify-gap,consequence,paragraph,empirical,1\nhead,goal-summary,state-goal,recap,specification,paragraph,empirical,1\nhead,goal-summary,state-goal,state-goal,specification,paragraph,empirical,1\nhead,limitations,explain-why,explain-why,consequence,paragraph,empirical,2\nhead,limitations,explain-why,qualify,reason,paragraph,empirical,1\nhead,limitations,identify-gap,identify-gap,specification,paragraph,default,1\nhead,limitations,propose-next,explain-why,consequence,paragraph,empirical,1\nhead,method,derive,describe-data,consequence,paragraph,empirical,1\nhead,method,derive,describe-procedure,consequence,paragraph,empirical,1\nhead,method,describe-data,describe-data,reason,paragraph,empirical,1\nhead,method,describe-data,describe-data,sequence,paragraph,empirical,1\nhead,method,describe-data,describe-data,specification,paragraph,empirical,2\nhead,method,describe-data,describe-procedure,addition,paragraph,empirical,1\nhead,method,describe-data,describe-procedure,consequence,paragraph,empirical,1\nhead,method,describe-data,describe-procedure,sequence,paragraph,empirical,1\nhead,method,describe-procedure,describe-data,addition,paragraph,empirical,1\nhead,method,describe-procedure,describe-data,sequence,paragraph,empirical,1\nhead,method,describe-procedure,describe-procedure,addition,paragraph,empirical,5\nhead,method,describe-procedure,describe-procedure,continue,paragraph,empirical,1\nhead,method,describe-procedure,describe-procedure,reason,paragraph,empirical,1\nhead,method,describe-procedure,describe-procedure,sequence,paragraph,empirical,3\nhead,method,describe-procedure,describe-procedure,specification,paragraph,empirical,4\nhead,method,describe-procedure,explain-why,consequence,paragraph,empirical,1\nhead,method,describe-procedure,point-to,addition,paragraph,empirical,1\nhead,method,describe-procedure,set-context,specification,paragraph,empirical,1\nhead,method,describe-procedure,state-goal,specification,paragraph,empirical,1\nhead,method,explain-why,describe-procedure,reason,paragraph,empirical,1\nhead,method,point-to,describe-data,continue,paragraph,empirical,1\nhead,method,preview,describe-procedure,continue,paragraph,empirical,1\nhead,method,state-goal,describe-procedure,addition,paragraph,empirical,1\nhead,method,state-goal,state-goal,reason,paragraph,empirical,1\nhead,proof,compare,conclude,addition,paragraph,default,1\nhead,proof,conclude,derive,consequence,paragraph,default,1\nhead,proof,define,derive,consequence,paragraph,default,2\nhead,proof,define,derive,sequence,paragraph,default,1\nhead,proof,define,derive,specification,paragraph,default,1\nhead,proof,derive,define,consequence,paragraph,default,3\nhead,proof,derive,define,instance,paragraph,default,1\nhead,proof,derive,define,sequence,paragraph,default,1\nhead,proof,derive,define,specification,paragraph,default,1\nhead,proof,derive,derive,addition,paragraph,default,3\nhead,proof,derive,derive,consequence,paragraph,default,38\nhead,proof,derive,derive,continue,paragraph,default,2\nhead,proof,derive,derive,reason,paragraph,default,2\nhead,proof,derive,derive,restatement,paragraph,default,3\nhead,proof,derive,derive,specification,paragraph,default,11\nhead,proof,derive,open-case,addition,paragraph,default,2\nhead,proof,derive,open-case,consequence,paragraph,default,6\nhead,proof,derive,open-case,specification,paragraph,default,3\nhead,proof,derive,report-prior,addition,paragraph,default,1\nhead,proof,derive,report-prior,specification,paragraph,default,1\nhead,proof,explain-why,derive,reason,paragraph,default,1\nhead,proof,open-case,derive,addition,paragraph,default,1\nhead,proof,open-case,derive,consequence,paragraph,default,1\nhead,proof,open-case,derive,specification,paragraph,default,1\nhead,proof,open-case,open-case,addition,paragraph,default,1\nhead,proof,preview,define,continue,paragraph,default,1\nhead,proof,qualify,derive,consequence,paragraph,default,1\nhead,proof,qualify,derive,contrast,paragraph,default,1\nhead,proof,qualify,open-case,specification,paragraph,default,1\nhead,remark,derive,derive,specification,paragraph,default,1\nhead,remark,describe-procedure,compare,addition,paragraph,default,1\nhead,remark,give-example,qualify,specification,paragraph,default,1\nhead,remark,interpret,interpret,restatement,paragraph,default,1\nhead,remark,qualify,qualify,consequence,paragraph,default,1\nhead,result-report,compare,state-result,contrast,paragraph,empirical,1\nhead,result-report,conclude,state-result,consequence,paragraph,empirical,1\nhead,result-report,derive,state-result,consequence,paragraph,empirical,1\nhead,result-report,describe-procedure,describe-procedure,specification,paragraph,empirical,2\nhead,result-report,describe-procedure,point-to,specification,paragraph,empirical,1\nhead,result-report,describe-procedure,state-goal,addition,paragraph,empirical,1\nhead,result-report,explain-why,describe-procedure,reason,paragraph,empirical,1\nhead,result-report,interpret,explain-why,basis,paragraph,empirical,1\nhead,result-report,interpret,state-result,consequence,paragraph,empirical,4\nhead,result-report,point-to,state-goal,specification,paragraph,empirical,1\nhead,result-report,preview,state-result,continue,paragraph,default,1\nhead,result-report,state-goal,state-goal,reason,paragraph,empirical,1\nhead,result-report,state-result,define,consequence,paragraph,empirical,1\nhead,result-report,state-result,describe-procedure,specification,paragraph,empirical,2\nhead,result-report,state-result,point-to,specification,paragraph,empirical,1\nhead,result-report,state-result,preview,specification,paragraph,empirical,1\nhead,result-report,state-result,state-result,addition,paragraph,default,2\nhead,result-report,state-result,state-result,addition,paragraph,empirical,7\nhead,result-report,state-result,state-result,consequence,paragraph,default,1\nhead,roadmap,preview,preview,sequence,paragraph,empirical,3\nhead,roadmap,preview,preview,specification,paragraph,empirical,1\nhead,setup,define,define,addition,paragraph,default,1\nhead,setup,define,define,addition,paragraph,empirical,4\nhead,setup,define,define,basis,paragraph,default,4\nhead,setup,define,define,consequence,paragraph,empirical,3\nhead,setup,define,define,reason,paragraph,empirical,1\nhead,setup,define,define,restatement,paragraph,default,1\nhead,setup,define,define,specification,paragraph,default,1\nhead,setup,define,define,specification,paragraph,empirical,7\nhead,setup,define,open-case,addition,paragraph,empirical,2\nhead,setup,define,report-prior,specification,paragraph,empirical,2\nhead,setup,define,set-assumption,addition,paragraph,default,1\nhead,setup,define,set-assumption,basis,paragraph,default,1\nhead,setup,define,state-goal,specification,paragraph,empirical,1\nhead,setup,derive,set-assumption,consequence,paragraph,default,1\nhead,setup,explain-why,derive,consequence,paragraph,default,1\nhead,setup,give-example,give-example,addition,paragraph,empirical,3\nhead,setup,give-example,give-example,instance,paragraph,empirical,1\nhead,setup,give-example,give-example,sequence,paragraph,empirical,1\nhead,setup,give-example,give-example,specification,paragraph,empirical,3\nhead,setup,give-example,point-to,specification,paragraph,empirical,1\nhead,setup,open-case,define,specification,paragraph,empirical,1\nhead,setup,point-to,define,continue,paragraph,empirical,1\nhead,setup,qualify,define,contrast,paragraph,default,1\nhead,setup,qualify,define,specification,paragraph,empirical,1\nhead,setup,report-prior,report-prior,specification,paragraph,empirical,1\nhead,setup,set-assumption,set-assumption,addition,paragraph,default,1\nhead,theorem-statement,define,state-result,specification,paragraph,default,1\nhead,theorem-statement,derive,open-case,addition,paragraph,default,1\nhead,theorem-statement,derive,set-assumption,consequence,paragraph,default,1\nhead,theorem-statement,derive,set-assumption,restatement,paragraph,default,1\nhead,theorem-statement,open-case,set-assumption,specification,paragraph,default,1\nhead,theorem-statement,qualify,qualify,contrast,paragraph,default,1\nhead,theorem-statement,qualify,qualify,specification,paragraph,default,1\nhead,theorem-statement,qualify,state-result,contrast,paragraph,default,1\nhead,theorem-statement,qualify,state-result,specification,paragraph,default,1\nhead,theorem-statement,set-assumption,set-assumption,addition,paragraph,default,7\nhead,theorem-statement,set-assumption,set-assumption,consequence,paragraph,default,1\nhead,theorem-statement,set-assumption,set-assumption,specification,paragraph,default,4\nhead,theorem-statement,state-result,open-case,specification,paragraph,default,20\nhead,theorem-statement,state-result,set-assumption,addition,paragraph,default,1\nhead,theorem-statement,state-result,set-assumption,consequence,paragraph,default,4\nhead,theorem-statement,state-result,set-assumption,specification,paragraph,default,2\nhead,theorem-statement,state-result,state-result,addition,paragraph,default,6\nhead,theorem-statement,state-result,state-result,specification,paragraph,default,1\ncites,abstract,define,state-goal,,paragraph,default,1\ncites,abstract,identify-gap,report-prior,,paragraph,empirical,1\ncites,abstract,interpret,state-result,,paragraph,empirical,1\ncites,abstract,qualify,open-case,,article,default,3\ncites,abstract,qualify,qualify,,article,default,1\ncites,abstract,report-prior,report-prior,,paragraph,empirical,1\ncites,abstract,rule-out,describe-procedure,,paragraph,empirical,1\ncites,abstract,rule-out,state-result,,paragraph,empirical,1\ncites,abstract,state-goal,define,,paragraph,default,1\ncites,abstract,state-goal,state-goal,,paragraph,default,1\ncites,abstract,state-result,state-goal,,paragraph,default,2\ncites,abstract,state-result,state-result,,article,default,2\ncites,alternative-test,define,derive,,paragraph,empirical,1\ncites,alternative-test,derive,derive,,paragraph,empirical,5\ncites,alternative-test,derive,derive,,section,empirical,1\ncites,alternative-test,derive,propose-explanation,,section,empirical,1\ncites,alternative-test,derive,set-assumption,,paragraph,empirical,2\ncites,alternative-test,derive,set-assumption,,section,empirical,2\ncites,alternative-test,derive,state-expectation,,section,empirical,2\ncites,alternative-test,derive,state-result,,section,empirical,1\ncites,alternative-test,interpret,rule-out,,section,empirical,1\ncites,alternative-test,propose-explanation,define,,article,empirical,1\ncites,alternative-test,propose-explanation,derive,,article,empirical,1\ncites,alternative-test,propose-explanation,propose-explanation,,paragraph,empirical,6\ncites,alternative-test,qualify,define,,article,empirical,1\ncites,alternative-test,qualify,qualify,,paragraph,empirical,1\ncites,alternative-test,qualify,state-result,,paragraph,empirical,2\ncites,alternative-test,rule-out,derive,,paragraph,empirical,1\ncites,alternative-test,rule-out,describe-procedure,,article,empirical,1\ncites,alternative-test,rule-out,propose-explanation,,section,empirical,1\ncites,alternative-test,rule-out,state-expectation,,paragraph,empirical,1\ncites,alternative-test,rule-out,state-expectation,,section,empirical,1\ncites,alternative-test,rule-out,state-result,,paragraph,empirical,2\ncites,alternative-test,set-assumption,interpret,,paragraph,empirical,1\ncites,alternative-test,set-assumption,set-assumption,,paragraph,empirical,1\ncites,alternative-test,state-expectation,describe-data,,article,empirical,1\ncites,alternative-test,state-expectation,propose-explanation,,paragraph,empirical,3\ncites,alternative-test,state-expectation,state-expectation,,paragraph,empirical,2\ncites,alternative-test,state-result,define,,article,empirical,1\ncites,alternative-test,state-result,derive,,article,empirical,1\ncites,alternative-test,state-result,derive,,paragraph,empirical,5\ncites,alternative-test,state-result,describe-procedure,,article,empirical,1\ncites,alternative-test,state-result,describe-procedure,,paragraph,empirical,1\ncites,alternative-test,state-result,state-result,,article,empirical,4\ncites,background,compare,give-example,,paragraph,empirical,2\ncites,background,conclude,compare,,paragraph,empirical,1\ncites,background,conclude,derive,,paragraph,empirical,1\ncites,background,conclude,identify-gap,,paragraph,empirical,1\ncites,background,define,define,,paragraph,empirical,1\ncites,background,define,set-context,,section,empirical,1\ncites,background,derive,derive,,paragraph,empirical,1\ncites,background,derive,give-example,,paragraph,empirical,1\ncites,background,give-example,give-example,,paragraph,empirical,1\ncites,background,give-example,identify-gap,,paragraph,empirical,2\ncites,background,give-example,report-prior,,paragraph,empirical,2\ncites,background,give-example,set-context,,paragraph,empirical,1\ncites,background,report-prior,define,,paragraph,empirical,1\ncites,background,report-prior,give-example,,paragraph,empirical,1\ncites,background,report-prior,report-prior,,paragraph,default,3\ncites,background,report-prior,report-prior,,paragraph,empirical,18\ncites,background,set-context,give-example,,paragraph,empirical,1\ncites,discussion,compare,compare,,paragraph,default,3\ncites,discussion,compare,derive,,article,default,2\ncites,discussion,compare,derive,,section,default,1\ncites,discussion,compare,describe-procedure,,article,empirical,2\ncites,discussion,compare,describe-procedure,,paragraph,empirical,1\ncites,discussion,compare,give-example,,article,empirical,1\ncites,discussion,compare,open-case,,section,default,1\ncites,discussion,compare,recap,,paragraph,empirical,2\ncites,discussion,compare,report-prior,,paragraph,default,2\ncites,discussion,compare,set-assumption,,article,default,2\ncites,discussion,compare,state-result,,article,default,3\ncites,discussion,compare,state-result,,section,default,1\ncites,discussion,describe-procedure,define,,article,empirical,2\ncites,discussion,explain-why,describe-procedure,,article,empirical,1\ncites,discussion,give-example,compare,,paragraph,empirical,1\ncites,discussion,give-example,describe-procedure,,article,empirical,1\ncites,discussion,give-example,report-prior,,paragraph,empirical,1\ncites,discussion,interpret,propose-explanation,,article,empirical,1\ncites,discussion,interpret,recap,,paragraph,empirical,1\ncites,discussion,interpret,state-result,,paragraph,empirical,2\ncites,discussion,propose-explanation,derive,,article,empirical,2\ncites,discussion,propose-explanation,identify-gap,,article,empirical,1\ncites,discussion,propose-explanation,recap,,paragraph,empirical,1\ncites,discussion,propose-explanation,report-prior,,article,empirical,2\ncites,discussion,propose-explanation,state-goal,,article,empirical,1\ncites,discussion,propose-explanation,state-result,,section,empirical,1\ncites,discussion,qualify,preview,,article,default,1\ncites,discussion,qualify,qualify,,paragraph,empirical,1\ncites,discussion,qualify,set-assumption,,section,default,1\ncites,discussion,recap,compare,,article,empirical,1\ncites,discussion,recap,conclude,,article,empirical,1\ncites,discussion,recap,describe-data,,article,empirical,1\ncites,discussion,recap,describe-procedure,,article,empirical,1\ncites,discussion,recap,interpret,,article,empirical,1\ncites,discussion,recap,recap,,paragraph,empirical,2\ncites,discussion,recap,rule-out,,article,empirical,3\ncites,discussion,recap,state-goal,,article,empirical,1\ncites,discussion,recap,state-result,,article,empirical,7\ncites,discussion,report-prior,define,,article,default,1\ncites,discussion,report-prior,derive,,article,default,2\ncites,discussion,report-prior,preview,,article,default,1\ncites,discussion,report-prior,report-prior,,article,default,2\ncites,discussion,report-prior,report-prior,,paragraph,empirical,1\ncites,discussion,report-prior,report-prior,,section,default,1\ncites,discussion,state-result,derive,,article,empirical,2\ncites,discussion,state-result,identify-gap,,article,empirical,1\ncites,discussion,state-result,state-result,,article,empirical,7\ncites,discussion,state-result,state-result,,paragraph,empirical,2\ncites,discussion,state-result,state-result,,section,empirical,2\ncites,future-direction,identify-gap,derive,,article,default,1\ncites,future-direction,propose-next,define,,article,empirical,1\ncites,future-direction,propose-next,identify-gap,,section,default,1\ncites,future-direction,propose-next,propose-next,,paragraph,empirical,3\ncites,future-direction,propose-next,qualify,,article,default,1\ncites,future-direction,propose-next,qualify,,article,empirical,1\ncites,future-direction,propose-next,report-prior,,paragraph,empirical,2\ncites,future-direction,qualify,qualify,,paragraph,empirical,1\ncites,future-direction,qualify,report-prior,,section,empirical,2\ncites,future-direction,report-prior,report-prior,,paragraph,empirical,1\ncites,future-direction,set-context,qualify,,article,default,1\ncites,gap,derive,define,,article,empirical,2\ncites,gap,derive,derive,,paragraph,empirical,1\ncites,gap,derive,report-prior,,paragraph,empirical,2\ncites,gap,derive,report-prior,,section,empirical,1\ncites,gap,derive,set-assumption,,paragraph,empirical,1\ncites,gap,identify-gap,compare,,section,empirical,1\ncites,gap,identify-gap,derive,,paragraph,empirical,1\ncites,gap,identify-gap,derive,,section,empirical,1\ncites,gap,identify-gap,identify-gap,,paragraph,empirical,1\ncites,gap,identify-gap,report-prior,,paragraph,default,2\ncites,gap,identify-gap,report-prior,,section,empirical,1\ncites,gap,qualify,set-assumption,,paragraph,empirical,1\ncites,gap,report-prior,report-prior,,paragraph,default,1\ncites,gap,report-prior,report-prior,,paragraph,empirical,6\ncites,gap,report-prior,set-context,,paragraph,default,1\ncites,gap,set-context,report-prior,,section,default,1\ncites,gap,set-context,set-context,,paragraph,empirical,2\ncites,goal-summary,define,state-goal,,paragraph,empirical,1\ncites,goal-summary,identify-gap,identify-gap,,section,empirical,1\ncites,goal-summary,identify-gap,report-prior,,paragraph,empirical,1\ncites,goal-summary,recap,state-goal,,article,empirical,1\ncites,goal-summary,state-goal,identify-gap,,section,default,1\ncites,limitations,explain-why,define,,article,empirical,1\ncites,limitations,explain-why,explain-why,,paragraph,empirical,2\ncites,limitations,identify-gap,identify-gap,,paragraph,default,1\ncites,limitations,identify-gap,open-case,,article,default,2\ncites,limitations,identify-gap,state-result,,article,default,1\ncites,limitations,propose-next,explain-why,,paragraph,empirical,1\ncites,limitations,qualify,define,,article,empirical,1\ncites,method,derive,describe-data,,paragraph,empirical,2\ncites,method,derive,describe-procedure,,paragraph,empirical,1\ncites,method,derive,qualify,,article,empirical,1\ncites,method,describe-data,describe-data,,paragraph,empirical,3\ncites,method,describe-data,describe-procedure,,paragraph,empirical,3\ncites,method,describe-procedure,compare,,section,empirical,1\ncites,method,describe-procedure,conclude,,section,empirical,1\ncites,method,describe-procedure,define,,section,empirical,3\ncites,method,describe-procedure,derive,,section,empirical,1\ncites,method,describe-procedure,describe-procedure,,paragraph,empirical,3\ncites,method,describe-procedure,state-goal,,paragraph,empirical,1\ncites,method,state-goal,define,,section,empirical,2\ncites,proof,compare,derive,,section,default,1\ncites,proof,compare,open-case,,section,default,1\ncites,proof,conclude,derive,,paragraph,default,1\ncites,proof,conclude,derive,,section,default,1\ncites,proof,conclude,open-case,,paragraph,default,1\ncites,proof,conclude,open-case,,section,default,11\ncites,proof,define,define,,section,default,1\ncites,proof,define,derive,,paragraph,default,2\ncites,proof,define,derive,,section,default,1\ncites,proof,define,state-result,,article,default,2\ncites,proof,derive,conclude,,article,default,1\ncites,proof,derive,define,,article,default,18\ncites,proof,derive,define,,paragraph,default,7\ncites,proof,derive,define,,section,default,5\ncites,proof,derive,derive,,article,default,7\ncites,proof,derive,derive,,paragraph,default,60\ncites,proof,derive,derive,,section,default,35\ncites,proof,derive,explain-why,,paragraph,default,1\ncites,proof,derive,give-example,,article,default,1\ncites,proof,derive,open-case,,article,default,3\ncites,proof,derive,open-case,,paragraph,default,11\ncites,proof,derive,open-case,,section,default,10\ncites,proof,derive,report-prior,,paragraph,default,2\ncites,proof,derive,report-prior,,section,default,1\ncites,proof,derive,set-assumption,,article,default,6\ncites,proof,derive,set-assumption,,section,default,8\ncites,proof,derive,state-result,,article,default,2\ncites,proof,derive,state-result,,section,default,2\ncites,proof,explain-why,define,,paragraph,default,1\ncites,proof,explain-why,set-assumption,,article,default,1\ncites,proof,open-case,define,,article,default,1\ncites,proof,open-case,derive,,article,default,1\ncites,proof,open-case,derive,,paragraph,default,4\ncites,proof,open-case,derive,,section,default,6\ncites,proof,open-case,open-case,,section,default,5\ncites,proof,open-case,point-to,,section,default,1\ncites,proof,open-case,set-assumption,,section,default,1\ncites,proof,point-to,derive,,article,default,2\ncites,proof,preview,define,,paragraph,default,1\ncites,proof,qualify,derive,,paragraph,default,2\ncites,proof,report-prior,define,,section,default,1\ncites,proof,report-prior,derive,,section,default,1\ncites,remark,compare,define,,section,default,1\ncites,remark,describe-procedure,define,,section,default,1\ncites,remark,give-example,qualify,,paragraph,default,1\ncites,remark,interpret,interpret,,paragraph,default,1\ncites,remark,interpret,state-result,,section,default,1\ncites,remark,qualify,give-example,,paragraph,default,1\ncites,remark,qualify,open-case,,article,default,3\ncites,remark,qualify,qualify,,paragraph,default,1\ncites,remark,qualify,state-result,,section,default,3\ncites,remark,state-result,qualify,,section,default,1\ncites,remark,state-result,state-result,,section,default,1\ncites,result-report,compare,describe-procedure,,article,empirical,1\ncites,result-report,conclude,state-result,,paragraph,empirical,4\ncites,result-report,define,define,,article,empirical,2\ncites,result-report,derive,define,,article,empirical,1\ncites,result-report,derive,state-result,,paragraph,empirical,2\ncites,result-report,describe-procedure,describe-procedure,,paragraph,empirical,2\ncites,result-report,interpret,compare,,paragraph,empirical,1\ncites,result-report,interpret,describe-procedure,,article,empirical,1\ncites,result-report,interpret,explain-why,,paragraph,empirical,1\ncites,result-report,interpret,state-result,,paragraph,empirical,5\ncites,result-report,interpret,state-result,,section,empirical,2\ncites,result-report,preview,state-result,,paragraph,default,1\ncites,result-report,state-goal,define,,article,empirical,1\ncites,result-report,state-goal,report-prior,,article,empirical,1\ncites,result-report,state-result,define,,article,default,1\ncites,result-report,state-result,define,,article,empirical,12\ncites,result-report,state-result,define,,paragraph,empirical,1\ncites,result-report,state-result,derive,,paragraph,empirical,1\ncites,result-report,state-result,derive,,section,empirical,1\ncites,result-report,state-result,describe-procedure,,article,empirical,2\ncites,result-report,state-result,describe-procedure,,paragraph,empirical,2\ncites,result-report,state-result,explain-why,,paragraph,empirical,1\ncites,result-report,state-result,interpret,,paragraph,empirical,1\ncites,result-report,state-result,set-assumption,,article,default,4\ncites,result-report,state-result,set-context,,article,default,1\ncites,result-report,state-result,state-result,,article,default,4\ncites,result-report,state-result,state-result,,paragraph,empirical,2\ncites,result-report,state-result,state-result,,section,default,4\ncites,result-report,state-result,state-result,,section,empirical,1\ncites,roadmap,preview,define,,section,default,1\ncites,roadmap,preview,derive,,article,default,1\ncites,roadmap,preview,set-assumption,,article,default,1\ncites,setup,define,define,,article,default,5\ncites,setup,define,define,,paragraph,default,8\ncites,setup,define,define,,paragraph,empirical,20\ncites,setup,define,define,,section,default,4\ncites,setup,define,define,,section,empirical,14\ncites,setup,define,open-case,,paragraph,empirical,1\ncites,setup,define,open-case,,section,empirical,2\ncites,setup,define,report-prior,,paragraph,empirical,3\ncites,setup,define,set-assumption,,article,default,1\ncites,setup,define,set-assumption,,paragraph,default,1\ncites,setup,define,set-assumption,,section,default,2\ncites,setup,define,state-goal,,paragraph,empirical,1\ncites,setup,derive,set-assumption,,paragraph,default,1\ncites,setup,explain-why,derive,,paragraph,default,1\ncites,setup,explain-why,set-assumption,,paragraph,default,2\ncites,setup,give-example,define,,section,empirical,4\ncites,setup,give-example,give-example,,paragraph,empirical,8\ncites,setup,give-example,point-to,,paragraph,empirical,1\ncites,setup,give-example,state-goal,,section,empirical,1\ncites,setup,open-case,define,,paragraph,empirical,1\ncites,setup,open-case,define,,section,empirical,2\ncites,setup,point-to,define,,section,empirical,2\ncites,setup,qualify,define,,paragraph,default,1\ncites,setup,qualify,define,,paragraph,empirical,2\ncites,setup,report-prior,report-prior,,paragraph,empirical,1\ncites,setup,set-assumption,define,,paragraph,default,1\ncites,setup,set-assumption,set-assumption,,paragraph,default,1\ncites,theorem-statement,define,derive,,article,default,1\ncites,theorem-statement,define,state-result,,paragraph,default,1\ncites,theorem-statement,derive,set-assumption,,paragraph,default,1\ncites,theorem-statement,derive,state-result,,article,default,1\ncites,theorem-statement,open-case,set-assumption,,section,default,8\ncites,theorem-statement,open-case,state-result,,section,default,5\ncites,theorem-statement,qualify,state-result,,paragraph,default,3\ncites,theorem-statement,set-assumption,define,,article,default,10\ncites,theorem-statement,set-assumption,preview,,article,default,4\ncites,theorem-statement,set-assumption,report-prior,,article,default,1\ncites,theorem-statement,set-assumption,set-assumption,,article,default,11\ncites,theorem-statement,set-assumption,set-assumption,,paragraph,default,14\ncites,theorem-statement,set-assumption,state-result,,article,default,1\ncites,theorem-statement,state-result,define,,article,default,2\ncites,theorem-statement,state-result,derive,,article,default,1\ncites,theorem-statement,state-result,derive,,paragraph,default,1\ncites,theorem-statement,state-result,open-case,,article,default,3\ncites,theorem-statement,state-result,open-case,,paragraph,default,13\ncites,theorem-statement,state-result,set-assumption,,paragraph,default,5\ncites,theorem-statement,state-result,set-assumption,,section,default,6\ncites,theorem-statement,state-result,state-result,,article,default,2\ncites,theorem-statement,state-result,state-result,,paragraph,default,3\ncites,theorem-statement,state-result,state-result,,section,default,2\ndischarge,alternative-test,propose-explanation,preview,announcement,section,empirical,1\ndischarge,alternative-test,rule-out,describe-procedure,plan,article,empirical,1\ndischarge,alternative-test,rule-out,identify-gap,question,article,empirical,1\ndischarge,alternative-test,rule-out,preview,aim,article,empirical,1\ndischarge,alternative-test,rule-out,propose-explanation,hypothesis,paragraph,empirical,1\ndischarge,alternative-test,rule-out,propose-explanation,hypothesis,section,empirical,1\ndischarge,alternative-test,state-result,preview,plan,article,empirical,1\ndischarge,alternative-test,state-result,set-assumption,hypothesis,paragraph,empirical,1\ndischarge,background,set-context,preview,announcement,article,empirical,1\ndischarge,background,set-context,preview,plan,article,empirical,1\ndischarge,discussion,give-example,identify-gap,question,article,empirical,1\ndischarge,discussion,interpret,identify-gap,question,article,empirical,1\ndischarge,discussion,interpret,preview,aim,article,empirical,1\ndischarge,discussion,interpret,state-goal,aim,article,empirical,1\ndischarge,discussion,propose-explanation,derive,setup,article,empirical,1\ndischarge,discussion,propose-explanation,identify-gap,setup,article,empirical,1\ndischarge,discussion,propose-explanation,state-goal,aim,article,empirical,1\ndischarge,discussion,recap,preview,plan,article,empirical,1\ndischarge,discussion,recap,state-goal,question,article,empirical,1\ndischarge,discussion,report-prior,qualify,announcement,paragraph,empirical,1\ndischarge,discussion,state-result,describe-procedure,aim,article,empirical,1\ndischarge,discussion,state-result,identify-gap,setup,article,empirical,1\ndischarge,future-direction,propose-next,preview,plan,article,empirical,1\ndischarge,goal-summary,state-goal,derive,setup,section,empirical,1\ndischarge,method,describe-procedure,conclude,setup,section,empirical,1\ndischarge,method,describe-procedure,describe-procedure,plan,section,empirical,1\ndischarge,method,state-goal,identify-gap,setup,section,empirical,1\ndischarge,proof,derive,set-assumption,setup,article,default,1\ndischarge,result-report,interpret,state-goal,aim,article,empirical,1\ndischarge,result-report,interpret,state-goal,aim,paragraph,empirical,1\ndischarge,result-report,interpret,state-goal,aim,section,empirical,1\ndischarge,result-report,interpret,state-goal,question,article,empirical,1\ndischarge,result-report,state-result,describe-procedure,aim,article,empirical,1\ndischarge,result-report,state-result,preview,announcement,paragraph,empirical,1\ndischarge,result-report,state-result,state-goal,aim,article,empirical,1\ndischarge,roadmap,preview,preview,announcement,paragraph,empirical,1\ndischarge,roadmap,preview,preview,plan,article,default,1\ndischarge,setup,define,define,announcement,paragraph,empirical,2\ndischarge,setup,define,preview,plan,article,empirical,2\ndischarge,setup,report-prior,preview,plan,article,empirical,1\ndischarge,theorem-statement,set-assumption,preview,plan,article,default,3\ndischarge,theorem-statement,state-result,state-goal,aim,article,default,1\nparagraph,,abstract,abstract,specification,section,default,1\nparagraph,,alternative-test,alternative-test,consequence,section,empirical,1\nparagraph,,alternative-test,alternative-test,sequence,section,empirical,1\nparagraph,,alternative-test,alternative-test,specification,section,empirical,1\nparagraph,,background,background,specification,section,empirical,1\nparagraph,,background,gap,addition,section,empirical,1\nparagraph,,discussion,alternative-test,addition,section,empirical,1\nparagraph,,discussion,discussion,addition,section,default,2\nparagraph,,discussion,discussion,addition,section,empirical,4\nparagraph,,discussion,discussion,specification,section,default,1\nparagraph,,discussion,theorem-statement,addition,section,default,1\nparagraph,,future-direction,discussion,addition,section,empirical,1\nparagraph,,future-direction,discussion,consequence,section,empirical,1\nparagraph,,future-direction,future-direction,addition,section,default,1\nparagraph,,gap,background,addition,section,default,1\nparagraph,,gap,background,consequence,section,empirical,1\nparagraph,,gap,background,contrast,section,empirical,2\nparagraph,,gap,gap,instance,section,empirical,1\nparagraph,,goal-summary,gap,consequence,section,default,1\nparagraph,,goal-summary,gap,consequence,section,empirical,2\nparagraph,,limitations,discussion,contrast,section,empirical,1\nparagraph,,limitations,future-direction,addition,section,default,1\nparagraph,,method,goal-summary,specification,section,empirical,1\nparagraph,,method,method,addition,section,empirical,1\nparagraph,,method,method,specification,section,empirical,1\nparagraph,,method,setup,continue,section,empirical,1\nparagraph,,proof,proof,addition,section,default,11\nparagraph,,proof,proof,consequence,section,default,9\nparagraph,,proof,proof,continue,section,default,2\nparagraph,,proof,proof,sequence,section,default,10\nparagraph,,proof,proof,specification,section,default,6\nparagraph,,proof,theorem-statement,reason,section,default,7\nparagraph,,remark,proof,addition,section,default,1\nparagraph,,remark,remark,contrast,section,default,1\nparagraph,,remark,setup,specification,section,default,1\nparagraph,,remark,theorem-statement,consequence,section,default,2\nparagraph,,remark,theorem-statement,contrast,section,default,1\nparagraph,,remark,theorem-statement,specification,section,default,2\nparagraph,,result-report,result-report,addition,section,empirical,1\nparagraph,,result-report,result-report,consequence,section,empirical,1\nparagraph,,result-report,result-report,sequence,section,empirical,2\nparagraph,,result-report,result-report,specification,section,default,2\nparagraph,,roadmap,goal-summary,specification,section,empirical,1\nparagraph,,roadmap,setup,specification,section,default,1\nparagraph,,setup,remark,addition,section,default,1\nparagraph,,setup,setup,addition,section,default,3\nparagraph,,setup,setup,addition,section,empirical,1\nparagraph,,setup,setup,instance,section,empirical,1\nparagraph,,setup,setup,sequence,section,empirical,3\nparagraph,,setup,setup,specification,section,default,1\nparagraph,,setup,setup,specification,section,empirical,1\nparagraph,,theorem-statement,result-report,specification,section,default,1\nparagraph,,theorem-statement,roadmap,continue,section,default,1\nparagraph,,theorem-statement,roadmap,specification,section,default,1\nparagraph,,theorem-statement,theorem-statement,addition,section,default,20\nparagraph,,theorem-statement,theorem-statement,consequence,section,default,2\nparagraph,,theorem-statement,theorem-statement,specification,section,default,5\n",
+  "# What a sentence (a move) or a paragraph (a type) can be doing.\n# Definitions and format: plugins/propositions/docs/STRUCTURE.md.\n#\n# A move says what the sentence does for its paragraph. How the sentence connects\n# to the others is recorded separately by `head` and `relation`; what kind of claim\n# it is, by the ledger's `claim_type`. A move that only repeats one of those adds\n# nothing, and `structure-metrics.py` reports the association so this can be seen.\n#\n# Allowed keys: id, does, zh, not. Never put manuscript text here.\nmoves:\n  - id: set-context\n    does: Gives a background fact the reader needs before the paragraph's point.\n    zh: 鋪陳背景\n    not: A fact about earlier studies is report-prior.\n  - id: report-prior\n    does: Reports what earlier work or common practice has done or found.\n    zh: 報告既有做法\n  - id: identify-gap\n    does: Says what is wrong, missing or unresolved in what came before.\n    zh: 指出缺口\n    not: A limit on this article's own claim is qualify. An objection to this article's own claim is raise-objection.\n  - id: state-goal\n    does: States what this article or section sets out to do or answer.\n    zh: 說目的\n    not: Saying only what comes next in the text, without a purpose, is preview. Reminding the reader of a goal already stated is recap.\n  - id: state-expectation\n    does: States a hypothesis or what should be found if a claim holds.\n    zh: 說預期\n  - id: preview\n    does: Announces what comes next in the text.\n    zh: 預告\n    not: A sentence that says what its own paragraph is for, or links it to its neighbours, is transition.\n  - id: define\n    does: Introduces a term, symbol or formal object and says what it means.\n    zh: 定義\n    not: A condition the text relies on, rather than a meaning, is set-assumption.\n  - id: set-assumption\n    does: Fixes a condition that the following text relies on.\n    zh: 設定條件\n  - id: describe-procedure\n    does: Says what was done, in what order or by which method.\n    zh: 說明做法\n  - id: describe-data\n    does: Says what the data, sample or materials are.\n    zh: 說明資料\n  - id: state-result\n    does: States a finding or a theorem without arguing for it here.\n    zh: 陳述結果\n    not: A statement obtained in place by a step of reasoning is derive.\n  - id: derive\n    does: Obtains a statement from earlier ones by a step of reasoning or calculation, in a proof or in prose.\n    zh: 推導\n    not: Saying what should be found if a claim holds is state-expectation. Introducing a symbol is define.\n  - id: open-case\n    does: Narrows the discussion to one case of several.\n    zh: 分案\n    not: A case in a statement that gives the case's formula or conclusion is state-result.\n  - id: give-example\n    does: Gives a concrete instance of what was just said.\n    zh: 舉例\n  - id: propose-explanation\n    does: Puts forward an explanation that is still to be examined.\n    zh: 提出待檢驗的解釋\n    not: A reason the text takes as settled is explain-why.\n  - id: explain-why\n    does: Gives the reason or mechanism behind a statement.\n    zh: 解釋原因\n  - id: raise-objection\n    does: States an objection to the article's own claim, as an objector would put it, for the text to answer.\n    zh: 提出反對意見\n    not: The sentence that sets the objection aside is rule-out. A sentence that narrows the article's claim because of the objection is qualify.\n  - id: rule-out\n    does: Uses evidence or argument to set aside a competing explanation or an objection.\n    zh: 排除對立解釋或反對意見\n  - id: interpret\n    does: Says what a result means for the question.\n    zh: 詮釋\n    not: Pulling several points together is conclude.\n  - id: compare\n    does: Sets two results, methods or views side by side.\n    zh: 對照\n  - id: qualify\n    does: Limits how far a statement holds, or adds a caveat.\n    zh: 限定範圍\n  - id: conclude\n    does: Draws together what the preceding text has established.\n    zh: 收束\n    not: Reminding the reader of what was done or found, without drawing a point from it, is recap.\n  - id: recap\n    does: Reminds the reader of what the article has already done or found.\n    zh: 回顧\n  - id: propose-next\n    does: Says what should be done next, beyond this article.\n    zh: 提出後續\n  - id: point-to\n    does: Sends the reader to a table, figure or another place in the text.\n    zh: 指引去處\n  - id: transition\n    does: Says what the paragraph is for, or links it to the text before or after it, and makes no claim of its own.\n    zh: 承接\n    not: A sentence that announces a later part of the text is preview, and one that states what the article or section sets out to do is state-goal.\n\nparagraph_types:\n  - id: abstract\n    does: Sums up the whole article.\n    zh: 摘要\n  - id: background\n    does: Gives the reader what is already known about the topic.\n    zh: 背景段\n  - id: gap\n    does: Shows what existing work leaves open.\n    zh: 指出缺口段\n  - id: goal-summary\n    does: Sums up what the study sets out to do and how.\n    zh: 目的總結段\n    not: A summary of the whole article, findings included, is abstract.\n  - id: roadmap\n    does: Lays out what the following text will do.\n    zh: 導覽段\n  - id: setup\n    does: Fixes definitions, notation or assumptions for what follows.\n    zh: 定義與設定段\n  - id: method\n    does: Says how the study was carried out.\n    zh: 方法段\n  - id: result-report\n    does: Reports what was found.\n    zh: 結果報告段\n  - id: alternative-test\n    does: Tests a competing explanation of a finding.\n    zh: 檢驗對立解釋段\n  - id: theorem-statement\n    does: States a formal result.\n    zh: 定理敘述段\n  - id: proof\n    does: Establishes a formal result step by step.\n    zh: 證明段\n  - id: discussion\n    does: Says what the findings or claims mean and how far they reach, or raises objections to them and answers them.\n    zh: 討論段\n    not: A paragraph that tests a competing explanation of a finding is alternative-test.\n  - id: illustration\n    does: Works through a concrete example or a constructed case to show what an earlier claim or distinction amounts to.\n    zh: 示例段\n    not: A paragraph that fixes definitions or assumptions for later use is setup. A one-sentence instance inside another paragraph is the move give-example. An example that the argument does not need is remark.\n  - id: limitations\n    does: Says what the study cannot show or where it falls short.\n    zh: 研究限制段\n  - id: future-direction\n    does: Says where the work should go next.\n    zh: 未來方向段\n  - id: remark\n    does: Adds a side note to something already said.\n    zh: 補充說明段\n"
+ ]
+}

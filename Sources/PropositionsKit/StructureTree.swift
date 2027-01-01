@@ -24,7 +24,7 @@ struct StructureTree {
         if check.problems(of: "S5").contains(where: { $0.severity == .error && !$0.leavesPlanUsable }) { failing.append("S5") }
         guard failing.isEmpty else {
             let count = failing.reduce(0) { $0 + check.problems(of: $1).filter { $0.severity == .error }.count }
-            throw Unfit(message: "the sidecars fail \(failing.joined(separator: ", ")) (\(count) error(s)); run validate-structure.py and fix them first")
+            throw Unfit(message: "the sidecars fail \(failing.joined(separator: ", ")) (\(count) error(s)); run `propositions validate structure` and fix them first")
         }
         // Past S1 every live row has a record, in order, unless two rows have one id.
         guard records.count == ledger.live.count else {

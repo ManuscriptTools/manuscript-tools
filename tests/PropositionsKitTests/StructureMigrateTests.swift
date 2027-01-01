@@ -134,7 +134,7 @@ struct StructureMigrateTests {
     // spec-example: article-structure / the sidecars that migration makes
     @Test func `Each sentence hangs on the one before it and the sections nest by their headings`() throws {
         let (answer, structure, records, review) = try Self.migrated(Self.old())
-        #expect(answer.stdout == "wrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 3 record(s), 0 paragraph(s), 0 section(s)\n")
+        #expect(answer.stdout == "about to write out/structure.json, discourse.jsonl and migration-review.json; no file is replaced\nwrote out/structure.json, discourse.jsonl and migration-review.json\nreview: 3 record(s), 0 paragraph(s), 0 section(s)\n")
         for row in try SecondReading.specExample("article-structure", "the sidecars that migration makes") {
             let index = try #require(Int(row[0])) - 1
             #expect(records[index]["head"]?.string == (row[1] == "none" ? nil : Self.id(Int(row[1])!)) && (records[index]["relation"]?.string ?? "none") == row[2], "\(row)")

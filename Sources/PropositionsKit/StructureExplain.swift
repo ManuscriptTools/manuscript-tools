@@ -55,7 +55,7 @@ struct StructureExplain {
         paragraphs = chosen.map { index in
             let type = tree.entry(index)["type"]
             return Paragraph(
-                id: all[index].id, section: all[index].section.flatMap { tree.check.structure["sections"]?.array?[plan[$0].entry] } ?? .null,
+                id: all[index].id, section: Self.section(tree, index),
                 type: type, typeLabel: vocabulary?.paragraphTypes.label(type), head: all[index].head.map { all[$0].id }, relation: all[index].relation,
                 sentences: tree.positions(index).map { Self.sentence(tree, $0, vocabulary, texts) })
         }
@@ -134,16 +134,35 @@ extension PythonText {
     }
 }
 
+extension StructureExplain {
+    /// The id, the section and its heading of each paragraph that has a sentence with these characters in it.
+    static func containing(_ phrase: String, _ tree: StructureTree) -> [String] {
+        let texts = tree.field("text")
+        return tree.check.paragraphs.indices.compactMap { index in
+            guard tree.positions(index).contains(where: { PythonText.contains(texts[JSONKey(tree.id($0))]?.pythonText ?? "", phrase) }) else { return nil }
+            let section = section(tree, index)
+            return "\(tree.check.paragraphs[index].id) \(StructureCheck.text(section["id"])) \(StructureCheck.text(section["heading"]))"
+        }
+    }
+
+    private static func section(_ tree: StructureTree, _ paragraph: Int) -> JSONValue {
+        tree.check.paragraphs[paragraph].section.flatMap { tree.check.structure["sections"]?.array?[tree.check.plan[$0].entry] } ?? .null
+    }
+}
+
 struct StructureExplainOptions: ResultCommand {
     static let configuration = CommandConfiguration(
         commandName: "explain",
         abstract: "Read out how the sentences of a paragraph relate.",
         discussion: """
             For each sentence: what it does (its move), which sentence it hangs on and by what relation, indented \
-            by its depth in the tree of the paragraph. One of --paragraph, --section and --all is given. When a \
+            by its depth in the tree of the paragraph. One of --paragraph, --section, --all and --containing is \
+            given. --containing finds a paragraph by a phrase of it, as the ledger has the text: for each \
+            paragraph with a sentence that holds the phrase it prints one line with the id, the section and \
+            the heading of the section, and nothing when there is none. When a \
             record has a move or a paragraph has a type, --vocabulary has to be given, because the vocabulary is \
-            a file of the plugin and not of this command. Nothing is written.
-            Exit codes: 0 the paragraphs are printed; 2 an input is missing or invalid, the sidecars fail S1, \
+            a file of the plugin and not of this command; --containing needs none. Nothing is written.
+            Exit codes: 0 the paragraphs are printed, or none has the phrase; 2 an input is missing or invalid, the sidecars fail S1, \
             S2, S3 or the plan of S5 (`propositions validate structure`), there is no such paragraph or \
             section, or an argument is wrong.
             """)
@@ -159,6 +178,9 @@ struct StructureExplainOptions: ResultCommand {
     @Flag(help: "Every paragraph.")
     var all = false
 
+    @Option(help: ArgumentHelp("Name the paragraphs with a sentence that holds this phrase, one on a line.", valueName: "phrase"))
+    var containing: String?
+
     @Option(help: "The vocabulary of moves and paragraph types (vocabulary.yaml in the plugin's catalog directory).")
     var vocabulary: String?
 
@@ -169,14 +191,16 @@ struct StructureExplainOptions: ResultCommand {
     var format = StructureFormat.text
 
     func validate() throws {
-        guard [paragraph != nil, section != nil, all].filter({ $0 }).count == 1 else {
-            throw ValidationError("give exactly one of --paragraph, --section and --all")
+        guard [paragraph != nil, section != nil, all, containing != nil].filter({ $0 }).count == 1 else {
+            throw ValidationError("give exactly one of --paragraph, --section, --all and --containing")
         }
+        if containing != nil, noText || format == .json { throw ValidationError("--containing prints lines of its own; give it without --no-text and --format json") }
     }
 
     func result(workingDirectory: URL) -> CommandResult {
         StructureRun.result(unfit: 2) {
             let inputs = StructureInputs(workingDirectory)
+            if let containing { return StructureExplain.containing(containing, try StructureTree(inputs, files)) }
             let choice: StructureExplain.Choice = paragraph.map { .paragraph($0) } ?? section.map { .section($0) } ?? .all
             let explained = try StructureExplain(StructureTree(inputs, files), choice, withText: !noText) { try inputs.vocabulary(vocabulary) }
             return format == .json ? explained.json() : explained.text()

@@ -251,7 +251,7 @@ repo 根目錄的 `Package.swift` 宣告了上表的 targets（#46 建立）；�
 `propositions structure` 的 `state`、`explain`、`links`、`metrics`、`catalog`、`migrate`，依序是 `structure-state.py`、
 `structure-explain.py`、`structure-links.py`、`structure-metrics.py`、`build-link-catalog.py`、`migrate-structure-v2.py` 的移植。
 兩版的輸出與寫出的檔由 `StructureReadingTests.swift`、`StructureCatalogTests.swift`、`StructureMigrateTests.swift` 比對，差異的封閉
-清單在規格 `article-structure`。還沒有發布，也還沒有 skill 呼叫它們；Python 版留著、凍結。發布前要再用兩篇參考稿件比對一次（〈移植〉第 2 步）。
+清單在規格 `article-structure`。Python 版的一部分答案已錄在 `tests/fixtures/retired-python/structure-sidecars/`，`StructureRecordsTests.swift` 不需要 Python 就能比對。還沒有發布，也還沒有 skill 呼叫它們；Python 版留著、凍結。發布前要再用兩篇參考稿件比對一次（〈移植〉第 2 步）。
 
 **propositions plugin 的共用函式（7 個）**，都在 `plugins/propositions/scripts/_lib/`：
 `latex_env_parser.py`、`link_catalog.py`、`move_metrics.py`、`move_vocabulary.py`、`normalize.py`、

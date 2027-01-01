@@ -77,8 +77,7 @@ struct StructureToolRuns {
         })
     }
 
-    /// Runs the cases in both languages. Each call has to answer alike, byte for byte, and leave the same files.
-    /// Where the Python ends in a traceback, the command has to stop with one line and exit code 2.
+    /// Runs the cases in both languages. Each call has to answer alike, as `judge` says, and leave the same files.
     @discardableResult
     static func compare(_ cases: [Case]) throws -> [Run] {
         let pairs = try cases.map { (python: try Manuscript($0.files), swift: try Manuscript($0.files)) }
@@ -90,21 +89,42 @@ struct StructureToolRuns {
             for call in test.calls {
                 let run = Run(name: test.name, call: call, python: answers.removeFirst(), swift: swift(call, in: pair.swift.root))
                 runs.append(run)
-                let shown = "\(test.name): \(call.joined(separator: " "))"
-                if run.python.exit == nil {
-                    #expect(run.swift.exit == 2 && run.swift.stdout.isEmpty && run.swift.stderr.hasPrefix("error: ") && run.swift.stderr.filter { $0 == "\n" }.count == 1,
-                            "\(shown)\n\(run.swift)")
-                } else if run.python.stderr.hasPrefix("usage: ") {
-                    #expect(run.python.exit == 2 && run.swift.exit == 2 && run.swift.stdout.isEmpty && run.python.stdout.isEmpty, "\(shown)\n\(run.swift)")
-                } else {
-                    #expect(run.swift.exit == run.python.exit && run.swift.stdout.utf8.elementsEqual(run.python.stdout.utf8)
-                                && run.swift.stderr.utf8.elementsEqual(run.python.stderr.utf8), "\(shown)\nPython:\n\(run.python)\nSwift:\n\(run.swift)")
-                }
+                judge(run)
             }
             let (python, swift) = (try files(pair.python.root), try files(pair.swift.root))
             #expect(python == swift, "\(test.name): \(python.keys.sorted()) \(swift.keys.sorted())")
         }
         return runs
+    }
+
+    /// One call, byte for byte: the command says more only where it writes a file, and names commands where a
+    /// script names scripts. The words about a wrong argument are each side's own. Where the Python ended in a
+    /// traceback, the command has to stop with one line and exit code 2.
+    static func judge(_ run: Run) {
+        let shown = "\(run.name): \(run.call.joined(separator: " "))"
+        if run.python.exit == nil {
+            #expect(run.swift.exit == 2 && run.swift.stdout.isEmpty && run.swift.stderr.hasPrefix("error: ") && run.swift.stderr.filter { $0 == "\n" }.count == 1,
+                    "\(shown)\n\(run.swift)")
+        } else if run.python.stderr.hasPrefix("usage: ") {
+            #expect(run.python.exit == 2 && run.swift.exit == 2 && run.swift.stdout.isEmpty && run.python.stdout.isEmpty, "\(shown)\n\(run.swift)")
+        } else {
+            let (said, rest) = announced(run.swift.stdout)
+            let writes = run.python.stdout.contains("written: ") || run.python.stdout.contains("wrote ")
+            #expect(run.swift.exit == run.python.exit && rest.utf8.elementsEqual(run.python.stdout.utf8) && said.count == (writes ? 1 : 0)
+                        && run.swift.stderr.utf8.elementsEqual(worded(run.python.stderr).utf8), "\(shown)\nPython:\n\(run.python)\nSwift:\n\(run.swift)")
+        }
+    }
+
+    /// The lines that say what is about to be written, and the output without them.
+    private static func announced(_ stdout: String) -> (said: [Substring], rest: String) {
+        let lines = stdout.split(separator: "\n", omittingEmptySubsequences: false), said = lines.filter { $0.hasPrefix("about to write ") }
+        return said.isEmpty ? ([], stdout) : (said, lines.filter { !$0.hasPrefix("about to write ") }.joined(separator: "\n"))
+    }
+
+    /// A message of a script as the command writes it, which names a command where the script names a script.
+    static func worded(_ stderr: String) -> String {
+        stderr.replacingOccurrences(of: "sidecars with migrate-structure-v2.py", with: "sidecars with `propositions structure migrate`")
+            .replacingOccurrences(of: "; run validate-structure.py and fix", with: "; run `propositions validate structure` and fix")
     }
 
     // MARK: - Articles

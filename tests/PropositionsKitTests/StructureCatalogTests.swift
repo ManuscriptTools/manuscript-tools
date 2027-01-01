@@ -129,7 +129,7 @@ struct StructureCatalogTests {
         let result = Runs.swift(Self.build(["default=a"]), in: box.root)
         let rows = try String(contentsOf: box.root.appendingPathComponent("links.csv"), encoding: .utf8).split(separator: "\n").map(String.init)
         for row in try SecondReading.specExample("paragraph-moves", "the list of one article") { #expect(rows.contains(row[0]) == (row[1] == "yes"), "\(row)\n\(rows)") }
-        #expect(result.stdout == "links left out (an end has no move or type): default 3\nwritten: links.csv\n" && result.exit == 0)
+        #expect(result.stdout == "links left out (an end has no move or type): default 3\nabout to write links.csv, a new file\nwritten: links.csv\n" && result.exit == 0)
         #expect(Set(rows.dropFirst().map { $0.prefix { $0 != "," } }) == Set(LinkCatalog.Kind.allCases.map { Substring($0.rawValue) }))
     }
 
