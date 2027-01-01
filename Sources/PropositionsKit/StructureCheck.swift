@@ -157,6 +157,8 @@ struct StructureCheck {
         var line: Int?
         /// Empty for a problem that only says that a rule was not evaluated.
         var subjects: [Subject]
+        /// Whether it is an S5 problem of the thesis or of what the abstract opens, which leaves the plan usable.
+        var leavesPlanUsable = false
 
         var place: String {
             if let position { return "#\(position) \(StructureCheck.text(id))" }
@@ -181,6 +183,8 @@ struct StructureCheck {
         let head: Int?
         /// Whether its entry has a `head` that names no other paragraph, or one of another section.
         let headIsUnusable: Bool
+        /// The relation as its entry has it, nil when that is not a string.
+        let relation: String?
         /// The section it lies in; nil when the section plan is not usable.
         let section: Int?
     }
@@ -205,6 +209,8 @@ struct StructureCheck {
     private(set) var problems: [String: [Problem]] = [:]
     /// Empty when the section list is not usable; likewise the paragraphs.
     private(set) var plan: [Section] = []
+    /// For each section of the plan, the place of its parent; nil also where its `parent` is not usable.
+    private(set) var parents: [Int?] = []
     private(set) var paragraphs: [Paragraph] = []
     /// The usable heads by position, and the positions in the order in which they were first met.
     private(set) var heads: [Int: Head] = [:]
@@ -216,8 +222,8 @@ struct StructureCheck {
     /// Per record, by index: why something it opens is no commitment that S4 and S6 look at.
     private(set) var lostCommitments: [Int: [String]] = [:]
 
-    /// Runs the rules in the order of the Python. `vocabulary` is asked for only when S9 needs it.
-    init(ledger: Ledger, records: [Record], structure: JSONValue, partial: Bool, vocabulary: () throws -> MoveVocabulary) throws {
+    /// Runs the rules in the order of the Python. `vocabulary` is asked for only when S9 needs it; without it S9 is not judged.
+    init(ledger: Ledger, records: [Record], structure: JSONValue, partial: Bool, vocabulary: (() throws -> MoveVocabulary)?) throws {
         self.ledger = ledger
         self.records = records
         self.structure = structure
@@ -236,7 +242,7 @@ struct StructureCheck {
         checkAnnouncements()
         checkCrossings()
         checkBasis()
-        try checkMoves(vocabulary)
+        if let vocabulary { try checkMoves(vocabulary) }
     }
 
     func problems(of rule: String) -> [Problem] { problems[rule] ?? [] }
@@ -251,16 +257,17 @@ struct StructureCheck {
     }
 
     /// A problem that is printed with the place of a record.
-    private mutating func add(_ rule: String, _ severity: Problem.Severity, _ record: Record, _ message: String, also: [Subject] = []) {
+    private mutating func add(_ rule: String, _ severity: Problem.Severity, _ record: Record, _ message: String, also: [Subject] = [], leavesPlanUsable: Bool = false) {
         problems[rule, default: []].append(Problem(
             severity: severity, message: message, position: record.position,
             id: record.position == nil ? nil : record.data["prop_id"], line: record.line,
-            subjects: [record.subject] + also.filter { $0 != record.subject }))
+            subjects: [record.subject] + also.filter { $0 != record.subject }, leavesPlanUsable: leavesPlanUsable))
     }
 
     /// A problem that is printed as one of `structure.json`.
-    private mutating func addOfPlan(_ rule: String, _ message: String, _ subjects: [Subject], _ severity: Problem.Severity = .error) {
-        problems[rule, default: []].append(Problem(severity: severity, message: message, subjects: subjects))
+    private mutating func addOfPlan(_ rule: String, _ message: String, _ subjects: [Subject], _ severity: Problem.Severity = .error,
+                                    leavesPlanUsable: Bool = false) {
+        problems[rule, default: []].append(Problem(severity: severity, message: message, subjects: subjects, leavesPlanUsable: leavesPlanUsable))
     }
 
     // MARK: - S1
@@ -513,15 +520,15 @@ struct StructureCheck {
     private mutating func checkArticle() {
         let thesis = structure["thesis"]
         if partial, thesis?.array?.isEmpty == true {
-            addOfPlan("S5", "thesis not stated yet (empty list)", [.article], .info)
+            addOfPlan("S5", "thesis not stated yet (empty list)", [.article], .info, leavesPlanUsable: true)
             return
         }
         guard let entries = thesis?.array, !entries.isEmpty else {
-            addOfPlan("S5", "thesis must be a non-empty list of proposition ids", [.article])
+            addOfPlan("S5", "thesis must be a non-empty list of proposition ids", [.article], leavesPlanUsable: true)
             return
         }
         for entry in entries where position(entry) == nil {
-            addOfPlan("S5", "thesis entry \(PythonText.repr(entry)) is not a non-retired ledger proposition", [.article])
+            addOfPlan("S5", "thesis entry \(PythonText.repr(entry)) is not a non-retired ledger proposition", [.article], leavesPlanUsable: true)
         }
     }
 
@@ -569,9 +576,10 @@ struct StructureCheck {
 
     private mutating func checkSectionParents() {
         let places = Dictionary(uniqueKeysWithValues: plan.enumerated().map { (JSONKey($1.id), $0) })
+        parents = Array(repeating: nil, count: plan.count)
         for (index, section) in plan.enumerated() {
             guard let parent = structure["sections"]?.array?[section.entry]["parent"] else { continue }
-            if let place = parent.string.flatMap({ places[JSONKey($0)] }), place < index { continue }
+            if let place = parent.string.flatMap({ places[JSONKey($0)] }), place < index { parents[index] = place; continue }
             addOfPlan("S5", "section `\(section.id)` parent \(PythonText.repr(parent)) does not name an earlier section", [.section(section.entry)])
         }
     }
@@ -588,7 +596,8 @@ struct StructureCheck {
             guard let position = record.position, position < end else { continue }
             let ids = (record.data["opens"]?.array ?? []).filter(\.isObject).map { $0["id"] }
             if ids.isEmpty { continue }
-            add("S5", .error, record, "opens \(ids.map { "`\(Self.text($0))`" }.joined(separator: ", ")) inside the abstract; the abstract opens no commitments")
+            add("S5", .error, record, "opens \(ids.map { "`\(Self.text($0))`" }.joined(separator: ", ")) inside the abstract; the abstract opens no commitments",
+                leavesPlanUsable: true)
         }
     }
 
@@ -653,7 +662,7 @@ struct StructureCheck {
             } else if relation != nil {
                 addOfPlan("S5", "root paragraph `\(item.id)` carries a relation; a root has neither head nor relation", [.paragraph(index)])
             }
-            paragraphs.append(Paragraph(id: item.id, first: item.first, head: headPlace, headIsUnusable: unusable, section: section))
+            paragraphs.append(Paragraph(id: item.id, first: item.first, head: headPlace, headIsUnusable: unusable, relation: relation?.string, section: section))
         }
         checkParagraphTrees()
     }
@@ -696,7 +705,8 @@ struct StructureCheck {
         }
     }
 
-    private struct Arc {
+    /// An edge from a sentence, or a paragraph, to its head; `owner` is the one that hangs.
+    struct Arc {
         let low: Int
         let high: Int
         let owner: Int
@@ -712,7 +722,7 @@ struct StructureCheck {
     }
 
     /// The pairs of arcs that cross, within each group, the groups in the order in which they were first met.
-    private static func crossings(_ arcs: [(group: Int, arc: Arc)]) -> [(Arc, Arc)] {
+    static func crossings(_ arcs: [(group: Int, arc: Arc)]) -> [(Arc, Arc)] {
         var order: [Int] = []
         var groups: [Int: [Arc]] = [:]
         for (group, arc) in arcs {
@@ -725,21 +735,28 @@ struct StructureCheck {
         }
     }
 
-    private mutating func checkCrossings() {
-        guard !paragraphs.isEmpty else { return }
+    /// The arcs of the sentences, each with the place of its paragraph, in the order of the records.
+    var sentenceArcs: [(group: Int, arc: Arc)] {
         let firsts = paragraphs.map(\.first)
-        let sentences: [(Int, Arc)] = headOrder.compactMap { position in
+        return headOrder.compactMap { position in
             guard case let .at(head)? = heads[position] else { return nil }
             return (Self.unit(firsts, position), Arc(position, head, owner: position))
         }
-        for (a, b) in Self.crossings(sentences) {
+    }
+
+    /// The arcs of the paragraphs, each with the place of its section.
+    var paragraphArcs: [(group: Int, arc: Arc)] {
+        paragraphs.enumerated().compactMap { index, paragraph in
+            paragraph.head.map { (paragraph.section ?? -1, Arc(index, $0, owner: index)) }
+        }
+    }
+
+    private mutating func checkCrossings() {
+        for (a, b) in Self.crossings(sentenceArcs) {
             guard let record = recordAt[a.owner] else { continue }
             add("S7", .warning, record, "arc (\(a.low), \(a.high)) crosses arc (\(b.low), \(b.high))", also: [.position(b.owner)])
         }
-        let between: [(Int, Arc)] = paragraphs.enumerated().compactMap { index, paragraph in
-            paragraph.head.map { (paragraph.section ?? -1, Arc(index, $0, owner: index)) }
-        }
-        for (a, b) in Self.crossings(between) {
+        for (a, b) in Self.crossings(paragraphArcs) {
             addOfPlan("S7", "paragraph arc (\(paragraphs[a.low].id), \(paragraphs[a.high].id)) crosses (\(paragraphs[b.low].id), \(paragraphs[b.high].id))",
                 [.paragraph(a.owner), .paragraph(b.owner)], .warning)
         }
