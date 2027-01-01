@@ -24,8 +24,8 @@ history and the issues they name.
 
 ### Fixed
 
-- `propositions locations` never places a proposition on the words of a comment (#161). It reads a file in runs of 40
-  lines, and a comment in the last line of a run was taken for text. A sentence whose words also stand in a comment got
+- `propositions locations` no longer takes a comment in the last line of a run of lines for text (#161). It reads a file in
+  runs of 40 lines, and knew a comment only by the line end after it. A sentence whose words also stand in a comment got
   the 40 lines up to that comment for its `location`. R13 of `propositions validate ledger` reads runs of 30 lines and
   had the same fault: it could report drift where there is none. Found in a dry run on the ledger the issue names.
 - A malformed manuscript is read in a time that grows with its length, where it grew with the square of it (#334): one

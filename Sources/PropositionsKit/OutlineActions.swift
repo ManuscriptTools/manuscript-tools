@@ -276,7 +276,7 @@ enum OutlineActions {
     /// Now, with the offset from UTC: `2026-11-13T16:30:00+08:00`.
     static func time(_ date: Date, _ zone: TimeZone) -> String {
         // No DateFormatter: in the static Linux binary it ends the process when the system has no time zone data
-        // and TZ or /etc/localtime names a zone (issue 337). The offset is then 0.
+        // and TZ or /etc/localtime names a zone (issue 337).
         let offset = zone.secondsFromGMT(for: date)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!

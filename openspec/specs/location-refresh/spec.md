@@ -509,7 +509,7 @@ The two differ in these points and no other:
 - A line number in a stored `location` that is too large for a 64-bit integer counts as no location.
 - The help text and the message about a wrong argument are those of the command-line tool, and an option cannot be shortened (`--dry`).
 - `\Verb` and `\mintinline` quote text, as the next requirement states.
-- The command never places a proposition on the words of a comment. The script reads a file in runs of 40 lines, and in the last line of a run it took a comment for text; where the words of a comment were also those of a proposition further on, it gave lines up to and including that comment (issue 161).
+- The command reads a comment in the last line of a run of lines as one. The script reads a file in runs of 40 lines, and in the last line of a run it took a comment for text; where the words of a comment were also those of a proposition further on, it gave lines up to and including that comment (issue 161).
 - The names of two files are the same when they differ only in whether an accented letter is written as one character or as two, as macOS and a keyboard may write them (issue 337); the script compares them byte by byte. A `location` keeps the form it has.
 
 #### Scenario: The command runs on the files the script ran on
