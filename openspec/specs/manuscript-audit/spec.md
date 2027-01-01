@@ -366,3 +366,90 @@ code:
   - tests/PropositionsKitTests/AuditCodeTests.swift
   - tests/PropositionsKitTests/ObligationOutcomesTests.swift
 -->
+
+---
+### Requirement: The Swift command and the theorem script answer alike
+
+The theorem-like environments of one file are listed in two places: in `plugins/propositions/scripts/audit-theorem-boundaries.py` and in `propositions audit theorems <tex> [--format text|md|json] [--jsonl <ledger>]` of the Swift package, which no skill calls yet. With `--jsonl` they compare each `location` of the ledger with the environment that its `containing_block` names. The command SHALL take the environments from the same code as rule R9 of `propositions validate ledger`. For the same files and the same arguments the two SHALL print the same bytes on standard output and on standard error and exit with the same code. A test SHALL run both on the same cases, listed and generated, and compare them. The script takes no new feature; a bug fixed in one is fixed in the other in the same change.
+
+These are the differences, and the list is closed:
+
+1. What ends in a traceback of the script is named by the command in one line on standard error, with exit code 2, and nothing is printed on standard output: a file that is not UTF-8 or that the system refuses, a line of the ledger that is JSON and not an object, and a `containing_block` or a `location` that has to be compared and is not a string.
+2. `NaN`, `Infinity`, an escaped surrogate that has no partner, a value nested more than 512 deep and a number whose exponent has more than 15 digits are not JSON for the command. Both versions pass over a line of the ledger that is not JSON.
+3. The words of the help and of a message about a wrong argument differ, an option of the command cannot be shortened, and a value that begins with `-` is taken only when it is joined to its option with `=`.
+
+#### Scenario: A change to one version
+
+- **WHEN** a change alters what one of the two prints for a case of the test and leaves the other as it was
+- **THEN** the test fails
+
+##### Example: the two versions of the theorem audit print the same
+
+- **GIVEN** files with labels, proofs that name their theorem, environments of one type inside each other, a `\begin` or an `\end` alone, declared names, line ends of several kinds and no environment at all; ledgers with locations of each form, in and outside their environment; 200 files and ledgers put together at random; and the manuscripts of `tests/fixtures/_smoke_tests`
+- **WHEN** both versions run on each, in each format and with the ledger
+- **THEN** standard output, standard error and the exit code are the same
+
+##### Example: where the two versions of the theorem audit differ
+
+- **GIVEN** a main file with the byte `0xe9` alone, and ledgers whose line is `[1]`, whose `containing_block` is `5` and whose `location` is `5`
+- **WHEN** the command runs on each
+- **THEN** it exits with 2, and says that the file cannot be read, that line 1 is not a JSON object, and which key of which line is not a string
+
+<!-- @trace
+source: idd-328-ids-audits-migrations
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/AuditTheorems.swift
+  - Sources/PropositionsKit/TheoremEnvironments.swift
+  - Sources/PropositionsKit/LedgerEnvironmentRule.swift
+  - plugins/propositions/scripts/audit-theorem-boundaries.py
+  - tests/PropositionsKitTests/AuditTheoremsTests.swift
+  - tests/PropositionsKitTests/PortedTool.swift
+-->
+
+---
+### Requirement: One command runs the four audits
+
+`propositions audit all <manuscript directory> [--code-root <directory>]` SHALL run the symbols audit (R1), the citations audit (R2), the code pass (R3) and the ledger validator (R4) in its own process, starting no other program, and write one report, `docs/audit/audit-<date>.md` in the manuscript directory. `plugins/propositions/scripts/run-audit.sh`, which `/propositions:prop-audit` calls, does the same with Python and the command-line tool; no skill calls the command yet. For the same manuscript the two SHALL print the same lines, write the same report and exit with the same code: 0 when nothing was found, 1 for at least one finding or one error of the validator, and 2, without a report, when a directory is missing or an audit could not be done. R4 is skipped when the directory has no ledger or no `main.tex`, and the report then says so. A test SHALL run both on the same manuscripts and compare the reports.
+
+These are the differences, and the list is closed:
+
+1. The line `**Tool versions**` and the heading of R4 name the commands that ran, `propositions validate ledger` in the place of `validate-propositions.py`, and the version is that of the command-line tool alone.
+2. The differences between the Python and the Swift version of the code pass (the requirement "The Swift command and the code pass answer alike") and of the validator (`ledger-validation`) are differences of the two reports.
+3. When the validator cannot read a file, the command also prints the validator's own line, which the script leaves out.
+4. The command reads the commit that the report names from the files of the repository and not from `git`. It names none, `(no git info)`, in a repository that keeps its references in the format reftable, and it takes no notice of the environment variables of git or of its setting `safe.directory`.
+5. The directory for the report that cannot be made, and a report that cannot be written, stop the command with one line and exit code 2. The script ends there with exit code 1, which reads as a finding.
+6. `--code-root` may also stand before the manuscript directory and be joined to its value with `=`; the words of the help and of a message about a wrong argument differ.
+
+#### Scenario: The whole audit runs on a manuscript
+
+- **WHEN** `propositions audit all manuscript` runs where `manuscript/` has `main.tex` and `propositions/main.jsonl`, and the directory `analysis` is there
+- **THEN** it writes one report with the results of R1, R2, R3 and R4, and prints its path and the exit code of each
+
+##### Example: the script and the command write the same report
+
+- **GIVEN** a manuscript without findings, one with findings of R1, R2 and R3, ledgers with and without errors, without metadata and of the older layout, a file that is included in a way that is not followed, and a report of the same day; each in a git repository and outside one; and directories that are missing, a main file that is missing and a script that cannot be read
+- **WHEN** `run-audit.sh` and `propositions audit all` run on each
+- **THEN** what they print, the report and the exit code are the same, but for the two lines that name the tools
+
+##### Example: where the script and the command differ
+
+- **GIVEN** a ledger whose line is `[1]`, and a manuscript where `docs/audit` is a file
+- **WHEN** the command runs on each
+- **THEN** it exits with 2 and writes no report, and says `✗ parse error: JSONL line 1 is not a JSON object` before the line with the four exit codes, and `error: cannot make the directory m/docs/audit`
+
+##### Example: the commit in the report
+
+- **GIVEN** a directory in no repository, a repository before its first commit, one on a branch, one whose references were packed, a branch whose name has a slash, a work tree that was added, and a commit checked out without a branch
+- **WHEN** the command looks for the commit of each
+- **THEN** it finds none in the first two, and in the others the one that `git rev-parse HEAD` prints
+
+<!-- @trace
+source: idd-328-ids-audits-migrations
+updated: 2027-01-01
+code:
+  - Sources/PropositionsKit/AuditAll.swift
+  - Sources/PropositionsKit/ToolFiles.swift
+  - plugins/propositions/scripts/run-audit.sh
+  - tests/PropositionsKitTests/AuditAllTests.swift
+-->
