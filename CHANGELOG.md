@@ -27,6 +27,11 @@ history and the issues they name.
   whether each cited work was found (`works:found`), whether a proposition whose support lies outside the paper cites a
   work that was found (`works:named`), whether each cited work says what the proposition takes from it
   (`works:agrees`), and the same for the citations that stand in no proposition (`works:outside`). It is in no release of the command-line tool yet, and no skill calls it.
+- The command-line tool can do the work of five more scripts and of the Python blocks in two skills (#328):
+  `propositions assign-ids` (`assign-prop-ids.py`), `audit theorems` (`audit-theorem-boundaries.py`), `audit all`
+  (`run-audit.sh`), `migrate json-to-jsonl` and `migrate ids` (`migrate-json-to-jsonl.py`, `migrate-prop-id-to-uuid.py`),
+  `extract range` and `extract merge` (steps 2 and 9 of `propositions:prop-extract`), and `structure summary` (step A5
+  of `propositions:prop-annotate`). They are in no release yet, and no skill calls them.
 - The records of `cite-check` say which wording they were made for, `entry_sha256` and `paragraph_sha256` (#50); the
   record of a citation has both.
   `cite-check list --records` fills them in, and `cite-check check` reports a record of another wording as `C7`.
