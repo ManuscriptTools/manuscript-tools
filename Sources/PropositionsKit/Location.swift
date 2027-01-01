@@ -18,8 +18,8 @@ public struct Location: Equatable, Sendable {
     /// Parses a location, or returns `nil` when it is not written as the schema writes it.
     /// Nothing is guessed: `main.tex:12`, `L0` and `L9-L3` are all refused.
     ///
-    /// This reads what `parse_location_v16` of the Python tools reads
-    /// (plugins/propositions/scripts/_lib/latex_env_parser.py), and ParityTests compare the two:
+    /// This reads what `parse_location_v16` of the deleted Python tools read, and ParityTests compare
+    /// it with the recorded answers:
     /// the same white space is trimmed, a digit is any decimal digit, and a file is any run of
     /// characters without `:`, `{`, `}` or white space that ends in `.tex`. One difference
     /// remains: a line number too large for a 64-bit integer is refused here.

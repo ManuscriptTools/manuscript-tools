@@ -51,14 +51,12 @@ struct TreeSource {
 /// line that includes it, before the next line of the including file, and before the file
 /// that a later include on the same line names.
 ///
-/// What this has to agree with is the tool that writes `location`,
-/// plugins/propositions/scripts/refresh-prop-locations.py: a line number in a ledger is the
+/// What this has to agree with is the command that writes `location`, `propositions locations`:
+/// a line number in a ledger is the
 /// number that tool counted, and a file name is the name it wrote. So lines end where that tool
 /// ends them (line feed, carriage return, or the two together), and the prefix `main.tex`
-/// always means the main file. The tree itself is read by this type's own rules, not by the
-/// Python `resolve_input_tree` (the specification `multifile-manuscript-support` lists where the two
-/// differ, and both are tested on `tests/fixtures/input-tree-cases.json`); for a manuscript on
-/// which they differ, the order here is the order of this tree.
+/// always means the main file. The rules of the tree are those of the specification
+/// `multifile-manuscript-support`, tested on `tests/fixtures/input-tree-cases.json`.
 public struct ReadingOrder: Sendable {
     public static let maxDepth = 3
 

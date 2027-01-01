@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// Identifiers in the form of RFC 9562, version 7: 48 bits of time in milliseconds, 12 bits and 62 bits.
@@ -45,7 +44,7 @@ enum UUIDv7 {
 
     /// The identifier that `propositions migrate ids` gives to an id of a file: the same one on every run.
     static func migrated(file: String, id: String) -> String {
-        let digest = Array(SHA256.hash(data: Data("\(file)::\(id)".utf8)))
+        let digest = Platform.sha256(Data("\(file)::\(id)".utf8))
         func number(_ bytes: ArraySlice<UInt8>) -> UInt64 { bytes.reduce(0) { $0 << 8 | UInt64($1) } }
         // The time is fixed: 2026-05-16T00:00:00Z.
         return text(milliseconds: 1_778_889_600_000, a: number(digest[0..<2]), b: number(digest[2..<10]))

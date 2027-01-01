@@ -4,7 +4,7 @@ import Foundation
 /// checked document, and whether every quoted piece of evidence is in the external source it names.
 /// How well a source supports a statement is judged by the reviewer, not here.
 ///
-/// The port of `plugins/tschema-check/scripts/validate-tschema.py` (issue 96). What a run prints and
+/// The port of the deleted `validate-tschema.py` (issue 96). What a run prints and
 /// its exit code are the same, except for the differences the specification `tschema-check` lists.
 enum TschemaCheck {
     static let kinds = ["claim", "relation", "logic"]

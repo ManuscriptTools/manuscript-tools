@@ -130,7 +130,7 @@ public enum AuditRun {
         return lines
     }
 
-    /// The report as Markdown, in the layout `run-audit.sh` reads (`## <Severity> (<n>)`), with
+    /// The report as Markdown, in the layout `audit all` reads (`## <Severity> (<n>)`), with
     /// one line that says which files were read.
     static func markdown(_ kind: Kind, findings: [Audit.Finding], files: [String]) -> [String] {
         let read = "Files read: " + (files.isEmpty ? "none" : files.map { "`\(CiteOrder.visible($0))`" }.joined(separator: ", "))
@@ -141,7 +141,7 @@ public enum AuditRun {
         for severity in Audit.severities {
             let items = findings.filter { $0.severity == severity }
             if items.isEmpty { continue }
-            // As Python's capitalize() wrote it: `## Fyi (n)`, which run-audit.sh looks for.
+            // As Python's capitalize() wrote it: `## Fyi (n)`, which `audit all` counts.
             out += ["", "## \(severity.prefix(1).uppercased() + severity.dropFirst().lowercased()) (\(items.count))", ""]
             for (index, finding) in items.enumerated() {
                 let tag = String(severity.prefix(3)).uppercased()

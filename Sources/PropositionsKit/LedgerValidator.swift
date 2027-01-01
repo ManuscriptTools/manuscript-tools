@@ -2,8 +2,8 @@ import Foundation
 
 /// The mechanical checks of a propositions ledger against its manuscript, rules R1 to R13 (issue 68).
 ///
-/// The port of plugins/propositions/scripts/validate-propositions.py. Without `--report` a run prints what
-/// that script prints, except for the differences the specification `ledger-validation` lists. Each rule is
+/// The port of the deleted `validate-propositions.py`. Without `--report` a run prints what
+/// that script printed, except for the differences the specification `ledger-validation` lists. Each rule is
 /// one function in a file named after what it reads; it adds its lines and findings, and one rule of the
 /// `CheckReport`, in which every unit stands in exactly one list. The rules only read.
 struct LedgerValidator {

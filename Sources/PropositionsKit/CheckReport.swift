@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// What each rule of a check looked at (issue 68). The printed output of a check names the units
@@ -90,7 +89,7 @@ public struct CheckReport: Equatable, Sendable {
     }
 
     public static func digest(_ bytes: Data) -> String {
-        SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        Platform.sha256Text(bytes)
     }
 
     /// Findings with the same unit, severity and message are one with their number: a verification record judges a

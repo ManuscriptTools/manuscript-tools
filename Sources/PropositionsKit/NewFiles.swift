@@ -46,8 +46,8 @@ struct NewFiles {
 
     /// Renames a file to a name that nothing has, in one step where the disk can do that.
     static func taking(_ from: String, _ to: String) -> Int32? {
-        if renamex_np(from, to, UInt32(RENAME_EXCL)) == 0 { return nil }
-        guard errno == ENOTSUP else { return errno }
-        return Darwin.rename(from, to) == 0 ? nil : errno
+        let code = Platform.renameToFreeName(from, to)
+        guard code == ENOTSUP else { return code }
+        return rename(from, to) == 0 ? nil : errno
     }
 }
