@@ -93,4 +93,78 @@ struct PluginPayloadTests {
         #expect(try Self.files("plugins").filter { $0.split(separator: "/").contains("bin") } == [],
                 "Claude Code puts the bin directory of a plugin on the path, and claude.ai does not install such a plugin")
     }
+
+    // MARK: - Programs in the text
+
+    /// The one file whose command blocks the rules file allows (`.claude/rules/swift-is-the-implementation-language.md`, exception 4).
+    static let commandBlocks = "plugins/propositions/docs/skill-setup/outline-actions.md"
+
+    /// The code texts of a Markdown file that hand a program to an interpreter, or that loop or branch in the
+    /// shell, each with its line. In a document that is not a skill a `jq` filter on one line is a command line.
+    static func programs(_ text: String, file: String) -> [String] {
+        let skill = file.hasSuffix("/SKILL.md")
+        return FlowPlugin.codeTexts(text).filter { code in
+            let line = code.text
+            if let language = code.language, ["python", "python3", "py", "perl", "ruby", "node", "js", "javascript", "jq", "awk", "applescript", "r"].contains(language) { return true }
+            if line.contains(/<<[-~]?\s*["'\\]?[A-Za-z_]/) { return true }  // a heredoc
+            if line.contains(/(?:^|[\s|;&(\/])(?:python[\d.]*|perl|ruby|node|osascript|php|Rscript|bash|sh|zsh|swift)\s+(?:-\w+\s+)*-(?:[A-Za-z]*[ce]\b|\s|$)/) { return true }
+            if line.contains(/\|\s*(?:python[\d.]*|perl|ruby|node|osascript|php|Rscript|bash|sh|zsh)\s*(?:$|[;&|])/) { return true }
+            if line.contains(/(?:^|[\s|;&(])awk\s+\S/) { return true }
+            if line.contains(/(?:^|[;&(]\s*)(?:for|while|until|if)\s.*;\s*(?:do|then)\b/) { return true }
+            guard line.contains(/(?:^|[\s|;&(])jq\s+\S/) else { return false }
+            return skill || !line.filter { $0 == "'" }.count.isMultiple(of: 2)
+        }.map { "\(file):\($0.line): \($0.text.trimmed)" }
+    }
+
+    /// A program belongs in the package at the root, where it is tested; a skill calls a tool (issues 328, 40).
+    @Test func `The text of the plugins holds no program, except the command blocks of the outline actions`() throws {
+        let texts = try Self.files("plugins").filter { $0.hasSuffix(".md") }
+        #expect(texts.contains(Self.commandBlocks))
+        for file in texts {
+            let found = Self.programs(try String(contentsOf: repositoryRoot.appending(path: file), encoding: .utf8), file: file)
+            if file == Self.commandBlocks {
+                #expect(!found.isEmpty, "the exception is no longer needed")
+            } else {
+                #expect(found == [])
+            }
+        }
+    }
+
+    // spec-example: plugin-payload-integrity / text that is and is not a program
+    @Test(arguments: [
+        ("python3 - <<'PY'", "a/SKILL.md", true), ("python3 -c 'print(1)' x", "a/b.md", true), ("cat <<EOF", "a/b.md", true),
+        ("echo x | bash", "a/b.md", true), ("bash -c 'ls'", "a/b.md", true), ("perl -ne 'print' x", "a/b.md", true), ("awk '{print $1}' x", "a/b.md", true),
+        ("for f in a b; do echo $f; done", "a/SKILL.md", true), ("if [ -f x ]; then echo; fi", "a/b.md", true),
+        ("jq -r '.a' x.json", "a/SKILL.md", true), ("jq -r '.a' x.json", "a/b.md", false), ("jq -r '", "a/b.md", true),
+        ("bash \"$R/hooks/run-cli.sh\" \"$D\" validate ledger", "a/SKILL.md", false), ("swift build -c release --product propositions", "a/b.md", false),
+        ("sed -n \"3,5p\" \"$FILE\" > x", "a/SKILL.md", false), ("python3 scripts/run.py --c", "a/b.md", false),
+    ]) func `A line of code is a program or a command line`(line: String, file: String, program: Bool) {
+        #expect(Self.programs("```bash\n\(line)\n```\n", file: file).isEmpty != program)
+        #expect(!Self.programs("```python\nx = 1\n```\n", file: file).isEmpty)
+    }
+
+    // MARK: - What the text asks for
+
+    /// Where the tool is not there, its launcher prints one line on standard output: it must not reach a file of the author.
+    @Test func `No document appends the output of a command to a file`() throws {
+        for file in try Self.files("plugins").filter({ $0.hasSuffix(".md") && $0 != Self.commandBlocks }) {
+            let text = try String(contentsOf: repositoryRoot.appending(path: file), encoding: .utf8).replacing("\\\n", with: " ")
+            for code in FlowPlugin.codeTexts(text) where code.text.contains(">>") {
+                #expect(code.text.contains(/^\s*cat "[^"]+" >>\s/), "\(file):\(code.line): \(code.text)")
+            }
+        }
+    }
+
+    /// The four places that say how to build the tool on Linux give the same lines but for the names.
+    @Test func `The lines that build a tool are the same in the four plugins`() throws {
+        for (file, product) in [("propositions/docs/skill-setup/scripts-and-paths.md", "propositions"), ("flow/docs/COMMAND-LINE-TOOL.md", "propositions"),
+                                ("cite-check/README.md", "cite-check"), ("tschema-check/skills/tschema-check/SKILL.md", "tschema-check")] {
+            let codes = FlowPlugin.codeTexts(try String(contentsOf: repositoryRoot.appending(path: "plugins/" + file), encoding: .utf8))
+            let block = try #require(codes.first { $0.text.contains("git clone") }?.block)
+            let lines = codes.filter { $0.block == block }.map(\.text.trimmed)
+            // A new directory each time: a clone of an earlier release is not built again, and none lands in the author's repository.
+            #expect(lines.dropFirst(2).map { $0.replacing(product, with: "propositions") } == FlowPlugin.buildLines.dropFirst(2).map { $0 }, "\(file)")
+            #expect(lines.count == FlowPlugin.buildLines.count && lines.first?.hasPrefix("VERSION='<") == true && lines.dropFirst().first?.hasPrefix("OWN='<") == true)
+        }
+    }
 }

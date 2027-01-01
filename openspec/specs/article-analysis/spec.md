@@ -8,7 +8,7 @@ Article analysis is the entry point for a whole LaTeX manuscript, carried out by
 
 ### Requirement: Analysis determines its state from the files
 
-The skill SHALL determine the manuscript's state from the ledger, the manuscript and the sidecars each time it runs, and SHALL keep no progress file. The states SHALL be exactly these seven, evaluated in this order, and the first that holds SHALL be the current state: `no-ledger` when `_meta.json` is missing from the ledger directory; `ledger-invalid` when `propositions validate ledger` exits non-zero; `ledger-incomplete` when the coverage check reports uncovered body text; `no-structure` when `structure.json` or `discourse.jsonl` is missing; `structure-invalid` when `propositions validate structure --partial` exits non-zero; `no-moves` when `propositions structure metrics` reports no `moves` field, or `proposition_share` or `paragraph_share` below 1; and `ready` otherwise. The skill SHALL state the current state and the action it will take before taking it.
+The skill SHALL determine the manuscript's state from the ledger, the manuscript and the sidecars each time it runs, and SHALL keep no progress file. The states SHALL be exactly these seven, evaluated in this order, and the first that holds SHALL be the current state: `no-ledger` when `_meta.json` is missing from the ledger directory; `ledger-invalid` when `propositions validate ledger` exits with 1; `ledger-incomplete` when the coverage check reports uncovered body text; `no-structure` when `structure.json` or `discourse.jsonl` is missing; `structure-invalid` when `propositions validate structure --partial` exits with 1; `no-moves` when `propositions structure metrics` reports no `moves` field, or `proposition_share` or `paragraph_share` below 1; and `ready` otherwise. Any other exit code of a validator but 0 SHALL decide no state: with 2 a file could not be read or an argument is wrong, and with 3 the tool did not run. The skill SHALL then stop and report what was printed. The skill SHALL state the current state and the action it will take before taking it.
 
 #### Scenario: A manuscript with no ledger
 
@@ -22,8 +22,13 @@ The skill SHALL determine the manuscript's state from the ledger, the manuscript
 
 #### Scenario: A failing ledger outranks missing sidecars
 
-- **WHEN** `propositions validate ledger` exits non-zero and no sidecars exist
+- **WHEN** `propositions validate ledger` exits with 1 and no sidecars exist
 - **THEN** the state is `ledger-invalid`
+
+#### Scenario: A ledger that cannot be read decides no state
+
+- **WHEN** the ledger directory has `_meta.json` and no `main.jsonl`, and `propositions validate ledger` exits with 2
+- **THEN** the skill reports what was printed and names no state
 
 #### Scenario: Sidecars without moves
 

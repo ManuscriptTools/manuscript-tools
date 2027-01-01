@@ -55,6 +55,12 @@ history and the issues they name.
 
 ### Fixed
 
+- `docs/VERIFICATION.md` wrote the output of `propositions records proofread` straight into `verification.jsonl`, where the
+  line `propositions: NOT RUN` then stood when the tool was not there (#328). The records go to a temporary file now, and
+  into the sidecar only after exit code 0.
+- `propositions:prop-status` and `prop-all` take exit code 2 of a validator as "could not be read", which decides no state
+  (#328). The table of states counted it as an invalid ledger or structure.
+- `cite-check:cite-check` holds no `jq` filter (#328), and a test looks for programs in the text of all four plugins.
 - A bibliography whose strings use one another can no longer take all memory (#330). What an entry prints, from which
   `cite-check` and `propositions audit works` take `entry_sha256`, was written out without a limit, and strings that
   each use the one before twice double it at each step. Its length is now counted before it is built: 100,000 bytes for

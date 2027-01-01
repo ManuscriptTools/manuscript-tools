@@ -112,9 +112,20 @@ struct ArticleStateFileTests {
     /// What a row of the Example says about the files, as the facts the first four states test,
     /// each with the words of its "Holds when" cell.
     static let factOf = [("no-ledger", "`$LEDGER/_meta.json` is missing", "no _meta.json"),
-                         ("ledger-invalid", "`validate ledger` exits with 1 or 2", "the ledger validator fails"),
+                         ("ledger-invalid", "`validate ledger` exits with 1", "the ledger validator fails"),
                          ("ledger-incomplete", "the coverage check leaves uncovered sentences of the body", "uncovered sentences"),
                          ("no-structure", "`structure.json` or `discourse.jsonl` is missing", "no structure.json")]
+
+    /// Exit 2 of a validator is a file that cannot be read, no finding about it (specification `article-analysis`).
+    @Test func `An exit code of 2 or 3 decides no state`() throws {
+        let rows = try CompositionSkill.stateRows(), shared = LedgerSkill.flat(try CompositionSkill.sharedText())
+        for (state, command) in [("ledger-invalid", "`validate ledger`"), ("structure-invalid", "`validate structure --partial`")] {
+            #expect(rows[state]?.first == "\(command) exits with 1")
+        }
+        #expect(shared.contains("Exit 2, here or from `validate structure`, means that a file could not be read or an argument is wrong, and exit 3 that the tool did not run: neither decides a state."))
+        #expect(LedgerSkill.flat(try LedgerSkill.text("prop-status")).contains("A command that exits with an error (exit 2), or that did not run (exit 3), decides no state"))
+        #expect(LedgerSkill.flat(try LedgerSkill.text("prop-all")).contains("a tool exits with an error (exit 2), or did not run (exit 3): assume no state"))
+    }
 
     // spec-example: article-analysis / one manuscript, two skills
     /// The Example's rows: the files present, as the facts of the first four states, decide the

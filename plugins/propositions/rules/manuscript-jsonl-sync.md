@@ -14,7 +14,7 @@
 
 JSONL 結構是 **manuscript 的 structural representation** — 每個 prop 對應 main.tex 一句 / 一段論述，攜帶 `text`（verbatim from .tex）+ `location`（line range）+ `cites`（內部依賴 UUID）+ `asserts`（原子化 claim）+ `claim_type` + `evidence_class`。下游消費者包括：
 
-- `validate-propositions.py` R1-R8 audit gate（驗 verbatim match / DAG / 唯一性）
+- `propositions validate ledger` 的 R1–R13（驗 verbatim match / DAG / 唯一性）
 - `manuscript-consistency-audit.md` SOP 的 R3 code-↔-manuscript drift detection
 - 校稿 workflow（per `#107` proofread experiment）— 利用 jsonl 結構做 per-prop 檢核
 - 未來 `idd-verify` 可能讀 jsonl 做 propositional verification

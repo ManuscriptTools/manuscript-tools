@@ -106,7 +106,7 @@ Variable N(典型 5-30)。Pass 跑完後,**每個 definite + likely finding 開�
 # Manuscript Consistency Audit — YYYY-MM-DD
 
 **Manuscript snapshot**: <git rev-parse HEAD of manuscript repo>
-**Audit tool versions**: propositions audit symbols / citations vX.Y / audit-code-manuscript.py vX.Y
+**Tool versions**: propositions audit symbols / citations / code, propositions validate ledger X.Y.Z
 
 ## Summary
 

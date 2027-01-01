@@ -13,10 +13,11 @@ on the line, and what to do:
   ```bash
   VERSION='<the version on the line, without the v>'
   OWN='<the path on the line>'
-  git clone --depth 1 --branch "propositions-cli-v$VERSION" https://github.com/ManuscriptTools/manuscript-tools.git
-  swift build --package-path manuscript-tools -c release --product propositions
-  mkdir -p "$(dirname "$OWN")"
-  cp manuscript-tools/.build/release/propositions "$OWN"
+  DIR=$(mktemp -d) &&
+  git clone --depth 1 --branch "propositions-cli-v$VERSION" https://github.com/ManuscriptTools/manuscript-tools.git "$DIR/manuscript-tools" &&
+  swift build --package-path "$DIR/manuscript-tools" -c release --product propositions &&
+  mkdir -p "$(dirname "$OWN")" &&
+  cp "$DIR/manuscript-tools/.build/release/propositions" "$OWN"
   ```
 
 - **On Windows, use WSL**, which is Linux: the package is not built on Windows itself.
@@ -25,4 +26,6 @@ Whether to build is the author's choice: run these lines only when the author as
 plugin writes to `own/`. The launcher runs that file only where the pinned binary is not there, and only
 when it has the version that the plugin needs. Its SHA-256 is not pinned, so each run prints a line that
 begins `flow: YOUR OWN BUILD` on standard error: say once in the report that the results come from it.
-The `propositions` plugin has a data directory of its own, so it needs its own copy of the file.
+The `propositions` plugin has a data directory of its own, so it needs its own copy of the file. After an
+update that needs another version the line says so: run the same lines again. They clone the release into a
+new temporary directory, never into the repository of the article.

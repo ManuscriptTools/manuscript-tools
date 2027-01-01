@@ -71,9 +71,10 @@ enum FlowPlugin {
     /// The lines that build the tool on Linux, which the author asks for: in `docs/COMMAND-LINE-TOOL.md` only.
     static let buildLines = [
         "VERSION='<the version on the line, without the v>'", "OWN='<the path on the line>'",
-        "git clone --depth 1 --branch \"propositions-cli-v$VERSION\" https://github.com/ManuscriptTools/manuscript-tools.git",
-        "swift build --package-path manuscript-tools -c release --product propositions", "mkdir -p \"$(dirname \"$OWN\")\"",
-        "cp manuscript-tools/.build/release/propositions \"$OWN\"",
+        "DIR=$(mktemp -d) &&",
+        "git clone --depth 1 --branch \"propositions-cli-v$VERSION\" https://github.com/ManuscriptTools/manuscript-tools.git \"$DIR/manuscript-tools\" &&",
+        "swift build --package-path \"$DIR/manuscript-tools\" -c release --product propositions &&", "mkdir -p \"$(dirname \"$OWN\")\" &&",
+        "cp \"$DIR/manuscript-tools/.build/release/propositions\" \"$OWN\"",
     ]
     /// The two readers of `flow-cite`, agents of this plugin.
     static let citationAgents = ["citation-reader", "citation-second-reader"]

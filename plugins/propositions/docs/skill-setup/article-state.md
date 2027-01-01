@@ -90,10 +90,10 @@ before it are settled.
 | State | Holds when | Action |
 |---|---|---|
 | `no-ledger` | `$LEDGER/_meta.json` is missing | `/propositions:prop-onboard` |
-| `ledger-invalid` | `validate ledger` exits with 1 or 2 | Stop and report; point to `/propositions:prop-validate` |
+| `ledger-invalid` | `validate ledger` exits with 1 | Stop and report; point to `/propositions:prop-validate` |
 | `ledger-incomplete` | the coverage check leaves uncovered sentences of the body | `/propositions:prop-extract`, one section at a time |
 | `no-structure` | `structure.json` or `discourse.jsonl` is missing | `/propositions:prop-annotate`, which annotates 100 propositions or more, or a ledger not in reading order, in batches, and a shorter ledger in reading order in one pass; the 100 counts only the propositions that are not retired |
-| `structure-invalid` | `validate structure --partial` exits with 1 or 2 | Stop and report; point to `/propositions:prop-annotate` |
+| `structure-invalid` | `validate structure --partial` exits with 1 | Stop and report; point to `/propositions:prop-annotate` |
 | `no-moves` | `structure metrics` has no `moves` field, or its `proposition_share` or `paragraph_share` is below 1 | `/propositions:prop-annotate`, which takes its moves-only path at any length when the tree is in place and only moves and types are missing, and otherwise does one full annotation |
 | `ready` | none of the above | The read-out and the report |
 
@@ -101,7 +101,9 @@ before it are settled.
 "${CLI[@]}" validate ledger --jsonl="$LEDGER/main.jsonl" --meta="$LEDGER/_meta.json" --tex="$MAIN"
 ```
 
-Exit 0 means that the ledger is valid. Then:
+Exit 0 means that the ledger is valid, and exit 1 that it is not. Exit 2, here or from `validate structure`,
+means that a file could not be read or an argument is wrong, and exit 3 that the tool did not run: neither
+decides a state. Stop there, report what was printed, and assume no state. After exit 0:
 
 ```bash
 grep -n 'begin{document}\|end{document}' "$MAIN"

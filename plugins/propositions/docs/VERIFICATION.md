@@ -323,10 +323,16 @@ methods have rules for the status, below, and `propositions records verdicts` wr
 ### proofread
 
 ```bash
+NEW=$(mktemp) &&
 propositions records proofread --reading derivation --model "<the model that read>" --read-at <date> \
   --checklist .proofread/main.md --ledger manuscript/propositions/main.jsonl \
-  --input manuscript=manuscript/main.tex --checker "your name" >> manuscript/propositions/verification.jsonl
+  --input manuscript=manuscript/main.tex --checker "your name" > "$NEW" &&
+cat "$NEW" >> manuscript/propositions/verification.jsonl
 ```
+
+The records go to a temporary file first, and from there to the sidecar only when the command exits
+with 0. Never send the output straight to the sidecar: where the tool is not there, the line
+`propositions: NOT RUN` is what it prints, and it would stand in the author's file.
 
 `--reading` is `derivation` for a walk of Mode A, `empirical` for one of Mode B and `ledger` for the
 second walk of an empirical section. The table below says what each option writes.
@@ -429,12 +435,14 @@ file with one JSON object on a line:
 ```
 
 ```bash
+NEW=$(mktemp) &&
 propositions records verdicts --verdicts verdicts.jsonl --ledger main.jsonl --method lean \
-  --checker "<who compared the statements>" --tool lean --tool-version 4.23.0 > new-records.jsonl
+  --checker "<who compared the statements>" --tool lean --tool-version 4.23.0 > "$NEW" &&
+cat "$NEW"
 ```
 
 It writes the `inputs` with their digests, checks the new records together with those of
-`verification.jsonl`, and prints them; append what it printed to the sidecar yourself. One
+`verification.jsonl`, and prints them; when it exits with 0, append them to the sidecar yourself (`cat "$NEW" >> verification.jsonl`). One
 verdict that cannot be used stops the run, and then nothing is printed. A verdict can also have
 `evidence_snapshot`, `inputs` (such as `["artifact=out/certificate.json"]`), `supersedes` and
 `concerns`. `propositions help records verdicts` lists the options: `cross_model` needs

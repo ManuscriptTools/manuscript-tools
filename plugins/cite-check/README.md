@@ -30,10 +30,11 @@ On Linux the command can be built once, with git and a Swift toolchain of versio
 ```bash
 VERSION='<the version on the line, without the v>'
 OWN='<the path on the line>'
-git clone --depth 1 --branch "propositions-cli-v$VERSION" https://github.com/ManuscriptTools/manuscript-tools.git
-swift build --package-path manuscript-tools -c release --product cite-check
-mkdir -p "$(dirname "$OWN")"
-cp manuscript-tools/.build/release/cite-check "$OWN"
+DIR=$(mktemp -d) &&
+git clone --depth 1 --branch "propositions-cli-v$VERSION" https://github.com/ManuscriptTools/manuscript-tools.git "$DIR/manuscript-tools" &&
+swift build --package-path "$DIR/manuscript-tools" -c release --product cite-check &&
+mkdir -p "$(dirname "$OWN")" &&
+cp "$DIR/manuscript-tools/.build/release/cite-check" "$OWN"
 ```
 
 `run-cli.sh` runs that file only where the pinned one is not there, and only when it has the version in `hooks/cli.lock`. Its SHA-256 is not pinned, so each run says on standard error that it is your own build. On Windows, use WSL.

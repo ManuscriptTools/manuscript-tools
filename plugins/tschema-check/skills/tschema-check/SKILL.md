@@ -254,10 +254,11 @@ bash "${CLAUDE_PLUGIN_ROOT}/hooks/run-cli.sh" "${CLAUDE_PLUGIN_DATA}" --records 
     ```bash
     VERSION='<那一行的版本，不含 v>'
     OWN='<那一行的路徑>'
-    git clone --depth 1 --branch "propositions-cli-v$VERSION" https://github.com/ManuscriptTools/manuscript-tools.git
-    swift build --package-path manuscript-tools -c release --product tschema-check
-    mkdir -p "$(dirname "$OWN")"
-    cp manuscript-tools/.build/release/tschema-check "$OWN"
+    DIR=$(mktemp -d) &&
+    git clone --depth 1 --branch "propositions-cli-v$VERSION" https://github.com/ManuscriptTools/manuscript-tools.git "$DIR/manuscript-tools" &&
+    swift build --package-path "$DIR/manuscript-tools" -c release --product tschema-check &&
+    mkdir -p "$(dirname "$OWN")" &&
+    cp "$DIR/manuscript-tools/.build/release/tschema-check" "$OWN"
     ```
 
   - **Windows**：用 WSL，那就是 Linux。
