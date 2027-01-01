@@ -32,6 +32,9 @@ struct LinearReadingTests {
         Case(text: #"\url{"#, count: 40_000, command: ["single-sentence-paragraphs", "--tex", "main.tex"]),
         Case(text: #"\newcommand{"#, count: 40_000, command: ["single-sentence-paragraphs", "--tex", "main.tex"]),
         Case(text: "Word \\iffalse text\n", count: 12_000, command: ["single-sentence-paragraphs", "--tex", "main.tex"]),
+        Case(text: #"\begin{"#, count: 40_000, command: ["audit", "citations", "--manuscript-root", "."]),
+        Case(text: #"\begin{"#, count: 40_000, command: ["single-sentence-paragraphs", "--tex", "main.tex"]),
+        Case(text: #"\begin{"#, count: 40_000, command: ["placeholders", "--tex", "main.tex"]),
         Case(text: #"\begin{verbatim}a\end{verbatim} "#, count: 10_000, command: ["placeholders", "--tex", "main.tex"]),
     ]
 
@@ -72,6 +75,26 @@ struct LinearReadingTests {
                 #expect(near?.range == far?.range && near?.end == far?.end, "\(String(text)) at \(start)")
             }
         }
+    }
+
+    @Test func `The name of an environment is what stands before the first closing brace`() {
+        func expected(_ text: [Character], _ start: Int) -> (name: String, end: Int)? {
+            guard text[start] == "{", let close = text[start...].firstIndex(of: "}") else { return nil }
+            return (String(text[(start + 1)..<close]).trimmingCharacters(in: .whitespaces), close + 1)
+        }
+        for text in Self.texts(["{", "}", "\\", "a", "b", " ", "\t", "\n", "\u{301}"], count: 2000, length: 16).map({ Array($0) }) {
+            for start in text.indices where !text[start].isWhitespace {
+                let name = expected(text, start)
+                for near in [1, 3, 1000] {
+                    let found = LatexText.environmentName(text, from: start, near: near)
+                    #expect(found?.0 == name?.name && found?.1 == name?.end, "\(String(text).debugDescription) at \(start)")
+                    // A name of two characters is found whatever white space is around it; a longer one may be left out.
+                    let short = LatexText.environmentName(text, from: start, longest: 2, near: near)
+                    #expect(short?.1 == name?.end || short == nil && (name?.name.unicodeScalars.count ?? 3) > 2, "\(String(text).debugDescription) at \(start)")
+                }
+            }
+        }
+        #expect(LatexText.endOfName("document", in: Array("{" + String(repeating: " ", count: 5000) + "document }."), from: 0) == 5011)
     }
 
     @Test func `The ends of a text that was changed are found anew`() {

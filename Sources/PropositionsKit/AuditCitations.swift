@@ -90,7 +90,7 @@ enum AuditCitations {
     static func citing(_ chars: [Character], _ command: (start: Int, name: String, end: Int)) -> (name: String, end: Int)? {
         if isCitation(command.name) { return (command.name, command.end) }
         var name = command.name, shown = command.name, end = command.end
-        if name == "begin", let (environment, after) = LatexText.environmentName(chars, from: end) {
+        if name == "begin", let (environment, after) = LatexText.environmentName(chars, from: end, longest: LatexText.longestKnown) {
             name = environment
             shown = "begin{\(environment)}"
             end = after

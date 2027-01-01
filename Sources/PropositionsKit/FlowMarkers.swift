@@ -111,7 +111,7 @@ enum FlowMarkers {
             case "endinput":
                 break
             case "end":
-                guard let (name, _) = LatexText.environmentName(code, from: end), name == "document" else { continue }
+                guard LatexText.endOfName("document", in: code, from: end) != nil else { continue }
             case "iffalse":
                 close = LatexReading.endOfConditional(code, from: end, unclosed: &endless)
             case "if" where LatexReading.isNeverTrue(code, at: end):

@@ -125,7 +125,7 @@ enum LatexReading {
             var end = at + 1
             while end < code.count, code[end].isLetter { end += 1 }
             let word = String(code[(at + 1)..<end])
-            if word == "begin" || word == "end", let (found, after) = LatexText.environmentName(code, from: end), found == name {
+            if word == "begin" || word == "end", let after = LatexText.endOfName(name, in: code, from: end) {
                 depth += word == "begin" ? 1 : -1
                 if depth == 0 { return (at, after) }
                 at = after

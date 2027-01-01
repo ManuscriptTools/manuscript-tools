@@ -88,7 +88,7 @@ enum FlowEnvironments {
                 hidden.append(command.start..<code.count)
                 from = code.count
             case "end":
-                guard let (name, _) = LatexText.environmentName(code, from: command.end), name == "document" else { continue }
+                guard LatexText.endOfName("document", in: code, from: command.end) != nil else { continue }
                 hidden.append(command.start..<code.count)
                 from = code.count
             case "iffalse", "if":
@@ -166,7 +166,7 @@ enum FlowEnvironments {
                 continue
             }
             guard command.name == "begin" || command.name == "end",
-                  let (found, after) = LatexText.environmentName(code, from: command.end), found == name else { continue }
+                  let after = LatexText.endOfName(name, in: code, from: command.end) else { continue }
             depth += command.name == "begin" ? 1 : -1
             if depth == 0 { return (command.start, after) }
         }

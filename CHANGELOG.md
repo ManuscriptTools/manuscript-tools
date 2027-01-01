@@ -9,6 +9,18 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Fixed
+
+- A malformed manuscript is read in a time that grows with its length, where it grew with the square of it (#334): one
+  with thousands of `\cite{`, `\bibitem[`, `\url{`, `\newcommand{` or `\begin{` without their closing bracket or brace, of
+  `\iffalse` without `\fi`, of `verbatim` environments on one line, or of `\quad` at the end of a formula. A file with
+  20,000 `\begin{` took `propositions audit citations` minutes and takes it about a second. `single-sentence-paragraphs`,
+  `placeholders`, `audit works`, `audit symbols`, `flow markers`, `flow environments` and `cite-check` read with the same
+  code. What is read and what is printed stay the same.
+- The report of `propositions audit works --report` has the name of a macro of more than 1000 bytes by its first 80
+  characters and its SHA-256, in the message about a citation command in the definition of that macro (#334). It had the name whole
+  for each such command, so that one long name could make a report of many megabytes. What is printed stays the same.
+
 ## [0.28.0] - 2027-01-01
 
 The command-line tools 0.11.0 were published on the same day (`propositions-cli-v0.11.0`), and this release pins them.

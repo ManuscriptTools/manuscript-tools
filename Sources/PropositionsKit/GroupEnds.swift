@@ -6,6 +6,8 @@ final class GroupEnds {
     private let text: [Character]
     /// For each closing delimiter and each index, where a group closes whose content is read from that index on.
     private var tables: [Character: [Int]] = [:]
+    /// For each index, the first closing brace from it on.
+    private var closing: [Int] = []
     private static let none = -1
 
     private init(_ text: [Character]) { self.text = text }
@@ -27,6 +29,15 @@ final class GroupEnds {
     func end(from start: Int, closing close: Character) -> Int? {
         let end = table(close)[start]
         return end == Self.none ? nil : end
+    }
+
+    /// The index of the first closing brace from `start` on, whatever stands before it; nil when none follows.
+    func brace(from start: Int) -> Int? {
+        if closing.isEmpty {
+            closing = [Int](repeating: Self.none, count: text.count + 1)
+            for index in text.indices.reversed() { closing[index] = text[index] == "}" ? index : closing[index + 1] }
+        }
+        return closing[start] == Self.none ? nil : closing[start]
     }
 
     private func table(_ close: Character) -> [Int] {

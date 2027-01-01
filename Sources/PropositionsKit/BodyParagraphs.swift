@@ -86,7 +86,7 @@ struct BodyReader {
     /// After `\begin{document}`, or the start of a file that has none.
     private static func bodyStart(_ code: [Character]) -> Int {
         for command in LatexText.commands(code) where command.name == "begin" {
-            if let (name, after) = LatexText.environmentName(code, from: command.end), name == "document" { return after }
+            if let after = LatexText.endOfName("document", in: code, from: command.end) { return after }
         }
         return 0
     }
