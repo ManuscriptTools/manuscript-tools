@@ -59,6 +59,8 @@ A citation that makes two claims has two records with the same place. Two citati
 
 A comment that `%` begins counts as the line end that it hides, and a `comment` environment as nothing. A line that moved, a comment and a new line end therefore change nothing.
 
+Strings can use one another, and entries can take in one another, so what an entry prints is built only up to a limit: 100,000 bytes for one string, 1,000,000 for an entry with the entries it takes in, and 100,000,000 for the whole bibliography. No bibliography of an article comes near them. Over a limit there is no digest: `cite-check list --records` leaves `entry_sha256` empty, and the entry is named as not read (`C6`).
+
 Nobody writes these two values by hand. Where the command is not installed, leave both keys out: `cite-check check` and `propositions audit works` then take the record for one about an unknown wording. Never copy a value from a new list into a record whose judgment was made for the old wording: judge the new wording, and then take the new record.
 
 ## `decision`: the author's own word
@@ -98,6 +100,7 @@ A `C6` is about the manuscript, and no record takes it away. It names, with the 
 - a citation in the definition of a macro whose uses are not listed: the macro has no `cite` in its name, or its first `{…}` does not hold the keys;
 - a citation, an entry or a bibliography that stands where one reading of the file sees a comment or text printed as it is written, and another does not, such as after a `\begin{comment}` without an end;
 - a second `\bibitem` with the same key;
+- a string, or an entry with what it takes in, that is too long to be built, an entry that uses one, or the bibliography when all of them together are (see "What a record was made for");
 - the manuscript itself, when it has no entry and no citation at all.
 
 After these comes a table of what waits for the author, and a last line that begins `cite-check: CLEAR` or `cite-check: STOP`. With `--all` the table has every record. Exit codes: 0, clear; 1, stop; 2, an input cannot be read or an argument is wrong.

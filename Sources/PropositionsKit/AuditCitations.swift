@@ -18,8 +18,8 @@ enum AuditCitations {
         var text = ""
         /// What the entry prints, from which its digest is taken: the text with the names of `@string` replaced
         /// by what they stand for and with the entries it inherits from (`BibPrinted`), or the label and the text of a
-        /// `\bibitem` without comments.
-        var printed = ""
+        /// `\bibitem` without comments. Nil when that text is over a limit and was not built (issue 330).
+        var printed: String? = ""
     }
 
     struct Bibliography {
@@ -30,6 +30,8 @@ enum AuditCitations {
         var inputs: [CheckReport.Input] = []
         /// Entries that could not be read: for the report file (issue 68).
         var unread: [String] = []
+        /// The strings and the entries whose text is over a limit of `BibPrinted`, with their places.
+        var tooLong: [String] = []
         /// The places of `\bibitem` without a key after it, as in a `\let`.
         var keyless: [String] = []
         /// The files of the manuscript that hold a `\bibitem`.
@@ -283,6 +285,15 @@ enum AuditCitations {
         return nil
     }
 
+    /// For each `{` that is closed, the index of its `}`.
+    private static func closingBraces(_ text: [Character]) -> [Int: Int] {
+        var open: [Int] = [], closing: [Int: Int] = [:]
+        for (index, ch) in text.enumerated() {
+            if ch == "{" { open.append(index) } else if ch == "}", let start = open.popLast() { closing[start] = index }
+        }
+        return closing
+    }
+
     /// The entries of a BibTeX file: each `@type{key, …}` or `@type(key, …)` read as a whole, so
     /// that an entry written inside `@comment{…}` or a field is not one. A key is followed by a
     /// comma or by the end of the record. Text between records is ignored. The offset is the `@`'s.
@@ -296,6 +307,17 @@ enum AuditCitations {
     static func entries(in text: [Character], unread: inout [Int], directive: (String, Range<Int>, _ before: Int) -> Void = { _, _, _ in }) -> [(key: String, offset: Int)] {
         var found: [(String, Int)] = []
         var index = 0
+        // The end of a record that has none is looked for in the whole rest of the file, so not again for each: after
+        // the first, all braces are matched at once, and after 100 no record in parentheses is taken to end.
+        var closing: [Int: Int]?, withoutEnd = 0
+        func body(_ open: Int) -> (range: Range<Int>, end: Int)? {
+            let isBrace = text[open] == "{"
+            if isBrace, let closing { return closing[open].map { ((open + 1)..<$0, $0 + 1) } }
+            guard isBrace || withoutEnd < 100 else { return nil }
+            if let found = record(text, at: open) { return found }
+            if isBrace { closing = closingBraces(text) } else { withoutEnd += 1 }
+            return nil
+        }
         while index < text.count {
             guard text[index] == "@" else { index += 1; continue }
             var at = LatexText.skipSpace(text, from: index + 1)
@@ -304,7 +326,7 @@ enum AuditCitations {
             let type = String(text[typeStart..<at]).lowercased()
             let open = LatexText.skipSpace(text, from: at)
             guard !type.isEmpty, open < text.count, text[open] == "{" || text[open] == "(" else { index += 1; continue }
-            guard let body = record(text, at: open) else {
+            guard let body = body(open) else {
                 unread.append(index)
                 index += 1
                 continue
@@ -448,7 +470,7 @@ enum AuditCitations {
             var unread: [Int] = []
             var directives: [(type: String, body: Range<Int>, before: Int)] = []
             let entries = entries(in: text, unread: &unread) { directives.append(($0, $1, $2)) }
-            printed.take(text, entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) })
+            printed.take(text, file: shown, entries, strings: directives.filter { $0.type == "string" }.map { ($0.body, $0.before) }) { "\(shown):\(line(of: $0))" }
             bibliography.unread += unread.map { "the entry at \(shown):\(line(of: $0)), which has no end or no key that can be read" }
             for entry in entries {
                 let line = line(of: entry.offset)
@@ -458,7 +480,9 @@ enum AuditCitations {
                 bibliography.keys.insert(scalars(entry.key))
             }
         }
-        for (index, text) in printed.texts().enumerated() { bibliography.entries[own + index].printed = text }
+        let (texts, tooLong) = printed.texts()
+        for (index, text) in texts.enumerated() { bibliography.entries[own + index].printed = text }
+        bibliography.tooLong = tooLong
         return bibliography
     }
 

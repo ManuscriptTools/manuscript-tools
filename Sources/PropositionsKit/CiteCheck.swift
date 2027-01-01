@@ -173,9 +173,9 @@ struct CiteCheck {
     /// The key of an entry record, and that of a citation record, that says for which wording it was made.
     static let entryWording = "entry_sha256", paragraphWording = "paragraph_sha256"
 
-    /// The digest of each entry of the bibliography.
+    /// The digest of each entry of the bibliography that has one.
     static func digests(_ manuscript: CitationPlaces) -> [JSONKey: String] {
-        Dictionary(manuscript.entries.map { (JSONKey($0.key), CitationPlaces.digest($0)) }) { first, _ in first }
+        Dictionary(manuscript.entries.compactMap { entry in CitationPlaces.digest(entry).map { (JSONKey(entry.key), $0) } }) { first, _ in first }
     }
 
     private mutating func checkWording(_ record: JSONValue, _ key: String, is digest: String, of what: String, line: Int) {
@@ -201,7 +201,8 @@ struct CiteCheck {
                 if !unused.isEmpty { rows.append(Row(key: entry.key, place: place, claim: "", findings: unused, passage: "", suggestion: "", decided: false)) }
                 continue
             }
-            checkWording(record, Self.entryWording, is: CitationPlaces.digest(entry), of: "entry", line: line)
+            // An entry without a digest is told as not read (C6).
+            if let digest = CitationPlaces.digest(entry) { checkWording(record, Self.entryWording, is: digest, of: "entry", line: line) }
             let work = record["work"]!.string!, notice = record["notice"]!.string!, access = record["access"]!.string!
             if work != "unconfirmed" {
                 // `printed`: the lines of the work that give its authors, title and so on.
@@ -254,7 +255,7 @@ struct CiteCheck {
             }
             given[spot, default: (0, [])].records += 1
             given[spot]!.claims.insert(PythonText.normalized(record["claim"]!.string!))
-            // A key without an entry is told below.
+            // A key without an entry is told below, and an entry without a digest as not read (C6).
             if let digest = digests[JSONKey(key)] { checkWording(record, Self.entryWording, is: digest, of: "entry", line: line) }
             checkWording(record, Self.paragraphWording, is: paragraph, of: "paragraph", line: line)
             checkCitation(record, line: line, place: "\(file):L\(spot.line)", entry: entries[JSONKey(key)])

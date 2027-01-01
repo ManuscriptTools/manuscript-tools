@@ -94,6 +94,7 @@ struct CitationPlaces {
         let commands = manuscript.sources.map(Self.unreadCommands)
         unfollowed = commands.reduce(into: []) { $0.formUnion($1.macros) }
         var unread = Self.unreadFiles(manuscript) + declared.notes.map(Self.bare) + commands.flatMap(\.notes)
+            + bibliography.tooLong.map { CiteOrder.visible($0) }
         // LaTeX prints each `\bibitem`, and the entries the manuscript writes itself come first.
         var first: [JSONKey: AuditCitations.Entry] = [:]
         for entry in bibliography.entries {
@@ -148,8 +149,9 @@ struct CitationPlaces {
         }
     }
 
-    /// The digest of an entry: of what it prints, each run of white space one space.
-    static func digest(_ entry: AuditCitations.Entry) -> String { CheckReport.digest(Data(entry.printed.utf8)) }
+    /// The digest of an entry: of what it prints, each run of white space one space. Nil for one whose text is over a
+    /// limit, which `notRead` names: no record can be compared with it.
+    static func digest(_ entry: AuditCitations.Entry) -> String? { entry.printed.map { CheckReport.digest(Data($0.utf8)) } }
 
     /// White space, punctuation, `~` or `$`: what stands beside a citation and says nothing.
     private static func saysNothing(_ ch: Character) -> Bool { ch.isWhitespace || ch.isPunctuation || ch == "~" || ch == "$" }

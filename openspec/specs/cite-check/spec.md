@@ -69,6 +69,8 @@ With `--records` it SHALL print instead one record for each entry and each citat
 
 What an entry prints is its text as it is listed, with each name of `@string` in it replaced by what the bibliography gives for the name, and after it, in the same form, the entries that its fields `crossref`, `xdata` and `entryset` name, and those that they name. A value that takes one field from another entry (`xdata=<key>-<field>` in biblatex) is not followed. For a `\bibitem` it is the optional label and the text up to the next `\bibitem` or the end of the list. The `entry_sha256` of a citation whose key has no entry is empty.
 
+Strings that use one another can double at each step, and entries can take in one another, so what an entry prints SHALL be built only up to a limit: 100,000 bytes for the value of one string, 1,000,000 for an entry with the entries it takes in, and 100,000,000 for all strings and entries of the bibliography together, each in UTF-8 with the white space that is written. The length SHALL be counted before the text is built. A text over its limit SHALL NOT be built, nor SHALL one that uses it, and the entry has no digest: its `entry_sha256` is empty in every record. When all texts together are over the limit, no entry of a bibliography file has one.
+
 What the manuscript holds and the command does not read, or cannot tell that it has read, SHALL be named with its place, each in a line on standard error that begins `[warn] not read:`:
 
 - a file: the forms of `\input` and `\include` and the other commands that the specification `placeholders` lists as not read, a remote bibliography, `\nobibliography`, `\defaultbibliography`, a command `\bibliography<name>` (package `multibib`) that names a file, and a command that declares a bibliography and names none;
@@ -76,6 +78,7 @@ What the manuscript holds and the command does not read, or cannot tell that it 
 - a citation command in the definition of a macro whose uses are not listed. The uses are listed when the name of the macro is that of a citation command and the only key in its definition is the parameter that stands in the first `{…}` of a use;
 - a citation command, a `\bibitem` or a command that declares a bibliography which the audit leaves out and the reading of the specification `placeholders`, which leaves out only what is surely a comment or printed as it is written, does not;
 - a second entry with the key of a `\bibitem`, because LaTeX prints both;
+- a string that is over the limit, an entry that is over it, or that uses such a string or takes in such an entry, each with the reason; and, when all texts together are over the limit, the bibliography files in one line instead;
 - the manuscript, when it has no entry and no citation and nothing else is named.
 
 Exit codes: 0, everything was read; 1, something was not read; 2, an input cannot be read or an argument is wrong.
@@ -134,6 +137,17 @@ Exit codes: 0, everything was read; 1, something was not read; 2, an input canno
 - **GIVEN** the manuscript of the example "what is not read"
 - **WHEN** one of these is added: `\Verb|50%| \cite{K}`, `\cite<see>[p.~4]{K}`, `\citeA<compare>{K}`, `\newcite{K}`, `\textcquote[4]{K}{text}`, `\foreigntextcquote{german}[4]{K}{text}`, `\begin{displaycquote}[4]{K}`, a `lstlisting` whose caption holds `\cite{K}`, `\begin{comment} old \end{comment}` on one line and `\cite{K}` on the next
 - **THEN** the citation is listed, and `check` asks for its record with `C3`
+
+#### Scenario: What an entry prints is too long
+
+- **WHEN** a string, an entry with the entries it takes in, or the whole bibliography is over its limit
+- **THEN** `list` and `check` exit with 1, `check` prints a line `[C6]` for each and is not clear, and no digest of a part of the text is given
+
+##### Example: what an entry prints is too long
+
+- **GIVEN** `refs.bib` with `@string{s0 = {0123456789}}` on line 1 and, on lines 2 to 19, `s1` to `s18`, each the string before it twice; then `@article{tide, journal = s18}` on line 20 and `@article{ebb, journal = s2}` on line 21; and a manuscript that cites `tide`
+- **WHEN** `list --records` runs, and then `check` on records of `tide` with any digest
+- **THEN** both name `the string s13 at refs.bib:14, which is longer than 100000 bytes` and `the entry tide at refs.bib:20, which uses the string s13 at refs.bib:14`; the two records of `tide` have an empty `entry_sha256` and that of `ebb` has its digest; and `check` ends with `cite-check: STOP`. The same holds for an entry that inherits from such an entry, and, with `which prints more than 1000000 bytes with what it takes in`, for one that names twelve parents or set members of 90,000 bytes each
 
 
 <!-- @trace

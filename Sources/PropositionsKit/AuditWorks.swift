@@ -94,10 +94,11 @@ struct AuditWorks {
     }
 
     private func known(_ entry: AuditCitations.Entry) -> Known {
+        guard let digest = CitationPlaces.digest(entry) else { return .none("has an entry that was not read, because what it prints is too long") }
         guard let record = records.entries[JSONKey(entry.key)]?.record else { return .none("has no record") }
         guard records.second[JSONKey(entry.key)] == nil else { return .none("has more than one record") }
         guard CiteCheck.filled(record, CiteCheck.entryWording) else { return .none("has a record that does not say for which wording of the entry it was made") }
-        guard record[CiteCheck.entryWording]!.string == CitationPlaces.digest(entry) else { return .none("has a record of another wording of the entry") }
+        guard record[CiteCheck.entryWording]!.string == digest else { return .none("has a record of another wording of the entry") }
         return .record(record)
     }
 
@@ -294,7 +295,7 @@ struct AuditWorks {
     /// which there are `count`.
     private func judge(_ place: CitationPlaces.Place, count: Int) -> Judged {
         let citation = Citation(place), shown = "\(place.key)\(place.note.isEmpty ? "" : " \(place.note)")"
-        // A key without an entry was told, and no record can be about its entry.
+        // A key without an entry, or whose entry was not read, was told, and no record can be about its entry.
         guard let entry = digests[citation.key] else { return ([], []) }
         let all = citationRecords[citation] ?? [], here = all.filter { $0[CiteCheck.paragraphWording]?.string == place.paragraph }
         guard !here.isEmpty else {

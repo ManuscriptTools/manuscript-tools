@@ -53,6 +53,18 @@ history and the issues they name.
   that raises a question which its positions do not answer can have the question as its point. The sentence check asks
   for a recorded reason only for a claim that stands beside the core claim.
 
+### Fixed
+
+- A bibliography whose strings use one another can no longer take all memory (#330). What an entry prints, from which
+  `cite-check` and `propositions audit works` take `entry_sha256`, was written out without a limit, and strings that
+  each use the one before twice double it at each step. Its length is now counted before it is built: 100,000 bytes for
+  a string, 1,000,000 for an entry with the entries it takes in, 100,000,000 for the whole bibliography. Over a limit
+  the string and the entry are named as not read (`C6`), nothing counts as a record of the entry, and `audit works`
+  leaves what depends on it unchecked. Every other digest stays as 0.10.0 computes it.
+- Some files took a time that grew with the square of their length (#330): a bibliography with many records without an
+  end, and a manuscript with many `comment` environments on one line each or many parts between `\iffalse` and `\fi`.
+  A macro that begins an environment with a name of more than 1000 bytes is no longer written out at each use.
+
 ## [0.26.0] - 2026-12-31
 
 The command-line tool 0.9.1 was published on the same day (`propositions-cli-v0.9.1`), and this release pins it.

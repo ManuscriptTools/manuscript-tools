@@ -226,6 +226,12 @@ An article that cites nothing, and of which nothing was left unread, has nothing
 - **WHEN** `audit works` runs on each
 - **THEN** the first has the warnings `not read: \input{more} at main.tex` and `gone has no entry in the bibliography`; the second has nothing to compare
 
+##### Example: an entry that is too long to read
+
+- **GIVEN** the article of the example "an article whose citations hold", in which the entry `tide` uses a string that is over the limit of the specification `cite-check`
+- **WHEN** `audit works` runs
+- **THEN** the article has a warning that begins with `not read: ` for the string and one for the entry, and the warning `tide has an entry that was not read, because what it prints is too long`; every proposition that cites `tide` is not checked under `works:agrees`, and one with its support outside the paper has the warning under `works:named`
+
 
 <!-- @trace
 source: idd-50-cited-works
