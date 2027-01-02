@@ -22,6 +22,10 @@ struct SentencePatternsTests {
         let decided = Dictionary(uniqueKeysWithValues: rows.map { ($0[0], $0[2].split(separator: "`").first.map(String.init) ?? "") })
         #expect(decided == ["1": "claim", "1a": "commentary", "2": "claim", "2a": "commentary", "3": "claim", "3a": "commentary", "4": "claim", "5": "claim",
                             "6": "definition", "7": "restatement", "7a": "claim", "8": "claim", "8a": "commentary", "9": "claim"])
+        // The first class of each row, "" where the key is left out.
+        let first = Dictionary(uniqueKeysWithValues: rows.map { ($0[0], $0[3].firstMatch(of: #/`([a-z_]+)`/#).map { String($0.1) } ?? "") })
+        #expect(first == ["1": "open", "1a": "", "2": "external", "2a": "", "3": "external", "3a": "", "4": "derived", "5": "derived",
+                          "6": "conventional", "7": "verified", "7a": "derived", "8": "verified", "8a": "", "9": "derived"])
         let profiles = Dictionary(uniqueKeysWithValues: LedgerVocabulary.profiles.map { ($0.name, $0) })
         let profile = try #require(profiles["default"]), empirical = try #require(profiles["empirical"])
         for row in rows {
@@ -37,9 +41,16 @@ struct SentencePatternsTests {
         }
     }
 
+    @Test func `A definition in a proof is a step for the reading of motivation`() throws {
+        let reading = try ReleaseDocumentsTests.text("plugins/propositions/docs/READINGS.md")
+        for row in ["or a `definition` that stands in a proof (an object chosen there) | `supported`", "whose claim type is `definition` and that stands in no proof, or whose claim type is `example` or `result` | `unresolved`"] {
+            #expect(reading.contains(row), "\(row)")
+        }
+    }
+
     @Test func `The skill and its references point to the table, and the skill fills in what is pending`() throws {
         let skill = LedgerSkill.flat(try LedgerSkill.text("prop-extract"))
-        for phrase in [Self.title, "for the new propositions only", "cites pending: <label>", "those of earlier parts included", "every proposition that was already in the ledger and is changed", "One that uses it as a reason (rows 5 and 7a) is cited", "the citations filled in and those still pending"] {
+        for phrase in [Self.title, "for the new propositions only", "cites pending: <label>", "those of earlier parts included", "every proposition that was already in the ledger and is changed", "the sentence only announces it, add no citation", "is used as a reason (rows 4, 5, 7a and 9) is cited", "every key that changed with its old and its new value", "the citations filled in and those still pending"] {
             #expect(skill.contains(phrase), "\(phrase)")
         }
         for name in ["math", "empirical"] {

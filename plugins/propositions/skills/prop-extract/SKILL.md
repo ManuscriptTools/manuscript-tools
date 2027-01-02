@@ -216,11 +216,12 @@ earlier parts included:
    result without a label, find it by the words in the note. When several state the result and you cannot
    tell which the sentence relies on, ask the user now.
 2. When its part is not extracted yet, leave the note and go on to the next one.
-3. Otherwise add its id to `cites`, and take the entry `cites pending: <label>` out of `notes` (and the key too when
+3. When it comes later in reading order and the sentence only announces it, add no citation: take the entry out; the
+   type of the sentence is `claim` (row 8 of the table).
+4. Otherwise add its id to `cites`, and take the entry `cites pending: <label>` out of `notes` (and the key too when
    nothing else is in it). Give a `restatement` the `evidence_class` of that proposition, or none when that has none.
-4. When the result comes later in reading order, look at what the sentence does with it. One that only
-   announces it gets no citation: take the entry out; its type is `claim` (row 8 of the table). One that uses it
-   as a reason (rows 5 and 7a) is cited as in 3: `cite-order` warns of it, and the author judges the order.
+   A result that comes later and is used as a reason (rows 4, 5, 7a and 9) is cited too: `cite-order` warns of it,
+   and the author judges the order.
 
 Then run the validator on the copy again: R2 and R3 judge the new citations. They change propositions that
 were in the ledger before, so step 10 shows each of them. After the last part no entry may be left; name
@@ -234,7 +235,7 @@ diff -u "$LEDGER/main.jsonl" "$STAGE/merged.jsonl" | head -80
 
 The command shows the beginning of a long diff. Show besides, whatever its length, every proposition that was
 already in the ledger and is changed (a citation filled in): its location, its first words, the label, and
-the id added. `diff "$LEDGER/main.jsonl" "$STAGE/merged.jsonl" | grep '^<'` prints the old line of each; when it
+every key that changed with its old and its new value (`cites`, `notes`, and `evidence_class` or `claim_type` where they changed). `diff "$LEDGER/main.jsonl" "$STAGE/merged.jsonl" | grep '^<'` prints the old line of each; when it
 prints a line you have not shown, show it.
 
 Show the insertion point, the number of new props, and the diff, then ask the user to confirm

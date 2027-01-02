@@ -141,6 +141,14 @@ struct LedgerValidatorTests {
         #expect(!retired.contains("stale retirement marker") && retired.contains("[R1-retired]"), "\(retired)")
     }
 
+    /// A `%` in an address hides what follows it, with a line end after it or not, as the normalization has it.
+    @Test func `A percent sign in an address of the last line hides the same words with and without a line end`() throws {
+        for end in ["", "\n"] {
+            let output = try ending("See \\url{a%20b}. The claim holds." + end, [("The claim holds.", "L2")])
+            #expect(output.contains("text not found in .tex"), "\(output)")
+        }
+    }
+
     // spec-example: ledger-validation / a proposition that holds the comment that ends the file
     @Test func `A proposition is found together with the comment that ends the file`() throws {
         let output = try ending("x=1. % a", before: ["Other words."], [("x=1.", "L3"), ("x=1. % a", "L3"), ("% a", "L3"), ("x=1. % a", "L3-L3")])

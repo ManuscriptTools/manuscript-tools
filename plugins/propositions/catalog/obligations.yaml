@@ -423,7 +423,7 @@ entries:
     unit: proposition
     applies:
       claim_type: [definition, example, result]
-    criterion: "An earlier sentence of the article asks for, or makes the reader need, what this proposition supplies."
+    criterion: "An earlier sentence of the article asks for, or makes the reader need, what this proposition supplies; nothing is asked of a definition that only chooses an object in a proof."
     check: proofread:motivation
     verified_by: [proofread, cross_model]
 
