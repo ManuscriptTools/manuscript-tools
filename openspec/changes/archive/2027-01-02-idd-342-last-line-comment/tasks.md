@@ -1,0 +1,2 @@
+- [x] 1.1 The validator, the location finder and their tests
+- [x] 1.2 The specifications and the change log

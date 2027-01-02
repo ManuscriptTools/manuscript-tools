@@ -24,6 +24,7 @@ These are the differences, and the list is closed:
 10. Each follows the version of Unicode it was built with.
 11. Where R13 looks for the start of a text, it reads the file in runs of 30 lines. The Python validator took a comment in the last line of a run for text, so a comment further on that repeats the words of a proposition could make it report drift where there is none, or call the text un-anchorable. For the Swift command it is a comment.
 12. In a `location` and in `source.parts`, the names of two files are the same for the Swift command when they differ only in whether an accented letter is written as one character or as two, as macOS and a keyboard may write them. The Python validator compares them byte by byte.
+13. A comment in the last line of a file that no line end follows is a comment for R1 and R13 (issue 342). The Python validator took it for text, so that R1 passed for a proposition whose words stand in that comment only. A proposition whose own `text` holds a comment without a line end is looked for in the file with that comment in it, as by the Python validator: it is found when it is the last line of the last file in reading order together with its comment, or is that comment alone. What counts as a comment is what the normalization takes for one everywhere else, so that a `%` in an `\url` of such a last line hides what follows it, as it does on a line that has a line end.
 
 #### Scenario: A change to one validator
 
@@ -59,6 +60,18 @@ These are the differences, and the list is closed:
 - **GIVEN** a manuscript with `The claim holds.` on line 61 and a comment that repeats it 30 or more lines before or after, and a ledger whose proposition with that text is located at `L61`
 - **WHEN** `propositions validate ledger` runs on them
 - **THEN** R13 reports no drift and the text is not called un-anchorable
+
+##### Example: a comment that ends the file without a line end
+
+- **GIVEN** a manuscript whose last line is `% see The claim holds.`, without a line end, and a ledger whose proposition has the text `The claim holds.`
+- **WHEN** `propositions validate ledger` runs on them
+- **THEN** R1 fails for the proposition when the sentence stands nowhere else; when it also stands on a line before the comment, R1 passes and R13 judges the location by that line; and when the proposition is retired as `line_comment`, it is not called live again
+
+##### Example: a proposition that holds the comment that ends the file
+
+- **GIVEN** a manuscript whose last line is `x=1. % a`, without a line end, and propositions with the texts `x=1.`, `x=1. % a` and `% a`
+- **WHEN** `propositions validate ledger` runs on them
+- **THEN** R1 and R13 pass for all three
 
 ##### Example: a file name in either form
 

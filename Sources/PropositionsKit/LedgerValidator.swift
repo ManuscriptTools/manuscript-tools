@@ -38,6 +38,9 @@ struct LedgerValidator {
     /// The text of each proposition as the rules compare it, and each file of the manuscript.
     private(set) var texts: [ByteNeedle] = []
     private(set) var normalFiles: [MatchText.Bytes] = []
+    /// The same for a text that itself holds a comment without a line end: such a comment in the last line of a
+    /// file is kept, so that the text is found with it (issue 342).
+    private(set) var normalFilesWithComment: [MatchText.Bytes] = []
     /// The entries whose retirement says that their text is gone, and whose text is.
     var expectedAbsent: Set<Int> = []
     /// The ids of those entries: R1.5 and R13 pass over every proposition that has one of them.
@@ -67,7 +70,10 @@ struct LedgerValidator {
             guard let text = value.string else { throw row.stop("`text` is not a string") }
             return ByteNeedle(MatchText.normalized(text))
         }
-        normalFiles = input.files.map { MatchText.normalized($0.text) }
+        normalFilesWithComment = input.files.map { MatchText.normalized($0.text) }
+        normalFiles = zip(input.files, normalFilesWithComment).map { file, normal in
+            MatchText.endsInComment(normal) ? MatchText.normalized(file.text + "\n") : normal
+        }
         checkProfile()
         checkText()
         try checkSectionCoverage()
@@ -85,6 +91,11 @@ struct LedgerValidator {
     }
 
     // MARK: - What the rules share
+
+    /// The files in the form in which a text is looked for in them.
+    func normalFiles(for needle: ByteNeedle) -> [MatchText.Bytes] {
+        MatchText.endsInComment(needle.bytes) ? normalFilesWithComment : normalFiles
+    }
 
     /// `schema_version`, or "" when it is missing; a rule that depends on it cannot read any other value.
     func schemaVersion() throws -> String {

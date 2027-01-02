@@ -171,7 +171,8 @@ definition, nor the axiom's second half (that the element, or the sentence just 
 question it answers, or that it comes right after the sentence that raises it), so an entry that passes does not show that the group's principle holds. In
 a default-profile ledger a result and a step of a derivation are both `claim`, and the claim type
 cannot tell them apart. The second entry is for those claims: the reader
-says from the text whether the claim is a stated result or a step, and nothing is asked of a step.
+says from the text whether the claim is a stated result or a step, and nothing is asked of a step. Neither is anything asked
+of a `definition` that only chooses an object in a proof.
 
 The check of both entries is `proofread:motivation`, the reading "What nothing asked for" of
 [`READINGS.md`](READINGS.md), which judges the text of a written article and leaves a record in

@@ -1,0 +1,3 @@
+- [x] 1.1 The table, the skills that use it and the tests
+- [x] 1.2 A check on a public manuscript with independent readers
+- [x] 1.3 The specification and the change log

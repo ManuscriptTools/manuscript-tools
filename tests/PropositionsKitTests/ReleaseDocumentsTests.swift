@@ -10,6 +10,18 @@ struct ReleaseDocumentsTests {
         try String(contentsOf: repositoryRoot.appendingPathComponent(rel), encoding: .utf8)
     }
 
+    /// Issue 343: the tags with two hyphens have two uses, and the second needs one for the release before the limit.
+    @Test func `The release document names both uses of the tag for version ranges`() throws {
+        let paragraph = try LedgerSkill.section(try Self.text("docs/RELEASE-FLOW.md"), from: "**Tags for version ranges.**", to: "\n\n")
+        for phrase in ["in two cases", "writes a version range for another", "with `engines` in its `plugin.json`", "Claude Code v2.1.323 or later",
+                       "No plugin here has `engines`", "tag the last release before that change as well", "`claude plugin tag --push`"] {
+            #expect(paragraph.contains(phrase), "\(phrase)")
+        }
+        for plugin in try FileManager.default.contentsOfDirectory(atPath: repositoryRoot.appendingPathComponent("plugins").path) where !plugin.hasPrefix(".") {
+            #expect(!(try Self.text("plugins/\(plugin)/.claude-plugin/plugin.json")).contains("\"engines\""), "\(plugin) has `engines`: the document says that none has")
+        }
+    }
+
     /// The `name:` line of the frontmatter of each agent file of the propositions plugin.
     static func agentNames() throws -> [String] {
         let directory = repositoryRoot.appendingPathComponent("plugins/propositions/agents")

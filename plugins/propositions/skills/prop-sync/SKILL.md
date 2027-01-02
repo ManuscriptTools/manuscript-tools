@@ -111,7 +111,7 @@ confirms it (AskUserQuestion), as everywhere in this plugin.
 | R5. Follow the citations | `"${CLI[@]}" revise redirect --jsonl="$LEDGER/main.jsonl" --tex="$MAIN"`, then with `--write` (on a staged copy add `--ledger-dir`, as in R4); a citation of a proposition replaced only in another ledger is dropped | mechanical |
 | R6. Put the ledger in reading order | `"${CLI[@]}" ledger-order --jsonl="$LEDGER/main.jsonl" --tex="$MAIN"`, then with `--write` | mechanical |
 | R7. Gates | the validator, the coverage check over every revised range, and `"${CLI[@]}" revise check --jsonl="$LEDGER/main.jsonl"` | mechanical |
-| R8. A second reading of the claim types | give the new propositions, without their `claim_type`, and a sample of earlier propositions with theirs, to a subagent; list where its `claim_type` differs from the first one, and let the user decide each | judgment |
+| R8. A second reading of the claim types | give the new propositions, without their `claim_type`, and a sample of earlier propositions with theirs, to a subagent, with the section "Claim types for sentence patterns that recur" that the extraction used; list where its `claim_type` differs from the first one, and let the user decide each | judgment |
 
 Done means: the validator passes, the coverage check reports no uncovered text in the revised
 ranges, `revise check` reports no problem, and every retirement made in R4 has a `replaced_by`

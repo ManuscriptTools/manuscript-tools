@@ -9,6 +9,29 @@ history and the issues they name.
 
 ## [Unreleased]
 
+### Added
+
+- The extraction prompt has a table that decides the `claim_type` of nine patterns of sentences that extractors sorted
+  differently, such as a fact in the introduction, a choice of an object in a proof or a result of another work, with
+  the `evidence_class` and the `cites` that go with it (#345). `/propositions:prop-extract`, the second reading of
+  `/propositions:prop-sync` and the walk of `/propositions:prop-proofread` use it. Ledgers that exist are not changed.
+- `/propositions:prop-extract` fills in the citation of a result that stands in another part of the manuscript once both
+  parts are in the ledger (#345). Until then the proposition carries `cites pending: <label>` in its `notes`.
+
+### Changed
+
+- `docs/RELEASE-FLOW.md` names the second use of the tags `<plugin>--v<X.Y.Z>`: when a plugin limits the version of Claude
+  Code with `engines`, its releases need them, the last one before the limit included (#343).
+- In the reading for `proofread:motivation`, a `definition` inside a proof that the reader calls a step is supported, since
+  the table sorts an object chosen in a proof as a `definition` (#345). Any other `definition` called a step stays unresolved.
+
+### Fixed
+
+- A comment in the last line of a file without a line end after it is no longer taken for text by R1 and R13 of
+  `propositions validate ledger` and by `propositions locations` (#342). Installed plugins get this with the next release
+  of the command-line tools.
+- An example in the extraction prompt had an `evidence_class` that no ledger accepts (#345).
+
 ## [0.29.0] - 2027-01-01
 
 The command-line tools 0.12.0 were published on the same day (`propositions-cli-v0.12.0`), and this release pins them.

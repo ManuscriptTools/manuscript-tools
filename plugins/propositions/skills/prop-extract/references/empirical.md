@@ -47,6 +47,9 @@ which is why `external` exists.
 | "We now turn to the second experiment." (signposting) | `commentary` | — (omit) |
 | "We regard $R_d$ as the recall rate after the delay." (operational definition) | `definition` | `conventional` |
 
+These conventions come first. For a pattern that is not among them, the section "Claim types for sentence
+patterns that recur" of [`EXTRACTION-PROMPT.md`](../../../docs/EXTRACTION-PROMPT.md) decides, where it has a row.
+
 Whether an `external` claim carries a citation is read from its text (`\cite…` commands), not
 recorded separately — so do not invent a second field for it. `cites` stays reserved for
 UUIDs of propositions in this ledger (R2 rejects anything else).

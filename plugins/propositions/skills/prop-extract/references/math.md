@@ -23,6 +23,10 @@ own pinned `EXTRACTION-PROMPT.md` is the authority for that ledger's schema vers
 | `reference` | Clause-level only: "(Section~\ref{…})", "\citep{…}" — `asserts` must be empty (R10) |
 | `scope_qualifier` | Clause-level only: "for every $s \in S$" — cites its parent clause |
 
+For nine patterns that recur, such as a fact in the introduction, a choice of an object in a proof or a
+result of another work, the section "Claim types for sentence patterns that recur" of
+[`EXTRACTION-PROMPT.md`](../../../docs/EXTRACTION-PROMPT.md) decides; do not decide them from the table above.
+
 `evidence_class` (R11, optional field) — exactly these five: `verified` (proved in the paper),
 `derived` (logical consequence of earlier props), `hypothesized` (assumed), `conventional`
 (definitional choice), `open` (unproved / future work).

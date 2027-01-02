@@ -1,0 +1,1 @@
+- [x] 1.1 The document, the specification, the test and the change log

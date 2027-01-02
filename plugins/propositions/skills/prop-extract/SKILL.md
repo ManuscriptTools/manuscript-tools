@@ -139,6 +139,14 @@ Write `$STAGE/new.jsonl`, one proposition per line, in reading order:
   loaded reference and the ledger's pinned `EXTRACTION-PROMPT.md`. Use only values in the
   profile's vocabulary.
 
+For nine patterns of sentences that extractors sorted differently, the section "Claim types for
+sentence patterns that recur" of [`EXTRACTION-PROMPT.md`](../../docs/EXTRACTION-PROMPT.md) says
+which `claim_type` to choose, and what `evidence_class` and `cites` go with it. Read it before you
+write `new.jsonl`. When the ledger's pinned copy has that section, its copy counts; when it does
+not, use the plugin's, for the new propositions only, and say so in the report. When the work is
+split among several extractors, give each of them the section. Keep a list of the sentences that
+no row describes and that you were unsure of, for step 8.
+
 ## Step 6 — Assign ids
 
 ```bash
@@ -175,7 +183,7 @@ that is uncovered is either extracted or explicitly accepted.
 ## Step 8 — Curation with the user
 
 Show the staged props as a compact table (location, claim_type, evidence_class, first words of
-the text) together with any uncovered runs, and walk the curation checklist in the reference.
+the text) together with any uncovered runs and the sentences you were unsure of, and walk the curation checklist in the reference.
 Ask the user (AskUserQuestion) to accept, or to say what to change. Record each uncovered run
 the user accepts — it goes into the completion report.
 
@@ -196,11 +204,39 @@ The validator must exit 0 on the copy (in a revision, `/propositions:prop-sync` 
 the step they point at; do not offer the merge. Warnings (R9, R13, R1.5 informational) do not
 block, but mention any that concern the new props.
 
+### Citations of a result in another part
+
+When a manuscript is extracted in parts, a sentence that repeats or uses a result of another part cannot
+cite it yet, and its `notes` says `cites pending: <label>`. After each merge into the copy, and before the
+validator's answer counts, go through every live proposition in `$STAGE/merged.jsonl` with that note, those of
+earlier parts included:
+
+1. Find the proposition that states the result: its `containing_block` is the label, or, for the label of an
+   equation or an item, its lines hold that label; its `text` is the conclusion the sentence relies on. For a
+   result without a label, find it by the words in the note. When several state the result and you cannot
+   tell which the sentence relies on, ask the user now.
+2. When its part is not extracted yet, leave the note and go on to the next one.
+3. When it comes later in reading order and the sentence only announces it, add no citation: take the entry out; the
+   type of the sentence is `claim` (row 8 of the table).
+4. Otherwise add its id to `cites`, and take the entry `cites pending: <label>` out of `notes` (and the key too when
+   nothing else is in it). Give a `restatement` the `evidence_class` of that proposition, or none when that has none.
+   A result that comes later and is used as a reason (rows 4, 5, 7a and 9) is cited too: `cite-order` warns of it,
+   and the author judges the order.
+
+Then run the validator on the copy again: R2 and R3 judge the new citations. They change propositions that
+were in the ledger before, so step 10 shows each of them. After the last part no entry may be left; name
+any that is.
+
 ## Step 10 — Show the diff, merge only on confirmation
 
 ```bash
 diff -u "$LEDGER/main.jsonl" "$STAGE/merged.jsonl" | head -80
 ```
+
+The command shows the beginning of a long diff. Show besides, whatever its length, every proposition that was
+already in the ledger and is changed (a citation filled in): its location, its first words, the label, and
+every key that changed with its old and its new value (`cites`, `notes`, and `evidence_class` or `claim_type` where they changed). `diff "$LEDGER/main.jsonl" "$STAGE/merged.jsonl" | grep '^<'` prints the old line of each; when it
+prints a line you have not shown, show it.
 
 Show the insertion point, the number of new props, and the diff, then ask the user to confirm
 writing the ledger. The ledger lives in the user's repository; writing it without a yes is
@@ -214,6 +250,7 @@ extraction is complete only when that holds **and** the coverage check exited 0 
 uncovered run was accepted by the user. Report:
 
 - props added, by `claim_type`, and where they were inserted;
+- the citations filled in and those still pending, with the label of each;
 - the coverage result, with every accepted uncovered run and its lines;
 - excluded floats in the range;
 - next step: `/propositions:prop-proofread` walks whether each prop's claim and cites hold.

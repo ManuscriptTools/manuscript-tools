@@ -121,17 +121,19 @@ public enum LocationRefresh {
             var files: [JSONKey?: URL] = [nil: resolved]
             for key in order.files.dropFirst() { files[JSONKey.file(key)] = directory.appendingPathComponent(key) }
             let groups = Dictionary(grouping: rows) { $0.file.map { JSONKey.file($0) } }
-            var finders: [JSONKey?: LocationFinder] = [:]
+            // For each file, one finder for the texts that hold a comment without a line end, and one for the others.
+            var finders: [JSONKey?: [Bool: LocationFinder]] = [:]
             for (key, group) in groups {
                 guard let url = files[key] else { continue }
                 guard let content = Audit.text(of: url) else { throw Failure(message: "cannot read \(url.path) as UTF-8") }
-                finders[key] = LocationFinder(content, texts: group.map { MatchText.normalized($0.text) })
+                finders[key] = Dictionary(grouping: group.map { MatchText.normalized($0.text) }, by: MatchText.endsInComment)
+                    .reduce(into: [:]) { $0[$1.key] = LocationFinder(content, texts: $1.value, closesComment: !$1.key) }
             }
             for row in rows {
                 var members = Revise.deduplicated(row.members)
                 defer { written += Revise.dumps(pythonNumbers(.object(members))) + "\n" }
                 func leave(_ reason: String) throws { out.append("⚠ \(try row.id()) (\(row.shown)): \(reason)") }
-                guard let finder = finders[row.file.map { JSONKey.file($0) }] else {
+                guard let pair = finders[row.file.map { JSONKey.file($0) }] else {
                     unmatched += 1
                     try leave("location file not in input tree — leaving location unchanged")
                     continue
@@ -142,7 +144,7 @@ public enum LocationRefresh {
                     try leave("prop.text empty / whitespace-only — cannot locate")
                     continue
                 }
-                guard finder.holds(wanted.normalized) else {
+                guard let finder = pair[MatchText.endsInComment(wanted.normalized)], finder.holds(wanted.normalized) else {
                     unmatched += 1
                     try leave("text (normalized) NOT in \(file) — leaving location unchanged")
                     continue

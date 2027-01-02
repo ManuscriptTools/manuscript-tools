@@ -102,7 +102,12 @@ struct PytestCallsTests {
 
     @Test(arguments: calls) func `A command answers a call of the pytest suite as its tool did`(call: Call) throws {
         let files = (call.after ?? [:]).compactMapValues { file in if case .text(let text)? = file { text } else { nil } }
-        let recorded = Answer(exit: call.exit, stdout: call.stdout ?? "", stderr: call.stderr ?? "", files: files), now = try Self.answer(call)
+        var stdout = call.stdout ?? ""
+        // Without `--checked-at` a record has the day of the run, which was another one when the answers were recorded.
+        if call.tool == "proofread-to-verification.py", !call.arguments.contains(where: { $0.hasPrefix("--checked-at") }) {
+            stdout = stdout.replacing(#/"checked_at": "2027-01-01"/#, with: "\"checked_at\": \"\(ProofreadRecordsOptions.today())\"")
+        }
+        let recorded = Answer(exit: call.exit, stdout: stdout, stderr: call.stderr ?? "", files: files), now = try Self.answer(call)
         #expect(Self.compared(now, of: call.tool) == Self.compared(recorded, of: call.tool))
     }
 
