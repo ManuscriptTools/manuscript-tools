@@ -40,8 +40,12 @@ extension LedgerValidator {
         var rule = CheckReport.Rule("R1", unit: .proposition)
         rule.scope = [filesScope, "each text is looked for in all the files at once, not at its location, which is what R13 looks at"]
         // With more files than one, a text may run from the end of one into the next.
-        let manuscript = normalFiles.count == 1 ? normalFiles[0]
-            : MatchText.normalized(input.files.map(\.text).joined(separator: "\n"))
+        let isOneFile = input.files.count == 1
+        let withComment = isOneFile ? normalFilesWithComment[0] : MatchText.normalized(input.files.map(\.text).joined(separator: "\n"))
+        // A comment in the last line that no line end follows is no text of the manuscript (issue 342).
+        let withoutComment = isOneFile ? normalFiles[0]
+            : MatchText.endsInComment(withComment) ? MatchText.normalized(input.files.map { $0.text + "\n" }.joined()) : withComment
+        func isLive(_ needle: ByteNeedle) -> Bool { needle.isIn(MatchText.endsInComment(needle.bytes) ? withComment : withoutComment) }
         var retired: [Finding] = []
         let before = errors.count
         for (index, row) in rows.enumerated() {
@@ -50,7 +54,7 @@ extension LedgerValidator {
             let retirement = LedgerValidator.retirement(row["retired"])
             if case let .wellFormed(mechanism, since) = retirement, LedgerValidator.absentMechanisms.contains(mechanism) {
                 let words = MatchText.uncommented(text)
-                if !words.isEmpty, ByteNeedle(words).isIn(manuscript) {
+                if !words.isEmpty, isLive(ByteNeedle(words)) {
                     rule.examined.append(row.unit)
                     warn(&rule, row.unit, Finding(row, "retired as \(mechanism) but its text is live in the .tex — stale retirement marker? (location=\(location))"))
                     continue
@@ -73,7 +77,7 @@ extension LedgerValidator {
                 fail(&rule, row.unit, Finding(row, "prop text is empty after normalization, so R1 cannot check it (location=\(location))"))
                 continue
             }
-            let isPresent = needle.isIn(manuscript)
+            let isPresent = isLive(needle)
             if case let .malformed(problem) = retirement {
                 if isPresent {
                     warn(&rule, row.unit, Finding(row, "\(problem) (text present, so R1 passes)"))
@@ -125,7 +129,9 @@ extension LedgerValidator {
         let hasPrefixes = schema(isAtLeast: [1, 6])
         let absentIDs = self.absentIDs
         // The text from a line on, normalized: the same windows serve every proposition near them.
-        var windows = input.files.map { [MatchText.Bytes?](repeating: nil, count: $0.lines.count) }
+        // One set is for the texts that hold a comment without a line end, and one for the others (issue 342).
+        let noWindows = input.files.map { [MatchText.Bytes?](repeating: nil, count: $0.lines.count) }
+        var windows = [true: noWindows, false: noWindows]
         var drifted: [Finding] = [], unanchored: [Finding] = [], failed = 0
 
         /// The line the text starts at, or nil when that cannot be told: the last line from which it is still
@@ -136,9 +142,12 @@ extension LedgerValidator {
             guard low <= count else { return nil }
             let high = min(count, declared + LedgerValidator.maxSpan)
             var first: Int?, last: Int?
+            let keepsComment = MatchText.endsInComment(needle.bytes)
             for line in low...high {
-                if windows[file][line - 1] == nil { windows[file][line - 1] = normal(file, line, line + LedgerValidator.maxSpan - 1) }
-                if needle.isIn(windows[file][line - 1]!) {
+                if windows[keepsComment]![file][line - 1] == nil {
+                    windows[keepsComment]![file][line - 1] = normal(file, line, line + LedgerValidator.maxSpan - 1, keepsComment: keepsComment)
+                }
+                if needle.isIn(windows[keepsComment]![file][line - 1]!) {
                     first = first ?? line
                     last = line
                 }
@@ -146,10 +155,11 @@ extension LedgerValidator {
             guard let first, let last, last - first <= LedgerValidator.maxSpan else { return nil }
             return last
         }
-        func normal(_ file: Int, _ start: Int, _ end: Int) -> MatchText.Bytes {
+        func normal(_ file: Int, _ start: Int, _ end: Int, keepsComment: Bool) -> MatchText.Bytes {
             let lines = input.files[file].lines
             guard start <= lines.count else { return [] }
-            return MatchText.normalized(LocationFinder.joined(lines, (start - 1)..<min(end, lines.count)))
+            let text = LocationFinder.joined(lines, (start - 1)..<min(end, lines.count))
+            return MatchText.normalized(keepsComment ? text : text + [0x0A])
         }
 
         for (index, row) in rows.enumerated() {
@@ -188,6 +198,7 @@ extension LedgerValidator {
                 }
                 file = found
             }
+            let normalFiles = normalFiles(for: needle)
             guard needle.isIn(normalFiles[file]) else {
                 if let path {
                     rule.examined.append(row.unit)
@@ -214,7 +225,7 @@ extension LedgerValidator {
             }
             var problem: String?
             if LedgerValidator.isRange(written) {
-                if !needle.isIn(normal(file, location.start, location.end)) {
+                if !needle.isIn(normal(file, location.start, location.end, keepsComment: MatchText.endsInComment(needle.bytes))) {
                     problem = "text not within declared location range \(written) (present in .tex but outside L\(location.start)-L\(location.end))"
                 }
             } else if let start = start(of: needle, in: file, near: location.start) {

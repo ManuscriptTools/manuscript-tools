@@ -264,6 +264,20 @@ struct LocationsTests {
         }
     }
 
+    // spec-example: location-refresh / a comment that ends the file without a line end
+    @Test func `The words of a comment that ends the file are not taken for the text`() throws {
+        let claim = "A bound at finite length.", comment = "% see \"A bound at finite length.\""
+        for gap in [0, 1, 39, 45] {
+            let words = [String](repeating: "Other words.", count: gap)
+            let found = try Self.swift(Case((["Words.", claim] + words + [comment]).joined(separator: "\n"), [Self.row("p1", claim, "L\(gap + 3)")]))
+            #expect(found.exit == 0 && found.ledger.contains("\"main.tex:L2\""), "\(gap): \(found)")
+        }
+        let none = try Self.swift(Case("Words.\n" + comment, [Self.row("p1", claim, "L1")]))
+        #expect(none.exit == 1 && none.ledger.contains("\"L1\"") && none.stderr.contains("NOT in main.tex"), "\(none)")
+        let own = try Self.swift(Case("Words.\nx=1. % a", [Self.row("p1", "x=1. % a", "L1"), Self.row("p2", "x=1.", "L1"), Self.row("p3", "% a", "L1")]))
+        #expect(own.exit == 0 && own.ledger.components(separatedBy: "\"main.tex:L2\"").count == 4, "\(own)")
+    }
+
     // spec-example: location-refresh / a file name in either form
     @Test(arguments: [("\u{E9}", "e\u{301}"), ("e\u{301}", "\u{E9}")])
     func `An accented file name is the same in one character and in two`(written: String, recorded: String) throws {

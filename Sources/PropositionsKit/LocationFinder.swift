@@ -48,12 +48,16 @@ final class LocationFinder {
     private lazy var repeated = placesOfRepeated()
     private lazy var scan = LocationScan(lines.map { Array(String(decoding: $0, as: UTF8.self).unicodeScalars) })
 
-    /// `texts` are the normalized texts that will be asked for.
-    init(_ content: String, texts: some Sequence<Bytes>) {
+    /// `texts` are the normalized texts that will be asked for. With `closesComment`, a comment in the last line
+    /// of a file that has no line end is read as one (issue 342); a text that holds such a comment itself is
+    /// found only without it.
+    init(_ content: String, texts: some Sequence<Bytes>, closesComment: Bool = false) {
         var lines = LatexLine.splitLines(content)
         // The empty line after the last line end is a line here: a comment before it ends in that line end.
         if content.unicodeScalars.last.map({ $0 == "\n" || $0 == "\r" }) ?? true { lines.append("") }
-        self.lines = lines.map { Bytes($0.utf8) }
+        var bytes = lines.map { Bytes($0.utf8) }
+        if closesComment, MatchText.endsInComment(MatchText.normalized(Self.joined(bytes, 0..<bytes.count))) { bytes.append([]) }
+        self.lines = bytes
         let texts = Array(Set(texts))
         wanted = Dictionary(uniqueKeysWithValues: texts.enumerated().map { ($0.element, $0.offset) })
         var sightings = [Sighting](repeating: Sighting(), count: texts.count)

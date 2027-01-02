@@ -51,6 +51,16 @@ enum MatchText {
         return tight(collapsed(withMacros(s)))
     }
 
+    /// Whether a normalized text still holds the `%` of a comment: only one that no line end follows is left in it.
+    static func endsInComment(_ normalized: Bytes) -> Bool {
+        var backslashes = 0
+        for byte in normalized {
+            if byte == percent, backslashes % 2 == 0 { return true }
+            backslashes = byte == backslash ? backslashes + 1 : 0
+        }
+        return false
+    }
+
     /// The form of a text whose lines are commented out: each `%` that begins a line is taken away first.
     static func uncommented(_ text: String) -> Bytes {
         let s = Bytes(text.utf8)

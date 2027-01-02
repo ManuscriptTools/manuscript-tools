@@ -114,6 +114,48 @@ struct LedgerValidatorTests {
         }
     }
 
+    /// The output for a manuscript that ends in `last`, without a line end, and propositions with the texts and locations given.
+    private func ending(_ last: String, before: [String] = [], _ rows: [(text: String, location: String)], retired: String? = nil) throws -> String {
+        let ledger = rows.enumerated().map { index, row in
+            Case.row(index + 1, ["location": Revise.quoted(row.location), "text": Revise.quoted(row.text), "cites": "[]"].merging(retired.map { ["retired": $0] } ?? [:]) { $1 })
+        }
+        return try Case(name: "", ledger: ledger, tex: (["\\section{One}"] + before + [last]).joined(separator: "\n")).run().stdout
+    }
+
+    // spec-example: ledger-validation / a comment that ends the file without a line end
+    @Test func `The words of a comment that ends the file are not the text of a proposition`() throws {
+        let claim = "The claim holds.", comment = "% see The claim holds."
+        for last in [comment, "Other words. \(comment)"] {
+            let alone = try ending(last, [(claim, "L2")])
+            #expect(alone.contains("text not found in .tex") && !alone.contains("[PASS] R1 "), "\(alone)")
+        }
+        for gap in [0, 1, 5, 40] {
+            let words = [String](repeating: "Other words.", count: gap)
+            let both = try ending(comment, before: [claim] + words, [(claim, "L2")])
+            #expect(both.contains("[PASS] R1 ") && both.contains("[PASS] R13") && !both.contains("un-anchorable"), "\(gap): \(both)")
+            let drifted = try ending(comment, before: [claim] + words, [(claim, "L\(gap + 3)-L\(gap + 3)")])
+            #expect(drifted.contains("[WARN] R13"), "\(gap): \(drifted)")
+        }
+        // A line that was commented out, and is the last of the file, is not live again.
+        let retired = try ending("% \(claim)", [("% \(claim)", "L2")], retired: Case.retired(["mechanism": #""line_comment""#]))
+        #expect(!retired.contains("stale retirement marker") && retired.contains("[R1-retired]"), "\(retired)")
+    }
+
+    // spec-example: ledger-validation / a proposition that holds the comment that ends the file
+    @Test func `A proposition is found together with the comment that ends the file`() throws {
+        let output = try ending("x=1. % a", before: ["Other words."], [("x=1.", "L3"), ("x=1. % a", "L3"), ("% a", "L3"), ("x=1. % a", "L3-L3")])
+        #expect(output.contains("[PASS] R1 ") && output.contains("[PASS] R13") && !output.contains("un-anchorable"), "\(output)")
+    }
+
+    // spec-example: ledger-validation / a comment that ends the file without a line end
+    @Test func `A comment that ends an included file or the last of several is no text`() throws {
+        let row = [Case.row(1, ["location": #""a.tex:L1""#, "text": #""The claim holds.""#])]
+        for (tex, part) in [("\\section{One}\n\\input{a}\n", "% The claim holds."), ("\\section{One}\n\\input{a}\nWords. % The claim holds.", "Words.")] {
+            let output = try Case(name: "", ledger: row, tex: tex, files: ["a.tex": part]).run().stdout
+            #expect(output.contains("text not found in .tex"), "\(output)")
+        }
+    }
+
     // spec-example: ledger-validation / a file name in either form
     @Test(arguments: [("\u{E9}", "e\u{301}"), ("e\u{301}", "\u{E9}"), ("\u{E9}", "\u{E9}"), ("e\u{301}", "e\u{301}")])
     func `An accented file name is the same in one character and in two`(written: String, recorded: String) throws {
