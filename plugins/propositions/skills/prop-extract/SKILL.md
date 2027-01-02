@@ -139,6 +139,14 @@ Write `$STAGE/new.jsonl`, one proposition per line, in reading order:
   loaded reference and the ledger's pinned `EXTRACTION-PROMPT.md`. Use only values in the
   profile's vocabulary.
 
+For nine patterns of sentences that extractors sorted differently, the section "Claim types for
+sentence patterns that recur" of [`EXTRACTION-PROMPT.md`](../../docs/EXTRACTION-PROMPT.md) says
+which `claim_type` to choose, and what `evidence_class` and `cites` go with it. Read it before you
+write `new.jsonl`. When the ledger's pinned copy has that section, its copy counts; when it does
+not, use the plugin's, for the new propositions only, and say so in the report. When the work is
+split among several extractors, give each of them the section. Keep a list of the sentences that
+no row describes and that you were unsure of, for step 8.
+
 ## Step 6 — Assign ids
 
 ```bash
@@ -175,7 +183,7 @@ that is uncovered is either extracted or explicitly accepted.
 ## Step 8 — Curation with the user
 
 Show the staged props as a compact table (location, claim_type, evidence_class, first words of
-the text) together with any uncovered runs, and walk the curation checklist in the reference.
+the text) together with any uncovered runs and the sentences you were unsure of, and walk the curation checklist in the reference.
 Ask the user (AskUserQuestion) to accept, or to say what to change. Record each uncovered run
 the user accepts — it goes into the completion report.
 
@@ -196,6 +204,27 @@ The validator must exit 0 on the copy (in a revision, `/propositions:prop-sync` 
 the step they point at; do not offer the merge. Warnings (R9, R13, R1.5 informational) do not
 block, but mention any that concern the new props.
 
+### Citations of a result in another part
+
+When a manuscript is extracted in parts, a sentence that repeats or uses a result of another part cannot
+cite it yet, and its `notes` says `cites pending: <label>`. After each merge into the copy, and before the
+validator's answer counts, go through every live proposition in `$STAGE/merged.jsonl` with that note, those of
+earlier parts included:
+
+1. Find the proposition that states the result: its `containing_block` is the label, and its `text` is the
+   conclusion the sentence relies on. For a result without a label, find it by the words in the note.
+2. When it is there and comes earlier in reading order, add its id to `cites`, take the words
+   `cites pending: <label>` out of `notes` (and the key too when nothing else is in it), and run the
+   validator on the copy again: R2 and R3 judge the new citation.
+3. When several propositions state the result, cite those the sentence relies on; when you cannot tell
+   which, ask the user in step 10.
+4. When its part is not extracted yet, leave the note. When it comes later in reading order, do not
+   cite it: the sentence announces it. Take the note out and see row 8 of the table, which makes
+   it a `claim`.
+
+These changes are in the diff of step 10, and the user confirms them with it. After the last part no
+note may be left; name any that is.
+
 ## Step 10 — Show the diff, merge only on confirmation
 
 ```bash
@@ -214,6 +243,7 @@ extraction is complete only when that holds **and** the coverage check exited 0 
 uncovered run was accepted by the user. Report:
 
 - props added, by `claim_type`, and where they were inserted;
+- the citations filled in and those still pending, with the label of each;
 - the coverage result, with every accepted uncovered run and its lines;
 - excluded floats in the range;
 - next step: `/propositions:prop-proofread` walks whether each prop's claim and cites hold.

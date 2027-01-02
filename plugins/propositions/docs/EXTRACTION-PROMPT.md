@@ -41,6 +41,8 @@ CRITICAL RULES (heterogeneous mode):
    propositions — skip them.
 5. **claim_type** must be one of: axiom, definition, hypothesis, claim,
    case_split, display_equation, restatement, commentary, example.
+   For a sentence of a pattern in the table under === SENTENCE PATTERNS ===,
+   the table decides, with evidence_class and cites too.
 6. **id**: emit a freshly generated UUID v7 (RFC 9562 §5.7) per proposition,
    canonical 8-4-4-4-12 lowercased hex with version field `7`. Do NOT
    emit sequential `P<NNN>` ordinals — display ordinals are derived at view
@@ -106,6 +108,8 @@ CRITICAL RULES (clause-level mode — strict bijection):
      list + claim_type=reference + cites field may reference target prop.
    - Existing 9 types (axiom, definition, hypothesis, claim, case_split,
      display_equation, restatement, commentary, example) unchanged.
+   - For a clause of a pattern in the table under === SENTENCE PATTERNS ===,
+     the table decides, with evidence_class and cites too.
 
 3. **Verbatim text**: each clause's `text` MUST be verbatim from `.tex`
    (including leading whitespace if relevant for unique identification).
@@ -161,6 +165,44 @@ Output JSONL only (one prop per line, no enclosing array, no markdown fencing).
 
 These 3 new types are ONLY used in clause-level mode (Phase 2). Heterogeneous
 mode (Phase 1) absorbs scope qualifiers into the parent claim's text + asserts.
+
+## Claim types for sentence patterns that recur
+
+Several extractors who each take a part of one manuscript have put the same kind of sentence into different types
+(#345). This table settles nine patterns. It is a closed list. Read it from the top: the first row whose pattern the
+sentence has decides. A sentence that no row describes is not fitted to the nearest one: judge it by the definitions
+in SCHEMA.md, and when two types still seem possible, choose one and list the sentence, with both, in your report.
+
+The type follows what the sentence says, not where it stands. Take away words that only announce ("we show that",
+"in Section 4 we prove that", "note that") before you compare it with a row.
+
+| # | Pattern | `claim_type` | `evidence_class` | `cites` | Why |
+|---|---------|--------------|------------------|---------|-----|
+| 1 | An unsolved problem or a conjecture, stated as one ("Whether every orbit converges remains open."), also as a question when the sentence, one beside it or the words that introduce its list say that it is open | `claim` | `open` | what it builds on, if anything | It says what is not known, which can be wrong |
+| 1a | Any other question ("Why does this fail for n = 2?") | `commentary` | omit | none | A question asserts nothing |
+| 2 | Software, code or a formalization: what it is, holds, does or proves ("The package uses three axioms.") | `claim` | omit | none | It can be checked against the program |
+| 2a | Software, code or a formalization: what the authors did with it or why ("We used the package to search for examples.") | `commentary` | omit | none | It reports the work and says nothing of the objects |
+| 3 | A fact that the sentence takes from another work ("… belongs to the family found in [3].") | `claim` | `external` under the profile `empirical`, otherwise omit | none: the work stays in `text` as its `\cite` | It is asserted here, and its support is elsewhere |
+| 3a | A pointer to another work that states no fact ("See [3] for a survey.") | `commentary` (`reference` in clause-level mode) | omit | none | It directs the reader |
+| 4 | A reduction without loss of generality ("After relabelling, we may take a < b.") | `claim` | `derived` | the propositions that make the reduction allowed, or else those whose objects it simplifies | It asserts that the other cases follow. A `hypothesis` would narrow the theorem |
+| 5 | In a proof, an object is chosen and the same sentence gives the reason that it exists or has its property ("Since h(a) < 0, choose a root r in …", "By Lemma 3, pick …") | `claim`, with the object in `introduces` | `derived` | the propositions that give the reason | The reason can fail. In clause-level mode the reason is a `claim`, and the choice a `definition` that cites it |
+| 6 | In a proof, an object is chosen, equipped, restricted or named, with no reason in the sentence ("Choose a norm with …", "Equip V with …", "Restrict f to K.", "Let x be a point of K.") | `definition`, with the object in `introduces` | `conventional` | the propositions whose objects it uses | It fixes what a name means from here on |
+| 7 | The sentence repeats a result that stands earlier in the paper, and that result is what it asserts ("Recall that f is bounded.", "Lemma 2 shows that f is bounded.", "The estimate of Lemma 2 controls …") | `restatement` | that of the result; `verified` when the paper proves it | the result, see below | It adds nothing to the result |
+| 7a | An earlier result is only the reason for what the sentence asserts ("By Lemma 2, the sum converges.") | `claim` | `derived` | the result, see below | What it asserts is new |
+| 8 | A mathematical fact in the abstract, the introduction or an overview, without its proof there, a result announced for later included ("The first iterate is positive definite.", "We show that every orbit converges.") | `claim` | `verified` when the paper proves it, otherwise omit | none of the later propositions: a citation points back | It is true or false wherever it stands |
+| 8a | What the paper or a section does, with no fact about the objects ("Section 4 treats the discrete case.") | `commentary` | omit | none | It is about the paper |
+| 9 | A plain-words account of how or why something works ("This preserves rank.") | `claim` | `derived` | the propositions it explains | It asserts something of the objects, however informally |
+
+A row with a letter is the other side of the row before it: the two together are one pattern.
+
+- **Omit** means: leave the key out. No value of the profile `default` says that the support is outside the paper
+  or in a program. From schema 1.10 on, R11 gives a warning for each `claim` without the key; it is right, and is
+  no reason to write a class that does not hold.
+- **The result of rows 7 and 7a stands in another part.** Look for its label in the whole manuscript
+  (`grep -nF '\label{lem:two}'`), to see whether it stands earlier. When its proposition is not in the ledger yet, leave
+  `cites` empty and write `"notes": "cites pending: lem:two"`, with the label as the manuscript writes it, or the
+  words that name the result when it has none. The extraction skill fills these in after the parts are merged.
+- A ledger that exists is not changed by this table. Whether its propositions are sorted again is for its author.
 
 ## Pre-extraction sanity check (env boundary discipline)
 
@@ -323,6 +365,9 @@ User prompt:
 === GRANULARITY ===
 heterogeneous | clause-level
 
+=== SENTENCE PATTERNS ===
+[paste § Claim types for sentence patterns that recur here, table and notes]
+
 === TARGET ENV ===
 <env-type> (label: <label>)
 begin: main.tex:L<begin> (grep-verified or audit-script-verified)
@@ -360,7 +405,7 @@ cites field uses UUID v7 strings, not legacy C-prefix ordinals):
 
 ```jsonl
 {"id":"01910b9c-d4f0-7c01-8aaa-000000000001","text":"Suppose $P_x(y)$ admits the gain-control representation","location":"main.tex:L466-L467","containing_block":"thm:eta-s","claim_type":"hypothesis","asserts":["Theorem stipulates: P_x(y) admits a gain-control representation"],"mathematical_objects":["P_x","y"],"cites":[],"scope_qualifiers":[],"evidence_class":"hypothesized"}
-{"id":"01910b9c-d4f0-7c02-8aaa-000000000002","text":"$P_x(y) = F((u(y) - v(x))/\\sigma(x))$","location":"main.tex:L467","containing_block":"thm:eta-s","claim_type":"definition","asserts":["gain-control representation form: P_x(y) = F((u(y) - v(x))/sigma(x))"],"mathematical_objects":["P_x","F","u","v","sigma","x","y"],"introduces":["F","u","v","sigma"],"cites":["01910b9c-d4f0-7c01-8aaa-000000000001"],"scope_qualifiers":[],"evidence_class":"definitional"}
+{"id":"01910b9c-d4f0-7c02-8aaa-000000000002","text":"$P_x(y) = F((u(y) - v(x))/\\sigma(x))$","location":"main.tex:L467","containing_block":"thm:eta-s","claim_type":"definition","asserts":["gain-control representation form: P_x(y) = F((u(y) - v(x))/sigma(x))"],"mathematical_objects":["P_x","F","u","v","sigma","x","y"],"introduces":["F","u","v","sigma"],"cites":["01910b9c-d4f0-7c01-8aaa-000000000001"],"scope_qualifiers":[],"evidence_class":"conventional"}
 {"id":"01910b9c-d4f0-7c03-8aaa-000000000003","text":"with $u, v$ strictly monotonic and continuous,","location":"main.tex:L467-L468","containing_block":"thm:eta-s","claim_type":"hypothesis","asserts":["u and v are strictly monotonic and continuous"],"mathematical_objects":["u","v"],"cites":["01910b9c-d4f0-7c02-8aaa-000000000002"],"scope_qualifiers":[],"evidence_class":"hypothesized"}
 ```
 
@@ -372,6 +417,8 @@ After LLM extraction, walk through each prop and check:
 - [ ] `claim_type` is right (LLMs over-use "commentary"; downgrade meta-text
       to commentary but upgrade structurally-load-bearing sentences to claim
       or axiom)
+- [ ] Sentences of a pattern in the table of recurring patterns have the type of its row
+- [ ] No `notes` says `cites pending:` any more
 - [ ] `cites` references resolve to existing IDs
 - [ ] `asserts` captures the semantic content (not just verbose paraphrase)
 - [ ] Boundary conditions appear in their own dedicated `axiom` prop (not

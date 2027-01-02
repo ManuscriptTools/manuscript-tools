@@ -82,7 +82,7 @@ manuscripts (a theory section plus an experiment) run both, section by section.
 | Layer | Check | Difficulty |
 |-------|-------|------------|
 | L1 | Does `prop.text` truly claim the listed `asserts`? (atomic + faithful paraphrase) | mostly mechanical (the R1 substring match backs it) |
-| L2 | Does `claim_type` match the text's semantics? (axiom non-derivable / definition has equality / commentary not derived / restatement truly re-states / case_split truly partitions) | semi-mechanical heuristic |
+| L2 | Does `claim_type` match the text's semantics? (axiom non-derivable / definition has equality / commentary not derived / restatement truly re-states / case_split truly partitions). For the patterns of "Claim types for sentence patterns that recur" in the ledger's `EXTRACTION-PROMPT.md`, where it has that section, the row decides | semi-mechanical heuristic |
 | L3 | Is everything cited in `prop.text` declared in the `cites` field? | **LLM-required** — load-bearing reference detection is semantic |
 | L4 | Does each cited prop's asserts *logically imply* this prop's asserts? | **LLM-required** — derivation-chain verification |
 | L5 | Is `evidence_class` consistent with `claim_type`? (the test for each class is under Step 3) | schema-aware heuristic + judgment |
