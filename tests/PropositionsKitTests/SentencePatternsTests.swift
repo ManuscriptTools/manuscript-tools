@@ -19,13 +19,19 @@ struct SentencePatternsTests {
     @Test func `The table has its rows, each with values that a ledger accepts`() throws {
         let rows = try Self.rows()
         #expect(rows.map { $0[0] } == ["1", "1a", "2", "2a", "3", "3a", "4", "5", "6", "7", "7a", "8", "8a", "9"])
-        let profile = try #require(LedgerVocabulary.profiles.first { $0.name == "empirical" })
+        let decided = Dictionary(uniqueKeysWithValues: rows.map { ($0[0], $0[2].split(separator: "`").first.map(String.init) ?? "") })
+        #expect(decided == ["1": "claim", "1a": "commentary", "2": "claim", "2a": "commentary", "3": "claim", "3a": "commentary", "4": "claim", "5": "claim",
+                            "6": "definition", "7": "restatement", "7a": "claim", "8": "claim", "8a": "commentary", "9": "claim"])
+        let profiles = Dictionary(uniqueKeysWithValues: LedgerVocabulary.profiles.map { ($0.name, $0) })
+        let profile = try #require(profiles["default"]), empirical = try #require(profiles["empirical"])
         for row in rows {
             try #require(row.count == 6, "\(row)")
             let types = row[2].matches(of: #/`([a-z_]+)`/#).map { String($0.1) }.filter { $0 != "introduces" }
             #expect(!types.isEmpty && types.allSatisfy { profile.claimTypes.contains($0) }, "row \(row[0]): \(types)")
             let classes = row[3].matches(of: #/`([a-z_]+)`/#).map { String($0.1) }.filter { !["empirical", "default"].contains($0) }
-            #expect((!classes.isEmpty || row[3] == "omit") && classes.allSatisfy { profile.evidenceClasses.contains($0) }, "row \(row[0]): \(classes)")
+            #expect((!classes.isEmpty || row[3] == "omit") && classes.allSatisfy { name in
+                profile.evidenceClasses.contains(name) || empirical.evidenceClasses.contains(name) && row[3].contains("`\(name)` under the profile `empirical`")
+            }, "row \(row[0]): \(classes)")
             // What asserts nothing has no evidence.
             if types.first == "commentary" { #expect(row[3] == "omit" && row[4] == "none", "row \(row[0])") }
         }
@@ -33,7 +39,7 @@ struct SentencePatternsTests {
 
     @Test func `The skill and its references point to the table, and the skill fills in what is pending`() throws {
         let skill = LedgerSkill.flat(try LedgerSkill.text("prop-extract"))
-        for phrase in [Self.title, "for the new propositions only", "cites pending: <label>", "those of earlier parts included", "the citations filled in and those still pending"] {
+        for phrase in [Self.title, "for the new propositions only", "cites pending: <label>", "those of earlier parts included", "every proposition that was already in the ledger and is changed", "One that uses it as a reason (rows 5 and 7a) is cited", "the citations filled in and those still pending"] {
             #expect(skill.contains(phrase), "\(phrase)")
         }
         for name in ["math", "empirical"] {

@@ -22,6 +22,8 @@ history and the issues they name.
 
 - `docs/RELEASE-FLOW.md` names the second use of the tags `<plugin>--v<X.Y.Z>`: when a plugin limits the version of Claude
   Code with `engines`, its releases need them, the last one before the limit included (#343).
+- In the reading for `proofread:motivation`, a `definition` inside a proof that the reader calls a step is supported, since
+  the table sorts an object chosen in a proof as a `definition` (#345). Any other `definition` called a step stays unresolved.
 
 ### Fixed
 

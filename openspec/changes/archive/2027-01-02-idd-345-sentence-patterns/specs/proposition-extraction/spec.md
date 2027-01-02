@@ -15,16 +15,16 @@ Every `claim_type` and `evidence_class` in the table SHALL be one that a ledger 
 
 - **GIVEN** the table in `EXTRACTION-PROMPT.md`
 - **WHEN** its rows are read
-- **THEN** they are 1, 1a, 2, 2a, 3, 3a, 4, 5, 6, 7, 7a, 8, 8a and 9 in this order, and each names values of the vocabulary
+- **THEN** they are 1, 1a, 2, 2a, 3, 3a, 4, 5, 6, 7, 7a, 8, 8a and 9 in this order; the claim types are `claim` (1, 2, 3, 4, 5, 7a, 8, 9), `commentary` (1a, 2a, 3a, 8a), `definition` (6) and `restatement` (7); and a class that only the profile `empirical` accepts is given for that profile only
 
 ---
 ### Requirement: A result of another part is cited after the merge
 
-A proposition that repeats or uses a result whose proposition is not in the ledger yet SHALL be written with its `cites` empty of that result and `cites pending: <label>` in its `notes`. After each merge into the staged copy, `propositions:prop-extract` SHALL have the model look for every live proposition with that note, add the id of the proposition that states the result when it is there and comes earlier in reading order, take the note out, and run the validator on the copy again before the diff is shown. A result that comes later SHALL NOT be cited. The report SHALL name the citations that are still pending, and after the last part none may be left.
+A proposition that repeats or uses a result whose proposition is not in the ledger yet SHALL be written with its `cites` empty of that result and `cites pending: <label>` in its `notes`. After each merge into the staged copy, `propositions:prop-extract` SHALL have the model look for every live proposition with that note, add the id of the proposition that states the result when it is there, take the note out, and run the validator on the copy again before the diff is shown. A result that comes later SHALL NOT be cited by a sentence that only announces it, and SHALL be cited by one that uses it as a reason, so that the check of the citation order shows it. Every proposition that was in the ledger before and is changed so SHALL be shown to the user before the ledger is written, whatever the length of the diff. The report SHALL name the citations that are still pending, and after the last part none may be left.
 
 No executable check: these are instructions that a model follows; the validator judges the citations by R2 and R3.
 
 #### Scenario: The part with the result is merged
 
 - **WHEN** the ledger holds a proposition with the note `cites pending: lem:two`, and the part that states `lem:two`, which comes earlier, is merged
-- **THEN** the staged copy cites the proposition of `lem:two`, the note is gone, and both changes are in the diff that the user confirms
+- **THEN** the staged copy cites the proposition of `lem:two`, the note is gone, and the user is shown both changes before confirming

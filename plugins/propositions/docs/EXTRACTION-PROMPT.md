@@ -180,28 +180,35 @@ The type follows what the sentence says, not where it stands. Take away words th
 |---|---------|--------------|------------------|---------|-----|
 | 1 | An unsolved problem or a conjecture, stated as one ("Whether every orbit converges remains open."), also as a question when the sentence, one beside it or the words that introduce its list say that it is open | `claim` | `open` | what it builds on, if anything | It says what is not known, which can be wrong |
 | 1a | Any other question ("Why does this fail for n = 2?") | `commentary` | omit | none | A question asserts nothing |
-| 2 | Software, code or a formalization: what it is, holds, does or proves ("The package uses three axioms.") | `claim` | omit | none | It can be checked against the program |
-| 2a | Software, code or a formalization: what the authors did with it or why ("We used the package to search for examples.") | `commentary` | omit | none | It reports the work and says nothing of the objects |
-| 3 | A fact that the sentence takes from another work ("… belongs to the family found in [3].") | `claim` | `external` under the profile `empirical`, otherwise omit | none: the work stays in `text` as its `\cite` | It is asserted here, and its support is elsewhere |
+| 2 | Software, code or a formalization: what it is, holds, does, proves or shows ("The package uses three axioms.", "The proof of Theorem 1 is formalized in Lean."), also after "we formalized" or "we checked by computer that" | `claim` | `external` under the profile `empirical` for the software of others, otherwise omit | none | It can be checked against the program |
+| 2a | Software, code or a formalization: what the authors did with it or why, with no result stated ("We used the package to search for examples.") | `commentary` | omit | none | It reports the work and says nothing of the objects |
+| 3 | A fact of another work or of common knowledge, and that fact is what the sentence asserts ("… belongs to the family found in [3].", "It is well known that closed subsets of K are compact.") | `claim` | `external` under the profile `empirical`, otherwise omit | none: the work stays in `text` as its `\cite` | It is asserted here, and its support is elsewhere |
 | 3a | A pointer to another work that states no fact ("See [3] for a survey.") | `commentary` (`reference` in clause-level mode) | omit | none | It directs the reader |
-| 4 | A reduction without loss of generality ("After relabelling, we may take a < b.") | `claim` | `derived` | the propositions that make the reduction allowed, or else those whose objects it simplifies | It asserts that the other cases follow. A `hypothesis` would narrow the theorem |
+| 4 | A reduction without loss of generality ("After relabelling, we may take a < b.") | `claim`, with a new object in `introduces` | `derived` | the propositions that make the reduction allowed, or else those whose objects it simplifies | It asserts that the other cases follow. A `hypothesis` would narrow the theorem |
 | 5 | In a proof, an object is chosen and the same sentence gives the reason that it exists or has its property ("Since h(a) < 0, choose a root r in …", "By Lemma 3, pick …") | `claim`, with the object in `introduces` | `derived` | the propositions that give the reason | The reason can fail. In clause-level mode the reason is a `claim`, and the choice a `definition` that cites it |
-| 6 | In a proof, an object is chosen, equipped, restricted or named, with no reason in the sentence ("Choose a norm with …", "Equip V with …", "Restrict f to K.", "Let x be a point of K.") | `definition`, with the object in `introduces` | `conventional` | the propositions whose objects it uses | It fixes what a name means from here on |
-| 7 | The sentence repeats a result that stands earlier in the paper, and that result is what it asserts ("Recall that f is bounded.", "Lemma 2 shows that f is bounded.", "The estimate of Lemma 2 controls …") | `restatement` | that of the result; `verified` when the paper proves it | the result, see below | It adds nothing to the result |
-| 7a | An earlier result is only the reason for what the sentence asserts ("By Lemma 2, the sum converges.") | `claim` | `derived` | the result, see below | What it asserts is new |
-| 8 | A mathematical fact in the abstract, the introduction or an overview, without its proof there, a result announced for later included ("The first iterate is positive definite.", "We show that every orbit converges.") | `claim` | `verified` when the paper proves it, otherwise omit | none of the later propositions: a citation points back | It is true or false wherever it stands |
+| 6 | In a proof, an object is chosen, equipped, restricted or named, with no reason in the sentence and nothing else asserted of it ("Choose a norm with …", "Equip V with …", "Restrict f to K.", "Let x be a point of K.") | `definition`, with the object in `introduces` | `conventional` | the propositions whose objects it uses | It fixes what a name means from here on. "Put g = f∘h, which is continuous." asserts more, and is no case of this row |
+| 7 | The sentence repeats a result that a theorem, a lemma, an equation or an argument before it in the paper establishes, and that result is what it asserts ("Recall that f is bounded.", "Lemma 2 shows that f is bounded.", "The estimate of Lemma 2 bounds a_n by C/n.") | `restatement` | that of the result; `verified` when the paper proves it | the result, see below | It adds nothing to the result. An announcement in the abstract or the introduction establishes nothing: the theorem it announced is a `claim`, and so is the same fact said again in the introduction |
+| 7a | An earlier result, or one of another work, is only the reason for what the sentence asserts ("By Lemma 2, the sum converges.", "The estimate of Lemma 2 controls the tail of the series.", "By the theorem of [3] and Lemma 2, f has a fixed point.") | `claim` | `derived`; when no proposition of this paper is used, as in row 3 | the results of this paper that it uses, see below | What it asserts is new |
+| 8 | A mathematical fact in the abstract, the introduction or an overview, without its proof there ("The first iterate is positive definite."), or a result announced for later, wherever the announcement stands ("We show that every orbit converges.", "We show in Section 4 that g is injective.") | `claim` | `verified` when the paper proves it, otherwise omit | none of the later propositions: a citation points back | It is true or false wherever it stands |
 | 8a | What the paper or a section does, with no fact about the objects ("Section 4 treats the discrete case.") | `commentary` | omit | none | It is about the paper |
-| 9 | A plain-words account of how or why something works ("This preserves rank.") | `claim` | `derived` | the propositions it explains | It asserts something of the objects, however informally |
+| 9 | A plain-words account of how or why something works ("This preserves rank.") | `claim` | `derived` when it has such a citation, otherwise omit | the propositions it follows from, such as the definition of the construction it describes | It asserts something of the objects, however informally |
 
 A row with a letter is the other side of the row before it: the two together are one pattern.
 
 - **Omit** means: leave the key out. No value of the profile `default` says that the support is outside the paper
-  or in a program. From schema 1.10 on, R11 gives a warning for each `claim` without the key; it is right, and is
-  no reason to write a class that does not hold.
-- **The result of rows 7 and 7a stands in another part.** Look for its label in the whole manuscript
-  (`grep -nF '\label{lem:two}'`), to see whether it stands earlier. When its proposition is not in the ledger yet, leave
-  `cites` empty and write `"notes": "cites pending: lem:two"`, with the label as the manuscript writes it, or the
-  words that name the result when it has none. The extraction skill fills these in after the parts are merged.
+  or in a program. From schema 1.10 on, R11 gives a warning for each `claim` without the key, which fails a run with
+  `--strict` and which the author judges before the article counts as sound. The warning is right, and is no reason
+  to write a class that does not hold.
+- **Row 7 or row 7a.** Look for the label of the result in the whole manuscript (`grep -nF '\label{lem:two}'`), and read
+  the statement there, also when it is in another part. The same statement of the same objects is row 7, whatever the
+  wording ("By Lemma 2, f is bounded."). Another object, a special case or a further conclusion is row 7a. When the
+  result stands later, the sentence is row 8 if it only announces it, and row 7a if it uses it.
+- **A result of row 5, 7 or 7a whose proposition is not in the ledger yet.** Leave it out of `cites`, keep the others, and
+  add `cites pending: lem:two` to `notes`, with the label as the manuscript writes it, or the words that name the result
+  when it has none. Write one such entry for each result, separated from each other and from other notes by `; `.
+  The extraction skill fills these in after the parts are merged.
+- **Clause-level mode.** In rows 5 and 7a a clause that only names the result ("By Lemma 2,") is a `reference` that cites
+  it, and the clause that asserts or chooses cites it too.
 - A ledger that exists is not changed by this table. Whether its propositions are sorted again is for its author.
 
 ## Pre-extraction sanity check (env boundary discipline)
@@ -418,7 +425,7 @@ After LLM extraction, walk through each prop and check:
       to commentary but upgrade structurally-load-bearing sentences to claim
       or axiom)
 - [ ] Sentences of a pattern in the table of recurring patterns have the type of its row
-- [ ] No `notes` says `cites pending:` any more
+- [ ] After the last part, no `notes` says `cites pending:` any more
 - [ ] `cites` references resolve to existing IDs
 - [ ] `asserts` captures the semantic content (not just verbose paraphrase)
 - [ ] Boundary conditions appear in their own dedicated `axiom` prop (not

@@ -154,6 +154,10 @@ struct LedgerValidatorTests {
             let output = try Case(name: "", ledger: row, tex: tex, files: ["a.tex": part]).run().stdout
             #expect(output.contains("text not found in .tex"), "\(output)")
         }
+        // The sentence is live in the part only, and the main file ends in a comment that repeats it.
+        let moved = try Case(name: "", ledger: [Case.row(1, ["location": #""L3""#, "text": #""The claim holds.""#])],
+                             tex: "\\section{One}\n\\input{a}\nWords. % The claim holds.", files: ["a.tex": "The claim holds.\n"]).run().stdout
+        #expect(moved.contains("[PASS] R1 ") && moved.contains("found in an input-tree part"), "\(moved)")
     }
 
     // spec-example: ledger-validation / a file name in either form

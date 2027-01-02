@@ -211,25 +211,31 @@ cite it yet, and its `notes` says `cites pending: <label>`. After each merge int
 validator's answer counts, go through every live proposition in `$STAGE/merged.jsonl` with that note, those of
 earlier parts included:
 
-1. Find the proposition that states the result: its `containing_block` is the label, and its `text` is the
-   conclusion the sentence relies on. For a result without a label, find it by the words in the note.
-2. When it is there and comes earlier in reading order, add its id to `cites`, take the words
-   `cites pending: <label>` out of `notes` (and the key too when nothing else is in it), and run the
-   validator on the copy again: R2 and R3 judge the new citation.
-3. When several propositions state the result, cite those the sentence relies on; when you cannot tell
-   which, ask the user in step 10.
-4. When its part is not extracted yet, leave the note. When it comes later in reading order, do not
-   cite it: the sentence announces it. Take the note out and see row 8 of the table, which makes
-   it a `claim`.
+1. Find the proposition that states the result: its `containing_block` is the label, or, for the label of an
+   equation or an item, its lines hold that label; its `text` is the conclusion the sentence relies on. For a
+   result without a label, find it by the words in the note. When several state the result and you cannot
+   tell which the sentence relies on, ask the user now.
+2. When its part is not extracted yet, leave the note and go on to the next one.
+3. Otherwise add its id to `cites`, and take the entry `cites pending: <label>` out of `notes` (and the key too when
+   nothing else is in it). Give a `restatement` the `evidence_class` of that proposition, or none when that has none.
+4. When the result comes later in reading order, look at what the sentence does with it. One that only
+   announces it gets no citation: take the entry out; its type is `claim` (row 8 of the table). One that uses it
+   as a reason (rows 5 and 7a) is cited as in 3: `cite-order` warns of it, and the author judges the order.
 
-These changes are in the diff of step 10, and the user confirms them with it. After the last part no
-note may be left; name any that is.
+Then run the validator on the copy again: R2 and R3 judge the new citations. They change propositions that
+were in the ledger before, so step 10 shows each of them. After the last part no entry may be left; name
+any that is.
 
 ## Step 10 — Show the diff, merge only on confirmation
 
 ```bash
 diff -u "$LEDGER/main.jsonl" "$STAGE/merged.jsonl" | head -80
 ```
+
+The command shows the beginning of a long diff. Show besides, whatever its length, every proposition that was
+already in the ledger and is changed (a citation filled in): its location, its first words, the label, and
+the id added. `diff "$LEDGER/main.jsonl" "$STAGE/merged.jsonl" | grep '^<'` prints the old line of each; when it
+prints a line you have not shown, show it.
 
 Show the insertion point, the number of new props, and the diff, then ask the user to confirm
 writing the ledger. The ledger lives in the user's repository; writing it without a yes is

@@ -386,11 +386,11 @@ premise check of the outline reported.
 | Answer | `status` |
 |---|---|
 | `asked-for` | `supported` |
-| `step`, for a `claim` that stands in a proof or in no such environment | `supported`; `notes` says that it is a step, of which nothing is asked |
+| `step`, for a `claim` that stands in a proof or in no such environment, or a `definition` that stands in a proof (an object chosen there) | `supported`; `notes` says that it is a step, of which nothing is asked |
 | `step`, for a `claim` that stands in a theorem-like environment that is not a proof | `unresolved`: what a theorem states is no step |
 | `abstract`, for a proposition that stands in the abstract | `supported`; `notes` says that nothing is asked of it there |
 | `abstract`, for one that does not | `unresolved` |
-| `step`, for a proposition whose claim type is `definition`, `example` or `result` | `unresolved`; the claim type and the reader disagree, and the layer L2 of the walk asks which is right |
+| `step`, for a proposition whose claim type is `definition` and that stands in no proof, or whose claim type is `example` or `result` | `unresolved`; the claim type and the reader disagree, and the layer L2 of the walk asks which is right |
 | `not-asked-for` | `refuted` |
 | `in-part` | `partial` |
 | `cannot-tell` | `unresolved` |
